@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/oniya/oniya.css" />
+  <link rel="stylesheet" href="/oniya/oniya-icons-line.css" />
   <style>
     .adm-header { background: var(--on-surface); border-bottom: 1px solid var(--on-border); position: sticky; top: 0; z-index: 30; }
     .adm-wrap { max-width: 82rem; margin: 0 auto; padding: 0 1.25rem; }
@@ -57,20 +58,20 @@
     </div>
     <nav class="adm-wrap adm-nav" aria-label="Admin sections">
       <button class="adm-tab" data-tab="overview" aria-current="page" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>Overview
+        <i class="on-icon on-icon-grid" aria-hidden="true"></i>Overview
       </button>
       <button class="adm-tab" data-tab="users" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>Users
+        <i class="on-icon on-icon-users" aria-hidden="true"></i>Users
         <span class="on-badge" id="nav-users-cnt">0</span>
       </button>
       <button class="adm-tab" data-tab="apikeys" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>API Keys
+        <i class="on-icon on-icon-key" aria-hidden="true"></i>API Keys
       </button>
       <button class="adm-tab" data-tab="roles" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Roles &amp; RBAC
+        <i class="on-icon on-icon-shield" aria-hidden="true"></i>Roles &amp; RBAC
       </button>
       <button class="adm-tab" data-tab="audit" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg>Audit Log
+        <i class="on-icon on-icon-file-text" aria-hidden="true"></i>Audit Log
         <span class="on-badge" id="audit-count">0</span>
       </button>
     </nav>
@@ -249,10 +250,10 @@
     function renderOverview() {
       const active = state.users.filter((u) => u.status === "Active").length;
       document.getElementById("kpi-cards").innerHTML = [
-        ["Total Identities", state.users.length, `${active} active`, "success", [3, 4, 4, 5, 5, 6, 7], "var(--on-success)", `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>`],
-        ["API Requests", "184.2k", WINDOWS[win].delta, "brand", [20, 24, 22, 29, 32, 36, 41], "var(--on-brand)", `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>`],
-        ["Active API Keys", state.keys.length, "Scoped", "warning", [2, 2, 3, 3, 3, 4, 4], "var(--on-warning)", `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/></svg>`],
-        ["Error Rate", "0.08%", "SLA Met", "success", [12, 9, 8, 7, 5, 4, 4], "var(--on-success)", `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`],
+        ["Total Identities", state.users.length, `${active} active`, "success", [3, 4, 4, 5, 5, 6, 7], "var(--on-success)", `<i class="on-icon on-icon-users" aria-hidden="true"></i>`],
+        ["API Requests", "184.2k", WINDOWS[win].delta, "brand", [20, 24, 22, 29, 32, 36, 41], "var(--on-brand)", `<i class="on-icon on-icon-activity" aria-hidden="true"></i>`],
+        ["Active API Keys", state.keys.length, "Scoped", "warning", [2, 2, 3, 3, 3, 4, 4], "var(--on-warning)", `<i class="on-icon on-icon-key" aria-hidden="true"></i>`],
+        ["Error Rate", "0.08%", "SLA Met", "success", [12, 9, 8, 7, 5, 4, 4], "var(--on-success)", `<i class="on-icon on-icon-shield" aria-hidden="true"></i>`],
       ].map(([label, val, badge, tone, pts, col, icon]) => `
         <article class="on-card on-stack on-gap-2">
           <div class="on-between">

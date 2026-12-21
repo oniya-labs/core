@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/oniya/oniya.css" />
+  <link rel="stylesheet" href="/oniya/oniya-icons-line.css" />
   <style>
     .app { display: grid; grid-template-columns: 248px 1fr; min-height: 100dvh; }
     .aside {
@@ -54,23 +55,23 @@
       <nav class="on-stack on-gap-1" aria-label="Main navigation">
         <div class="nav-group-label">Dashboard</div>
         <button class="nav-item" data-view="overview" aria-current="page" type="button">
-          <span class="nav-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Overview</span>
+          <span class="nav-left"><i class="on-icon on-icon-grid" aria-hidden="true"></i>Overview</span>
         </button>
         <button class="nav-item" data-view="customers" type="button">
-          <span class="nav-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>Customers</span>
+          <span class="nav-left"><i class="on-icon on-icon-users" aria-hidden="true"></i>Customers</span>
           <span class="on-badge" id="nav-cust-count">5</span>
         </button>
         <button class="nav-item" data-view="invoices" type="button">
-          <span class="nav-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>Invoices</span>
+          <span class="nav-left"><i class="on-icon on-icon-file-text" aria-hidden="true"></i>Invoices</span>
           <span class="on-badge" data-variant="danger" id="nav-open-inv">2</span>
         </button>
 
         <div class="nav-group-label">Account</div>
         <button class="nav-item" data-view="billing" type="button">
-          <span class="nav-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Billing &amp; Plans</span>
+          <span class="nav-left"><i class="on-icon on-icon-credit-card" aria-hidden="true"></i>Billing &amp; Plans</span>
         </button>
         <button class="nav-item" data-view="settings" type="button">
-          <span class="nav-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings</span>
+          <span class="nav-left"><i class="on-icon on-icon-settings" aria-hidden="true"></i>Settings</span>
         </button>
       </nav>
 
