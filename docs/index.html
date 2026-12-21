@@ -280,9 +280,9 @@
           <div class="on-stack" style="gap:0.4rem">
             <div class="on-row" style="justify-content:space-between;font-size:0.8rem">
               <span class="on-muted">Workspace setup</span>
-              <span class="on-mono">72%</span>
+              <span id="demo-prog-val" class="on-mono">72%</span>
             </div>
-            <progress class="on-progress" value="72" max="100" aria-label="Workspace setup">72%</progress>
+            <progress id="demo-prog" class="on-progress" value="72" max="100" aria-label="Workspace setup">72%</progress>
           </div>
         </article>
       </div>
@@ -539,6 +539,23 @@ npx @oniya-labs/ui validate dist</code></pre>
       navigator.clipboard?.writeText(text);
       window.Oniya?.toast("Copied to clipboard");
     }
+
+    (() => {
+      const bar = document.getElementById("demo-prog");
+      const lbl = document.getElementById("demo-prog-val");
+      if (!bar || !lbl || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+      let val = 0;
+      const target = 72;
+      let dir = 1;
+      setInterval(() => {
+        val += dir * 2;
+        if (val >= 100) { val = 100; dir = -1; }
+        else if (val <= 18) { val = 18; dir = 1; }
+        bar.value = val;
+        lbl.textContent = val + "%";
+      }, 90);
+      bar.value = target;
+    })();
   </script>
 </body>
 </html>

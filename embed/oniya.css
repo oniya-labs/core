@@ -480,8 +480,8 @@
     appearance: none;
   }
   .on-progress::-webkit-progress-bar { background: var(--on-surface-muted); border-radius: var(--on-radius-full); }
-  .on-progress::-webkit-progress-value { background: var(--on-accent); border-radius: var(--on-radius-full); }
-  .on-progress::-moz-progress-bar { background: var(--on-accent); border-radius: var(--on-radius-full); }
+  .on-progress::-webkit-progress-value { background: var(--on-accent); border-radius: var(--on-radius-full); transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+  .on-progress::-moz-progress-bar { background: var(--on-accent); border-radius: var(--on-radius-full); transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
 
   /* SaaS: Textarea & Select */
   .on-textarea {
