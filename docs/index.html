@@ -418,33 +418,50 @@
     <section id="quickstart" class="section">
       <div class="section-head">
         <h2>Quick Start</h2>
-        <p>Pick the path that fits your stack—Node.js, Tailwind v4, or zero-dependency standalone CSS.</p>
+        <p>Start with the CLI or drop two static files into any HTML page—no bundler required.</p>
       </div>
       <div class="bento-2">
-        <article class="on-card on-stack">
+        <article class="on-card on-stack on-gap-4">
           <div>
-            <h3 class="on-card-title">Scaffold &amp; add components</h3>
-            <p class="on-card-desc">Auto-downloads the checksummed Go binary for your OS &amp; arch.</p>
+            <h3 class="on-card-title">1. Run with the CLI</h3>
+            <p class="on-card-desc">Pick the command you need (each runs independently).</p>
           </div>
-          <div class="code-wrap">
-            <pre class="code"><code>npx @oniya-labs/ui init --ui md
-npx @oniya-labs/ui render -o dist/index.html page.oniya.md
-npx @oniya-labs/ui pwa --dir dist --name "My App"
-npx @oniya-labs/ui tauri --dir dist       # or: capacitor
-npx @oniya-labs/ui validate dist</code></pre>
-            <button class="on-btn copy-btn" data-size="sm" type="button" onclick="copyText('npx @oniya-labs/ui init --ui md')">Copy</button>
+          <div class="on-stack on-gap-2">
+            <div class="on-between on-gap-2 on-bg-muted on-p-2 on-rounded-sm">
+              <div class="on-stack" style="min-width:0;gap:0.1rem">
+                <span class="on-caption">Scaffold a starter app</span>
+                <code class="on-mono on-text-xs on-truncate">npx @oniya-labs/ui init --name my-app --template landing</code>
+              </div>
+              <button class="on-btn" data-size="sm" type="button" onclick="copyText('npx @oniya-labs/ui init --name my-app --template landing')">Copy</button>
+            </div>
+            <div class="on-between on-gap-2 on-bg-muted on-p-2 on-rounded-sm">
+              <div class="on-stack" style="min-width:0;gap:0.1rem">
+                <span class="on-caption">Compile Markdown UI</span>
+                <code class="on-mono on-text-xs on-truncate">npx @oniya-labs/ui render -o dist/index.html page.oniya.md</code>
+              </div>
+              <button class="on-btn" data-size="sm" type="button" onclick="copyText('npx @oniya-labs/ui render -o dist/index.html page.oniya.md')">Copy</button>
+            </div>
+            <div class="on-between on-gap-2 on-bg-muted on-p-2 on-rounded-sm">
+              <div class="on-stack" style="min-width:0;gap:0.1rem">
+                <span class="on-caption">Validate classes &amp; ARIA</span>
+                <code class="on-mono on-text-xs on-truncate">npx @oniya-labs/ui validate dist</code>
+              </div>
+              <button class="on-btn" data-size="sm" type="button" onclick="copyText('npx @oniya-labs/ui validate dist')">Copy</button>
+            </div>
           </div>
         </article>
-        <article class="on-card on-stack">
+        <article class="on-card on-stack on-gap-4">
           <div>
-            <h3 class="on-card-title">Tailwind v4 preset</h3>
-            <p class="on-card-desc">Keep your existing Tailwind utilities with Oniya OKLCH tokens.</p>
+            <h3 class="on-card-title">2. Drop-In CDN (No Build Step)</h3>
+            <p class="on-card-desc">Add Oniya CSS, Icons, and optional JS to any HTML page.</p>
           </div>
           <div class="code-wrap">
-            <pre class="code"><code>@import "tailwindcss";
-@import "@oniya-labs/ui/theme.css";</code></pre>
-            <button class="on-btn copy-btn" data-size="sm" type="button" onclick="copyText('@import &quot;tailwindcss&quot;;\n@import &quot;@oniya-labs/ui/theme.css&quot;;')">Copy</button>
+            <pre class="code"><code>&lt;link rel="stylesheet" href="https://oniya-labs.github.io/core/assets/oniya.css" /&gt;
+&lt;link rel="stylesheet" href="https://oniya-labs.github.io/core/assets/oniya-icons-line.css" /&gt;
+&lt;script src="https://oniya-labs.github.io/core/assets/oniya.js" defer&gt;&lt;/script&gt;</code></pre>
+            <button class="on-btn copy-btn" data-size="sm" type="button" onclick="copyText('&lt;link rel=&quot;stylesheet&quot; href=&quot;https://oniya-labs.github.io/core/assets/oniya.css&quot; /&gt;\n&lt;link rel=&quot;stylesheet&quot; href=&quot;https://oniya-labs.github.io/core/assets/oniya-icons-line.css&quot; /&gt;\n&lt;script src=&quot;https://oniya-labs.github.io/core/assets/oniya.js&quot; defer&gt;&lt;/script&gt;')">Copy</button>
           </div>
+          <p class="on-caption">Optional: already using Tailwind v4? Add <code>@import "@oniya-labs/ui/theme.css";</code> — or see <a href="./start.html">Get Started</a> for PWA, Tauri &amp; Capacitor.</p>
         </article>
       </div>
     </section>
