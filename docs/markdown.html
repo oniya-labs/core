@@ -192,6 +192,39 @@ npx @oniya-labs/ui validate web/index.html</code></pre>
         <span class="on-text-sm on-muted">All text and attributes are escaped with Go's <code>html.EscapeString</code>. URLs in links, buttons, and forms are restricted to <code>http://</code>, <code>https://</code>, <code>mailto:</code>, <code>/</code>, <code>./</code>, <code>../</code>, and <code>#</code> (blocking <code>javascript:</code>, <code>data:</code>, and <code>vbscript:</code>), making <code>.oniya.md</code> safe for AI-agent output.</span>
       </div>
     </section>
+
+    <section class="on-stack on-gap-4" id="embed" style="padding-top:1.5rem;border-top:1px solid var(--on-border)">
+      <div>
+        <h2 style="margin:0 0 0.3rem;font-size:1.55rem;letter-spacing:-0.03em">Embed Into Any Existing Web App</h2>
+        <p class="on-muted on-text-sm" style="margin:0">Drop Oniya + <code>.oniya.md</code> into WordPress, Shopify, Laravel, Django, React, Vue, or static HTML—zero build step, zero host-theme collision.</p>
+      </div>
+      <div class="on-grid-2 on-gap-4">
+        <article class="on-card on-stack on-gap-2">
+          <div class="on-between"><h3 class="on-card-title">1. Inline <code>.oniya.md</code> Widget (Copy &amp; Paste)</h3><button class="on-btn" data-size="sm" type="button" onclick="copyEl('embed-inline')">Copy</button></div>
+          <pre class="on-code"><code id="embed-inline">&lt;link rel="stylesheet" href="https://oniya-labs.github.io/core/assets/oniya.css" /&gt;
+&lt;script src="https://oniya-labs.github.io/core/assets/oniya-embed.js" defer&gt;&lt;/script&gt;
+
+&lt;script type="text/oniya-md"&gt;
+---
+palette: emerald
+---
+:::grid-2
+:::stat label="Users" value="1,284" badge="+18%" variant="success"
+:::stat label="Uptime" value="99.98%" badge="Live"
+:::
+&lt;/script&gt;</code></pre>
+        </article>
+
+        <article class="on-card on-stack on-gap-2">
+          <div class="on-between"><h3 class="on-card-title">2. Load External <code>.oniya.md</code> File</h3><button class="on-btn" data-size="sm" type="button" onclick="copyEl('embed-remote')">Copy</button></div>
+          <pre class="on-code"><code id="embed-remote">&lt;link rel="stylesheet" href="https://oniya-labs.github.io/core/assets/oniya.css" /&gt;
+&lt;script src="https://oniya-labs.github.io/core/assets/oniya-embed.js" defer&gt;&lt;/script&gt;
+
+&lt;div data-oniya-md-src="/widgets/pricing.oniya.md"&gt;&lt;/div&gt;</code></pre>
+          <p class="on-card-desc">Frontmatter <code>palette:</code> is automatically scoped to the embed wrapper—it never overrides your site's own colors.</p>
+        </article>
+      </div>
+    </section>
   </main>
 
   <script src="./assets/oniya.js" defer></script>
@@ -396,6 +429,7 @@ Ultra-light page targeting **oniya-lite.css (632 B gzipped)** for ESP32 & Termux
     function update() { outEl.innerHTML = compile(srcEl.value); }
     function copyHtml() { navigator.clipboard?.writeText(outEl.innerHTML); window.Oniya?.toast("Copied compiled HTML"); }
     function copyCli() { navigator.clipboard?.writeText("npx @oniya-labs/ui render -o out.html dashboard.oniya.md"); window.Oniya?.toast("Copied CLI command"); }
+    function copyEl(id) { navigator.clipboard?.writeText(document.getElementById(id).textContent); window.Oniya?.toast("Copied embed snippet"); }
     srcEl.addEventListener("input", update);
     window.addEventListener("load", update);
     update();
