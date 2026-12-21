@@ -87,6 +87,19 @@ func AllowedClasses() (map[string]bool, error) {
 			allowed[p] = true
 		}
 	}
+	if iconData, err := embedassets.FS.ReadFile("icons.json"); err == nil {
+		var icons struct {
+			Icons []struct {
+				Class string `json:"class"`
+			} `json:"icons"`
+		}
+		if json.Unmarshal(iconData, &icons) == nil {
+			allowed["on-icon"] = true
+			for _, ic := range icons.Icons {
+				allowed[ic.Class] = true
+			}
+		}
+	}
 	return allowed, nil
 }
 
