@@ -130,10 +130,23 @@
             <tr><td class="on-mono">[project].name</td><td>string</td><td class="on-mono">"my-oniya-app"</td><td>Project identifier displayed in startup logs.</td></tr>
             <tr><td class="on-mono">[ui].css</td><td>string</td><td class="on-mono">"oniya/oniya.css"</td><td>Core stylesheet (uses <code>oniya/oniya-lite.css</code> with <code>--lite</code>).</td></tr>
             <tr><td class="on-mono">[ui].theme</td><td>string</td><td class="on-mono">"oniya/theme.css"</td><td>OKLCH semantic design tokens / Tailwind v4 preset path.</td></tr>
+            <tr><td class="on-mono">[ui].preset</td><td>string</td><td class="on-mono">"default"</td><td>Signature theme from <code>oniya-themes.css</code>: <code>minimal</code>, <code>classic</code>, <code>arcade</code>, <code>comic</code>, <code>cyberpunk</code>, <code>glass</code>, <code>pastel</code>, <code>terminal</code>, <code>nordic</code>.</td></tr>
+            <tr><td class="on-mono">[ui].palette</td><td>string</td><td class="on-mono">"zinc"</td><td>Accent palette: <code>zinc</code>, <code>blue</code>, <code>emerald</code>, <code>violet</code>, <code>amber</code>, <code>rose</code>, or custom <code>#hex</code>.</td></tr>
+            <tr><td class="on-mono">[ui].mode</td><td>string</td><td class="on-mono">"light"</td><td>Default color mode: <code>"light"</code>, <code>"dark"</code>, or <code>"system"</code>.</td></tr>
+            <tr><td class="on-mono">[ui].mobile</td><td>bool</td><td class="on-mono">false</td><td>Auto-include opt-in <code>oniya-mobile.css</code> (47 mobile components).</td></tr>
+            <tr><td class="on-mono">[ui].bind</td><td>bool</td><td class="on-mono">false</td><td>Auto-include opt-in <code>oniya-bind.js</code> (reactive directives).</td></tr>
+            <tr><td class="on-mono">[ui].icons</td><td>string</td><td class="on-mono">"line"</td><td>Icon pack variant: <code>lite</code>, <code>line</code>, <code>light</code>, <code>full</code>, or <code>none</code>.</td></tr>
             <tr><td class="on-mono">[ui].manifest</td><td>string</td><td class="on-mono">"oniya/manifest.json"</td><td>Machine-readable manifest used by CLI &amp; MCP tools.</td></tr>
             <tr><td class="on-mono">[router].mode</td><td>string</td><td class="on-mono">"hash"</td><td><code>"hash"</code> (static-host safe) or <code>"history"</code> (clean URLs + SPA fallback).</td></tr>
+            <tr><td class="on-mono">[router].transition</td><td>string</td><td class="on-mono">"push"</td><td>Default route animation (<code>push</code>, <code>slide</code>, <code>fade</code>, <code>zoom</code>, <code>sheet</code>, <code>none</code>). Can still be overridden per link via <code>data-on-transition</code> or per call via <code>OniyaRouter.go(path, { transition })</code>.</td></tr>
             <tr><td class="on-mono">[router].fallback</td><td>string</td><td class="on-mono">"index.html"</td><td>Shell HTML served for unmatched extensionless paths in <code>history</code> mode.</td></tr>
             <tr><td class="on-mono">[router].not_found</td><td>string</td><td>—</td><td>Optional custom 404 HTML file served when no route matches.</td></tr>
+            <tr><td class="on-mono">[server].port</td><td>int</td><td class="on-mono">3000</td><td>Local port used by <code>oniya dev</code>.</td></tr>
+            <tr><td class="on-mono">[server].host</td><td>string</td><td class="on-mono">"127.0.0.1"</td><td>Bind address (use <code>"0.0.0.0"</code> for LAN / Termux preview).</td></tr>
+            <tr><td class="on-mono">[server].cors</td><td>bool</td><td class="on-mono">false</td><td>Enable permissive CORS headers for local multi-service dev.</td></tr>
+            <tr><td class="on-mono">[build].out</td><td>string</td><td class="on-mono">"dist"</td><td>Output directory for compiled static assets.</td></tr>
+            <tr><td class="on-mono">[build].pages_dir</td><td>string</td><td class="on-mono">"pages"</td><td>Source directory for <code>.oniya.md</code> pages.</td></tr>
+            <tr><td class="on-mono">[build].minify</td><td>bool</td><td class="on-mono">false</td><td>Minify generated HTML/CSS output when bundling.</td></tr>
             <tr><td class="on-mono">[[service]].name</td><td>string</td><td>—</td><td>Friendly name for logs (e.g. <code>web</code>, <code>api</code>).</td></tr>
             <tr><td class="on-mono">[[service]].type</td><td>string</td><td>—</td><td><code>html</code>, <code>static</code>, <code>go</code>, <code>rust</code>, <code>node</code>, <code>bun</code>, <code>python</code>.</td></tr>
             <tr><td class="on-mono">[[service]].mount</td><td>string</td><td class="on-mono">"/"</td><td>URL path prefix (e.g. <code>/</code> for UI, <code>/api</code> for backend).</td></tr>
@@ -159,7 +172,28 @@ name = "my-saas"
 [ui]
 css = "oniya/oniya.css"
 theme = "oniya/theme.css"
+preset = "minimal"        # minimal | classic | arcade | comic | cyberpunk | glass | pastel | terminal | nordic
+palette = "blue"          # zinc | blue | emerald | violet | amber | rose | #hex
+mode = "light"            # light | dark | system
+mobile = true
+bind = true
+icons = "line"
 manifest = "oniya/manifest.json"
+
+[router]
+mode = "history"
+transition = "push"       # overridden per-link (data-on-transition) or per-call (OniyaRouter.go)
+fallback = "index.html"
+
+[server]
+port = 3000
+host = "127.0.0.1"
+cors = false
+
+[build]
+out = "dist"
+pages_dir = "pages"
+minify = false
 
 [[service]]
 name = "web"
@@ -187,7 +221,28 @@ name = "my-md-app"
 [ui]
 css = "oniya/oniya.css"
 theme = "oniya/theme.css"
+preset = "minimal"        # minimal | classic | arcade | comic | cyberpunk | glass | pastel | terminal | nordic
+palette = "blue"          # zinc | blue | emerald | violet | amber | rose | #hex
+mode = "light"            # light | dark | system
+mobile = true
+bind = true
+icons = "line"
 manifest = "oniya/manifest.json"
+
+[router]
+mode = "history"
+transition = "push"       # overridden per-link (data-on-transition) or per-call (OniyaRouter.go)
+fallback = "index.html"
+
+[server]
+port = 3000
+host = "127.0.0.1"
+cors = false
+
+[build]
+out = "dist"
+pages_dir = "pages"
+minify = false
 
 [[service]]
 name = "web"
