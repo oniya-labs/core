@@ -332,6 +332,196 @@ OniyaBind.get(el).count++;</code></pre>
         </table>
       </div>
     </section>
+
+    <section class="on-stack on-gap-6" id="examples">
+      <div>
+        <h2 class="on-heading" style="font-size:1.5rem">Directive-by-Directive Examples</h2>
+        <p class="on-muted on-text-sm" style="margin:0.25rem 0 0">Copy-paste snippet and behavior notes for every directive and magic helper in <code>oniya-bind.js</code> v0.5.0.</p>
+      </div>
+
+      <h3 class="on-subheading">State &amp; Lifecycle</h3>
+      <div class="on-grid on-md-grid-2 on-gap-4">
+        <article class="on-card on-stack on-gap-2">
+          <div class="on-between"><code class="on-bold">data-on-scope</code><button class="on-btn" data-size="sm" type="button" onclick="copyEl('ex-scope')">Copy</button></div>
+          <p class="on-text-xs on-muted on-m-0">Initializes a reactive Proxy scope for all nested directives. Accepts any valid JS object literal.</p>
+          <pre class="on-code on-text-xs on-m-0"><code id="ex-scope">&lt;div data-on-scope="{ count: 0, user: { name: 'Ada' }, items: [] }"&gt;
+  &lt;span&gt;{{ user.name }}: {{ count }}&lt;/span&gt;
+  &lt;button class="on-btn" data-on-click="count++"&gt;+&lt;/button&gt;
+&lt;/div&gt;</code></pre>
+        </article>
+
+        <article class="on-card on-stack on-gap-2">
+          <div class="on-between"><code class="on-bold">data-on-let</code><button class="on-btn" data-size="sm" type="button" onclick="copyEl('ex-let')">Copy</button></div>
+          <p class="on-text-xs on-muted on-m-0">Declares derived variables recomputed before every render (no global leak or Proxy loop). Later assignments can use earlier ones.</p>
+          <pre class="on-code on-text-xs on-m-0"><code id="ex-let">&lt;div data-on-scope="{ price: 25, qty: 2 }"&gt;
+  &lt;div data-on-let="sub = price * qty; tax = sub * 0.1; total = sub + tax"&gt;&lt;/div&gt;
+  &lt;p&gt;Total: ${{ total.toFixed(2) }}&lt;/p&gt;
+  &lt;button class="on-btn" data-on-click="qty++"&gt;Add 1&lt;/button&gt;
+&lt;/div&gt;</code></pre>
+        </article>
+
+        <article class="on-card on-stack on-gap-2">
+          <div class="on-between"><code class="on-bold">data-on-init</code><button class="on-btn" data-size="sm" type="button" onclick="copyEl('ex-init')">Copy</button></div>
+          <p class="on-text-xs on-muted on-m-0">Runs once when the scope mounts — great for timestamps, focus, or initial calculations.</p>
+          <pre class="on-code on-text-xs on-m-0"><code id="ex-init">&lt;div data-on-scope="{ loadedAt: '' }"
+     data-on-init="loadedAt = new Date().toLocaleTimeString()"&gt;
+  &lt;span class="on-caption"&gt;Mounted at {{ loadedAt }}&lt;/span&gt;
+&lt;/div&gt;</code></pre>
+        </article>
+
+        <article class="on-card on-stack on-gap-2">
+          <div class="on-between"><code class="on-bold">data-on-persist</code><button class="on-btn" data-size="sm" type="button" onclick="copyEl('ex-persist')">Copy</button></div>
+          <p class="on-text-xs on-muted on-m-0">Restores saved JSON from <code>localStorage[key]</code> on mount and saves automatically on every render.</p>
+          <pre class="on-code on-text-xs on-m-0"><code id="ex-persist">&lt;div data-on-scope="{ note: '' }" data-on-persist="my-draft-note"&gt;
+  &lt;textarea class="on-textarea" data-on-model="note"&gt;&lt;/textarea&gt;
+  &lt;button class="on-btn" data-on-click="note = ''"&gt;Clear&lt;/button&gt;
+&lt;/div&gt;</code></pre>
+        </article>
+
+        <article class="on-card on-stack on-gap-2">
+          <div class="on-between"><code class="on-bold">data-on-watch</code><button class="on-btn" data-size="sm" type="button" onclick="copyEl('ex-watch')">Copy</button></div>
+          <p class="on-text-xs on-muted on-m-0">Runs a statement whenever a specific key (or dotted path) changes value.</p>
+          <pre class="on-code on-text-xs on-m-0"><code id="ex-watch">&lt;div data-on-scope="{ query: '', dirty: false }"
+     data-on-watch="query: dirty = true"&gt;
+  &lt;input class="on-input" data-on-model="query" placeholder="Search..." /&gt;
+  &lt;span class="on-badge" data-on-show="dirty"&gt;Modified&lt;/span&gt;
+&lt;/div&gt;</code></pre>
+        </article>
+
+        <article class="on-card on-stack on-gap-2">
+          <div class="on-between"><code class="on-bold">data-on-fetch</code><button class="on-btn" data-size="sm" type="button" onclick="copyEl('ex-fetch')">Copy</button></div>
+          <p class="on-text-xs on-muted on-m-0">Auto-fetches JSON on mount into <code>data</code> (or <code>data-on-fetch-target</code>) and updates <code>loading</code> &amp; <code>error</code>.</p>
+          <pre class="on-code on-text-xs on-m-0"><code id="ex-fetch">&lt;div data-on-scope="{ users: [], loading: false, error: '' }"
+     data-on-fetch="/api/users"
+     data-on-fetch-target="users"&gt;
+  &lt;p data-on-if="loading"&gt;Loading...&lt;/p&gt;
+  &lt;p data-on-else-if="error"&gt;{{ error }}&lt;/p&gt;
+  &lt;p data-on-else&gt;Loaded {{ users.length }} users&lt;/p&gt;
+&lt;/div&gt;</code></pre>
+        </article>
+      </div>
+
+      <h3 class="on-subheading">Control Flow</h3>
+      <div class="on-grid on-md-grid-2 on-gap-4">
+        <article class="on-card on-stack on-gap-2">
+          <div class="on-between"><code class="on-bold">data-on-show / data-on-hide</code><button class="on-btn" data-size="sm" type="button" onclick="copyEl('ex-show')">Copy</button></div>
+          <p class="on-text-xs on-muted on-m-0">Keeps elements in the DOM and toggles the native <code>hidden</code> attribute — fast for frequent toggles.</p>
+          <pre class="on-code on-text-xs on-m-0"><code id="ex-show">&lt;div data-on-scope="{ open: false }"&gt;
+  &lt;button class="on-btn" data-on-click="open = !open"&gt;Toggle&lt;/button&gt;
+  &lt;div data-on-show="open"&gt;Now visible&lt;/div&gt;
+  &lt;div data-on-hide="open"&gt;Currently hidden&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+        </article>
+
+        <article class="on-card on-stack on-gap-2">
+          <div class="on-between"><code class="on-bold">data-on-if / else-if / else</code><button class="on-btn" data-size="sm" type="button" onclick="copyEl('ex-if')">Copy</button></div>
+          <p class="on-text-xs on-muted on-m-0">Mounts/unmounts adjacent sibling elements from the DOM based on the first truthy condition.</p>
+          <pre class="on-code on-text-xs on-m-0"><code id="ex-if">&lt;div data-on-scope="{ role: 'guest' }"&gt;
+  &lt;span data-on-if="role === 'admin'"&gt;Admin panel&lt;/span&gt;
+  &lt;span data-on-else-if="role === 'user'"&gt;Member area&lt;/span&gt;
+  &lt;span data-on-else&gt;Please sign in&lt;/span&gt;
+&lt;/div&gt;</code></pre>
+        </article>
+
+        <article class="on-card on-stack on-gap-2 on-col-span-full">
+          <div class="on-between"><code class="on-bold">template[data-on-for]</code><button class="on-btn" data-size="sm" type="button" onclick="copyEl('ex-for')">Copy</button></div>
+          <p class="on-text-xs on-muted on-m-0">Repeats a <code>&lt;template&gt;</code> for each array element with <code>item</code> and <code>$index</code> in scope. Supports <code>data-on-click</code>, <code>data-on-class</code>, <code>data-on-style</code>, and <code>data-on-bind:*</code> inside items.</p>
+          <pre class="on-code on-text-xs on-m-0"><code id="ex-for">&lt;div data-on-scope="{ items: ['Alpha', 'Beta', 'Gamma'] }"&gt;
+  &lt;template data-on-for="item in items"&gt;
+    &lt;div class="on-between"&gt;
+      &lt;span&gt;{{ $index + 1 }}. {{ item }}&lt;/span&gt;
+      &lt;button class="on-btn" data-size="sm"
+              data-on-click="items = items.filter((_, i) =&gt; i !== $index)"&gt;Remove&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/template&gt;
+&lt;/div&gt;</code></pre>
+        </article>
+      </div>
+
+      <h3 class="on-subheading">DOM &amp; Binding</h3>
+      <div class="on-grid on-md-grid-2 on-gap-4">
+        <article class="on-card on-stack on-gap-2">
+          <div class="on-between"><code class="on-bold">{{ expr }} &amp; data-on-text</code><button class="on-btn" data-size="sm" type="button" onclick="copyEl('ex-text')">Copy</button></div>
+          <p class="on-text-xs on-muted on-m-0">Both render plain text safely (XSS-free). Use <code>data-on-text</code> to avoid raw <code>{{ }}</code> flashing before JS loads.</p>
+          <pre class="on-code on-text-xs on-m-0"><code id="ex-text">&lt;div data-on-scope="{ first: 'Oniya', last: 'Labs' }"&gt;
+  &lt;p&gt;Hello, {{ first }} {{ last }}!&lt;/p&gt;
+  &lt;p data-on-text="first.toUpperCase()"&gt;&lt;/p&gt;
+&lt;/div&gt;</code></pre>
+        </article>
+
+        <article class="on-card on-stack on-gap-2">
+          <div class="on-between"><code class="on-bold">data-on-model</code><button class="on-btn" data-size="sm" type="button" onclick="copyEl('ex-model')">Copy</button></div>
+          <p class="on-text-xs on-muted on-m-0">Two-way sync for text inputs, textareas, selects, and checkboxes (supports dotted paths like <code>user.email</code>).</p>
+          <pre class="on-code on-text-xs on-m-0"><code id="ex-model">&lt;div data-on-scope="{ agreed: false, plan: 'pro' }"&gt;
+  &lt;select class="on-select" data-on-model="plan"&gt;
+    &lt;option value="free"&gt;Free&lt;/option&gt;
+    &lt;option value="pro"&gt;Pro&lt;/option&gt;
+  &lt;/select&gt;
+  &lt;label&gt;&lt;input type="checkbox" data-on-model="agreed" /&gt; Accept terms&lt;/label&gt;
+&lt;/div&gt;</code></pre>
+        </article>
+
+        <article class="on-card on-stack on-gap-2">
+          <div class="on-between"><code class="on-bold">data-on-bind:&lt;attr&gt;</code><button class="on-btn" data-size="sm" type="button" onclick="copyEl('ex-bind')">Copy</button></div>
+          <p class="on-text-xs on-muted on-m-0">Dynamically sets or removes any HTML attribute. Properly toggles boolean attributes like <code>disabled</code>, <code>checked</code>, <code>open</code>, and <code>readonly</code>.</p>
+          <pre class="on-code on-text-xs on-m-0"><code id="ex-bind">&lt;div data-on-scope="{ url: 'https://oniyalabs.com', busy: false }"&gt;
+  &lt;a data-on-bind:href="url"&gt;Visit site&lt;/a&gt;
+  &lt;button class="on-btn" data-on-bind:disabled="busy"&gt;Submit&lt;/button&gt;
+&lt;/div&gt;</code></pre>
+        </article>
+
+        <article class="on-card on-stack on-gap-2">
+          <div class="on-between"><code class="on-bold">data-on-class &amp; data-on-style</code><button class="on-btn" data-size="sm" type="button" onclick="copyEl('ex-cls')">Copy</button></div>
+          <p class="on-text-xs on-muted on-m-0">Conditionally toggle classes or compute inline CSS properties using semicolon-separated pairs.</p>
+          <pre class="on-code on-text-xs on-m-0"><code id="ex-cls">&lt;div data-on-scope="{ active: true, pct: 70 }"&gt;
+  &lt;span class="on-badge" data-on-class="on-bold: active"&gt;Status&lt;/span&gt;
+  &lt;div data-on-style="width: pct + '%'; background: 'var(--on-brand)'"&gt;&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+        </article>
+      </div>
+
+      <h3 class="on-subheading">Events, Refs &amp; Magic Helpers</h3>
+      <div class="on-grid on-md-grid-2 on-gap-4">
+        <article class="on-card on-stack on-gap-2">
+          <div class="on-between"><code class="on-bold">data-on-click / submit / input / keydown</code><button class="on-btn" data-size="sm" type="button" onclick="copyEl('ex-evt')">Copy</button></div>
+          <p class="on-text-xs on-muted on-m-0">Delegated shorthand event handlers. <code>data-on-submit</code> automatically calls <code>preventDefault()</code>.</p>
+          <pre class="on-code on-text-xs on-m-0"><code id="ex-evt">&lt;form data-on-scope="{ name: '' }"
+      data-on-submit="$toast('Saved ' + name)"&gt;
+  &lt;input class="on-input" data-on-model="name" /&gt;
+  &lt;button class="on-btn" type="submit"&gt;Save&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+        </article>
+
+        <article class="on-card on-stack on-gap-2">
+          <div class="on-between"><code class="on-bold">data-on-ev (modifiers)</code><button class="on-btn" data-size="sm" type="button" onclick="copyEl('ex-ev')">Copy</button></div>
+          <p class="on-text-xs on-muted on-m-0">Attach any DOM event with dot modifiers: <code>.prevent</code>, <code>.stop</code>, <code>.enter</code>, <code>.escape</code>, <code>.once</code>.</p>
+          <pre class="on-code on-text-xs on-m-0"><code id="ex-ev">&lt;input class="on-input" placeholder="Press Enter or Esc"
+  data-on-ev="keydown.enter: $toast('Submitted'); keydown.escape: $el.blur()" /&gt;</code></pre>
+        </article>
+
+        <article class="on-card on-stack on-gap-2">
+          <div class="on-between"><code class="on-bold">data-on-ref / $refs / $el</code><button class="on-btn" data-size="sm" type="button" onclick="copyEl('ex-ref')">Copy</button></div>
+          <p class="on-text-xs on-muted on-m-0">Reference DOM elements directly without <code>querySelector</code>. <code>$el</code> is the element where the directive runs.</p>
+          <pre class="on-code on-text-xs on-m-0"><code id="ex-ref">&lt;div data-on-scope="{}"&gt;
+  &lt;input class="on-input" data-on-ref="email" /&gt;
+  &lt;button class="on-btn" data-on-click="$refs.email.focus()"&gt;Focus&lt;/button&gt;
+&lt;/div&gt;</code></pre>
+        </article>
+
+        <article class="on-card on-stack on-gap-2">
+          <div class="on-between"><code class="on-bold">$dispatch / $toast / $fetch</code><button class="on-btn" data-size="sm" type="button" onclick="copyEl('ex-magic')">Copy</button></div>
+          <p class="on-text-xs on-muted on-m-0">Built-in helpers for bubbling custom events, triggering Oniya toasts, and calling JSON APIs.</p>
+          <pre class="on-code on-text-xs on-m-0"><code id="ex-magic">&lt;button class="on-btn"
+  data-on-click="$dispatch('saved', { id: 1 }); $toast('Done!', { variant: 'success' })"&gt;
+  Notify
+&lt;/button&gt;
+&lt;button class="on-btn"
+  data-on-click="$fetch('/api/ping').then(d =&gt; $toast(JSON.stringify(d)))"&gt;
+  Ping API
+&lt;/button&gt;</code></pre>
+        </article>
+      </div>
+    </section>
   </main>
 
   <script src="./assets/oniya.js" defer></script>
