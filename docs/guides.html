@@ -119,10 +119,11 @@ import "@oniya-labs/ui/oniya.css";</code></pre>
       <div class="on-between">
         <div>
           <h2 class="on-card-title">2. Progressive Web App (PWA)</h2>
-          <p class="on-card-desc">Add a manifest and a tiny service worker to make any Oniya MPA or SPA installable and offline-ready.</p>
+          <p class="on-card-desc">Generate <code>manifest.webmanifest</code>, <code>sw.js</code>, and <code>icon.svg</code> with one command: <code>oniya pwa</code>.</p>
         </div>
-        <button class="on-btn" data-size="sm" type="button" onclick="copyEl('cmd-pwa')">Copy SW</button>
+        <button class="on-btn" data-size="sm" type="button" onclick="copyEl('cmd-pwa-cli')">Copy CLI</button>
       </div>
+      <pre class="on-code" style="margin:0"><code id="cmd-pwa-cli">npx @oniya-labs/ui pwa --dir dist --name "My Oniya App" --theme-color "#0f172a"</code></pre>
       <div class="on-grid-2 on-gap-4">
         <div class="on-stack on-gap-2">
           <h3 class="on-text-sm on-bold" style="margin:0">manifest.webmanifest</h3>
@@ -175,14 +176,11 @@ self.addEventListener("fetch", (e) =&gt; {
       <pre class="on-code" style="margin:0"><code id="cmd-tauri"># 1. Build your Oniya UI into dist/
 npx @oniya-labs/ui render -o dist/index.html pages/index.oniya.md
 
-# 2. Initialize Tauri v2 (requires Rust toolchain)
-npm install -D @tauri-apps/cli@latest
-npx tauri init
-# When prompted:
-#   Web assets location: ../dist
-#   Dev server URL:      http://127.0.0.1:8080
+# 2. Scaffold Tauri v2 config &amp; Rust entry with one command
+npx @oniya-labs/ui tauri --name "My Oniya App" --id com.example.oniya --dir dist
 
 # 3. Run desktop or initialize mobile targets
+npm install -D @tauri-apps/cli@latest
 npx tauri dev
 npx tauri build
 
@@ -207,10 +205,11 @@ npx tauri ios init     &amp;&amp; npx tauri ios dev</code></pre>
       <pre class="on-code" style="margin:0"><code id="cmd-cap"># 1. Build your Oniya UI into dist/
 npx @oniya-labs/ui render -o dist/index.html pages/index.oniya.md
 
-# 2. Add Capacitor &amp; native platforms
-npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/ios
-npx cap init "My Oniya App" com.example.oniya --web-dir dist
+# 2. Generate capacitor.config.json with one command
+npx @oniya-labs/ui capacitor --name "My Oniya App" --id com.example.oniya --dir dist
 
+# 3. Add Capacitor &amp; native platforms
+npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/ios
 npx cap add android
 npx cap add ios
 

@@ -10,9 +10,11 @@ import (
 	"github.com/oniya-labs/core/internal/initcmd"
 	"github.com/oniya-labs/core/internal/mcp"
 	"github.com/oniya-labs/core/internal/mock"
+	"github.com/oniya-labs/core/internal/pwa"
 	"github.com/oniya-labs/core/internal/render"
 	"github.com/oniya-labs/core/internal/validate"
 	"github.com/oniya-labs/core/internal/watch"
+	"github.com/oniya-labs/core/internal/wrap"
 )
 
 const version = "0.2.1"
@@ -40,6 +42,12 @@ func main() {
 		err = watch.Run(args)
 	case "mock":
 		err = mock.Run(args)
+	case "pwa":
+		err = pwa.Run(args)
+	case "tauri":
+		err = wrap.RunTauri(args)
+	case "capacitor":
+		err = wrap.RunCapacitor(args)
 	case "mcp":
 		err = mcp.RunStdio(version)
 	case "doctor":
@@ -75,6 +83,9 @@ Commands:
   render     Compile a Markdown UI file (.oniya.md) into standalone Oniya HTML
   watch      Watch pages/*.oniya.md and auto-compile to HTML on save
   mock       Start zero-config mock REST/form API server (/api/<resource>)
+  pwa        Generate manifest.webmanifest, sw.js & icon for offline PWA support
+  tauri      Scaffold a Tauri v2 desktop/mobile wrapper (src-tauri/)
+  capacitor  Generate capacitor.config.json for iOS & Android packaging
   mcp        Run the built-in stdio MCP server (AGY, Codex, Claude, etc.)
   validate   Validate HTML/template files against Oniya manifest & tokens
   doctor     Detect local toolchains (Go, Rust, Node, Bun, PHP, Termux/ARM)
