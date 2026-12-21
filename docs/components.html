@@ -626,6 +626,11 @@ off();</code></pre>
       });
     });
 
+    function copyText(text) {
+      navigator.clipboard?.writeText(text);
+      window.Oniya?.toast("Copied: " + text);
+    }
+
     document.getElementById("replay-motion")?.addEventListener("click", () => {
       document.querySelectorAll("[data-motion]").forEach((el) => {
         const cls = el.dataset.motion;
