@@ -200,17 +200,6 @@
           <span>Offline cache updated</span>
           <button class="on-btn" data-variant="ghost" data-size="sm" type="button" onclick="this.parentElement.hidden=true">Undo</button>
         </div>
-        <div id="demo-actionsheet" class="on-m-backdrop" style="position:fixed;inset:0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:0.75rem" hidden onclick="if(event.target===this)this.hidden=true">
-          <div class="on-m-actionsheet on-rt-sheet">
-            <div class="on-m-action-group">
-              <button class="on-m-action-btn" type="button" onclick="document.getElementById('demo-actionsheet').hidden=true;Oniya.toast('Exported CSV')">Export CSV</button>
-              <button class="on-m-action-btn" type="button" onclick="document.getElementById('demo-actionsheet').hidden=true;Oniya.toast('Duplicated view')">Duplicate</button>
-            </div>
-            <div class="on-m-action-group">
-              <button class="on-m-action-btn" data-variant="danger" type="button" onclick="document.getElementById('demo-actionsheet').hidden=true">Cancel</button>
-            </div>
-          </div>
-        </div>
       </main>
 
       <!-- View 3: Profile -->
@@ -282,17 +271,6 @@
             <span>Save Profile</span>
           </button>
         </div>
-
-        <div id="demo-modal" class="on-m-backdrop" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:1rem" hidden onclick="if(event.target===this)this.hidden=true">
-          <div class="on-m-modal on-stack on-gap-2" role="dialog" aria-modal="true" aria-label="Two-Factor Auth">
-            <strong>Two-Factor Authentication</strong>
-            <p class="on-text-xs on-muted on-m-0">Protect your mobile workspace with biometric or PIN confirmation.</p>
-            <div class="on-row on-justify-end on-gap-2">
-              <button class="on-btn" data-size="sm" type="button" onclick="document.getElementById('demo-modal').hidden=true">Close</button>
-              <button class="on-btn" data-variant="primary" data-size="sm" type="button" onclick="document.getElementById('demo-modal').hidden=true;Oniya.toast('2FA enabled')">Enable</button>
-            </div>
-          </div>
-        </div>
       </main>
     </div>
 
@@ -316,6 +294,31 @@
         <span>Profile</span>
       </button>
     </nav>
+
+    <!-- Action Sheet Overlay (over FAB, tabbar & timeline) -->
+    <div id="demo-actionsheet" class="on-m-backdrop" style="position:absolute;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;padding-bottom:0.75rem" hidden onclick="if(event.target===this)this.hidden=true">
+      <div class="on-m-actionsheet on-rt-sheet">
+        <div class="on-m-action-group">
+          <button class="on-m-action-btn" type="button" onclick="document.getElementById('demo-actionsheet').hidden=true;Oniya.toast('Exported CSV')">Export CSV</button>
+          <button class="on-m-action-btn" type="button" onclick="document.getElementById('demo-actionsheet').hidden=true;Oniya.toast('Duplicated view')">Duplicate</button>
+        </div>
+        <div class="on-m-action-group">
+          <button class="on-m-action-btn" data-variant="danger" type="button" onclick="document.getElementById('demo-actionsheet').hidden=true">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Security Modal Overlay (over FAB, tabbar & content) -->
+    <div id="demo-modal" class="on-m-backdrop" style="position:absolute;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:1rem" hidden onclick="if(event.target===this)this.hidden=true">
+      <div class="on-m-modal on-stack on-gap-2" role="dialog" aria-modal="true" aria-label="Two-Factor Auth">
+        <strong>Two-Factor Authentication</strong>
+        <p class="on-text-xs on-muted on-m-0">Protect your mobile workspace with biometric or PIN confirmation.</p>
+        <div class="on-row on-justify-end on-gap-2">
+          <button class="on-btn" data-size="sm" type="button" onclick="document.getElementById('demo-modal').hidden=true">Close</button>
+          <button class="on-btn" data-variant="primary" data-size="sm" type="button" onclick="document.getElementById('demo-modal').hidden=true;Oniya.toast('2FA enabled')">Enable</button>
+        </div>
+      </div>
+    </div>
 
     <!-- In-Frame Bottom Sheet Modal -->
     <div id="sheet-backdrop" class="sheet-backdrop" hidden>
