@@ -1,0 +1,141 @@
+/*
+ * Oniya Router v0.4.1 — Zero-dependency opt-in micro router for HTML & .oniya.md pages.
+ * Supports hash mode (#/path, works on GitHub Pages/PWA/Tauri/Capacitor) and history mode.
+ */
+(() => {
+  const routes = new Map();
+  let viewEl = null;
+  let mode = "hash";
+  let notFound = null;
+  let started = false;
+
+  const norm = (p) => {
+    const clean = String(p || "/").replace(/^#/, "").split("?")[0].trim();
+    if (!clean || clean === "/") return "/";
+    return "/" + clean.replace(/^\/+|\/+$/g, "");
+  };
+
+  const currentPath = () => {
+    if (mode === "history") return norm(location.pathname);
+    return norm(location.hash || "/");
+  };
+
+  const setActiveLinks = (path) => {
+    document.querySelectorAll("[data-on-link]").forEach((a) => {
+      const target = norm(a.dataset.onLink || a.getAttribute("href") || "/");
+      if (target === path) a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
+    });
+  };
+
+  const renderHtml = (html, path) => {
+    if (!viewEl) return;
+    viewEl.classList.remove("on-fade-in");
+    viewEl.innerHTML = html;
+    void viewEl.offsetWidth;
+    viewEl.classList.add("on-fade-in");
+    setActiveLinks(path);
+    window.dispatchEvent(new CustomEvent("oniya:route", { detail: { path } }));
+  };
+
+  const compileMd = (src) => {
+    if (window.OniyaEmbed && typeof window.OniyaEmbed.render === "function") {
+      return window.OniyaEmbed.render(src).html || "";
+    }
+    const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    return String(src || "")
+      .replace(/^---[\s\S]*?---\n?/, "")
+      .split("\n")
+      .map((l) => {
+        const t = l.trim();
+        if (!t) return "";
+        if (t.startsWith("# ")) return `<h1 class="on-heading">${esc(t.slice(2))}</h1>`;
+        if (t.startsWith("## ")) return `<h2 class="on-subheading">${esc(t.slice(3))}</h2>`;
+        if (t.startsWith("- ")) return `<p class="on-text-sm" style="margin:0">&bull; ${esc(t.slice(2))}</p>`;
+        return `<p class="on-text" style="margin:0">${esc(t)}</p>`;
+      })
+      .join("\n");
+  };
+
+  async function resolve(path) {
+    const p = norm(path);
+    if (routes.has(p)) {
+      const entry = routes.get(p);
+      if (typeof entry === "function") return renderHtml(await entry(p), p);
+      if (entry && typeof entry === "object" && typeof entry.md === "string") {
+        return renderHtml(compileMd(entry.md), p);
+      }
+      return renderHtml(String(entry), p);
+    }
+
+    const fetchTarget = p === "/" ? "index.html" : p.replace(/^\//, "");
+    try {
+      const res = await fetch(fetchTarget);
+      if (!res.ok) throw new Error("not found");
+      const text = await res.text();
+      if (/\.md$/i.test(fetchTarget)) return renderHtml(compileMd(text), p);
+      const doc = new DOMParser().parseFromString(text, "text/html");
+      const main = doc.querySelector("main") || doc.body;
+      return renderHtml(main ? main.innerHTML : text, p);
+    } catch {
+      if (typeof notFound === "function") return renderHtml(await notFound(p), p);
+      if (routes.has("/404")) return resolve("/404");
+      return renderHtml(
+        `<section class="on-card on-stack on-gap-2"><h1 class="on-heading">404</h1><p class="on-muted on-text-sm" style="margin:0">No route found for <code>${p}</code>.</p><a class="on-btn" data-size="sm" data-on-link href="#/">Go home</a></section>`,
+        p
+      );
+    }
+  }
+
+  function go(path, opts = {}) {
+    const p = norm(path);
+    if (mode === "history") {
+      if (opts.replace) history.replaceState(null, "", p);
+      else history.pushState(null, "", p);
+    } else {
+      const hash = "#" + p;
+      if (opts.replace) location.replace(hash);
+      else if (location.hash !== hash) location.hash = hash;
+    }
+    resolve(p);
+    if (!opts.keepScroll) window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function start(opts = {}) {
+    viewEl = opts.view || document.querySelector("[data-on-view]");
+    if (!viewEl) return;
+    mode = opts.mode || viewEl.dataset.onRouter || "hash";
+    if (opts.notFound) notFound = opts.notFound;
+    if (!started) {
+      started = true;
+      document.addEventListener("click", (e) => {
+        const a = e.target.closest("[data-on-link]");
+        if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        const href = a.dataset.onLink || a.getAttribute("href");
+        if (!href || /^https?:\/\//i.test(href)) return;
+        e.preventDefault();
+        go(href);
+      });
+      window.addEventListener(mode === "history" ? "popstate" : "hashchange", () => resolve(currentPath()));
+    }
+    resolve(currentPath());
+  }
+
+  window.OniyaRouter = {
+    register(path, handler) {
+      routes.set(norm(path), handler);
+      return window.OniyaRouter;
+    },
+    go,
+    start,
+    currentPath,
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => {
+      if (document.querySelector("[data-on-view]:not([data-on-manual])")) start();
+    });
+  } else if (document.querySelector("[data-on-view]:not([data-on-manual])")) {
+    start();
+  }
+})();

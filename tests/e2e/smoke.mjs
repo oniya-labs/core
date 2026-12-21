@@ -83,7 +83,7 @@ async function main() {
       "/guides.html",
       "/forms.html",
     ];
-    const templates = ["mobile", "saas", "admin", "cms", "kanban", "todo", "listing", "chat", "docs"];
+    const templates = ["mobile", "saas", "admin", "cms", "kanban", "todo", "listing", "chat", "docs", "router", "ecommerce", "landing"];
 
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     const page = await ctx.newPage();

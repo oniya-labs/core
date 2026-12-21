@@ -16,7 +16,7 @@ func Run(args []string) error {
 	fs := flag.NewFlagSet("init", flag.ContinueOnError)
 	name := fs.String("name", "", "Project name and target directory")
 	ui := fs.String("ui", "", "UI recipe: html | md | react | vue | svelte | blade")
-	template := fs.String("template", "", "Ready-built runnable template: mobile | saas | admin | cms | kanban | todo | listing | chat | docs")
+	template := fs.String("template", "", "Ready-built runnable template: mobile | saas | admin | cms | kanban | todo | listing | chat | docs | router | ecommerce | landing")
 	backend := fs.String("backend", "", "Backend recipe: none | go | rust | node | bun | python")
 	lite := fs.Bool("lite", false, "Use oniya-lite.css note for IoT/Termux projects")
 	if err := fs.Parse(args); err != nil {
@@ -62,6 +62,11 @@ func Run(args []string) error {
 	if *template == "mobile" {
 		if data, err := embedassets.FS.ReadFile("oniya-mobile.css"); err == nil {
 			_ = os.WriteFile(filepath.Join(oniyaDir, "oniya-mobile.css"), data, 0o644)
+		}
+	}
+	if *template == "router" {
+		if data, err := embedassets.FS.ReadFile("oniya-router.js"); err == nil {
+			_ = os.WriteFile(filepath.Join(oniyaDir, "oniya-router.js"), data, 0o644)
 		}
 	}
 
@@ -116,10 +121,10 @@ func writeAppTemplate(project, tpl string) error {
 		return err
 	}
 	switch tpl {
-	case "mobile", "saas", "admin", "cms", "kanban", "todo", "listing", "chat", "docs":
+	case "mobile", "saas", "admin", "cms", "kanban", "todo", "listing", "chat", "docs", "router", "ecommerce", "landing":
 		return writeTemplate("templates/"+tpl+"/index.html", filepath.Join(dir, "index.html"), project)
 	default:
-		return fmt.Errorf("unknown template %q (supported: mobile, saas, admin, cms, kanban, todo, listing, chat, docs)", tpl)
+		return fmt.Errorf("unknown template %q (supported: mobile, saas, admin, cms, kanban, todo, listing, chat, docs, router, ecommerce, landing)", tpl)
 	}
 }
 

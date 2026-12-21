@@ -16,6 +16,7 @@ import (
 	"syscall"
 
 	embedassets "github.com/oniya-labs/core/embed"
+	"github.com/oniya-labs/core/internal/render"
 )
 
 type Service struct {
@@ -92,7 +93,7 @@ func Run(args []string) error {
 
 		if svc.Dir != "" && (svc.Type == "html" || svc.Type == "static") {
 			absDir := filepath.Clean(svc.Dir)
-			fsHandler := http.FileServer(http.Dir(absDir))
+			fsHandler := staticOrMarkdownHandler(absDir)
 			prefix := strings.TrimRight(mount, "/")
 			if prefix == "" {
 				mux.Handle("/", fsHandler)
@@ -119,6 +120,42 @@ func Run(args []string) error {
 		return err
 	}
 	return nil
+}
+
+func staticOrMarkdownHandler(absDir string) http.Handler {
+	fileServer := http.FileServer(http.Dir(absDir))
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		clean := strings.TrimPrefix(filepath.Clean("/"+r.URL.Path), "/")
+		if clean != "" {
+			if info, err := os.Stat(filepath.Join(absDir, clean)); err == nil && !info.IsDir() {
+				fileServer.ServeHTTP(w, r)
+				return
+			}
+			for _, candidate := range []string{
+				filepath.Join("pages", clean+".oniya.md"),
+				filepath.Join("pages", clean, "index.oniya.md"),
+				filepath.Join(absDir, clean+".oniya.md"),
+			} {
+				if raw, err := os.ReadFile(candidate); err == nil {
+					w.Header().Set("Content-Type", "text/html; charset=utf-8")
+					_, _ = w.Write([]byte(render.RenderMarkdown(string(raw))))
+					return
+				}
+			}
+			if _, err := os.Stat(filepath.Join(absDir, clean+".html")); err == nil {
+				http.ServeFile(w, r, filepath.Join(absDir, clean+".html"))
+				return
+			}
+			if !strings.Contains(filepath.Base(clean), ".") {
+				indexPath := filepath.Join(absDir, "index.html")
+				if _, err := os.Stat(indexPath); err == nil {
+					http.ServeFile(w, r, indexPath)
+					return
+				}
+			}
+		}
+		fileServer.ServeHTTP(w, r)
+	})
 }
 
 func stopAll(procs []*exec.Cmd) {

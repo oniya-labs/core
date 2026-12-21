@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{NAME}} — Router Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/oniya/oniya.css" />
+  <link rel="stylesheet" href="/oniya/oniya-icons-line.css" />
+  <style>
+    .rt-top { position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var(--on-border); background: var(--on-bg); }
+    .rt-top-inner { max-width: 72rem; margin: 0 auto; padding: 0.75rem 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .rt-nav { display: flex; align-items: center; gap: 0.25rem; flex-wrap: wrap; }
+    .rt-nav a { padding: 0.38rem 0.7rem; border-radius: var(--on-radius-sm); font-size: 0.875rem; color: var(--on-fg-muted); text-decoration: none; }
+    .rt-nav a:hover, .rt-nav a[aria-current="page"] { background: var(--on-surface-muted); color: var(--on-fg); font-weight: 500; }
+    .rt-wrap { max-width: 72rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 1.5rem; }
+    @media (max-width: 820px) { .rt-wrap { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="rt-top">
+    <div class="rt-top-inner">
+      <div class="on-row on-gap-2">
+        <i class="on-icon on-icon-compass" aria-hidden="true"></i>
+        <strong>{{NAME}}</strong>
+        <span class="on-badge" data-variant="accent">oniya-router.js</span>
+      </div>
+      <nav class="rt-nav" aria-label="Routes">
+        <a data-on-link href="#/">Home</a>
+        <a data-on-link href="#/features">Features</a>
+        <a data-on-link href="#/markdown">Markdown Page</a>
+        <a data-on-link href="#/pricing">Pricing</a>
+        <a data-on-link href="#/missing">404 Test</a>
+      </nav>
+      <button class="on-btn on-btn-icon" data-size="sm" data-on-theme-toggle type="button" aria-label="Toggle theme"><i class="on-icon on-icon-sun" aria-hidden="true"></i></button>
+    </div>
+  </header>
+
+  <div class="rt-wrap">
+    <main data-on-view data-on-router="hash" data-on-manual class="on-stack on-gap-6"></main>
+
+    <aside class="on-stack on-gap-4">
+      <section class="on-card on-stack on-gap-2">
+        <strong class="on-text-sm">Active Route</strong>
+        <code id="route-badge" class="on-mono on-text-xs on-bg-muted on-p-2 on-rounded-sm">/</code>
+        <p class="on-caption">Use browser Back/Forward buttons — history stays synced automatically.</p>
+      </section>
+      <section class="on-card on-stack on-gap-2">
+        <strong class="on-text-sm">History Log</strong>
+        <div id="route-log" class="on-stack on-gap-1 on-text-xs on-mono on-muted"></div>
+      </section>
+    </aside>
+  </div>
+
+  <script src="/oniya/oniya.js" defer></script>
+  <script src="/oniya/oniya-router.js" defer></script>
+  <script>
+    window.addEventListener("oniya:route", (e) => {
+      const path = e.detail.path;
+      document.getElementById("route-badge").textContent = path;
+      const log = document.getElementById("route-log");
+      const row = document.createElement("div");
+      row.textContent = "→ " + path;
+      log.prepend(row);
+      while (log.children.length > 6) log.lastElementChild.remove();
+    });
+
+    function initRouter() {
+      const R = window.OniyaRouter;
+      if (!R) return setTimeout(initRouter, 20);
+
+      R.register("/", `
+        <section class="on-hero">
+          <span class="on-badge" data-variant="success">Hash + History Modes</span>
+          <h1 class="on-hero-title">Client-Side Routing in ~1 KB</h1>
+          <p class="on-hero-desc">Route plain HTML views, partials, and <code>.oniya.md</code> pages with zero build step and automatic <code>aria-current="page"</code> states.</p>
+          <div class="on-hero-actions">
+            <a class="on-btn" data-variant="primary" data-on-link href="#/markdown">Open .oniya.md Route <i class="on-icon on-icon-arrow-right" aria-hidden="true"></i></a>
+            <a class="on-btn" data-on-link href="#/features">Explore Features</a>
+          </div>
+        </section>
+        <div class="on-grid on-sm-grid-3 on-gap-4">
+          <article class="on-card on-stack on-gap-1"><strong class="on-text-sm">Zero Dependencies</strong><p class="on-muted on-text-xs" style="margin:0">Drop in <code>oniya-router.js</code> only where you need SPA routing.</p></article>
+          <article class="on-card on-stack on-gap-1"><strong class="on-text-sm">HTML &amp; Markdown</strong><p class="on-muted on-text-xs" style="margin:0">Serves both HTML fragments and <code>.oniya.md</code> files seamlessly.</p></article>
+          <article class="on-card on-stack on-gap-1"><strong class="on-text-sm">GitHub Pages Ready</strong><p class="on-muted on-text-xs" style="margin:0">Hash mode works cleanly on static hosts, PWA, Tauri, and Capacitor.</p></article>
+        </div>
+      `)
+      .register("/features", `
+        <div class="on-stack on-gap-2">
+          <span class="on-caption">Capabilities</span>
+          <h1 class="on-heading">Features</h1>
+          <p class="on-muted on-text">Built for progressive enhancement and low-RAM environments.</p>
+        </div>
+        <div class="on-grid on-sm-grid-2 on-gap-4">
+          <article class="on-card on-stack on-gap-2"><h2 class="on-card-title">Clean-URL Dev Server</h2><p class="on-card-desc"><code>oniya dev</code> maps <code>/about</code> directly to <code>pages/about.oniya.md</code> and falls back to <code>index.html</code> for SPA refreshes.</p></article>
+          <article class="on-card on-stack on-gap-2"><h2 class="on-card-title">Accessible by Default</h2><p class="on-card-desc">Automatically toggles <code>aria-current="page"</code> on active <code>[data-on-link]</code> navigation links.</p></article>
+          <article class="on-card on-stack on-gap-2"><h2 class="on-card-title">Route Events</h2><p class="on-card-desc">Listen to <code>window.addEventListener("oniya:route", ...)</code> for analytics, titles, or focus updates.</p></article>
+          <article class="on-card on-stack on-gap-2"><h2 class="on-card-title">Built-in 404 Fallback</h2><p class="on-card-desc">Register a custom <code>/404</code> view or let the default card handle unknown paths cleanly.</p></article>
+        </div>
+      `)
+      .register("/markdown", {
+        md: `---
+title: Markdown Route
+---
+# Compiled .oniya.md Route
+This view was registered as raw Markdown and rendered directly inside the router outlet.
+- Works offline inside PWAs, Tauri, and Capacitor apps
+- Pair with oniya-embed.js for full :::card, :::stat, and :::grid directives
+- Zero server round-trips for inline routes`
+      })
+      .register("/pricing", `
+        <div class="on-stack on-gap-2">
+          <span class="on-caption">Plans</span>
+          <h1 class="on-heading">Simple Pricing</h1>
+        </div>
+        <div class="on-grid on-sm-grid-2 on-gap-4">
+          <article class="on-card on-stack on-gap-2"><div class="on-between"><h2 class="on-card-title">Open Source</h2><span class="on-badge" data-variant="success">MIT</span></div><strong class="on-text-2xl on-mono">$0</strong><p class="on-card-desc">Core CSS, Router, Icons, Mobile UI, and CLI forever free.</p><button class="on-btn on-btn-full" type="button" onclick="window.Oniya?.toast('MIT licensed — free forever!')">Use Free</button></article>
+          <article class="on-card on-stack on-gap-2"><div class="on-between"><h2 class="on-card-title">Team Support</h2><span class="on-badge" data-variant="accent">Optional</span></div><strong class="on-text-2xl on-mono">$49<span class="on-text-xs on-muted">/mo</span></strong><p class="on-card-desc">Priority reviews, custom recipes, and design token audits.</p><button class="on-btn on-btn-full" data-variant="primary" type="button" onclick="window.Oniya?.toast('Demo checkout triggered')">Contact Sales</button></article>
+        </div>
+      `)
+      .start();
+    }
+    initRouter();
+  </script>
+</body>
+</html>

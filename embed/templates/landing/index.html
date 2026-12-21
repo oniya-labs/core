@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{NAME}} — Ship Faster with Less RAM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/oniya/oniya.css" />
+  <link rel="stylesheet" href="/oniya/oniya-icons-line.css" />
+  <style>
+    .ld-top { position: sticky; top: 0; z-index: 30; border-bottom: 1px solid var(--on-border); background: var(--on-bg); }
+    .ld-top-inner { max-width: 76rem; margin: 0 auto; padding: 0.8rem 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .ld-nav { display: flex; align-items: center; gap: 1.25rem; }
+    .ld-nav a { font-size: 0.875rem; color: var(--on-fg-muted); text-decoration: none; }
+    .ld-nav a:hover { color: var(--on-fg); }
+    .ld-wrap { max-width: 76rem; margin: 0 auto; padding: 3.5rem 1.25rem 4rem; display: flex; flex-direction: column; gap: 4.5rem; }
+    .ld-logos { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 2rem; opacity: 0.65; font-weight: 600; letter-spacing: -0.02em; }
+    @media (max-width: 720px) { .ld-nav { display: none; } }
+  </style>
+</head>
+<body>
+  <header class="ld-top">
+    <div class="ld-top-inner">
+      <div class="on-row on-gap-2">
+        <i class="on-icon on-icon-zap" aria-hidden="true"></i>
+        <strong>{{NAME}}</strong>
+      </div>
+      <nav class="ld-nav" aria-label="Primary">
+        <a href="#features">Features</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="on-row on-gap-2">
+        <button class="on-btn on-btn-icon" data-size="sm" data-on-theme-toggle type="button" aria-label="Toggle theme"><i class="on-icon on-icon-sun" aria-hidden="true"></i></button>
+        <a class="on-btn" data-variant="primary" data-size="sm" href="#pricing">Get Started</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="ld-wrap">
+    <section class="on-hero">
+      <span class="on-badge" data-variant="accent">v0.4.1 Now Available</span>
+      <h1 class="on-hero-title">Build calm, fast software without the bloat.</h1>
+      <p class="on-hero-desc">One tiny stylesheet, zero runtime dependencies, and native support for humans and AI coding agents — ready for web, mobile, and email.</p>
+      <div class="on-hero-actions">
+        <a class="on-btn" data-variant="primary" href="#pricing">Start Free <i class="on-icon on-icon-arrow-right" aria-hidden="true"></i></a>
+        <a class="on-btn" href="#features">See How It Works</a>
+      </div>
+    </section>
+
+    <section class="on-stack on-gap-2 on-text-center">
+      <span class="on-caption">Trusted by small, fast-moving engineering teams</span>
+      <div class="ld-logos">
+        <span>Northfield</span>
+        <span>Kestrel Labs</span>
+        <span>Monolith IO</span>
+        <span>Pinecone Studio</span>
+        <span>Brightline</span>
+      </div>
+    </section>
+
+    <section id="features" class="on-stack on-gap-6">
+      <div class="on-stack on-gap-1 on-text-center">
+        <h2 class="on-heading">Everything you need to ship</h2>
+        <p class="on-muted on-text">Focused building blocks with clean defaults and accessible semantics.</p>
+      </div>
+      <div class="on-grid on-md-grid-3 on-gap-4">
+        <article class="on-card on-stack on-gap-2">
+          <i class="on-icon on-icon-zap" aria-hidden="true"></i>
+          <h3 class="on-card-title">Instant Load Times</h3>
+          <p class="on-card-desc">Sub-10 KB gzipped CSS with zero build pipeline required. Runs smoothly on phones and low-RAM devices.</p>
+        </article>
+        <article class="on-card on-stack on-gap-2">
+          <i class="on-icon on-icon-sparkles" aria-hidden="true"></i>
+          <h3 class="on-card-title">Agent-Native Tooling</h3>
+          <p class="on-card-desc">Built-in validator, manifest schema, and MCP live preview resources so AI agents ship valid UI on the first try.</p>
+        </article>
+        <article class="on-card on-stack on-gap-2">
+          <i class="on-icon on-icon-layers" aria-hidden="true"></i>
+          <h3 class="on-card-title">Any Stack, Any Target</h3>
+          <p class="on-card-desc">Drop into plain HTML, React, Vue, Svelte, Laravel, Go, or package as a PWA, Tauri, or Capacitor app.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="pricing" class="on-stack on-gap-6">
+      <div class="on-stack on-gap-2 on-text-center">
+        <h2 class="on-heading">Straightforward pricing</h2>
+        <label class="on-row on-gap-2 on-center" style="cursor:pointer">
+          <span class="on-text-sm on-muted">Monthly</span>
+          <input id="ld-bill" type="checkbox" role="switch" class="on-switch" checked onchange="updatePrices(this.checked)" />
+          <span class="on-text-sm">Yearly <span class="on-badge" data-variant="success">Save 20%</span></span>
+        </label>
+      </div>
+      <div class="on-grid on-md-grid-3 on-gap-4">
+        <article class="on-card on-stack on-gap-4">
+          <div><h3 class="on-card-title">Hobby</h3><p class="on-card-desc">For personal projects &amp; experiments.</p></div>
+          <strong class="on-text-2xl on-mono">$0</strong>
+          <ul class="on-stack on-gap-1 on-text-sm on-muted" style="margin:0;padding-left:1.1rem">
+            <li>Core CSS &amp; JS kit</li>
+            <li>300 Lite icons</li>
+            <li>MIT license</li>
+          </ul>
+          <button class="on-btn on-btn-full" type="button" style="margin-top:auto" onclick="window.Oniya?.toast('Hobby plan selected')">Get Started</button>
+        </article>
+        <article class="on-card on-stack on-gap-4" style="border-color:var(--on-brand)">
+          <div class="on-between"><div><h3 class="on-card-title">Pro</h3><p class="on-card-desc">For shipping production apps.</p></div><span class="on-badge" data-variant="accent">Popular</span></div>
+          <strong id="ld-pro-price" class="on-text-2xl on-mono">$15<span class="on-text-xs on-muted">/mo</span></strong>
+          <ul class="on-stack on-gap-1 on-text-sm on-muted" style="margin:0;padding-left:1.1rem">
+            <li>Everything in Hobby</li>
+            <li>Priority template updates</li>
+            <li>Team design token presets</li>
+          </ul>
+          <button class="on-btn on-btn-full" data-variant="primary" type="button" style="margin-top:auto" onclick="window.Oniya?.toast('Pro trial started (demo)')">Start 14-Day Trial</button>
+        </article>
+        <article class="on-card on-stack on-gap-4">
+          <div><h3 class="on-card-title">Team</h3><p class="on-card-desc">For growing organizations.</p></div>
+          <strong id="ld-team-price" class="on-text-2xl on-mono">$39<span class="on-text-xs on-muted">/mo</span></strong>
+          <ul class="on-stack on-gap-1 on-text-sm on-muted" style="margin:0;padding-left:1.1rem">
+            <li>Shared recipe registry</li>
+            <li>Accessibility audits</li>
+            <li>Direct engineering support</li>
+          </ul>
+          <button class="on-btn on-btn-full" type="button" style="margin-top:auto" onclick="window.Oniya?.toast('Contact request sent (demo)')">Contact Sales</button>
+        </article>
+      </div>
+    </section>
+
+    <section id="faq" class="on-stack on-gap-4" style="max-width:46rem;margin:0 auto;width:100%">
+      <h2 class="on-heading on-text-center">Frequently asked questions</h2>
+      <details class="on-accordion-item" open>
+        <summary>Can I migrate gradually from Tailwind or Bootstrap?</summary>
+        <div class="on-accordion-body on-text-sm on-muted">Yes. All styles live inside <code>@layer</code> with the <code>.on-</code> prefix so they coexist cleanly with existing stylesheets.</div>
+      </details>
+      <details class="on-accordion-item">
+        <summary>Does dark mode work out of the box?</summary>
+        <div class="on-accordion-body on-text-sm on-muted">Yes. Toggle <code>data-on-theme="dark"</code> or rely on the user's system preference automatically.</div>
+      </details>
+    </section>
+
+    <section class="on-card on-stack on-gap-4 on-text-center on-p-6">
+      <h2 class="on-subheading">Get release updates in your inbox</h2>
+      <p class="on-muted on-text-sm" style="margin:0">No spam — just major releases and new templates.</p>
+      <form class="on-row on-wrap on-gap-2 on-center" style="max-width:26rem;margin:0 auto;width:100%" onsubmit="event.preventDefault();window.Oniya?.toast('Subscribed (demo)!');this.reset();">
+        <input class="on-input on-flex-1" type="email" placeholder="you@company.com" required aria-label="Email address" />
+        <button class="on-btn" data-variant="primary" type="submit">Subscribe</button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="on-footer">
+    <div class="on-between on-wrap on-gap-2" style="max-width:76rem;margin:0 auto;width:100%">
+      <span class="on-text-sm on-muted">&copy; 2026 {{NAME}}. Built with Oniya UI.</span>
+      <div class="on-row on-gap-4 on-text-sm">
+        <a href="#features" class="on-muted">Features</a>
+        <a href="#pricing" class="on-muted">Pricing</a>
+        <a href="#faq" class="on-muted">FAQ</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/oniya/oniya.js" defer></script>
+  <script>
+    function updatePrices(yearly) {
+      document.getElementById("ld-pro-price").innerHTML = (yearly ? "$15" : "$19") + '<span class="on-text-xs on-muted">/mo</span>';
+      document.getElementById("ld-team-price").innerHTML = (yearly ? "$39" : "$49") + '<span class="on-text-xs on-muted">/mo</span>';
+    }
+  </script>
+</body>
+</html>

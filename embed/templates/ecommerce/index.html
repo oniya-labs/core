@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{NAME}} — Storefront</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/oniya/oniya.css" />
+  <link rel="stylesheet" href="/oniya/oniya-icons-line.css" />
+  <style>
+    .ec-top { position: sticky; top: 0; z-index: 30; border-bottom: 1px solid var(--on-border); background: var(--on-bg); }
+    .ec-top-inner { max-width: 78rem; margin: 0 auto; padding: 0.75rem 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .ec-wrap { max-width: 78rem; margin: 0 auto; padding: 1.75rem 1.25rem 4rem; display: flex; flex-direction: column; gap: 2rem; }
+    .ec-hero { border: 1px solid var(--on-border); border-radius: var(--on-radius-lg); padding: 2.25rem; background: var(--on-surface); display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 1.5rem; align-items: center; }
+    .ec-thumb { aspect-ratio: 4 / 3; border-radius: var(--on-radius-md); background: var(--on-surface-muted); display: grid; place-items: center; border: 1px solid var(--on-border); }
+    .ec-cart-backdrop { position: fixed; inset: 0; background: rgb(0 0 0 / 0.4); z-index: 60; display: none; justify-content: flex-end; }
+    .ec-cart-backdrop[data-open="true"] { display: flex; }
+    .ec-cart-panel { width: min(26rem, 100%); height: 100%; background: var(--on-bg); border-left: 1px solid var(--on-border); display: flex; flex-direction: column; padding: 1.25rem; gap: 1rem; overflow-y: auto; }
+    @media (max-width: 780px) { .ec-hero { grid-template-columns: 1fr; padding: 1.5rem; } }
+  </style>
+</head>
+<body>
+  <header class="ec-top">
+    <div class="ec-top-inner">
+      <div class="on-row on-gap-2">
+        <i class="on-icon on-icon-bag" aria-hidden="true"></i>
+        <strong>{{NAME}}</strong>
+      </div>
+      <div class="on-row on-gap-2" style="flex:1;max-width:24rem">
+        <input id="ec-search" class="on-input on-w-full" type="search" placeholder="Search products..." oninput="renderProducts()" aria-label="Search products" />
+      </div>
+      <div class="on-row on-gap-2">
+        <button class="on-btn on-btn-icon" data-size="sm" data-on-theme-toggle type="button" aria-label="Toggle theme"><i class="on-icon on-icon-sun" aria-hidden="true"></i></button>
+        <button class="on-btn" data-variant="primary" data-size="sm" type="button" onclick="toggleCart(true)">
+          <i class="on-icon on-icon-cart" aria-hidden="true"></i> Cart <span id="cart-badge" class="on-badge">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="ec-wrap">
+    <section class="ec-hero">
+      <div class="on-stack on-gap-4">
+        <span class="on-badge" data-variant="accent">Winter Drop · Free Shipping Over $100</span>
+        <h1 class="on-heading" style="font-size:2.1rem">Everyday Desk &amp; Carry Essentials</h1>
+        <p class="on-muted on-text" style="max-width:34rem">Minimalist hardware, durable bags, and studio gear crafted to stay out of your way. Zero-dependency storefront built with Oniya UI.</p>
+        <div class="on-row on-wrap on-gap-2">
+          <a class="on-btn" data-variant="primary" href="#catalog">Shop Collection <i class="on-icon on-icon-arrow-right" aria-hidden="true"></i></a>
+          <button class="on-btn" type="button" onclick="filterCat('Audio')">Browse Audio</button>
+        </div>
+      </div>
+      <div class="ec-thumb" style="background:var(--on-surface-muted)">
+        <i class="on-icon on-icon-headphones" style="font-size:4rem;opacity:0.75" aria-hidden="true"></i>
+      </div>
+    </section>
+
+    <section id="catalog" class="on-stack on-gap-4">
+      <div class="on-between on-wrap on-gap-2">
+        <div id="cat-chips" class="on-row on-wrap on-gap-2"></div>
+        <span id="prod-count" class="on-caption"></span>
+      </div>
+      <div id="prod-grid" class="on-grid on-sm-grid-2 on-lg-grid-3 on-gap-4"></div>
+    </section>
+  </main>
+
+  <div id="cart-drawer" class="ec-cart-backdrop" onclick="if(event.target===this)toggleCart(false)">
+    <aside class="ec-cart-panel" aria-label="Shopping cart">
+      <div class="on-between">
+        <h2 class="on-subheading">Your Cart</h2>
+        <button class="on-btn on-btn-icon" data-size="sm" type="button" aria-label="Close cart" onclick="toggleCart(false)"><i class="on-icon on-icon-x" aria-hidden="true"></i></button>
+      </div>
+      <div class="on-stack on-gap-1">
+        <span id="ship-label" class="on-caption">Add $100 more for free shipping</span>
+        <progress id="ship-bar" class="on-progress" value="0" max="100" aria-label="Free shipping progress"></progress>
+      </div>
+      <div id="cart-items" class="on-stack on-gap-2" style="flex:1"></div>
+      <hr class="on-sep" />
+      <div class="on-between">
+        <strong>Subtotal</strong>
+        <strong id="cart-total" class="on-mono">$0</strong>
+      </div>
+      <button class="on-btn on-btn-full" data-variant="primary" type="button" onclick="checkout()">Checkout</button>
+    </aside>
+  </div>
+
+  <script src="/oniya/oniya.js" defer></script>
+  <script>
+    const PRODUCTS = [
+      { id: 1, name: "Studio Headphones M2", cat: "Audio", price: 149, icon: "headphones", tag: "Best Seller", desc: "Closed-back wireless cans with 42h battery and USB-C audio." },
+      { id: 2, name: "Compact Mech Keyboard", cat: "Desk", price: 119, icon: "keyboard", tag: "New", desc: "75% aluminum frame with hot-swap tactile switches." },
+      { id: 3, name: "Commuter Sling 8L", cat: "Carry", price: 68, icon: "briefcase", tag: "", desc: "Water-resistant Cordura shell with magnetic buckle." },
+      { id: 4, name: "GaN Desk Charger 100W", cat: "Desk", price: 54, icon: "zap", tag: "Popular", desc: "Dual USB-C fast charging in a pocketable block." },
+      { id: 5, name: "USB-C Condenser Mic", cat: "Audio", price: 89, icon: "mic", tag: "", desc: "Crisp cardioid voice capture with tap-to-mute ring." },
+      { id: 6, name: "Insulated Bottle 750ml", cat: "Carry", price: 32, icon: "coffee", tag: "", desc: "Matte powder-coated steel keeping drinks cold for 24h." },
+    ];
+    const CATS = ["All", "Audio", "Desk", "Carry"];
+    let activeCat = "All";
+    const cart = new Map();
+
+    function renderChips() {
+      const el = document.getElementById("cat-chips");
+      el.innerHTML = CATS.map((c) => `<button class="on-btn" data-size="sm" data-variant="${c === activeCat ? "primary" : ""}" type="button" onclick="filterCat('${c}')">${c}</button>`).join("");
+    }
+
+    function filterCat(c) {
+      activeCat = c;
+      renderChips();
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const q = (document.getElementById("ec-search").value || "").trim().toLowerCase();
+      const items = PRODUCTS.filter((p) => (activeCat === "All" || p.cat === activeCat) && (!q || p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q)));
+      document.getElementById("prod-count").textContent = `${items.length} products`;
+      const grid = document.getElementById("prod-grid");
+      grid.innerHTML = items.map((p) => `
+        <article class="on-card on-stack on-gap-4">
+          <div class="ec-thumb"><i class="on-icon ${"on-icon" + "-" + p.icon}" style="font-size:2.6rem;opacity:0.8" aria-hidden="true"></i></div>
+          <div class="on-between">
+            <h3 class="on-card-title" style="font-size:1rem">${p.name}</h3>
+            ${p.tag ? `<span class="on-badge" data-variant="success">${p.tag}</span>` : `<span class="on-caption">${p.cat}</span>`}
+          </div>
+          <p class="on-card-desc">${p.desc}</p>
+          <div class="on-between" style="margin-top:auto">
+            <strong class="on-mono">$${p.price}</strong>
+            <button class="on-btn" data-variant="primary" data-size="sm" type="button" onclick="addToCart(${p.id})"><i class="on-icon on-icon-plus" aria-hidden="true"></i> Add</button>
+          </div>
+        </article>`).join("");
+    }
+
+    function addToCart(id) {
+      cart.set(id, (cart.get(id) || 0) + 1);
+      renderCart();
+      window.Oniya?.toast("Added to cart");
+    }
+
+    function updateQty(id, delta) {
+      const next = (cart.get(id) || 0) + delta;
+      if (next <= 0) cart.delete(id);
+      else cart.set(id, next);
+      renderCart();
+    }
+
+    function renderCart() {
+      const list = document.getElementById("cart-items");
+      let total = 0;
+      let count = 0;
+      const rows = [];
+      for (const [id, qty] of cart.entries()) {
+        const p = PRODUCTS.find((x) => x.id === id);
+        if (!p) continue;
+        total += p.price * qty;
+        count += qty;
+        rows.push(`
+          <div class="on-card on-p-4 on-between on-gap-2">
+            <div class="on-stack on-gap-1" style="min-width:0">
+              <strong class="on-text-sm on-truncate">${p.name}</strong>
+              <span class="on-caption on-mono">$${p.price} each</span>
+            </div>
+            <div class="on-row on-gap-1">
+              <button class="on-btn on-btn-icon" data-size="sm" type="button" aria-label="Decrease" onclick="updateQty(${id},-1)">-</button>
+              <span class="on-mono on-text-sm" style="min-width:1.4rem;text-align:center">${qty}</span>
+              <button class="on-btn on-btn-icon" data-size="sm" type="button" aria-label="Increase" onclick="updateQty(${id},1)">+</button>
+            </div>
+          </div>`);
+      }
+      list.innerHTML = rows.length ? rows.join("") : `<p class="on-muted on-text-sm" style="margin:0">Your cart is empty.</p>`;
+      document.getElementById("cart-badge").textContent = String(count);
+      document.getElementById("cart-total").textContent = "$" + total;
+      const pct = Math.min(100, total);
+      document.getElementById("ship-bar").value = pct;
+      document.getElementById("ship-label").textContent = total >= 100 ? "Unlocked free shipping!" : `Add $${100 - total} more for free shipping`;
+    }
+
+    function toggleCart(open) {
+      document.getElementById("cart-drawer").setAttribute("data-open", String(open));
+    }
+
+    function checkout() {
+      if (!cart.size) return window.Oniya?.toast("Add an item first");
+      cart.clear();
+      renderCart();
+      toggleCart(false);
+      window.Oniya?.toast("Order placed (demo)!");
+    }
+
+    renderChips();
+    renderProducts();
+    renderCart();
+  </script>
+</body>
+</html>
