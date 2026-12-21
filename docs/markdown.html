@@ -206,6 +206,59 @@ npx @oniya-labs/ui dev</code></pre>
 &lt;link rel="stylesheet" href="https://oniya-labs.github.io/core/assets/oniya-icons-line.css" /&gt;</code></pre>
       </article>
 
+      <article class="on-card on-stack on-gap-4" id="email">
+        <div class="on-between">
+          <div>
+            <h3 class="on-card-title">Email Templates with <code>.oniya.md</code></h3>
+            <p class="on-card-desc">Author clean transactional emails in compact Markdown — no heavy React Email toolchain required.</p>
+          </div>
+          <button class="on-btn" data-size="sm" type="button" onclick="copyEl('email-md-src')">Copy template</button>
+        </div>
+        <div class="on-grid-2 on-gap-4">
+          <pre class="on-code" style="margin:0"><code id="email-md-src">---
+title: Welcome to Acme
+palette: "#0ea5e9"
+---
+
+# Welcome aboard, Jordan!
+
+Thanks for joining **Acme**. Your workspace is ready — click below to get started.
+
+:::button label="Open Dashboard" variant="primary" href="https://example.com/app"
+
+:::sep
+
+:::callout title="Need help?"
+Reply to this email anytime and our team will get right back to you.
+:::
+
+---
+You received this email because you signed up at example.com.</code></pre>
+
+          <div class="on-bg-muted on-rounded-md on-p-4" style="display:flex;align-items:center;justify-content:center">
+            <div style="width:100%;max-width:26rem;background:#ffffff;color:#0f172a;border:1px solid #e4e4e7;border-radius:12px;padding:1.5rem;font-family:'DM Sans',system-ui,sans-serif">
+              <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:1.1rem">
+                <span style="display:inline-grid;place-items:center;width:1.65rem;height:1.65rem;border-radius:7px;background:#0ea5e9;color:#fff;font-size:0.75rem;font-weight:700">A</span>
+                <strong style="font-size:0.95rem">Acme</strong>
+              </div>
+              <h4 style="margin:0 0 0.5rem;font-size:1.25rem;letter-spacing:-0.02em">Welcome aboard, Jordan!</h4>
+              <p style="margin:0 0 1.1rem;font-size:0.875rem;line-height:1.55;color:#52525b">Thanks for joining <strong>Acme</strong>. Your workspace is ready — click below to get started.</p>
+              <a href="#" onclick="event.preventDefault();Oniya.toast('Email preview CTA clicked')" style="display:inline-block;padding:0.6rem 1.1rem;border-radius:8px;background:#0ea5e9;color:#fff;font-size:0.85rem;font-weight:600;text-decoration:none">Open Dashboard</a>
+              <hr style="border:0;border-top:1px solid #e4e4e7;margin:1.25rem 0" />
+              <div style="padding:0.75rem;border-left:3px solid #0ea5e9;background:#f4f4f5;border-radius:6px;font-size:0.8rem;color:#3f3f46;margin-bottom:1rem">
+                <strong style="display:block;margin-bottom:0.15rem">Need help?</strong>
+                Reply to this email anytime and our team will get right back to you.
+              </div>
+              <p style="margin:0;font-size:0.72rem;color:#71717a">You received this email because you signed up at example.com.</p>
+            </div>
+          </div>
+        </div>
+        <div class="on-callout">
+          <span class="on-callout-title">Sending in Production</span>
+          <span class="on-text-xs on-muted">Compile your <code>welcome.oniya.md</code> with <code>npx @oniya-labs/ui render -o welcome.html welcome.oniya.md</code> and inline CSS for Gmail / Outlook / Apple Mail (using tools like Juice or Premailer). Native table-safe <code>--email</code> mode is planned for a future release.</span>
+        </div>
+      </article>
+
       <article class="on-card on-stack on-gap-4">
         <div><h3 class="on-card-title">1. Frontmatter Options</h3><p class="on-card-desc">Place YAML-style key/value pairs between <code>---</code> at the top of the file.</p></div>
         <div class="on-table-wrap">
