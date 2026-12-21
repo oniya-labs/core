@@ -35,6 +35,17 @@
     .on-m-back .on-m-dot { top: 7px; right: 7px; }
     .on-tabbar { position: relative; left: auto; right: auto; bottom: auto; flex-shrink: 0; padding-bottom: 0.55rem; }
     .on-fab { position: absolute; right: 1rem; bottom: 5.1rem; z-index: 35; }
+    .sheet-backdrop {
+      position: absolute; inset: 0; z-index: 60;
+      background: rgb(0 0 0 / 0.42); backdrop-filter: blur(2px);
+      display: flex; align-items: flex-end;
+      animation: on-fade-in 0.16s ease-out both;
+    }
+    .sheet-backdrop .on-sheet {
+      position: relative; left: auto; right: auto; bottom: auto; top: auto;
+      display: block; max-width: 100%; width: 100%; margin: 0;
+      animation: on-slide-up 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
     @media (max-width: 480px) {
       body { display: block; padding: 0; background: var(--on-bg); }
       .phone-frame { width: 100%; height: 100dvh; max-height: none; border: 0; border-radius: 0; box-shadow: none; }
@@ -198,7 +209,7 @@
     </div>
 
     <!-- Floating Action Button (pinned inside phone frame) -->
-    <button class="on-fab" type="button" data-on-open="new-sheet" aria-label="Create new item">
+    <button class="on-fab" type="button" id="open-sheet" aria-label="Create new item">
       <i class="on-icon on-icon-plus" aria-hidden="true"></i>
     </button>
 
@@ -217,31 +228,33 @@
         <span>Profile</span>
       </button>
     </nav>
-  </div>
 
-  <!-- Bottom Sheet Modal -->
-  <dialog id="new-sheet" class="on-sheet" aria-labelledby="sheet-title">
-    <div class="on-sheet-handle"></div>
-    <form class="on-stack on-gap-4" method="dialog" onsubmit="Oniya.toast('Item created!')">
-      <strong id="sheet-title" style="font-size:1.05rem">New Quick Note</strong>
-      <div class="on-field">
-        <label class="on-label" for="note-title">Title</label>
-        <input id="note-title" class="on-input" placeholder="Release checklist..." required />
+    <!-- In-Frame Bottom Sheet Modal -->
+    <div id="sheet-backdrop" class="sheet-backdrop" hidden>
+      <div class="on-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+        <div class="on-sheet-handle"></div>
+        <form id="sheet-form" class="on-stack on-gap-4">
+          <strong id="sheet-title" style="font-size:1.05rem">New Quick Note</strong>
+          <div class="on-field">
+            <label class="on-label" for="note-title">Title</label>
+            <input id="note-title" class="on-input" placeholder="Release checklist..." required />
+          </div>
+          <div class="on-between">
+            <span class="on-text-sm">Priority level</span>
+            <div class="on-m-stepper">
+              <button type="button" aria-label="Decrease">−</button>
+              <output>2</output>
+              <button type="button" aria-label="Increase">+</button>
+            </div>
+          </div>
+          <div class="on-row" style="justify-content:flex-end">
+            <button class="on-btn" type="button" id="close-sheet">Cancel</button>
+            <button class="on-btn" data-variant="primary" type="submit">Save</button>
+          </div>
+        </form>
       </div>
-      <div class="on-between">
-        <span class="on-text-sm">Priority level</span>
-        <div class="on-m-stepper">
-          <button type="button" aria-label="Decrease">−</button>
-          <output>2</output>
-          <button type="button" aria-label="Increase">+</button>
-        </div>
-      </div>
-      <div class="on-row" style="justify-content:flex-end">
-        <button class="on-btn" type="button" data-on-close>Cancel</button>
-        <button class="on-btn" data-variant="primary" type="submit">Save</button>
-      </div>
-    </form>
-  </dialog>
+    </div>
+  </div>
 
   <script src="/oniya/oniya.js" defer></script>
   <script>
@@ -266,14 +279,42 @@
     document.querySelectorAll("#home-chips .on-chip").forEach((c) => {
       c.addEventListener("click", () => {
         activeCat = c.dataset.cat;
-        filterFeed();
+        const backdrop = document.getElementById("sheet-backdrop");
+    const openSheet = () => { backdrop.hidden = false; document.getElementById("note-title").focus(); };
+    const closeSheet = () => { backdrop.hidden = true; };
+    document.getElementById("open-sheet").addEventListener("click", openSheet);
+    document.getElementById("close-sheet").addEventListener("click", closeSheet);
+    backdrop.addEventListener("click", (e) => { if (e.target === backdrop) closeSheet(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !backdrop.hidden) closeSheet(); });
+    document.getElementById("sheet-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      closeSheet();
+      e.target.reset();
+      Oniya.toast("Item created!");
+    });
+
+    filterFeed();
       });
     });
 
     document.querySelectorAll("#home-range button").forEach((b) => {
       b.addEventListener("click", () => {
         activeRange = b.dataset.range;
-        filterFeed();
+        const backdrop = document.getElementById("sheet-backdrop");
+    const openSheet = () => { backdrop.hidden = false; document.getElementById("note-title").focus(); };
+    const closeSheet = () => { backdrop.hidden = true; };
+    document.getElementById("open-sheet").addEventListener("click", openSheet);
+    document.getElementById("close-sheet").addEventListener("click", closeSheet);
+    backdrop.addEventListener("click", (e) => { if (e.target === backdrop) closeSheet(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !backdrop.hidden) closeSheet(); });
+    document.getElementById("sheet-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      closeSheet();
+      e.target.reset();
+      Oniya.toast("Item created!");
+    });
+
+    filterFeed();
       });
     });
 
@@ -289,6 +330,20 @@
         document.querySelectorAll("main[id^='view-']").forEach((m) => { m.hidden = m.id !== "view-" + v; });
         document.getElementById("app-title").textContent = titles[v] || "{{NAME}}";
       });
+    });
+
+    const backdrop = document.getElementById("sheet-backdrop");
+    const openSheet = () => { backdrop.hidden = false; document.getElementById("note-title").focus(); };
+    const closeSheet = () => { backdrop.hidden = true; };
+    document.getElementById("open-sheet").addEventListener("click", openSheet);
+    document.getElementById("close-sheet").addEventListener("click", closeSheet);
+    backdrop.addEventListener("click", (e) => { if (e.target === backdrop) closeSheet(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !backdrop.hidden) closeSheet(); });
+    document.getElementById("sheet-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      closeSheet();
+      e.target.reset();
+      Oniya.toast("Item created!");
     });
 
     filterFeed();
