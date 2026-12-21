@@ -1,7 +1,7 @@
 {
   "name": "oniya-mobile",
   "version": "0.3.0",
-  "count": 45,
+  "count": 46,
   "components": [
     {
       "name": "appbar",
@@ -366,6 +366,16 @@
       "class": "on-toast",
       "summary": "Pop-up mobile toast notification with semantic variants via Oniya.toast().",
       "example": "<div class=\"on-row\"><button class=\"on-btn\" data-size=\"sm\" type=\"button\" onclick=\"Oniya.toast('Saved!')\">Default</button><button class=\"on-btn\" data-size=\"sm\" type=\"button\" onclick=\"Oniya.toast('Synced offline',{variant:'success'})\">Success</button><button class=\"on-btn\" data-variant=\"danger\" data-size=\"sm\" type=\"button\" onclick=\"Oniya.toast('No connection',{variant:'danger'})\">Error</button></div>"
+    },
+    {
+      "name": "loading-overlay",
+      "group": "Loading & Feedback",
+      "class": "on-m-loading-backdrop",
+      "parts": [
+        "on-m-loading-card"
+      ],
+      "summary": "Pop-up loading spinner modal with frosted backdrop overlay.",
+      "example": "<div class=\"on-rounded-md on-center\" style=\"position:relative;height:9rem;background:rgb(0 0 0 / 0.42)\"><div class=\"on-m-loading-card\"><span class=\"on-m-spinner\" role=\"status\" aria-label=\"Loading\"></span><span>Loading...</span></div></div>"
     }
   ]
 }
