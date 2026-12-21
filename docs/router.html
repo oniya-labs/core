@@ -174,16 +174,25 @@ window.addEventListener("oniya:route", (e) =&gt; {
             <tr><th scope="col">API / Attribute</th><th scope="col">Description</th></tr>
           </thead>
           <tbody>
-            <tr><td class="on-mono">data-on-view</td><td>Target outlet element where matched route HTML is rendered with fade-in.</td></tr>
+            <tr><td class="on-mono">data-on-view</td><td>Target outlet element where matched route HTML is rendered with mobile-ready transitions.</td></tr>
             <tr><td class="on-mono">data-on-router</td><td><code>"hash"</code> (default) or <code>"history"</code>.</td></tr>
+            <tr><td class="on-mono">data-on-transition</td><td>Default transition on <code>[data-on-view]</code> or per-link override on <code>[data-on-link]</code>: <code>push</code>, <code>slide</code>, <code>fade</code>, <code>zoom</code>, <code>sheet</code>, <code>none</code>.</td></tr>
             <tr><td class="on-mono">data-on-manual</td><td>Prevents auto-start so you can call <code>register()</code> first.</td></tr>
             <tr><td class="on-mono">data-on-link</td><td>Intercepts clicks and automatically maintains <code>aria-current="page"</code>.</td></tr>
             <tr><td class="on-mono">OniyaRouter.register(path, handler)</td><td>Registers an HTML string, async function, or <code>{ md: "..." }</code> route.</td></tr>
-            <tr><td class="on-mono">OniyaRouter.go(path, { replace, keepScroll })</td><td>Programmatic navigation updating history/hash and active links.</td></tr>
+            <tr><td class="on-mono">OniyaRouter.go(path, { replace, keepScroll, transition, dir })</td><td>Programmatic navigation updating history/hash, direction, and active links.</td></tr>
+            <tr><td class="on-mono">OniyaRouter.back()</td><td>Navigates backward with reverse slide animation (<code>on-rt-push-back</code>).</td></tr>
             <tr><td class="on-mono">OniyaRouter.currentPath()</td><td>Returns the normalized active route path (e.g. <code>"/docs"</code>).</td></tr>
-            <tr><td class="on-mono">oniya:route event</td><td>Dispatched on <code>window</code> with <code>{ detail: { path } }</code> after every render.</td></tr>
+            <tr><td class="on-mono">oniya:route event</td><td>Dispatched on <code>window</code> with <code>{ detail: { path, dir, transition } }</code> after every render.</td></tr>
           </tbody>
         </table>
+      </div>
+      <div class="on-card on-bg-muted on-stack on-gap-2">
+        <span class="on-label">Mobile Router Transition Example (uses <code>oniya-mobile.css</code> + View Transitions API)</span>
+        <pre class="on-code on-text-xs on-m-0"><code>&lt;main data-on-view data-on-transition="push"&gt;&lt;/main&gt;
+&lt;a data-on-link href="#/details"&gt;Push right &rarr;&lt;/a&gt;
+&lt;a data-on-link data-on-transition="sheet" href="#/filter"&gt;Open as sheet &uarr;&lt;/a&gt;
+&lt;button class="on-btn" onclick="OniyaRouter.back()"&gt;&larr; Back&lt;/button&gt;</code></pre>
       </div>
     </section>
   </main>

@@ -361,10 +361,21 @@
   .on-m-accordion details[open] > div { animation: on-fade-in 0.18s ease-out both; }
   .on-m-tip { animation: on-scale-in 0.18s cubic-bezier(0.16, 1, 0.3, 1) both; }
   .on-m-dot { animation: on-pulse 2s ease-in-out infinite; }
+  /* Router page transitions (used by oniya-router.js) */
+  @keyframes on-rt-push-in { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: translateX(0); } }
+  @keyframes on-rt-push-back { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: translateX(0); } }
+  @keyframes on-rt-sheet { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes on-rt-zoom { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+  .on-rt-fade { animation: on-fade-in 0.2s ease-out both; }
+  .on-rt-push-in, .on-rt-slide { animation: on-rt-push-in 0.24s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .on-rt-push-back { animation: on-rt-push-back 0.24s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .on-rt-zoom { animation: on-rt-zoom 0.2s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .on-rt-sheet { animation: on-rt-sheet 0.26s cubic-bezier(0.16, 1, 0.3, 1) both; }
   @media (prefers-reduced-motion: reduce) {
     .on-m-modal, .on-m-card, .on-m-feed, .on-m-media, .on-m-empty,
     .on-m-profile, .on-m-tip, .on-m-dot, .on-m-spinner, .on-m-page-enter,
-    .on-m-snackbar, .on-m-accordion details[open] > div {
+    .on-m-snackbar, .on-m-accordion details[open] > div,
+    .on-rt-fade, .on-rt-push-in, .on-rt-push-back, .on-rt-slide, .on-rt-zoom, .on-rt-sheet {
       animation: none !important;
     }
     .on-m-back::after, .on-tabbar-item::after, .on-list-item::after,

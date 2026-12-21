@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
   <link rel="stylesheet" href="./assets/oniya.css" />
+  <link rel="stylesheet" href="./assets/oniya-themes.css" />
   <link rel="stylesheet" href="./assets/oniya-icons-line.css" />
   <style>
     .site-header { position: sticky; top: 0; z-index: 50; border-bottom: 1px solid var(--on-border); background: color-mix(in oklch, var(--on-bg) 85%, transparent); backdrop-filter: blur(12px); }
@@ -104,9 +105,51 @@
 
   <main class="page-wrap on-stack on-gap-6">
     <div>
-      <h1 class="on-heading">OKLCH Theme Builder</h1>
-      <p class="on-text on-muted">Tune accent lightness, chroma, hue, and corner radius. Preview live components and copy CSS variables, a Tailwind v4 <code>@theme</code> preset, or <code>oniya.toml</code> settings.</p>
+      <h1 class="on-heading">OKLCH Theme Builder &amp; Signature Presets</h1>
+      <p class="on-text on-muted">Try 6 opt-in personality themes (<code>oniya-themes.css</code>) or tune accent lightness, chroma, hue, and corner radius. Export CSS variables, a Tailwind v4 <code>@theme</code> preset, or <code>oniya.toml</code> settings.</p>
     </div>
+
+    <section class="on-card on-stack on-gap-4" id="presets-gallery">
+      <div class="on-between on-wrap on-gap-2">
+        <div>
+          <h2 class="on-card-title">Signature Themes (<code>data-on-preset</code>)</h2>
+          <p class="on-card-desc">Changes borders, shadows, radius, typography, and palette together — add <code>oniya-themes.css</code> and click any preset to preview the whole page.</p>
+        </div>
+        <button class="on-btn" data-size="sm" type="button" onclick="Oniya.setPreset('default'); Oniya.toast('Reset to default theme')">Reset Default</button>
+      </div>
+      <div class="on-grid on-grid-1 on-sm-grid-2 on-lg-grid-3 on-gap-4">
+        <div class="on-card on-stack on-gap-2" data-on-preset="minimal">
+          <div class="on-between"><strong>Minimal</strong><span class="on-badge">Hairline</span></div>
+          <p class="on-text-xs on-muted on-m-0">Ultra-clean monochrome zinc with subtle corners.</p>
+          <button class="on-btn" data-variant="primary" data-size="sm" type="button" onclick="Oniya.setPreset('minimal')">Apply Minimal</button>
+        </div>
+        <div class="on-card on-stack on-gap-2" data-on-preset="classic">
+          <div class="on-between"><strong>Classic</strong><span class="on-badge">Editorial</span></div>
+          <p class="on-text-xs on-muted on-m-0">Warm paper tones with classic serif typography.</p>
+          <button class="on-btn" data-variant="primary" data-size="sm" type="button" onclick="Oniya.setPreset('classic')">Apply Classic</button>
+        </div>
+        <div class="on-card on-stack on-gap-2" data-on-preset="arcade">
+          <div class="on-between"><strong>Arcade</strong><span class="on-badge">Retro</span></div>
+          <p class="on-text-xs on-muted on-m-0">Sharp 0px corners, thick borders &amp; pixel shadows.</p>
+          <button class="on-btn" data-variant="primary" data-size="sm" type="button" onclick="Oniya.setPreset('arcade')">Apply Arcade</button>
+        </div>
+        <div class="on-card on-stack on-gap-2" data-on-preset="comic">
+          <div class="on-between"><strong>Comic</strong><span class="on-badge">Pop Art</span></div>
+          <p class="on-text-xs on-muted on-m-0">Bold ink outlines &amp; playful offset shadows.</p>
+          <button class="on-btn" data-variant="primary" data-size="sm" type="button" onclick="Oniya.setPreset('comic')">Apply Comic</button>
+        </div>
+        <div class="on-card on-stack on-gap-2" data-on-preset="cyberpunk">
+          <div class="on-between"><strong>Cyberpunk</strong><span class="on-badge">Neon</span></div>
+          <p class="on-text-xs on-muted on-m-0">Dark-first neon cyan &amp; magenta glow aesthetic.</p>
+          <button class="on-btn" data-variant="primary" data-size="sm" type="button" onclick="Oniya.setPreset('cyberpunk')">Apply Cyberpunk</button>
+        </div>
+        <div class="on-card on-stack on-gap-2" data-on-preset="glass">
+          <div class="on-between"><strong>Glass</strong><span class="on-badge">Frosted</span></div>
+          <p class="on-text-xs on-muted on-m-0">Translucent blurred surfaces &amp; soft depth.</p>
+          <button class="on-btn" data-variant="primary" data-size="sm" type="button" onclick="Oniya.setPreset('glass')">Apply Glass</button>
+        </div>
+      </div>
+    </section>
 
     <div class="on-grid on-grid-1 on-lg-grid-3 on-gap-6">
       <section class="on-card on-stack on-gap-4">

@@ -50,10 +50,11 @@ jobs:
           check embed/oniya-lite.css 1024
           check embed/oniya-widget.css 3072
           check embed/oniya-mobile.css 5120
+          check embed/oniya-themes.css 3072
           check embed/oniya-icons.css 14336
           check embed/oniya-icons-line.css 14336
           check embed/oniya-icons-light.css 14336
           check embed/oniya.js 3072
           check embed/oniya-embed.js 4096
-          check embed/oniya-router.js 2048
+          check embed/oniya-router.js 3072
           check embed/oniya-bind.js 6144

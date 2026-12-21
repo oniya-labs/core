@@ -54,9 +54,13 @@
     }
   };
 
-  // Restore saved theme immediately on load
+  // Restore saved theme & preset immediately on load
   const savedTheme = readTheme();
   if (savedTheme) applyTheme(savedTheme);
+  try {
+    const savedPreset = localStorage.getItem("on-preset");
+    if (savedPreset) document.documentElement.setAttribute("data-on-preset", savedPreset);
+  } catch {}
 
   window.Oniya = {
     toast(message, opt = 3000) {
@@ -82,6 +86,18 @@
         document.documentElement.removeAttribute("data-on-palette");
       } else {
         document.documentElement.setAttribute("data-on-palette", palette);
+      }
+    },
+    getPreset() {
+      return document.documentElement.getAttribute("data-on-preset") || "default";
+    },
+    setPreset(preset) {
+      if (!preset || preset === "default") {
+        document.documentElement.removeAttribute("data-on-preset");
+        try { localStorage.removeItem("on-preset"); } catch {}
+      } else {
+        document.documentElement.setAttribute("data-on-preset", preset);
+        try { localStorage.setItem("on-preset", preset); } catch {}
       }
     },
     on(eventName, selector, handler) {
