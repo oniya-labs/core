@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Oniya Labs — Polyglot, Agent-Native UI for SaaS</title>
+  <meta name="description" content="A polyglot, low-RAM, agent-native UI framework with Tailwind v4 tokens, standalone zero-JS CSS, and a single-binary Go CLI & MCP server." />
+  <link rel="stylesheet" href="./assets/oniya.css" />
+  <style>
+    .hero { padding: 2.5rem 0 1.5rem; border-bottom: 1px solid var(--on-border); }
+    .hero h1 { margin: 0 0 0.75rem; font-size: clamp(2rem, 4.5vw, 3rem); line-height: 1.1; letter-spacing: -0.03em; }
+    .hero p { margin: 0 0 1.25rem; max-width: 44rem; color: var(--on-fg-muted); font-size: 1.0625rem; }
+    .code-block {
+      margin: 0;
+      padding: 0.9rem 1rem;
+      border: 1px solid var(--on-border);
+      border-radius: var(--on-radius-md);
+      background: var(--on-surface-muted);
+      overflow-x: auto;
+      font-size: 0.85rem;
+      line-height: 1.55;
+    }
+    section { scroll-margin-top: 1.5rem; }
+    .footer { padding: 2rem 0 1rem; border-top: 1px solid var(--on-border); color: var(--on-fg-muted); font-size: 0.875rem; }
+    .nav-link { padding: 0.35rem 0.6rem; border-radius: var(--on-radius-sm); color: var(--on-fg); font-size: 0.875rem; }
+    .nav-link:hover { background: var(--on-surface-muted); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="on-shell">
+    <aside class="on-sidebar">
+      <nav aria-label="Docs navigation" class="on-stack">
+        <div class="on-row">
+          <span class="on-avatar" aria-label="Oniya Labs">ON</span>
+          <div>
+            <strong>Oniya Labs</strong>
+            <div class="on-muted" style="font-size:0.75rem">v0.1.1 · MIT</div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:0.15rem">
+          <a class="nav-link" href="#quickstart">Quick Start</a>
+          <a class="nav-link" href="#components">Components</a>
+          <a class="nav-link" href="#agentic">Agentic UI</a>
+          <a class="nav-link" href="#mcp">MCP Server</a>
+          <a class="nav-link" href="#polyglot">Polyglot &amp; IoT</a>
+        </div>
+        <div class="on-row" style="margin-top:auto">
+          <button class="on-btn" data-size="sm" data-on-theme-toggle type="button">Theme</button>
+          <a class="on-btn" data-size="sm" href="https://github.com/oniya-labs/core">GitHub</a>
+        </div>
+      </nav>
+    </aside>
+
+    <main class="on-main on-stack" style="gap:2.25rem">
+      <header class="hero">
+        <div class="on-row" style="margin-bottom:0.75rem">
+          <span class="on-badge" data-variant="accent">@oniya-labs/ui</span>
+          <span class="on-badge" data-variant="success">MCP Ready</span>
+          <span class="on-badge">Zero-JS Core</span>
+        </div>
+        <h1>UI built for both humans and AI agents to ship SaaS.</h1>
+        <p>
+          Tailwind v4 OKLCH tokens, standalone zero-JS CSS (down to <strong>632 B gzipped</strong> for IoT),
+          18 agentic &amp; SaaS components, and a single-binary Go CLI + MCP server that plugs into
+          <strong>AGY, Codex, and Claude</strong>.
+        </p>
+        <div class="on-row">
+          <button class="on-btn" data-variant="primary" type="button" onclick="navigator.clipboard?.writeText('npx @oniya-labs/ui init');Oniya.toast('Copied: npx @oniya-labs/ui init')">
+            Copy: npx @oniya-labs/ui init
+          </button>
+          <a class="on-btn" href="#components">Browse Components</a>
+          <a class="on-btn" data-variant="ghost" href="https://www.npmjs.com/package/@oniya-labs/ui">npm package</a>
+        </div>
+      </header>
+
+      <section class="on-grid" aria-label="Key metrics">
+        <div class="on-stat">
+          <span class="on-stat-label">Core CSS (gzipped)</span>
+          <span class="on-stat-value">3.1 KB</span>
+          <span class="on-badge" data-variant="success">oniya.css</span>
+        </div>
+        <div class="on-stat">
+          <span class="on-stat-label">IoT Lite CSS (gzipped)</span>
+          <span class="on-stat-value">632 B</span>
+          <span class="on-badge" data-variant="accent">ESP32 / Termux</span>
+        </div>
+        <div class="on-stat">
+          <span class="on-stat-label">Components</span>
+          <span class="on-stat-value">18</span>
+          <span class="on-badge">Agentic + SaaS</span>
+        </div>
+        <div class="on-stat">
+          <span class="on-stat-label">Release Targets</span>
+          <span class="on-stat-value">7</span>
+          <span class="on-badge">Static Go Binary</span>
+        </div>
+      </section>
+
+      <section id="quickstart" class="on-stack">
+        <h2 style="margin:0">Quick Start</h2>
+        <div class="on-grid">
+          <article class="on-card on-stack">
+            <div>
+              <h3 class="on-card-title">1. Scaffold with npx</h3>
+              <p class="on-card-desc">Downloads &amp; verifies the prebuilt Go binary automatically.</p>
+            </div>
+            <pre class="code-block"><code>npx @oniya-labs/ui init
+npx @oniya-labs/ui add --list
+npx @oniya-labs/ui add tool-call</code></pre>
+          </article>
+          <article class="on-card on-stack">
+            <div>
+              <h3 class="on-card-title">2. Use with Tailwind v4</h3>
+              <p class="on-card-desc">Semantic OKLCH tokens mapped directly into @theme.</p>
+            </div>
+            <pre class="code-block"><code>@import "tailwindcss";
+@import "@oniya-labs/ui/theme.css";</code></pre>
+          </article>
+        </div>
+      </section>
+
+      <section id="components" class="on-stack">
+        <div class="on-row">
+          <h2 style="margin:0">Live Component Showcase</h2>
+          <span class="on-muted" style="font-size:0.875rem">Powered directly by ./assets/oniya.css &amp; oniya.js</span>
+        </div>
+
+        <div class="on-grid">
+          <article class="on-card on-stack">
+            <h3 class="on-card-title">Buttons &amp; Badges</h3>
+            <div class="on-row">
+              <button class="on-btn" data-variant="primary" type="button" onclick="Oniya.toast('Saved with Oniya!')">Primary</button>
+              <button class="on-btn" type="button">Default</button>
+              <button class="on-btn" data-variant="ghost" type="button">Ghost</button>
+              <button class="on-btn" data-variant="danger" type="button">Danger</button>
+            </div>
+            <div class="on-row">
+              <span class="on-badge">Neutral</span>
+              <span class="on-badge" data-variant="accent">Accent</span>
+              <span class="on-badge" data-variant="success">Healthy</span>
+              <span class="on-badge" data-variant="danger">Error</span>
+            </div>
+          </article>
+
+          <article class="on-card on-stack">
+            <h3 class="on-card-title">Controls (Zero-JS)</h3>
+            <div class="on-row">
+              <label class="on-row" style="cursor:pointer">
+                <input type="checkbox" role="switch" class="on-switch" checked />
+                <span>MCP Guard</span>
+              </label>
+              <details class="on-menu">
+                <summary class="on-btn" data-size="sm">Actions</summary>
+                <div class="on-menu-panel">
+                  <button class="on-menu-item" type="button" data-on-open="docs-cmd">Command Palette</button>
+                  <button class="on-menu-item" type="button" data-on-open="docs-dlg">Open Dialog</button>
+                </div>
+              </details>
+            </div>
+            <progress class="on-progress" value="72" max="100" aria-label="Progress">72%</progress>
+          </article>
+        </div>
+
+        <div class="on-card on-stack">
+          <div class="on-tabs" role="tablist">
+            <button class="on-tab" role="tab" aria-selected="true" data-on-group="docs-tab" data-on-panel="tab-field" type="button">Field</button>
+            <button class="on-tab" role="tab" aria-selected="false" data-on-group="docs-tab" data-on-panel="tab-table" type="button">Table</button>
+            <button class="on-tab" role="tab" aria-selected="false" data-on-group="docs-tab" data-on-panel="tab-empty" type="button">Empty State</button>
+          </div>
+          <div id="tab-field" data-on-tabpanel="docs-tab">
+            <div class="on-field" style="max-width:24rem">
+              <label class="on-label" for="demo-email">Workspace email</label>
+              <input id="demo-email" class="on-input" type="email" placeholder="team@oniyalabs.com" />
+            </div>
+          </div>
+          <div id="tab-table" data-on-tabpanel="docs-tab" hidden>
+            <div class="on-table-wrap">
+              <table class="on-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Package</th>
+                    <th scope="col">Role</th>
+                    <th scope="col">Size (gzip)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td class="on-mono">oniya.css</td><td>Full SaaS &amp; agentic CSS</td><td>3.1 KB</td></tr>
+                  <tr><td class="on-mono">oniya-lite.css</td><td>Termux / ESP32 / IoT CSS</td><td>632 B</td></tr>
+                  <tr><td class="on-mono">oniya.js</td><td>Dialog, tabs, toast, theme</td><td>879 B</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div id="tab-empty" data-on-tabpanel="docs-tab" hidden>
+            <div class="on-empty">
+              <p style="margin:0 0 0.75rem">No SaaS projects yet.</p>
+              <button class="on-btn" data-variant="primary" type="button" onclick="Oniya.toast('Run: npx @oniya-labs/ui init')">Create first project</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="agentic" class="on-card on-stack">
+        <div class="on-row">
+          <h2 style="margin:0">Agentic UI Components</h2>
+          <button class="on-btn" data-size="sm" data-on-open="docs-cmd" type="button">Try Command Palette</button>
+        </div>
+        <article class="on-msg" data-role="user">
+          <span class="on-msg-role">User</span>
+          <div class="on-msg-body">Build a billing summary card using Oniya tokens and validate it.</div>
+        </article>
+        <article class="on-msg" data-role="assistant">
+          <span class="on-msg-role">Assistant</span>
+          <div class="on-msg-body">Done! Used .on-stat, .on-badge, and verified zero unknown classes via MCP.</div>
+        </article>
+        <details class="on-tool" open>
+          <summary class="on-tool-summary">
+            <span>oniya.validate_ui</span>
+            <span class="on-badge" data-variant="success">OK</span>
+          </summary>
+          <pre class="on-tool-body">{"valid":true,"issues":[]}</pre>
+        </details>
+      </section>
+
+      <section id="mcp" class="on-stack">
+        <h2 style="margin:0">Built-In MCP Server</h2>
+        <p class="on-card-desc">Add this to <code>.mcp.json</code> for plug-and-play support in AGY, Codex, and Claude.</p>
+        <pre class="code-block"><code>{
+  "mcpServers": {
+    "oniya": {
+      "command": "npx",
+      "args": ["@oniya-labs/ui", "mcp"]
+    }
+  }
+}</code></pre>
+        <div class="on-table-wrap">
+          <table class="on-table">
+            <thead>
+              <tr><th scope="col">Tool</th><th scope="col">Description</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="on-mono">get_manifest</td><td>Returns all 18 components, variants, parts, a11y rules, and SaaS patterns.</td></tr>
+              <tr><td class="on-mono">get_tokens</td><td>Returns semantic OKLCH light/dark design tokens.</td></tr>
+              <tr><td class="on-mono">get_css</td><td>Returns <code>full</code>, <code>lite</code>, or Tailwind v4 <code>theme</code> CSS.</td></tr>
+              <tr><td class="on-mono">validate_ui</td><td>Checks HTML/JSX markup for unknown <code>on-*</code> classes before rendering.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="polyglot" class="on-stack">
+        <h2 style="margin:0">Polyglot Recipes &amp; Small Devices</h2>
+        <div class="on-grid">
+          <article class="on-card">
+            <h3 class="on-card-title">UI Recipes</h3>
+            <p class="on-card-desc">HTML/HTMX, React, Vue, Svelte, Laravel Blade</p>
+          </article>
+          <article class="on-card">
+            <h3 class="on-card-title">Backend Recipes</h3>
+            <p class="on-card-desc">Go, Rust, Node.js, Bun, Python</p>
+          </article>
+          <article class="on-card">
+            <h3 class="on-card-title">Cross-Compiled Binaries</h3>
+            <p class="on-card-desc">Linux (x64/ARM64/ARMv7), Termux (Android ARM64), macOS, Windows</p>
+          </article>
+        </div>
+        <div class="on-alert" data-variant="success">
+          Use <strong>oniya-lite.css</strong> (632 B gzipped) directly from flash memory on Raspberry Pi, routers, and ESP32 dashboards.
+        </div>
+      </section>
+
+      <footer class="footer on-row" style="justify-content:space-between">
+        <span>MIT License — © 2026 Oniya Labs</span>
+        <div class="on-row">
+          <a href="https://github.com/oniya-labs/core">GitHub</a>
+          <a href="https://github.com/oniya-labs/core/releases">Releases</a>
+          <a href="https://www.npmjs.com/package/@oniya-labs/ui">npm</a>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <dialog id="docs-cmd" class="on-cmd" aria-label="Command palette">
+    <input class="on-cmd-input" placeholder="Jump to section..." aria-label="Search commands" />
+    <div class="on-cmd-list">
+      <a class="on-cmd-item" href="#quickstart" data-on-close>Quick Start <span class="on-muted on-mono">#quickstart</span></a>
+      <a class="on-cmd-item" href="#components" data-on-close>Components <span class="on-muted on-mono">#components</span></a>
+      <a class="on-cmd-item" href="#agentic" data-on-close>Agentic UI <span class="on-muted on-mono">#agentic</span></a>
+      <a class="on-cmd-item" href="#mcp" data-on-close>MCP Server <span class="on-muted on-mono">#mcp</span></a>
+    </div>
+  </dialog>
+
+  <dialog id="docs-dlg" class="on-dialog" aria-labelledby="docs-dlg-title">
+    <h2 id="docs-dlg-title" class="on-card-title">Native HTML Dialog</h2>
+    <p class="on-card-desc">Zero framework runtime required—built with Light DOM and OKLCH tokens.</p>
+    <div class="on-row" style="margin-top:1rem">
+      <button class="on-btn" data-variant="primary" data-on-close type="button">Close</button>
+    </div>
+  </dialog>
+
+  <script src="./assets/oniya.js" defer></script>
+</body>
+</html>
