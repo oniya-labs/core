@@ -127,25 +127,135 @@
           <span class="on-badge on-mono">@layer oniya.utilities</span>
         </div>
 
+        <article class="on-card on-stack" id="grid-system">
+          <div class="on-between">
+            <div>
+              <h3 class="on-card-title" style="font-size:1.05rem">Grid System — Equal Columns</h3>
+              <p class="on-card-desc">All fixed grids automatically collapse to 1 column below <code>780px</code> for mobile, Chromebooks, and Termux.</p>
+            </div>
+            <span class="on-badge on-mono">gap: var(--on-space-4)</span>
+          </div>
+
+          <div class="on-stack on-gap-2">
+            <span class="on-mono on-text-xs on-muted">.on-grid-2</span>
+            <div class="on-grid-2 on-gap-2">
+              <div class="on-bg-muted on-border on-rounded-md on-p-2 on-center on-mono on-text-xs">col 1</div>
+              <div class="on-bg-muted on-border on-rounded-md on-p-2 on-center on-mono on-text-xs">col 2</div>
+            </div>
+            <span class="on-mono on-text-xs on-muted">.on-grid-3</span>
+            <div class="on-grid-3 on-gap-2">
+              <div class="on-bg-muted on-border on-rounded-md on-p-2 on-center on-mono on-text-xs">col 1</div>
+              <div class="on-bg-muted on-border on-rounded-md on-p-2 on-center on-mono on-text-xs">col 2</div>
+              <div class="on-bg-muted on-border on-rounded-md on-p-2 on-center on-mono on-text-xs">col 3</div>
+            </div>
+            <span class="on-mono on-text-xs on-muted">.on-grid-4</span>
+            <div class="on-grid-4 on-gap-2">
+              <div class="on-bg-muted on-border on-rounded-md on-p-2 on-center on-mono on-text-xs">col 1</div>
+              <div class="on-bg-muted on-border on-rounded-md on-p-2 on-center on-mono on-text-xs">col 2</div>
+              <div class="on-bg-muted on-border on-rounded-md on-p-2 on-center on-mono on-text-xs">col 3</div>
+              <div class="on-bg-muted on-border on-rounded-md on-p-2 on-center on-mono on-text-xs">col 4</div>
+            </div>
+          </div>
+        </article>
+
         <article class="on-card on-stack">
           <div>
-            <h3 class="on-card-title">Responsive Grid &amp; Column Spans</h3>
-            <p class="on-card-desc">12-column &amp; fixed grids with mobile-first <code>sm</code> (640px), <code>md</code> (768px), and <code>lg</code> (1024px) breakpoints.</p>
+            <h3 class="on-card-title" style="font-size:1.05rem">12-Column Grid &amp; Asymmetric Spans</h3>
+            <p class="on-card-desc">Use <code>.on-grid-12</code> with <code>.on-col-span-2/3/4/6/8/full</code> for real SaaS layouts.</p>
           </div>
-          <div class="on-grid-4 on-gap-2">
-            <div class="on-bg-muted on-border on-rounded-md on-p-2 on-center on-mono on-text-xs">1</div>
-            <div class="on-bg-muted on-border on-rounded-md on-p-2 on-center on-mono on-text-xs">2</div>
-            <div class="on-bg-muted on-border on-rounded-md on-p-2 on-center on-mono on-text-xs">3</div>
-            <div class="on-bg-muted on-border on-rounded-md on-p-2 on-center on-mono on-text-xs">4</div>
+          <div class="on-stack on-gap-2">
+            <div class="on-grid-12 on-gap-2">
+              <div class="on-col-span-8 on-bg-brand on-rounded-md on-p-2 on-center on-mono on-text-xs">.on-col-span-8 (Main)</div>
+              <div class="on-col-span-4 on-bg-accent on-rounded-md on-p-2 on-center on-mono on-text-xs">.on-col-span-4 (Side)</div>
+            </div>
+            <div class="on-grid-12 on-gap-2">
+              <div class="on-col-span-3 on-bg-muted on-border on-rounded-md on-p-2 on-center on-mono on-text-xs">span-3</div>
+              <div class="on-col-span-6 on-bg-muted on-border on-rounded-md on-p-2 on-center on-mono on-text-xs">span-6</div>
+              <div class="on-col-span-3 on-bg-muted on-border on-rounded-md on-p-2 on-center on-mono on-text-xs">span-3</div>
+            </div>
+            <div class="on-grid-12 on-gap-2">
+              <div class="on-col-span-full on-bg-success on-border-success on-rounded-md on-p-2 on-center on-mono on-text-xs">.on-col-span-full (Full width banner)</div>
+            </div>
           </div>
-          <div class="on-grid-12 on-gap-2">
-            <div class="on-col-span-4 on-bg-brand on-rounded-md on-p-2 on-center on-mono on-text-xs">.on-col-span-4</div>
-            <div class="on-col-span-8 on-bg-accent on-rounded-md on-p-2 on-center on-mono on-text-xs" style="grid-column:span 8 / span 8">.on-grid-12 (8 cols)</div>
+        </article>
+
+        <article class="on-card on-stack">
+          <div>
+            <h3 class="on-card-title" style="font-size:1.05rem">Auto-Fit Fluid Grid &amp; Gap Modifiers</h3>
+            <p class="on-card-desc"><code>.on-grid</code> wraps cards automatically with <code>minmax(220px, 1fr)</code>—no breakpoints needed. Override spacing with <code>.on-gap-1/2/4/6</code>.</p>
           </div>
-          <pre class="on-code"><code>.on-grid-1/2/3/4/12  .on-col-span-2/3/4/6/full
-.on-sm-grid-2/3  .on-sm-row  .on-sm-show  .on-sm-hide   (>= 640px)
-.on-md-grid-2/3/4  .on-md-row  .on-md-show  .on-md-hide (>= 768px)
-.on-lg-grid-3/4  .on-lg-row  .on-lg-show  .on-lg-hide   (>= 1024px)</code></pre>
+          <div class="on-grid on-gap-2">
+            <div class="on-bg-surface on-border on-rounded-md on-p-4 on-mono on-text-xs">Auto Card A</div>
+            <div class="on-bg-surface on-border on-rounded-md on-p-4 on-mono on-text-xs">Auto Card B</div>
+            <div class="on-bg-surface on-border on-rounded-md on-p-4 on-mono on-text-xs">Auto Card C</div>
+          </div>
+        </article>
+
+        <article class="on-card on-stack">
+          <div>
+            <h3 class="on-card-title" style="font-size:1.05rem">Responsive Breakpoint Matrix</h3>
+            <p class="on-card-desc">Mobile-first utility prefixes that kick in at standard viewport widths.</p>
+          </div>
+          <div class="on-table-wrap">
+            <table class="on-table">
+              <thead>
+                <tr>
+                  <th scope="col">Prefix</th>
+                  <th scope="col">Min Width</th>
+                  <th scope="col">Grid Classes</th>
+                  <th scope="col">Visibility &amp; Flex</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="on-mono">default</td>
+                  <td>0px (mobile)</td>
+                  <td class="on-mono">.on-grid-1 .. .on-grid-12</td>
+                  <td class="on-mono">.on-stack · .on-row · .on-hide</td>
+                </tr>
+                <tr>
+                  <td class="on-mono">sm</td>
+                  <td>&gt;= 640px</td>
+                  <td class="on-mono">.on-sm-grid-2 · .on-sm-grid-3</td>
+                  <td class="on-mono">.on-sm-row · .on-sm-show · .on-sm-hide</td>
+                </tr>
+                <tr>
+                  <td class="on-mono">md</td>
+                  <td>&gt;= 768px</td>
+                  <td class="on-mono">.on-md-grid-2 · .on-md-grid-3 · .on-md-grid-4</td>
+                  <td class="on-mono">.on-md-row · .on-md-show · .on-md-hide</td>
+                </tr>
+                <tr>
+                  <td class="on-mono">lg</td>
+                  <td>&gt;= 1024px</td>
+                  <td class="on-mono">.on-lg-grid-3 · .on-lg-grid-4</td>
+                  <td class="on-mono">.on-lg-row · .on-lg-show · .on-lg-hide</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="on-card on-stack">
+          <div class="on-between">
+            <div>
+              <h3 class="on-card-title" style="font-size:1.05rem">Copyable SaaS Layout Pattern</h3>
+              <p class="on-card-desc">4 KPI cards on top, 8-column main view + 4-column sidebar below.</p>
+            </div>
+            <button class="on-btn" data-size="sm" type="button" onclick="copy(document.getElementById('grid-pattern-code').textContent, 'Copied grid pattern')">Copy HTML</button>
+          </div>
+          <pre class="on-code"><code id="grid-pattern-code">&lt;div class="on-stack on-gap-6"&gt;
+  &lt;div class="on-grid-4 on-gap-4"&gt;
+    &lt;div class="on-stat"&gt;MRR&lt;/div&gt;
+    &lt;div class="on-stat"&gt;Users&lt;/div&gt;
+    &lt;div class="on-stat"&gt;Churn&lt;/div&gt;
+    &lt;div class="on-stat"&gt;NPS&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class="on-grid-12 on-gap-4"&gt;
+    &lt;section class="on-card on-col-span-8"&gt;Main table / chart&lt;/section&gt;
+    &lt;aside class="on-card on-col-span-4"&gt;Agent activity&lt;/aside&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
         </article>
 
         <article class="on-card on-stack">
