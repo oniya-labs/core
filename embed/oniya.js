@@ -37,6 +37,14 @@
         document.documentElement.setAttribute("data-on-palette", palette);
       }
     },
+    on(eventName, selector, handler) {
+      const listener = (event) => {
+        const target = event.target && event.target.closest ? event.target.closest(selector) : null;
+        if (target) handler(event, target);
+      };
+      document.addEventListener(eventName, listener);
+      return () => document.removeEventListener(eventName, listener);
+    },
   };
 
   document.addEventListener("click", (e) => {
