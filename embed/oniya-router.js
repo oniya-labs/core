@@ -15,9 +15,11 @@
     return "/" + clean.replace(/^\/+|\/+$/g, "");
   };
 
+  const isRouteHash = (h) => !h || h === "#" || h.startsWith("#/");
+
   const currentPath = () => {
     if (mode === "history") return norm(location.pathname);
-    return norm(location.hash || "/");
+    return isRouteHash(location.hash) ? norm(location.hash || "/") : "/";
   };
 
   const setActiveLinks = (path) => {
@@ -116,7 +118,10 @@
         e.preventDefault();
         go(href);
       });
-      window.addEventListener(mode === "history" ? "popstate" : "hashchange", () => resolve(currentPath()));
+      window.addEventListener(mode === "history" ? "popstate" : "hashchange", () => {
+        if (mode === "hash" && !isRouteHash(location.hash)) return;
+        resolve(currentPath());
+      });
     }
     resolve(currentPath());
   }
