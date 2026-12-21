@@ -184,6 +184,8 @@
 }
 
 @layer oniya.components {
+  [data-on-preset] { color: var(--on-fg); }
+  .on-card[data-on-preset] { background: var(--on-surface); }
   [data-on-preset="classic"] { font-family: var(--on-font-sans); }
   [data-on-preset="arcade"], [data-on-preset="terminal"] { font-family: var(--on-font-mono); }
   [data-on-preset="terminal"] :is(.on-card, .on-btn[data-variant="primary"], .on-banner) {
