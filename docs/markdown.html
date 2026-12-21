@@ -59,6 +59,14 @@
       </div>
     </div>
 
+    <div class="on-row">
+      <span class="on-text-xs on-muted">Presets:</span>
+      <button class="on-chip" data-selected="true" type="button" onclick="loadPreset('dashboard', this)">Dashboard</button>
+      <button class="on-chip" type="button" onclick="loadPreset('shell', this)">App Shell + Table</button>
+      <button class="on-chip" type="button" onclick="loadPreset('form', this)">Form</button>
+      <button class="on-chip" type="button" onclick="loadPreset('iot', this)">IoT Lite</button>
+    </div>
+
     <div class="pg-split">
       <section class="on-card pg-pane">
         <div class="pg-bar">
@@ -99,6 +107,90 @@ AI agents (AGY, Codex, Claude) use **3–5x fewer tokens** and emit guaranteed-v
         <div id="md-out" class="pg-preview on-stack on-gap-4"></div>
       </section>
     </div>
+
+    <!-- Complete Reference Documentation -->
+    <section class="on-stack on-gap-6" id="reference" style="padding-top:1.5rem;border-top:1px solid var(--on-border)">
+      <div>
+        <h2 style="margin:0 0 0.3rem;font-size:1.55rem;letter-spacing:-0.03em">Markdown UI Reference (<code>.oniya.md</code>)</h2>
+        <p class="on-muted on-text-sm" style="margin:0">Everything supported by <code>oniya render</code>, <code>oniya init --ui md</code>, and the MCP <code>render_md</code> tool.</p>
+      </div>
+
+      <article class="on-card on-stack on-gap-4">
+        <div><h3 class="on-card-title">1. Frontmatter Options</h3><p class="on-card-desc">Place YAML-style key/value pairs between <code>---</code> at the top of the file.</p></div>
+        <div class="on-table-wrap">
+          <table class="on-table">
+            <thead><tr><th scope="col">Key</th><th scope="col">Values</th><th scope="col">Effect</th></tr></thead>
+            <tbody>
+              <tr><td class="on-mono">title</td><td>Any string</td><td>Sets <code>&lt;title&gt;</code> and sidebar brand in <code>layout: shell</code>.</td></tr>
+              <tr><td class="on-mono">palette</td><td><code>zinc</code>, <code>blue</code>, <code>emerald</code>, <code>violet</code>, <code>amber</code>, <code>rose</code></td><td>Sets <code>data-on-palette</code> color theme.</td></tr>
+              <tr><td class="on-mono">theme</td><td><code>light</code> | <code>dark</code></td><td>Pins color mode (omit for automatic OS preference).</td></tr>
+              <tr><td class="on-mono">layout</td><td><code>shell</code></td><td>Wraps page in <code>.on-shell</code> + sticky sidebar + <code>oniya.js</code>.</td></tr>
+              <tr><td class="on-mono">lite</td><td><code>true</code> | <code>false</code></td><td>Uses ultra-slim <code>oniya-lite.css</code> (632 B gzipped) for IoT/Termux.</td></tr>
+              <tr><td class="on-mono">css</td><td>Path or URL</td><td>Overrides the stylesheet <code>href</code>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="on-card on-stack on-gap-4">
+        <div><h3 class="on-card-title">2. Component Directives</h3><p class="on-card-desc">Container blocks close with a line containing only <code>:::</code>. Single-line components do not need a closing fence.</p></div>
+        <div class="on-table-wrap">
+          <table class="on-table">
+            <thead><tr><th scope="col">Directive</th><th scope="col">Attributes</th><th scope="col">Closes with <code>:::</code>?</th></tr></thead>
+            <tbody>
+              <tr><td class="on-mono">:::nav</td><td>Markdown links inside (<code>- [Label](#id)</code>)</td><td>Yes (populates <code>layout: shell</code> sidebar)</td></tr>
+              <tr><td class="on-mono">:::grid / grid-2 / grid-3 / grid-4</td><td>—</td><td>Yes</td></tr>
+              <tr><td class="on-mono">:::card</td><td><code>title</code>, <code>desc</code></td><td>Yes</td></tr>
+              <tr><td class="on-mono">:::callout</td><td><code>title</code>, <code>variant</code> (<code>success</code>/<code>warning</code>/<code>danger</code>)</td><td>Yes</td></tr>
+              <tr><td class="on-mono">:::form</td><td><code>action</code>, <code>method</code> (<code>get</code>/<code>post</code>)</td><td>Yes</td></tr>
+              <tr><td class="on-mono">:::stat</td><td><code>label</code>, <code>value</code>, <code>badge</code>, <code>variant</code></td><td>No</td></tr>
+              <tr><td class="on-mono">:::alert</td><td><code>text</code>, <code>variant</code></td><td>No</td></tr>
+              <tr><td class="on-mono">:::badge</td><td><code>label</code>, <code>variant</code></td><td>No</td></tr>
+              <tr><td class="on-mono">:::button</td><td><code>label</code>, <code>variant</code>, <code>href</code>, <code>type</code></td><td>No</td></tr>
+              <tr><td class="on-mono">:::input</td><td><code>name</code>, <code>label</code>, <code>type</code>, <code>placeholder</code>, <code>required="true"</code></td><td>No</td></tr>
+              <tr><td class="on-mono">:::textarea</td><td><code>name</code>, <code>label</code>, <code>placeholder</code></td><td>No</td></tr>
+              <tr><td class="on-mono">:::switch</td><td><code>name</code>, <code>label</code>, <code>checked="true"</code></td><td>No</td></tr>
+              <tr><td class="on-mono">:::progress</td><td><code>label</code>, <code>value</code>, <code>max</code></td><td>No</td></tr>
+              <tr><td class="on-mono">:::theme-toggle</td><td>— (auto-loads <code>oniya.js</code>)</td><td>No</td></tr>
+              <tr><td class="on-mono">:::sep</td><td>—</td><td>No</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <div class="on-grid-2 on-gap-4">
+        <article class="on-card on-stack on-gap-2">
+          <h3 class="on-card-title">3. Standard Markdown &amp; Tables</h3>
+          <p class="on-card-desc">Supported everywhere inside pages and container directives:</p>
+          <pre class="on-code"><code># Heading 1   ## Heading 2   ### Heading 3
+**Bold text**, `inline code`, [Link](https://example.com)
+- Bullet item one
+- Bullet item two
+
+| Service | Status |
+| --- | --- |
+| web | Live |</code></pre>
+        </article>
+
+        <article class="on-card on-stack on-gap-2">
+          <h3 class="on-card-title">4. CLI &amp; MCP Workflow</h3>
+          <p class="on-card-desc">Same compiler in your terminal and inside AI agents:</p>
+          <pre class="on-code"><code># Scaffold a new Markdown UI project
+npx @oniya-labs/ui init --name my-app --ui md --backend go
+
+# Rebuild a page anytime
+npx @oniya-labs/ui render -o web/index.html pages/index.oniya.md
+
+# Validate generated HTML
+npx @oniya-labs/ui validate web/index.html</code></pre>
+        </article>
+      </div>
+
+      <div class="on-callout" data-variant="success">
+        <span class="on-callout-title">Security &amp; Production Safety</span>
+        <span class="on-text-sm on-muted">All text and attributes are escaped with Go's <code>html.EscapeString</code>. URLs in links, buttons, and forms are restricted to <code>http://</code>, <code>https://</code>, <code>mailto:</code>, <code>/</code>, <code>./</code>, <code>../</code>, and <code>#</code> (blocking <code>javascript:</code>, <code>data:</code>, and <code>vbscript:</code>), making <code>.oniya.md</code> safe for AI-agent output.</span>
+      </div>
+    </section>
   </main>
 
   <script src="./assets/oniya.js" defer></script>
@@ -130,11 +222,26 @@ AI agents (AGY, Codex, Claude) use **3–5x fewer tokens** and emit guaranteed-v
       const out = [];
       const stack = [];
       let inList = false;
+      let inTable = false;
       const closeList = () => { if (inList) { out.push("</ul>"); inList = false; } };
+      const closeTable = () => { if (inTable) { out.push("</tbody></table></div>"); inTable = false; } };
       for (const raw of lines) {
         const line = raw.trim();
-        if (!line) { closeList(); continue; }
-        if (line === ":::") { closeList(); if (stack.length) out.push(stack.pop()); continue; }
+        if (!line) { closeList(); closeTable(); continue; }
+        if (line === ":::") { closeList(); closeTable(); if (stack.length) out.push(stack.pop()); continue; }
+        if (line.startsWith("|") && line.endsWith("|")) {
+          closeList();
+          const t = line.replace(/^\||\|$/g, "");
+          if (/^[\s\-:|]+$/.test(t) && t.includes("-")) continue;
+          const cells = t.split("|").map((c) => c.trim());
+          if (!inTable) {
+            out.push(`<div class="on-table-wrap"><table class="on-table"><thead><tr>${cells.map((c) => `<th scope="col">${inline(c)}</th>`).join("")}</tr></thead><tbody>`);
+            inTable = true;
+          } else {
+            out.push(`<tr>${cells.map((c) => `<td>${inline(c)}</td>`).join("")}</tr>`);
+          }
+          continue;
+        } else if (inTable) { closeTable(); }
         if (line.startsWith(":::")) {
           closeList();
           const rest = line.slice(3).trim();
@@ -144,9 +251,25 @@ AI agents (AGY, Codex, Claude) use **3–5x fewer tokens** and emit guaranteed-v
           const v = attrs.variant ? ` data-variant="${esc(attrs.variant)}"` : "";
           if (["grid", "grid-2", "grid-3", "grid-4"].includes(name)) {
             out.push(`<div class="on-${name} on-gap-4">`); stack.push("</div>");
+          } else if (name === "nav") {
+            stack.push(""); // ignored in compact inline preview
           } else if (name === "card") {
             out.push(`<section class="on-card on-stack on-gap-2">${attrs.title ? `<h2 class="on-card-title">${esc(attrs.title)}</h2>` : ""}${attrs.desc ? `<p class="on-card-desc">${esc(attrs.desc)}</p>` : ""}`);
             stack.push("</section>");
+          } else if (name === "form") {
+            out.push(`<form class="on-card on-stack on-gap-4" onsubmit="event.preventDefault();Oniya.toast('Form submitted')">`);
+            stack.push("</form>");
+          } else if (name === "input") {
+            out.push(`<div class="on-field"><label class="on-label">${esc(attrs.label || "")}</label><input class="on-input" type="${esc(attrs.type || "text")}" placeholder="${esc(attrs.placeholder || "")}" /></div>`);
+          } else if (name === "textarea") {
+            out.push(`<div class="on-field"><label class="on-label">${esc(attrs.label || "")}</label><textarea class="on-textarea" placeholder="${esc(attrs.placeholder || "")}"></textarea></div>`);
+          } else if (name === "switch") {
+            out.push(`<label class="on-row" style="cursor:pointer"><input type="checkbox" role="switch" class="on-switch"${attrs.checked === "true" ? " checked" : ""} /><span class="on-text-sm">${esc(attrs.label || "")}</span></label>`);
+          } else if (name === "progress") {
+            const val = esc(attrs.value || "0"), max = esc(attrs.max || "100");
+            out.push(`<div class="on-stack on-gap-1"><div class="on-between on-text-xs"><span>${esc(attrs.label || "")}</span><span class="on-mono">${val}%</span></div><progress class="on-progress" value="${val}" max="${max}"></progress></div>`);
+          } else if (name === "theme-toggle") {
+            out.push(`<button class="on-btn" data-size="sm" data-on-theme-toggle type="button" style="width:fit-content">Theme</button>`);
           } else if (name === "callout") {
             out.push(`<div class="on-callout"${v}>${attrs.title ? `<span class="on-callout-title">${esc(attrs.title)}</span>` : ""}`);
             stack.push("</div>");
@@ -157,7 +280,7 @@ AI agents (AGY, Codex, Claude) use **3–5x fewer tokens** and emit guaranteed-v
           } else if (name === "badge") {
             out.push(`<span class="on-badge"${v}>${esc(attrs.label || "")}</span>`);
           } else if (name === "button") {
-            out.push(attrs.href ? `<a class="on-btn"${v} href="${esc(attrs.href)}" style="width:fit-content">${esc(attrs.label || "Button")}</a>` : `<button class="on-btn"${v} type="button" style="width:fit-content">${esc(attrs.label || "Button")}</button>`);
+            out.push(attrs.href ? `<a class="on-btn"${v} href="${esc(attrs.href)}" style="width:fit-content">${esc(attrs.label || "Button")}</a>` : `<button class="on-btn"${v} type="${esc(attrs.type || "button")}" style="width:fit-content">${esc(attrs.label || "Button")}</button>`);
           } else if (name === "sep") {
             out.push('<hr class="on-sep" />');
           }
@@ -174,8 +297,93 @@ AI agents (AGY, Codex, Claude) use **3–5x fewer tokens** and emit guaranteed-v
         out.push(`<p class="on-text-sm" style="margin:0">${inline(line)}</p>`);
       }
       closeList();
-      while (stack.length) out.push(stack.pop());
+      closeTable();
+      while (stack.length) { const tag = stack.pop(); if (tag) out.push(tag); }
       return out.join("\n");
+    }
+
+    const PRESETS = {
+      dashboard: `---
+title: Revenue Overview
+palette: emerald
+---
+
+# Revenue Overview
+
+Built from **compact Markdown**—compiled directly to zero-JS Oniya HTML.
+
+:::grid-2
+:::stat label="MRR" value="$24,800" badge="+18%" variant="success"
+:::stat label="Active Teams" value="412" badge="+34 new" variant="accent"
+:::
+
+:::callout title="Agent Tip" variant="success"
+AI agents (AGY, Codex, Claude) use **3–5x fewer tokens** and emit guaranteed-valid \`on-*\` classes.
+:::
+
+:::card title="Quick Start" desc="Compile locally with the single Go binary."
+- Run \`oniya render -o out.html dashboard.oniya.md\`
+- Or call \`render_md\` inside \`oniya mcp\`
+:::
+
+:::button label="Explore Templates" variant="primary" href="./templates.html"`,
+      shell: `---
+title: Service Status
+palette: blue
+layout: shell
+---
+
+:::nav
+- [Overview](#overview)
+- [Services](#services)
+:::
+
+# Service Status
+
+| Service | Region | Status |
+| --- | --- | --- |
+| web | sg-1 | Healthy |
+| api | sg-1 | Healthy |
+| queue | us-2 | Syncing |
+
+:::progress label="Monthly Uptime" value="99" max="100"
+:::theme-toggle`,
+      form: `---
+title: Contact Sales
+palette: violet
+---
+
+# Contact Sales
+
+:::form action="/api/contact" method="post"
+:::input name="email" label="Work Email" type="email" placeholder="team@example.com" required="true"
+:::textarea name="message" label="How can we help?" placeholder="Tell us about your team..."
+:::switch name="updates" label="Send release notes" checked="true"
+:::button label="Send Message" variant="primary" type="submit"
+:::`,
+      iot: `---
+title: Sensor Node 04
+palette: amber
+lite: true
+---
+
+# Sensor Node 04
+
+Ultra-light page targeting **oniya-lite.css (632 B gzipped)** for ESP32 & Termux.
+
+:::grid-2
+:::stat label="Temp" value="24.6°C" badge="Normal" variant="success"
+:::stat label="Humidity" value="58%" badge="OK"
+:::
+
+:::alert text="Battery level is at 84%. Solar charging active." variant="success"`,
+    };
+
+    function loadPreset(key, btn) {
+      if (!PRESETS[key]) return;
+      srcEl.value = PRESETS[key];
+      document.querySelectorAll("[onclick^='loadPreset']").forEach((c) => { c.dataset.selected = String(c === btn); });
+      update();
     }
 
     const srcEl = document.getElementById("md-src");
