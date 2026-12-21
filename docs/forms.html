@@ -195,8 +195,10 @@ Help us make **Oniya UI** faster and easier to use.
           const meta = body.slice(4, end);
           body = body.slice(end + 4).replace(/^\n/, "");
           const pal = meta.match(/^palette:\s*(\w+)/m)?.[1];
-          if (pal && window.Oniya?.setPalette) {
-            Oniya.setPalette(pal.toLowerCase());
+          const preview = document.getElementById("fb-live");
+          if (preview && pal) {
+            if (pal.toLowerCase() !== "zinc") preview.setAttribute("data-on-palette", pal.toLowerCase());
+            else preview.removeAttribute("data-on-palette");
             document.querySelectorAll("[data-palette]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.palette === pal.toLowerCase())));
           }
         }
@@ -309,7 +311,10 @@ Help us make **Oniya UI** faster and easier to use.
 
     document.querySelectorAll("[data-palette]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        window.Oniya?.setPalette(btn.dataset.palette);
+        const pal = btn.dataset.palette;
+        const preview = document.getElementById("fb-live");
+        if (pal === "zinc") preview.removeAttribute("data-on-palette");
+        else preview.setAttribute("data-on-palette", pal);
         document.querySelectorAll("[data-palette]").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
       });
     });

@@ -216,7 +216,11 @@ npx @oniya-labs/ui validate web/index.html</code></pre>
           const meta = body.slice(4, end);
           body = body.slice(end + 4).replace(/^\n/, "");
           const pal = meta.match(/^palette:\s*(\w+)/m)?.[1];
-          if (pal && window.Oniya?.setPalette) Oniya.setPalette(pal.toLowerCase());
+          const preview = document.getElementById("md-out");
+          if (preview) {
+            if (pal && pal.toLowerCase() !== "zinc") preview.setAttribute("data-on-palette", pal.toLowerCase());
+            else preview.removeAttribute("data-on-palette");
+          }
         }
       }
       const lines = body.split("\n");
