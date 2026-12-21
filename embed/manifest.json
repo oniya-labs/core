@@ -73,7 +73,7 @@
       "a11y": [
         "Provide aria-label on the dialog and search input."
       ],
-      "example": "<dialog id=\"cmd\" class=\"on-cmd\" aria-label=\"Command palette\"><input class=\"on-cmd-input\" placeholder=\"Jump to...\" aria-label=\"Search commands\" /><div class=\"on-cmd-list\"><button class=\"on-cmd-item\" data-on-close>New Project <kbd class=\"on-kbd\">⌘N</kbd></button></div></dialog>"
+      "example": "<button class=\"on-btn\" data-size=\"sm\" type=\"button\" data-on-open=\"cmd\">Open Command <kbd class=\"on-kbd\">⌘K</kbd></button><dialog id=\"cmd\" class=\"on-cmd\" aria-label=\"Command palette\"><input class=\"on-cmd-input\" placeholder=\"Jump to...\" aria-label=\"Search commands\" /><div class=\"on-cmd-list\"><button class=\"on-cmd-item\" data-on-close>New Project <kbd class=\"on-kbd\">⌘N</kbd></button></div></dialog>"
     },
     {
       "name": "thinking",
@@ -574,7 +574,7 @@
       "a11y": [
         "Pair with data-on-open / data-on-close and aria-labelledby."
       ],
-      "example": "<dialog id=\"dlg\" class=\"on-dialog\"><h3 class=\"on-card-title\">Hello from Oniya</h3><p class=\"on-card-desc\">Native modal dialog.</p><div class=\"on-row\" style=\"margin-top:1rem\"><button class=\"on-btn\" data-variant=\"primary\" data-on-close>Close</button></div></dialog>"
+      "example": "<button class=\"on-btn\" data-size=\"sm\" type=\"button\" data-on-open=\"dlg\">Open Dialog</button><dialog id=\"dlg\" class=\"on-dialog\"><h3 class=\"on-card-title\">Hello from Oniya</h3><p class=\"on-card-desc\">Native modal dialog.</p><div class=\"on-row\" style=\"margin-top:1rem\"><button class=\"on-btn\" data-variant=\"primary\" data-on-close>Close</button></div></dialog>"
     },
     {
       "name": "empty",
@@ -641,7 +641,7 @@
       "a11y": [
         "Provide aria-label or aria-labelledby on the dialog and a close button inside the header."
       ],
-      "example": "<dialog id=\"drawer-demo\" class=\"on-drawer\" aria-label=\"Details\"><div class=\"on-drawer-head\"><span>Details</span><button class=\"on-btn\" data-variant=\"ghost\" data-size=\"sm\" type=\"button\" data-on-close>Close</button></div><div class=\"on-drawer-body\"><p class=\"on-muted\">Slide-over content goes here.</p></div><div class=\"on-drawer-foot\"><button class=\"on-btn\" data-variant=\"primary\" data-size=\"sm\" type=\"button\" data-on-close>Done</button></div></dialog>"
+      "example": "<button class=\"on-btn\" data-size=\"sm\" type=\"button\" data-on-open=\"drawer-demo\">Open Drawer</button><dialog id=\"drawer-demo\" class=\"on-drawer\" aria-label=\"Details\"><div class=\"on-drawer-head\"><span>Details</span><button class=\"on-btn\" data-variant=\"ghost\" data-size=\"sm\" type=\"button\" data-on-close>Close</button></div><div class=\"on-drawer-body\"><p class=\"on-muted\">Slide-over content goes here.</p></div><div class=\"on-drawer-foot\"><button class=\"on-btn\" data-variant=\"primary\" data-size=\"sm\" type=\"button\" data-on-close>Done</button></div></dialog>"
     },
     {
       "name": "input-group",

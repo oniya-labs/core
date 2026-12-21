@@ -1066,9 +1066,10 @@
   .on-thought > summary::-webkit-details-marker { display: none; }
   .on-thought-body { padding: 0 0.8rem 0.75rem; font-size: 0.8125rem; color: var(--on-fg-muted); border-top: 1px solid var(--on-border); padding-top: 0.65rem; }
 
-  .on-steps { display: flex; flex-direction: column; gap: 0.45rem; list-style: none; margin: 0; padding: 0; }
-  .on-step { display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0.75rem; border: 1px solid var(--on-border); border-radius: var(--on-radius-md); background: var(--on-surface); font-size: 0.8125rem; }
-  .on-step-dot { width: 0.55rem; height: 0.55rem; border-radius: 9999px; background: var(--on-border); flex-shrink: 0; }
+  /* Agentic step-trace (scoped via :has([data-state]) / [data-state] so horizontal .on-steps stepper stays intact) */
+  .on-steps:has([data-state]) { display: flex; flex-direction: column; align-items: stretch; gap: 0.45rem; }
+  .on-step[data-state] { display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0.75rem; border: 1px solid var(--on-border); border-radius: var(--on-radius-md); background: var(--on-surface); font-size: 0.8125rem; }
+  .on-step[data-state] .on-step-dot { width: 0.55rem; height: 0.55rem; border: 0; border-radius: 9999px; background: var(--on-border); flex-shrink: 0; }
   .on-step[data-state="done"] .on-step-dot { background: var(--on-success); }
   .on-step[data-state="active"] .on-step-dot { background: var(--on-brand); animation: on-pulse 1.2s ease-in-out infinite; }
   .on-step[data-state="error"] .on-step-dot { background: var(--on-danger); }
