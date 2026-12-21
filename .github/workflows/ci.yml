@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Go tests
+        run: go test -v ./...
+
+      - name: Node SDK tests
+        run: node --test packages/ui/index.test.mjs
+
+      - name: WCAG AA contrast audit
+        run: node scripts/check-contrast.mjs
+
+      - name: Build CLI and validate docs/templates
+        run: |
+          go build -ldflags="-s -w" -o bin/oniya ./cmd/oniya
+          ./bin/oniya validate docs
+          ./bin/oniya validate embed/templates
+
+      - name: Gzipped asset size budget gate
+        run: |
+          check() {
+            file="$1"; limit="$2"
+            size=$(gzip -c "$file" | wc -c)
+            echo "$file: ${size} B gzipped (budget: ${limit} B)"
+            test "$size" -le "$limit"
+          }
+          check embed/oniya.css 8192
+          check embed/oniya-lite.css 1024
+          check embed/oniya-widget.css 3072
+          check embed/oniya.js 2048
+          check embed/oniya-embed.js 4096

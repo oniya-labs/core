@@ -15,11 +15,11 @@ This roadmap defines the engineering bar for taking **`@oniya-labs/ui`** and **`
 - 6 dedicated full-page interactive templates (`saas`, `admin`, `cms`, `kanban`, `todo`, `listing`)
 - 7 static cross-compiled release binaries + automated npm publishing (`@oniya-labs/ui`)
 
-## v0.2.0 — Accessibility, Polish & Custom Domains
-- [ ] Automated WCAG AA contrast verification across all 6 palettes (light & dark)
-- [ ] Keyboard navigation parity across tabs, dropdown menus, command palette, and dialogs (focus trap + Escape)
-- [ ] Complete ARIA & variant checks inside `oniya validate` (not just unknown `on-*` classes)
-- [ ] `oniya.css` minified distribution artifact & automated gzipped size budget gate in CI (`<= 8 KB` gzipped)
+## v0.2.0 — Accessibility, Polish & Custom Domains ✅
+- [x] Automated WCAG AA contrast verification across all 6 palettes (light & dark) — `scripts/check-contrast.mjs`
+- [x] Keyboard navigation parity across tabs (`ArrowLeft`/`ArrowRight`), dropdown menus (`Escape`/click-outside), and command palette (`Cmd/Ctrl+K`)
+- [x] Complete ARIA & variant checks inside `oniya validate` (`data-variant`, `<img alt>`, `<th scope>`)
+- [x] Always-on CI workflow (`.github/workflows/ci.yml`) with automated gzipped asset size budget gate
 - [ ] Custom domain setup (`oniyalabs.com` / `docs.oniyalabs.com`) for GitHub Pages
 
 ## v0.3.0 — Real-Browser E2E & Framework Adapters

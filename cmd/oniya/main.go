@@ -15,7 +15,7 @@ import (
 	"github.com/oniya-labs/core/internal/watch"
 )
 
-const version = "0.1.7"
+const version = "0.2.0"
 
 func main() {
 	if len(os.Args) < 2 {
