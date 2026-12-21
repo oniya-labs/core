@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.1",
   "name": "oniya-ui",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "prefix": "on",
   "palettes": [
     "zinc",
@@ -261,7 +261,7 @@
       "a11y": [
         "Keep the hero headline concise and pair it with clear action labels."
       ],
-      "example": "<section class=\"on-hero\"><span class=\"on-badge\" data-variant=\"accent\">v0.3.0</span><h1 class=\"on-hero-title\">Ship fast on any stack</h1><p class=\"on-hero-desc\">Low-RAM, agent-native UI components built for humans and AI.</p><div class=\"on-hero-actions\"><a class=\"on-btn\" data-variant=\"primary\" href=\"#\">Get started</a><a class=\"on-btn\" href=\"#\">Docs</a></div></section>"
+      "example": "<section class=\"on-hero\"><span class=\"on-badge\" data-variant=\"accent\">v0.3.1</span><h1 class=\"on-hero-title\">Ship fast on any stack</h1><p class=\"on-hero-desc\">Low-RAM, agent-native UI components built for humans and AI.</p><div class=\"on-hero-actions\"><a class=\"on-btn\" data-variant=\"primary\" href=\"#\">Get started</a><a class=\"on-btn\" href=\"#\">Docs</a></div></section>"
     },
     {
       "name": "footer",
