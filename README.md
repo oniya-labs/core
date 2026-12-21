@@ -35,6 +35,15 @@ GOOS=android GOARCH=arm64 go build -o bin/oniya-android-arm64 ./cmd/oniya
 
 ## Quick Start
 
+### via `npx` (JS/TS developers)
+
+```sh
+npx @oniya-labs/ui doctor
+npx @oniya-labs/ui init --name my-saas --ui html --backend go
+```
+
+### via standalone Go binary (no Node needed)
+
 ```sh
 # Check local toolchains & device environment
 ./bin/oniya doctor

@@ -7,6 +7,9 @@
     "type": "git",
     "url": "https://github.com/oniya-labs/core"
   },
+  "bin": {
+    "oniya": "./bin/oniya.mjs"
+  },
   "exports": {
     "./oniya.css": "./oniya.css",
     "./oniya-lite.css": "./oniya-lite.css",
@@ -16,6 +19,7 @@
     "./tokens.json": "./tokens.json"
   },
   "files": [
+    "bin",
     "oniya.css",
     "oniya-lite.css",
     "theme.css",
