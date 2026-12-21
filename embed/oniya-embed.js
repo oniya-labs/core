@@ -1,5 +1,5 @@
 /*
- * Oniya Embed v0.4.5 — Zero-dependency copy-paste embed runtime for .oniya.md
+ * Oniya Embed v0.5.0 — Zero-dependency copy-paste embed runtime for .oniya.md
  * Renders <script type="text/oniya-md"> blocks and [data-oniya-md-src] containers
  * directly inside any existing web app without a build step.
  * MIT License — Oniya Labs

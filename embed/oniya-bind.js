@@ -1,5 +1,5 @@
 /*
- * Oniya Bind v0.4.5 — Zero-dependency opt-in micro reactivity & directives.
+ * Oniya Bind v0.5.0 — Zero-dependency opt-in micro reactivity & directives.
  * Supports:
  *   State & lifecycle: data-on-scope, data-on-let, data-on-init, data-on-persist, data-on-watch, data-on-fetch
  *   DOM & binding:     {{ expr }}, data-on-text, data-on-model, data-on-class, data-on-style, data-on-bind:<attr>
