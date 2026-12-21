@@ -356,6 +356,55 @@
       "variants": [],
       "a11y": ["Add aria-busy='true' on the loading container."],
       "example": "<div class=\"on-stack\" aria-busy=\"true\"><span class=\"on-skeleton\" style=\"width:55%\"></span><span class=\"on-skeleton\" style=\"width:90%\"></span></div>"
+    },
+    {
+      "name": "appbar",
+      "group": "Mobile",
+      "class": "on-appbar",
+      "summary": "Safe-area-aware sticky top bar for mobile web, PWA, Tauri, and Capacitor apps.",
+      "parts": ["on-appbar-title"],
+      "variants": [],
+      "a11y": ["Provide aria-label on icon-only navigation buttons."],
+      "example": "<header class=\"on-appbar\" style=\"position:static;border:1px solid var(--on-border);border-radius:var(--on-radius-md)\"><button class=\"on-btn\" data-variant=\"ghost\" data-size=\"sm\" aria-label=\"Back\" type=\"button\"><i class=\"on-icon on-icon-arrow-left\" aria-hidden=\"true\"></i></button><h3 class=\"on-appbar-title\">Account</h3><button class=\"on-btn\" data-variant=\"ghost\" data-size=\"sm\" aria-label=\"Settings\" type=\"button\"><i class=\"on-icon on-icon-settings\" aria-hidden=\"true\"></i></button></header>"
+    },
+    {
+      "name": "tabbar",
+      "group": "Mobile",
+      "class": "on-tabbar",
+      "summary": "Fixed mobile bottom navigation bar with safe-area padding, icons, and active state.",
+      "parts": ["on-tabbar-item"],
+      "variants": [],
+      "a11y": ["Wrap in <nav aria-label='Mobile navigation'> and set aria-current='page' on the active item."],
+      "example": "<nav class=\"on-tabbar\" aria-label=\"Mobile navigation\" style=\"position:static;border:1px solid var(--on-border);border-radius:var(--on-radius-md)\"><a class=\"on-tabbar-item\" href=\"#\" aria-current=\"page\"><i class=\"on-icon on-icon-home\" aria-hidden=\"true\"></i><span>Home</span></a><a class=\"on-tabbar-item\" href=\"#\"><i class=\"on-icon on-icon-search\" aria-hidden=\"true\"></i><span>Search</span></a><a class=\"on-tabbar-item\" href=\"#\"><i class=\"on-icon on-icon-bell\" aria-hidden=\"true\"></i><span>Alerts</span></a><a class=\"on-tabbar-item\" href=\"#\"><i class=\"on-icon on-icon-user\" aria-hidden=\"true\"></i><span>Profile</span></a></nav>"
+    },
+    {
+      "name": "sheet",
+      "group": "Mobile",
+      "class": "on-sheet",
+      "summary": "Native <dialog> bottom sheet drawer with drag handle and slide-up animation.",
+      "parts": ["on-sheet-handle"],
+      "variants": [],
+      "a11y": ["Trigger with data-on-open='id' and close with Escape or data-on-close."],
+      "example": "<div class=\"on-card on-stack on-gap-2\" style=\"max-width:20rem\"><div class=\"on-sheet-handle\"></div><strong>Share Link</strong><p class=\"on-text-sm on-muted\" style=\"margin:0\">Anyone with this URL can view.</p><button class=\"on-btn\" data-variant=\"primary\" data-size=\"sm\" type=\"button\">Copy URL</button></div>"
+    },
+    {
+      "name": "fab",
+      "group": "Mobile",
+      "class": "on-fab",
+      "summary": "Circular floating action button pinned above the mobile bottom tab bar.",
+      "variants": [],
+      "a11y": ["Always include aria-label describing the primary action."],
+      "example": "<button class=\"on-fab\" style=\"position:static\" aria-label=\"Create new item\" type=\"button\"><i class=\"on-icon on-icon-plus\" aria-hidden=\"true\"></i></button>"
+    },
+    {
+      "name": "list",
+      "group": "Mobile",
+      "class": "on-list",
+      "summary": "Tappable iOS/Android settings-style grouped list rows with icons and trailing indicators.",
+      "parts": ["on-list-item"],
+      "variants": [],
+      "a11y": ["Keep touch targets at least 48px tall (min-height: 3rem built in)."],
+      "example": "<div class=\"on-list\" style=\"max-width:22rem\"><button class=\"on-list-item\" type=\"button\"><span class=\"on-row\"><i class=\"on-icon on-icon-user\" aria-hidden=\"true\"></i><span>Profile</span></span><i class=\"on-icon on-icon-chevron-right on-muted\" aria-hidden=\"true\"></i></button><button class=\"on-list-item\" type=\"button\"><span class=\"on-row\"><i class=\"on-icon on-icon-bell\" aria-hidden=\"true\"></i><span>Notifications</span></span><i class=\"on-icon on-icon-chevron-right on-muted\" aria-hidden=\"true\"></i></button><button class=\"on-list-item\" type=\"button\"><span class=\"on-row\"><i class=\"on-icon on-icon-shield\" aria-hidden=\"true\"></i><span>Security</span></span><i class=\"on-icon on-icon-chevron-right on-muted\" aria-hidden=\"true\"></i></button></div>"
     }
   ],
   "patterns": [

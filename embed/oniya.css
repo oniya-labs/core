@@ -774,6 +774,66 @@
   .on-footer-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
   .on-footer-links a { color: var(--on-fg-muted); text-decoration: none; }
   .on-footer-links a:hover { color: var(--on-fg); text-decoration: underline; }
+
+  /* Mobile App Components (PWA / Tauri / Capacitor) */
+  .on-appbar {
+    position: sticky; top: 0; z-index: 40;
+    display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+    min-height: 3.25rem; padding: 0.5rem 0.75rem;
+    padding-top: max(0.5rem, env(safe-area-inset-top));
+    background: color-mix(in oklch, var(--on-surface) 90%, transparent);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--on-border);
+  }
+  .on-appbar-title { font-weight: 600; font-size: 0.975rem; letter-spacing: -0.015em; margin: 0; }
+  .on-tabbar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
+    display: flex; align-items: stretch; justify-content: space-around;
+    padding: 0.35rem 0.25rem max(0.45rem, env(safe-area-inset-bottom));
+    background: color-mix(in oklch, var(--on-surface) 92%, transparent);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--on-border);
+  }
+  .on-tabbar-item {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.2rem;
+    min-height: 2.75rem; padding: 0.25rem 0.35rem; border: 0; background: none;
+    color: var(--on-fg-muted); font-size: 0.68rem; font-weight: 500; text-decoration: none; cursor: pointer;
+    border-radius: var(--on-radius-sm);
+  }
+  .on-tabbar-item .on-icon { --on-icon-size: 1.25rem; }
+  .on-tabbar-item[aria-current="page"], .on-tabbar-item[aria-selected="true"] { color: var(--on-accent); font-weight: 600; }
+  .on-sheet {
+    position: fixed; left: 0; right: 0; bottom: 0; top: auto;
+    width: 100%; max-width: 34rem; margin: 0 auto;
+    padding: 0.6rem 1.25rem max(1.25rem, env(safe-area-inset-bottom));
+    background: var(--on-surface); color: var(--on-fg);
+    border: 1px solid var(--on-border); border-bottom: 0;
+    border-radius: var(--on-radius-lg) var(--on-radius-lg) 0 0;
+    box-shadow: var(--on-shadow-md);
+  }
+  .on-sheet::backdrop { background: rgb(0 0 0 / 0.4); }
+  .on-sheet-handle { width: 2.5rem; height: 0.25rem; border-radius: var(--on-radius-full); background: var(--on-border); margin: 0 auto 0.85rem; }
+  .on-fab {
+    position: fixed; right: 1.25rem; bottom: calc(4.5rem + env(safe-area-inset-bottom)); z-index: 44;
+    width: 3.25rem; height: 3.25rem; border-radius: var(--on-radius-full);
+    display: inline-grid; place-items: center; border: 0; cursor: pointer;
+    background: var(--on-accent); color: var(--on-accent-fg);
+    box-shadow: var(--on-shadow-md);
+  }
+  .on-fab .on-icon { --on-icon-size: 1.35rem; }
+  .on-list {
+    display: flex; flex-direction: column;
+    background: var(--on-surface); border: 1px solid var(--on-border);
+    border-radius: var(--on-radius-md); overflow: hidden;
+  }
+  .on-list-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+    min-height: 3rem; padding: 0.65rem 0.9rem; border: 0; background: none;
+    color: var(--on-fg); text-decoration: none; text-align: left; width: 100%;
+    font-size: 0.875rem; cursor: pointer;
+  }
+  .on-list-item + .on-list-item { border-top: 1px solid var(--on-border); }
+  .on-list-item:hover { background: var(--on-surface-muted); }
 }
 
 @layer oniya.utilities {
@@ -873,6 +933,8 @@
   .on-text-lg { font-size: 1.125rem; }
   .on-truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .on-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  .on-safe-top { padding-top: env(safe-area-inset-top); }
+  .on-safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
 
   /* Motion & Animations (zero-JS, respects prefers-reduced-motion) */
   @keyframes on-fade-in { from { opacity: 0; } to { opacity: 1; } }
@@ -891,6 +953,8 @@
 
   /* Default component motion */
   .on-dialog[open], .on-cmd[open] { animation: on-scale-in 0.18s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .on-sheet[open] { animation: on-slide-up 0.24s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .on-fab:active { transform: scale(0.94); }
   .on-dialog[open]::backdrop, .on-cmd[open]::backdrop { animation: on-fade-in 0.18s ease-out both; }
   .on-menu[open] > .on-menu-panel { animation: on-slide-up 0.16s cubic-bezier(0.16, 1, 0.3, 1) both; }
   .on-toast { animation: on-slide-up 0.22s cubic-bezier(0.16, 1, 0.3, 1) both; }
