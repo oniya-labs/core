@@ -1,10 +1,26 @@
 # Agent Instructions ({{NAME}})
 
-This project uses **Oniya UI** (`@oniya-labs/ui`) — a polyglot, low-RAM, agent-native UI framework.
+This project uses **Oniya UI v0.5.2** (`@oniya-labs/ui`) — a polyglot, low-RAM, agent-native UI framework.
 
-## Rules for AGY, Codex, Claude & MCP Agents
-1. Use the `oniya` MCP server (`oniya mcp`) before inventing UI classes or tokens.
-2. Prefer semantic tokens (`--on-bg`, `--on-surface`, `--on-border`, `--on-fg`, `--on-accent`, etc.) or the Tailwind v4 `@theme` preset (`theme.css`).
-3. Use canonical `on-*` component classes from `oniya/manifest.json` (`on-shell`, `on-btn`, `on-card`, `on-badge`, `on-field`, `on-table`, `on-tabs`, `on-dialog`, `on-alert`, `on-empty`).
-4. Run `oniya validate <file>` after editing HTML/templates to catch unknown classes, missing ARIA hints, or bad variants.
-5. For IoT / Termux / ultra-light screens, use `oniya/oniya-lite.css`.
+## Reference
+- Compact LLM cheat sheet: `https://oniya-labs.github.io/core/llms.txt`
+- Core manifest (52 components): `oniya/manifest.json`
+- Mobile manifest (48 components): `oniya/mobile.json`
+- Tokens (OKLCH): `oniya/tokens.json`
+
+## Rules for AGY, Codex, Claude, Cursor & MCP Agents
+1. Use the `oniya` MCP server (`oniya mcp`: `get_manifest`, `get_tokens`, `get_css`, `validate_ui`, `render_md`, `preview_ui`) before inventing classes or tokens.
+2. Prefer zero-JS classes from `oniya/oniya.css` (and opt-in `oniya/oniya-mobile.css` for mobile screens).
+3. Opt-in runtime helpers:
+   - `oniya/oniya-themes.css` — 9 signature presets via `data-on-preset="minimal|classic|arcade|comic|cyberpunk|glass|pastel|terminal|nordic"`
+   - `oniya/oniya-bind.js` — reactive directives (`data-on-scope`, `data-on-let`, `data-on-if/else-if/else`, `data-on-show/hide`, `data-on-model`, `data-on-bind:*`, `data-on-class`, `data-on-style`, `data-on-ev`, `data-on-persist`, `data-on-fetch`, `data-on-for`, `{{ expr }}`)
+   - `oniya/oniya-router.js` — SPA/MPA router with transitions (`push`, `slide`, `fade`, `zoom`, `sheet`, `none`)
+   - `oniya/oniya-stream.js` — SSE agentic streaming (`data-on-stream="/api/agent/stream"` or `OniyaStream.connect(...)`, renders `thinking`, `token`, `tool`, `step`, `approval`, `error`, `done`)
+4. Strict `data-variant` rules (enforced by `oniya validate`):
+   - `.on-btn`: `primary`, `ghost`, `danger`
+   - `.on-badge`: `accent`, `success`, `danger`
+   - `.on-alert`: `success`, `danger` *(omit `data-variant` for default — never `warning` or `accent`)*
+   - `.on-banner`: `info`, `success`, `warning`, `danger`
+5. Always add `alt` on `<img>` and `scope="col"` on `<th>`.
+6. Run `oniya validate .` after editing HTML/templates.
+7. For IoT / Termux / ultra-light screens, use `oniya/oniya-lite.css`.

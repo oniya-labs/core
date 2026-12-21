@@ -1,4 +1,4 @@
-# Oniya Core (v0.5.1) — LLM / Agent Reference
+# Oniya Core (v0.5.2) — LLM / Agent Reference
 
 > Polyglot, low-RAM, agent-native UI framework. Zero-JS core CSS, opt-in Mobile UI, 9 Signature Style Themes, zero-dep micro reactivity (`oniya-bind.js`), mobile-ready router (`oniya-router.js`), Markdown UI compiler (`.oniya.md`), Go CLI, and stdio MCP server.
 
@@ -10,6 +10,7 @@
 - Core JS (theme/palette/preset/dialogs/tabs/toasts/PIN): https://oniya-labs.github.io/core/assets/oniya.js
 - Reactive Bind JS: https://oniya-labs.github.io/core/assets/oniya-bind.js
 - Router JS: https://oniya-labs.github.io/core/assets/oniya-router.js
+- Agent Stream JS (SSE): https://oniya-labs.github.io/core/assets/oniya-stream.js
 - Ultra-slim IoT CSS (~624 B gz): https://oniya-labs.github.io/core/assets/oniya-lite.css
 
 ## Machine-Readable JSON Manifests
