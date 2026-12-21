@@ -200,7 +200,7 @@ npx @oniya-labs/ui validate web/index.html</code></pre>
       </div>
       <div class="on-grid-2 on-gap-4">
         <article class="on-card on-stack on-gap-2">
-          <div class="on-between"><h3 class="on-card-title">1. Inline <code>.oniya.md</code> Widget (Copy &amp; Paste)</h3><button class="on-btn" data-size="sm" type="button" onclick="copyEl('embed-inline')">Copy</button></div>
+          <div class="on-between"><h3 class="on-card-title">1. Contact Form Embed (Copy &amp; Paste)</h3><button class="on-btn" data-size="sm" type="button" onclick="copyEl('embed-inline')">Copy</button></div>
           <pre class="on-code"><code id="embed-inline">&lt;link rel="stylesheet" href="https://oniya-labs.github.io/core/assets/oniya.css" /&gt;
 &lt;script src="https://oniya-labs.github.io/core/assets/oniya-embed.js" defer&gt;&lt;/script&gt;
 
@@ -208,9 +208,13 @@ npx @oniya-labs/ui validate web/index.html</code></pre>
 ---
 palette: emerald
 ---
-:::grid-2
-:::stat label="Users" value="1,284" badge="+18%" variant="success"
-:::stat label="Uptime" value="99.98%" badge="Live"
+# Contact Us
+:::form action="/api/contact" method="post"
+:::input name="name" label="Full Name" placeholder="Alex Rivera" required="true"
+:::input name="email" label="Email" type="email" placeholder="alex@example.com" required="true"
+:::textarea name="message" label="Message" placeholder="How can we help?"
+:::switch name="updates" label="Send product updates" checked="true"
+:::button label="Send Message" variant="primary" type="submit"
 :::
 &lt;/script&gt;</code></pre>
         </article>
