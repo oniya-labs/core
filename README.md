@@ -61,6 +61,23 @@ oniya mcp                                               # Run built-in stdio MCP
 @import "@oniya-labs/ui/theme.css";
 ```
 
+### JS / TypeScript SDK (`@oniya-labs/ui`)
+
+```ts
+import { renderMarkdown, validateMarkup, palettes } from "@oniya-labs/ui";
+import manifest from "@oniya-labs/ui/manifest.json" with { type: "json" };
+
+const { html, palette } = renderMarkdown(`
+---
+palette: emerald
+---
+# Hello Oniya
+:::stat label="Users" value="1,284" badge="+18%" variant="success"
+`);
+
+const check = validateMarkup(html, manifest); // { valid: true, issues: [] }
+```
+
 ### Events & Theming (`oniya.js` — 1.0 KB gzipped)
 
 ```js

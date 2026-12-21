@@ -1,0 +1,227 @@
+// @oniya-labs/ui — Zero-dependency JS/TS SDK for Oniya Markdown UI & validation.
+// Works in Node.js, Bun, Deno, Edge Workers, and modern browsers.
+
+export const palettes = ["zinc", "blue", "emerald", "violet", "amber", "rose"];
+
+const UTILITY_CLASSES = [
+  "on-stack", "on-row", "on-between", "on-center", "on-wrap",
+  "on-gap-1", "on-gap-2", "on-gap-4", "on-gap-6",
+  "on-p-2", "on-p-4", "on-p-6",
+  "on-grid", "on-grid-1", "on-grid-2", "on-grid-3", "on-grid-4", "on-grid-12",
+  "on-col-span-2", "on-col-span-3", "on-col-span-4", "on-col-span-6", "on-col-span-8", "on-col-span-full",
+  "on-hide",
+  "on-sm-grid-2", "on-sm-grid-3", "on-sm-row", "on-sm-show", "on-sm-hide",
+  "on-md-grid-2", "on-md-grid-3", "on-md-grid-4", "on-md-row", "on-md-show", "on-md-hide",
+  "on-lg-grid-3", "on-lg-grid-4", "on-lg-row", "on-lg-show", "on-lg-hide",
+  "on-text-fg", "on-text-muted", "on-text-accent", "on-text-brand", "on-text-success", "on-text-warning", "on-text-danger",
+  "on-bg-base", "on-bg-surface", "on-bg-muted", "on-bg-accent", "on-bg-brand", "on-bg-success", "on-bg-warning", "on-bg-danger",
+  "on-border", "on-border-brand", "on-border-success", "on-border-warning", "on-border-danger",
+  "on-rounded-sm", "on-rounded-md", "on-rounded-lg", "on-rounded-full",
+  "on-w-full", "on-muted", "on-mono", "on-bold", "on-text-xs", "on-text-sm", "on-text-lg",
+  "on-truncate", "on-sr-only", "on-toast", "on-toast-region",
+];
+
+function escapeHtml(s) {
+  return String(s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+/** Allow only safe navigation schemes and relative paths. */
+export function safeURL(raw) {
+  const u = String(raw || "").trim();
+  if (!u) return "#";
+  const low = u.toLowerCase();
+  if (
+    low.startsWith("http://") ||
+    low.startsWith("https://") ||
+    low.startsWith("mailto:") ||
+    u.startsWith("/") ||
+    u.startsWith("./") ||
+    u.startsWith("../") ||
+    u.startsWith("#")
+  ) {
+    return u;
+  }
+  return "#";
+}
+
+function inline(s) {
+  return escapeHtml(s)
+    .replace(/`([^`]+)`/g, '<code class="on-mono">$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, url) => `<a href="${escapeHtml(safeURL(url))}">${label}</a>`);
+}
+
+function parseAttrs(s) {
+  const out = {};
+  s.replace(/([a-zA-Z0-9_-]+)="([^"]*)"/g, (_, k, v) => {
+    out[k] = v;
+  });
+  return out;
+}
+
+/**
+ * Compile compact Oniya Markdown UI (.oniya.md) into HTML + extracted frontmatter.
+ * @param {string} src
+ */
+export function renderMarkdown(src) {
+  let body = String(src || "").replace(/\r\n/g, "\n").trimStart();
+  let title = "";
+  let palette = "";
+  let theme = "";
+  let layout = "";
+  let lite = false;
+
+  if (body.startsWith("---\n")) {
+    const end = body.indexOf("\n---", 4);
+    if (end !== -1) {
+      const meta = body.slice(4, end);
+      body = body.slice(end + 4).replace(/^\n/, "");
+      for (const line of meta.split("\n")) {
+        const idx = line.indexOf(":");
+        if (idx === -1) continue;
+        const k = line.slice(0, idx).trim().toLowerCase();
+        const v = line.slice(idx + 1).trim().replace(/^["']|["']$/g, "");
+        if (k === "title") title = v;
+        if (k === "palette") palette = v.toLowerCase();
+        if (k === "theme") theme = v.toLowerCase();
+        if (k === "layout") layout = v.toLowerCase();
+        if (k === "lite") lite = v === "true" || v === "1";
+      }
+    }
+  }
+
+  const out = [];
+  const stack = [];
+  let inList = false;
+  let inTable = false;
+  const closeList = () => { if (inList) { out.push("</ul>"); inList = false; } };
+  const closeTable = () => { if (inTable) { out.push("</tbody></table></div>"); inTable = false; } };
+
+  for (const raw of body.split("\n")) {
+    const line = raw.trim();
+    if (!line) { closeList(); closeTable(); continue; }
+    if (line === ":::") { closeList(); closeTable(); if (stack.length) out.push(stack.pop()); continue; }
+
+    if (line.startsWith("|") && line.endsWith("|")) {
+      closeList();
+      const inner = line.replace(/^\||\|$/g, "");
+      if (/^[\s\-:|]+$/.test(inner) && inner.includes("-")) continue;
+      const cells = inner.split("|").map((c) => c.trim());
+      if (!inTable) {
+        out.push(`<div class="on-table-wrap"><table class="on-table"><thead><tr>${cells.map((c) => `<th scope="col">${inline(c)}</th>`).join("")}</tr></thead><tbody>`);
+        inTable = true;
+      } else {
+        out.push(`<tr>${cells.map((c) => `<td>${inline(c)}</td>`).join("")}</tr>`);
+      }
+      continue;
+    } else if (inTable) {
+      closeTable();
+    }
+
+    if (line.startsWith(":::")) {
+      closeList();
+      const rest = line.slice(3).trim();
+      const sp = rest.indexOf(" ");
+      const name = (sp === -1 ? rest : rest.slice(0, sp)).toLowerCase();
+      const attrs = parseAttrs(sp === -1 ? "" : rest.slice(sp + 1));
+      const v = attrs.variant ? ` data-variant="${escapeHtml(attrs.variant)}"` : "";
+
+      if (["grid", "grid-2", "grid-3", "grid-4"].includes(name)) {
+        out.push(`<div class="on-${name} on-gap-4">`);
+        stack.push("</div>");
+      } else if (name === "card") {
+        out.push(`<section class="on-card on-stack on-gap-2">${attrs.title ? `<h2 class="on-card-title">${escapeHtml(attrs.title)}</h2>` : ""}${attrs.desc ? `<p class="on-card-desc">${escapeHtml(attrs.desc)}</p>` : ""}`);
+        stack.push("</section>");
+      } else if (name === "form") {
+        out.push(`<form class="on-card on-stack on-gap-4" action="${escapeHtml(safeURL(attrs.action))}" method="${attrs.method === "get" ? "get" : "post"}">`);
+        stack.push("</form>");
+      } else if (name === "input") {
+        const nm = escapeHtml(attrs.name || "field");
+        out.push(`<div class="on-field"><label class="on-label" for="${nm}">${escapeHtml(attrs.label || nm)}</label><input id="${nm}" name="${nm}" class="on-input" type="${escapeHtml(attrs.type || "text")}" placeholder="${escapeHtml(attrs.placeholder || "")}"${attrs.required === "true" ? " required" : ""} /></div>`);
+      } else if (name === "textarea") {
+        const nm = escapeHtml(attrs.name || "notes");
+        out.push(`<div class="on-field"><label class="on-label" for="${nm}">${escapeHtml(attrs.label || nm)}</label><textarea id="${nm}" name="${nm}" class="on-textarea" placeholder="${escapeHtml(attrs.placeholder || "")}"></textarea></div>`);
+      } else if (name === "switch") {
+        out.push(`<label class="on-row" style="cursor:pointer"><input type="checkbox" role="switch" class="on-switch" name="${escapeHtml(attrs.name || "")}"${attrs.checked === "true" ? " checked" : ""} /><span class="on-text-sm">${escapeHtml(attrs.label || "")}</span></label>`);
+      } else if (name === "progress") {
+        const val = escapeHtml(attrs.value || "0");
+        const max = escapeHtml(attrs.max || "100");
+        out.push(`<div class="on-stack on-gap-1"><div class="on-between on-text-xs"><span>${escapeHtml(attrs.label || "")}</span><span class="on-mono">${val}%</span></div><progress class="on-progress" value="${val}" max="${max}"></progress></div>`);
+      } else if (name === "callout") {
+        out.push(`<div class="on-callout"${v}>${attrs.title ? `<span class="on-callout-title">${escapeHtml(attrs.title)}</span>` : ""}`);
+        stack.push("</div>");
+      } else if (name === "alert") {
+        out.push(`<div class="on-alert"${v}>${inline(attrs.text || "")}</div>`);
+      } else if (name === "stat") {
+        out.push(`<div class="on-stat"><span class="on-stat-label">${escapeHtml(attrs.label || "")}</span><span class="on-stat-value">${escapeHtml(attrs.value || "")}</span>${attrs.badge ? `<span class="on-badge"${v}>${escapeHtml(attrs.badge)}</span>` : ""}</div>`);
+      } else if (name === "badge") {
+        out.push(`<span class="on-badge"${v}>${escapeHtml(attrs.label || "")}</span>`);
+      } else if (name === "button") {
+        out.push(attrs.href ? `<a class="on-btn"${v} href="${escapeHtml(safeURL(attrs.href))}">${escapeHtml(attrs.label || "Button")}</a>` : `<button class="on-btn"${v} type="${escapeHtml(attrs.type || "button")}">${escapeHtml(attrs.label || "Button")}</button>`);
+      } else if (name === "sep") {
+        out.push('<hr class="on-sep" />');
+      }
+      continue;
+    }
+
+    if (line.startsWith("### ")) { closeList(); out.push(`<h3>${inline(line.slice(4))}</h3>`); continue; }
+    if (line.startsWith("## ")) { closeList(); out.push(`<h2>${inline(line.slice(3))}</h2>`); continue; }
+    if (line.startsWith("# ")) { closeList(); out.push(`<h1 style="margin:0;letter-spacing:-0.03em">${inline(line.slice(2))}</h1>`); continue; }
+    if (line.startsWith("- ")) {
+      if (!inList) { out.push('<ul class="on-stack on-gap-1" style="margin:0;padding-left:1.25rem">'); inList = true; }
+      out.push(`<li>${inline(line.slice(2))}</li>`);
+      continue;
+    }
+    closeList();
+    out.push(`<p class="on-text-sm" style="margin:0">${inline(line)}</p>`);
+  }
+
+  closeList();
+  closeTable();
+  while (stack.length) out.push(stack.pop());
+
+  return { html: out.join("\n"), title, palette, theme, layout, lite };
+}
+
+/**
+ * Build the set of allowed Oniya CSS classes from a manifest object.
+ * @param {{ components?: Array<{ class: string; parts?: string[] }> }} manifest
+ */
+export function getAllowedClasses(manifest) {
+  const allowed = new Set(UTILITY_CLASSES);
+  for (const c of manifest?.components || []) {
+    if (c.class) allowed.add(c.class);
+    for (const p of c.parts || []) allowed.add(p);
+  }
+  return allowed;
+}
+
+/**
+ * Validate HTML/JSX markup for unknown `on-*` classes against a manifest.
+ * @param {string} markup
+ * @param {{ components?: Array<{ class: string; parts?: string[] }> }} manifest
+ */
+export function validateMarkup(markup, manifest) {
+  const allowed = getAllowedClasses(manifest);
+  const issues = [];
+  const seen = new Set();
+  const classAttrRe = /class(?:Name)?="([^"]+)"/g;
+  const onClassRe = /\bon-[a-z0-9-]+/g;
+
+  let m;
+  while ((m = classAttrRe.exec(String(markup || ""))) !== null) {
+    let cm;
+    while ((cm = onClassRe.exec(m[1])) !== null) {
+      const cls = cm[0];
+      if (!allowed.has(cls) && !seen.has(cls)) {
+        seen.add(cls);
+        issues.push({ message: `unknown Oniya class "${cls}"` });
+      }
+    }
+  }
+  return { valid: issues.length === 0, issues };
+}

@@ -60,6 +60,9 @@ jobs:
           VER="${GITHUB_REF_NAME#v}"
           node -e "const fs=require('fs'),p='packages/ui/package.json',j=JSON.parse(fs.readFileSync(p,'utf8'));j.version='${VER}';fs.writeFileSync(p,JSON.stringify(j,null,2)+'\n');"
 
+      - name: Test @oniya-labs/ui SDK
+        run: node --test packages/ui/index.test.mjs
+
       - name: Publish @oniya-labs/ui to npm
         working-directory: packages/ui
         env:
