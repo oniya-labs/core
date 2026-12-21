@@ -158,6 +158,56 @@
       "variants": [],
       "a11y": ["Include aria-label or an associated <label>."],
       "example": "<progress class=\"on-progress\" value=\"68\" max=\"100\" aria-label=\"Upload progress\">68%</progress>"
+    },
+    {
+      "name": "textarea",
+      "class": "on-textarea",
+      "summary": "Styled multiline input for prompts, descriptions, and notes.",
+      "variants": [],
+      "a11y": ["Pair with a <label for> element."],
+      "example": "<div class=\"on-field\"><label class=\"on-label\" for=\"bio\">Bio</label><textarea id=\"bio\" class=\"on-textarea\" placeholder=\"Tell us about your team...\"></textarea></div>"
+    },
+    {
+      "name": "select",
+      "class": "on-select",
+      "summary": "Styled native <select> dropdown for forms and filters.",
+      "variants": [],
+      "a11y": ["Pair with a <label for> element."],
+      "example": "<div class=\"on-field\"><label class=\"on-label\" for=\"plan\">Plan</label><select id=\"plan\" class=\"on-select\"><option>Free</option><option>Pro</option></select></div>"
+    },
+    {
+      "name": "skeleton",
+      "class": "on-skeleton",
+      "summary": "Pure-CSS shimmering loading placeholder respecting reduced motion.",
+      "variants": [],
+      "a11y": ["Add aria-busy='true' on the loading container."],
+      "example": "<div class=\"on-stack\" aria-busy=\"true\"><span class=\"on-skeleton\" style=\"width:60%\"></span><span class=\"on-skeleton\" style=\"width:90%\"></span></div>"
+    },
+    {
+      "name": "breadcrumb",
+      "class": "on-breadcrumb",
+      "summary": "Accessible navigation trail showing current location.",
+      "variants": [],
+      "a11y": ["Use <nav aria-label='Breadcrumb'> and aria-current='page' on the final item."],
+      "example": "<nav class=\"on-breadcrumb\" aria-label=\"Breadcrumb\"><a href=\"#\">Home</a><span>/</span><span aria-current=\"page\">Settings</span></nav>"
+    },
+    {
+      "name": "accordion",
+      "class": "on-accordion",
+      "summary": "Zero-JS stacked collapsible sections using native <details>.",
+      "parts": ["on-accordion-item", "on-accordion-body"],
+      "variants": [],
+      "a11y": ["Use concise, descriptive <summary> headings."],
+      "example": "<div class=\"on-accordion\"><details class=\"on-accordion-item\"><summary>How does MCP work?</summary><div class=\"on-accordion-body\">Run oniya mcp over stdio.</div></details></div>"
+    },
+    {
+      "name": "prompt-bar",
+      "class": "on-prompt",
+      "summary": "Agentic prompt composer card with textarea, metadata slot, and send button.",
+      "parts": ["on-prompt-input", "on-prompt-footer"],
+      "variants": [],
+      "a11y": ["Provide aria-label on the prompt textarea and submit button."],
+      "example": "<form class=\"on-prompt\"><textarea class=\"on-prompt-input\" placeholder=\"Ask your agent to build UI...\" aria-label=\"Prompt\"></textarea><div class=\"on-prompt-footer\"><span class=\"on-badge\">MCP Connected</span><button class=\"on-btn\" data-variant=\"primary\" data-size=\"sm\" type=\"submit\">Send</button></div></form>"
     }
   ],
   "patterns": [

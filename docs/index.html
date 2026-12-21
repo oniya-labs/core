@@ -133,7 +133,7 @@
       <span class="on-badge" data-variant="accent">Open Source · MIT · @oniya-labs/ui</span>
       <h1 class="hero-title">UI built for humans and AI agents to ship SaaS.</h1>
       <p class="hero-sub">
-        Tailwind v4 OKLCH tokens, zero-JS standalone CSS, 18 agentic &amp; SaaS components,
+        Tailwind v4 OKLCH tokens, zero-JS standalone CSS, 24 agentic &amp; SaaS components,
         and a single-binary Go CLI + MCP server for <strong>AGY, Codex, and Claude</strong>.
       </p>
       <div class="cmd-pill">
@@ -159,7 +159,7 @@
       </div>
       <div class="on-stat">
         <span class="on-stat-label">Components</span>
-        <span class="on-stat-value">18</span>
+        <span class="on-stat-value">24</span>
         <span class="on-badge">Agentic + SaaS</span>
       </div>
       <div class="on-stat">
@@ -303,6 +303,49 @@
           </summary>
           <pre class="on-tool-body">{"valid":true,"issues":[]}</pre>
         </details>
+        <form class="on-prompt" onsubmit="event.preventDefault();Oniya.toast('Prompt submitted')">
+          <textarea class="on-prompt-input" placeholder="Ask AGY, Codex, or Claude to build a SaaS screen..." aria-label="Agent prompt"></textarea>
+          <div class="on-prompt-footer">
+            <span class="on-badge">MCP Connected</span>
+            <button class="on-btn" data-variant="primary" data-size="sm" type="submit">Send</button>
+          </div>
+        </form>
+      </div>
+      <div class="bento-2" style="margin-top:1rem">
+        <article class="on-card on-stack">
+          <nav class="on-breadcrumb" aria-label="Breadcrumb">
+            <a href="#showcase">Components</a><span>/</span><span aria-current="page">Loading &amp; Selects</span>
+          </nav>
+          <div class="on-field">
+            <label class="on-label" for="demo-select">Target stack</label>
+            <select id="demo-select" class="on-select">
+              <option>HTML + Go</option>
+              <option>React + Node</option>
+              <option>Vue + Rust</option>
+              <option>Svelte + Bun</option>
+              <option>Laravel Blade</option>
+            </select>
+          </div>
+          <div class="on-stack" aria-busy="true" style="gap:0.45rem">
+            <span class="on-skeleton" style="width:45%"></span>
+            <span class="on-skeleton" style="width:85%"></span>
+            <span class="on-skeleton" style="width:65%"></span>
+          </div>
+        </article>
+        <div class="on-accordion">
+          <details class="on-accordion-item" open>
+            <summary>Why zero-JS core components?</summary>
+            <div class="on-accordion-body">Instant SSR in any language, tiny browser RAM, and smooth performance on Chromebooks, Termux, and IoT devices.</div>
+          </details>
+          <details class="on-accordion-item">
+            <summary>Does it work with Tailwind v4?</summary>
+            <div class="on-accordion-body">Yes—import <code>@oniya-labs/ui/theme.css</code> right after <code>@import "tailwindcss";</code>.</div>
+          </details>
+          <details class="on-accordion-item">
+            <summary>How do agents know the rules?</summary>
+            <div class="on-accordion-body">Connect <code>oniya mcp</code> via <code>.mcp.json</code> to expose <code>get_manifest</code>, <code>get_tokens</code>, <code>get_css</code>, and <code>validate_ui</code>.</div>
+          </details>
+        </div>
       </div>
     </section>
 
@@ -362,7 +405,7 @@ npx @oniya-labs/ui validate .</code></pre>
               <tr><th scope="col">Tool</th><th scope="col">Purpose</th></tr>
             </thead>
             <tbody>
-              <tr><td class="on-mono">get_manifest</td><td>All 18 components, variants &amp; a11y rules.</td></tr>
+              <tr><td class="on-mono">get_manifest</td><td>All 24 components, variants &amp; a11y rules.</td></tr>
               <tr><td class="on-mono">get_tokens</td><td>Light/dark OKLCH design tokens.</td></tr>
               <tr><td class="on-mono">get_css</td><td><code>full</code>, <code>lite</code>, or <code>theme</code> CSS.</td></tr>
               <tr><td class="on-mono">validate_ui</td><td>Catches unknown <code>on-*</code> classes.</td></tr>

@@ -470,6 +470,119 @@
   .on-progress::-webkit-progress-bar { background: var(--on-surface-muted); border-radius: var(--on-radius-full); }
   .on-progress::-webkit-progress-value { background: var(--on-accent); border-radius: var(--on-radius-full); }
   .on-progress::-moz-progress-bar { background: var(--on-accent); border-radius: var(--on-radius-full); }
+
+  /* SaaS: Textarea & Select */
+  .on-textarea {
+    width: 100%;
+    min-height: 5.5rem;
+    padding: 0.6rem 0.75rem;
+    border-radius: var(--on-radius-md);
+    border: 1px solid var(--on-border);
+    background: var(--on-surface);
+    color: var(--on-fg);
+    font: inherit;
+    font-size: 0.875rem;
+    resize: vertical;
+    box-shadow: var(--on-shadow-sm);
+    transition: border-color 140ms ease, box-shadow 140ms ease;
+  }
+  .on-textarea::placeholder { color: var(--on-fg-muted); }
+  .on-textarea:focus-visible { outline: none; border-color: var(--on-brand); box-shadow: 0 0 0 3px color-mix(in oklch, var(--on-brand) 18%, transparent); }
+
+  .on-select {
+    width: 100%;
+    padding: 0.525rem 2rem 0.525rem 0.75rem;
+    border-radius: var(--on-radius-md);
+    border: 1px solid var(--on-border);
+    background: var(--on-surface);
+    color: var(--on-fg);
+    font: inherit;
+    font-size: 0.875rem;
+    box-shadow: var(--on-shadow-sm);
+    cursor: pointer;
+    transition: border-color 140ms ease, box-shadow 140ms ease;
+  }
+  .on-select:focus-visible { outline: none; border-color: var(--on-brand); box-shadow: 0 0 0 3px color-mix(in oklch, var(--on-brand) 18%, transparent); }
+
+  /* SaaS: Skeleton Loader */
+  .on-skeleton {
+    display: block;
+    border-radius: var(--on-radius-sm);
+    background: linear-gradient(90deg, var(--on-surface-muted) 25%, var(--on-border) 50%, var(--on-surface-muted) 75%);
+    background-size: 200% 100%;
+    animation: on-shimmer 1.4s ease-in-out infinite;
+    min-height: 0.875rem;
+  }
+  @keyframes on-shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .on-skeleton { animation: none; }
+  }
+
+  /* SaaS: Breadcrumb */
+  .on-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.8125rem;
+    color: var(--on-fg-muted);
+  }
+  .on-breadcrumb a:hover { color: var(--on-fg); text-decoration: underline; }
+  .on-breadcrumb [aria-current="page"] { color: var(--on-fg); font-weight: 500; }
+
+  /* SaaS: Accordion (zero-JS <details>) */
+  .on-accordion {
+    border: 1px solid var(--on-border);
+    border-radius: var(--on-radius-lg);
+    background: var(--on-surface);
+    overflow: hidden;
+  }
+  .on-accordion-item { border-bottom: 1px solid var(--on-border); }
+  .on-accordion-item:last-child { border-bottom: 0; }
+  .on-accordion-item > summary {
+    padding: 0.85rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .on-accordion-item > summary::-webkit-details-marker { display: none; }
+  .on-accordion-item > summary::after { content: "+"; color: var(--on-fg-muted); font-size: 1rem; line-height: 1; }
+  .on-accordion-item[open] > summary::after { content: "−"; }
+  .on-accordion-body { padding: 0 1rem 0.9rem; font-size: 0.875rem; color: var(--on-fg-muted); }
+
+  /* Agentic: Prompt Composer Bar */
+  .on-prompt {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    border: 1px solid var(--on-border);
+    border-radius: var(--on-radius-lg);
+    background: var(--on-surface);
+    box-shadow: var(--on-shadow-sm);
+    transition: border-color 140ms ease, box-shadow 140ms ease;
+  }
+  .on-prompt:focus-within { border-color: var(--on-brand); box-shadow: 0 0 0 3px color-mix(in oklch, var(--on-brand) 16%, transparent); }
+  .on-prompt-input {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: var(--on-fg);
+    font: inherit;
+    font-size: 0.9rem;
+    resize: none;
+    min-height: 2.5rem;
+  }
+  .on-prompt-input::placeholder { color: var(--on-fg-muted); }
+  .on-prompt-input:focus { outline: none; }
+  .on-prompt-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
 }
 
 @layer oniya.utilities {
