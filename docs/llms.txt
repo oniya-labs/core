@@ -18,6 +18,8 @@
 - Mobile Components (48): https://oniya-labs.github.io/core/assets/mobile.json
 - Design Tokens (OKLCH): https://oniya-labs.github.io/core/assets/tokens.json
 - Icons (Lite): https://oniya-labs.github.io/core/assets/icons.json
+- Polyglot Hub (10 stacks): https://oniya-labs.github.io/core/polyglot.html
+- AI & MCP Hub: https://oniya-labs.github.io/core/ai.html
 
 ## Color Modes, Palettes & Signature Presets
 - Color Mode (`data-on-theme`): `light` | `dark` (persisted via `localStorage["on-theme"]`, call `Oniya.setTheme("dark"|"light"|null)`, `Oniya.getTheme()`).
@@ -29,6 +31,8 @@
 - `.on-badge`: `accent`, `success`, `danger`
 - `.on-alert`: `success`, `danger` (NO `warning` or `accent` — omit `data-variant` for default!)
 - `.on-banner`: `info`, `success`, `warning`, `danger`
+- `.on-steps` disambiguation: horizontal **stepper** uses `<ol class="on-steps">` + `data-status="done|active"`; vertical **step-trace** uses `data-state="done|active|error"`.
+- `<dialog>` components (`.on-dialog`, `.on-drawer`, `.on-cmd`): always pair with a `<button data-on-open="id">`.
 - Always add `alt` on `<img>` and `scope="col"` on `<th>`.
 
 ## Oniya Bind (`oniya-bind.js`) Directives

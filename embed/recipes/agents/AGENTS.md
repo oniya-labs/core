@@ -21,6 +21,8 @@ This project uses **Oniya UI v0.5.2** (`@oniya-labs/ui`) — a polyglot, low-RAM
    - `.on-badge`: `accent`, `success`, `danger`
    - `.on-alert`: `success`, `danger` *(omit `data-variant` for default — never `warning` or `accent`)*
    - `.on-banner`: `info`, `success`, `warning`, `danger`
+   - `.on-steps`: use `data-status="done|active"` for horizontal **stepper**, `data-state="done|active|error"` for vertical **step-trace**.
+   - `<dialog>` components (`.on-dialog`, `.on-drawer`, `.on-cmd`): pair with `<button data-on-open="id">`.
 5. Always add `alt` on `<img>` and `scope="col"` on `<th>`.
 6. Run `oniya validate .` after editing HTML/templates.
 7. For IoT / Termux / ultra-light screens, use `oniya/oniya-lite.css`.
