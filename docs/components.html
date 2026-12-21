@@ -400,6 +400,66 @@ off();</code></pre>
           </article>
         </div>
       </section>
+
+      <section class="on-stack on-gap-6" id="motion">
+        <div class="on-between">
+          <div>
+            <h2 class="group-heading" style="margin:0;border:0;padding:0">Motion &amp; Animations</h2>
+            <p class="on-muted on-text-sm" style="margin:0.25rem 0 0">Zero-JS CSS animations built into <code>oniya.css</code> — automatically respects <code>prefers-reduced-motion: reduce</code>.</p>
+          </div>
+          <button class="on-btn" data-size="sm" type="button" id="replay-motion"><i class="on-icon on-icon-refresh" aria-hidden="true"></i> Replay</button>
+        </div>
+
+        <div class="on-grid-3 on-gap-4" id="motion-grid">
+          <button class="on-card on-stack on-gap-2" type="button" style="text-align:left;cursor:pointer" onclick="copyText('on-fade-in')">
+            <div class="on-bg-muted on-rounded-md on-p-4 on-center"><span class="on-badge on-fade-in" data-motion="on-fade-in">Fade In</span></div>
+            <span class="on-mono on-text-xs on-bold">.on-fade-in</span>
+            <span class="on-text-xs on-muted">Smooth opacity entrance (0.25s).</span>
+          </button>
+          <button class="on-card on-stack on-gap-2" type="button" style="text-align:left;cursor:pointer" onclick="copyText('on-slide-up')">
+            <div class="on-bg-muted on-rounded-md on-p-4 on-center"><span class="on-badge on-slide-up" data-motion="on-slide-up" data-variant="accent">Slide Up</span></div>
+            <span class="on-mono on-text-xs on-bold">.on-slide-up</span>
+            <span class="on-text-xs on-muted">Subtle 8px rise + fade (0.3s).</span>
+          </button>
+          <button class="on-card on-stack on-gap-2" type="button" style="text-align:left;cursor:pointer" onclick="copyText('on-scale-in')">
+            <div class="on-bg-muted on-rounded-md on-p-4 on-center"><span class="on-badge on-scale-in" data-motion="on-scale-in" data-variant="success">Scale In</span></div>
+            <span class="on-mono on-text-xs on-bold">.on-scale-in</span>
+            <span class="on-text-xs on-muted">Crisp pop-in for dialogs &amp; cards (0.2s).</span>
+          </button>
+          <button class="on-card on-stack on-gap-2" type="button" style="text-align:left;cursor:pointer" onclick="copyText('on-pulse')">
+            <div class="on-bg-muted on-rounded-md on-p-4 on-center"><i class="on-icon on-icon-activity on-pulse on-text-success" style="--on-icon-size:1.5rem" aria-hidden="true"></i></div>
+            <span class="on-mono on-text-xs on-bold">.on-pulse</span>
+            <span class="on-text-xs on-muted">Breathing pulse for live status &amp; AI.</span>
+          </button>
+          <button class="on-card on-stack on-gap-2" type="button" style="text-align:left;cursor:pointer" onclick="copyText('on-spin')">
+            <div class="on-bg-muted on-rounded-md on-p-4 on-center"><i class="on-icon on-icon-refresh on-spin on-text-accent" style="--on-icon-size:1.5rem" aria-hidden="true"></i></div>
+            <span class="on-mono on-text-xs on-bold">.on-spin</span>
+            <span class="on-text-xs on-muted">Smooth 360° loading spinner (0.9s).</span>
+          </button>
+          <button class="on-card on-stack on-gap-2" type="button" style="text-align:left;cursor:pointer" onclick="copyText('on-bounce')">
+            <div class="on-bg-muted on-rounded-md on-p-4 on-center"><i class="on-icon on-icon-arrow-down on-bounce" style="--on-icon-size:1.5rem" aria-hidden="true"></i></div>
+            <span class="on-mono on-text-xs on-bold">.on-bounce</span>
+            <span class="on-text-xs on-muted">Gentle vertical nudge (1.2s).</span>
+          </button>
+        </div>
+
+        <article class="on-card on-stack on-gap-4">
+          <h3 class="on-card-title">Built-In Component Motion (Automatic)</h3>
+          <div class="on-table-wrap">
+            <table class="on-table">
+              <thead><tr><th scope="col">Component</th><th scope="col">Effect</th></tr></thead>
+              <tbody>
+                <tr><td class="on-mono">.on-dialog[open], .on-cmd[open]</td><td>Scales in with faded backdrop.</td></tr>
+                <tr><td class="on-mono">.on-menu[open] &gt; .on-menu-panel</td><td>Slides up gently when opened.</td></tr>
+                <tr><td class="on-mono">.on-toast</td><td>Slides up into the corner region.</td></tr>
+                <tr><td class="on-mono">[data-on-tabpanel]:not([hidden])</td><td>Fades in on tab switch.</td></tr>
+                <tr><td class="on-mono">.on-accordion-item[open] &gt; .on-accordion-body</td><td>Fades in when expanded.</td></tr>
+                <tr><td class="on-mono">.on-btn:active</td><td>Tactile <code>scale(0.97)</code> press feedback.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </section>
     </main>
   </div>
 
@@ -457,7 +517,7 @@ off();</code></pre>
             <div class="side-group-title">${g}</div>
             ${items.map((c) => `<a class="side-link" href="#comp-${c.name}"><span>${c.name}</span><span class="on-mono on-text-xs">.${c.class}</span></a>`).join("")}
           </div>
-        `).join("") + `<div><div class="side-group-title">Utilities</div><a class="side-link" href="#utilities"><span>Grid &amp; Spacing</span></a></div>`;
+        `).join("") + `<div><div class="side-group-title">Utilities</div><a class="side-link" href="#utilities"><span>Grid &amp; Spacing</span></a><a class="side-link" href="#motion"><span>Motion</span></a></div>`;
 
       const catEl = document.getElementById("catalog");
       if (filtered.length === 0) {
@@ -563,6 +623,15 @@ off();</code></pre>
         if (now - lastMove < 120) return;
         lastMove = now;
         pushEv(`pointermove → x=${Math.round(e.offsetX)}, y=${Math.round(e.offsetY)}`);
+      });
+    });
+
+    document.getElementById("replay-motion")?.addEventListener("click", () => {
+      document.querySelectorAll("[data-motion]").forEach((el) => {
+        const cls = el.dataset.motion;
+        el.classList.remove(cls);
+        void el.offsetWidth;
+        el.classList.add(cls);
       });
     });
 
