@@ -264,6 +264,12 @@
         </div>
         <a class="on-btn" data-variant="primary" data-size="sm" href="./theme.html">Explore 9 Themes &rarr;</a>
       </div>
+      <script>
+        try {
+          var p = localStorage.getItem("on-preset");
+          if (p) document.getElementById("home-preset-select").value = p;
+        } catch (e) {}
+      </script>
 
       <div class="bento-2">
         <article class="on-card on-stack on-slide-up">
