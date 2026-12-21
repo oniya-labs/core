@@ -79,6 +79,9 @@ func AllowedClasses() (map[string]bool, error) {
 		"on-text-xs": true, "on-text-sm": true, "on-text-lg": true,
 		"on-truncate": true, "on-sr-only": true,
 		"on-toast": true, "on-toast-region": true,
+		// Motion & Animations
+		"on-fade-in": true, "on-slide-up": true, "on-scale-in": true,
+		"on-pulse": true, "on-spin": true, "on-bounce": true,
 		"oniya-scope": true,
 	}
 	for _, c := range m.Components {

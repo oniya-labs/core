@@ -294,6 +294,15 @@
       "example": "<pre class=\"on-code\"><code>npx @oniya-labs/ui init --ui html --backend go</code></pre>"
     },
     {
+      "name": "icon",
+      "group": "Data & Display",
+      "class": "on-icon",
+      "summary": "300 Lite & 1,000 Full CSS SVG mask icons (Single-Tone, Light/Slim, Duotone) inheriting currentColor.",
+      "variants": [],
+      "a11y": ["Add aria-hidden='true' on decorative icons; pair with visible text or aria-label."],
+      "example": "<div class=\"on-row\" style=\"gap:1rem\"><i class=\"on-icon on-icon-home\" style=\"--on-icon-size:1.35rem\" aria-hidden=\"true\"></i><i class=\"on-icon on-icon-zap on-text-accent\" style=\"--on-icon-size:1.35rem\" aria-hidden=\"true\"></i><i class=\"on-icon on-icon-check-circle on-text-success\" style=\"--on-icon-size:1.35rem\" aria-hidden=\"true\"></i><i class=\"on-icon on-icon-refresh on-spin\" style=\"--on-icon-size:1.35rem\" aria-hidden=\"true\"></i><a class=\"on-btn\" data-size=\"sm\" href=\"./icons.html\">Browse 300/1,000 icons</a></div>"
+    },
+    {
       "name": "alert",
       "group": "Feedback",
       "class": "on-alert",

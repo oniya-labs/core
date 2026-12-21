@@ -873,4 +873,26 @@
   .on-text-lg { font-size: 1.125rem; }
   .on-truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .on-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+  /* Motion & Animations (zero-JS, respects prefers-reduced-motion) */
+  @keyframes on-fade-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes on-slide-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes on-scale-in { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+  @keyframes on-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+  @keyframes on-spin { to { transform: rotate(360deg); } }
+  @keyframes on-bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+
+  .on-fade-in { animation: on-fade-in 0.25s ease-out both; }
+  .on-slide-up { animation: on-slide-up 0.3s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .on-scale-in { animation: on-scale-in 0.2s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .on-pulse { animation: on-pulse 1.8s ease-in-out infinite; }
+  .on-spin { animation: on-spin 0.9s linear infinite; }
+  .on-bounce { animation: on-bounce 1.2s ease-in-out infinite; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .on-fade-in, .on-slide-up, .on-scale-in, .on-pulse, .on-spin, .on-bounce {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
 }
