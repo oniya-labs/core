@@ -10,16 +10,25 @@
   <link rel="stylesheet" href="/oniya/oniya.css" />
   <link rel="stylesheet" href="/oniya/oniya-icons-line.css" />
   <style>
-    .ch-shell { display: grid; grid-template-columns: 260px 1fr; min-height: 100dvh; }
-    .ch-side { background: var(--on-surface); border-right: 1px solid var(--on-border); padding: 1.15rem; display: flex; flex-direction: column; gap: 0.75rem; }
-    .ch-thread { display: flex; flex-direction: column; gap: 0.15rem; padding: 0.5rem 0.7rem; border: 0; border-radius: var(--on-radius-md); background: transparent; color: var(--on-fg-muted); font: inherit; font-size: 0.875rem; cursor: pointer; text-align: left; }
+    .ch-shell { display: grid; grid-template-columns: 272px 1fr; min-height: 100dvh; }
+    .ch-side { background: var(--on-surface); border-right: 1px solid var(--on-border); padding: 1rem; display: flex; flex-direction: column; gap: 0.75rem; }
+    .ch-thread { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.5rem 0.65rem; border: 0; border-radius: var(--on-radius-md); background: transparent; color: var(--on-fg-muted); font: inherit; font-size: 0.875rem; cursor: pointer; text-align: left; width: 100%; }
     .ch-thread[aria-current="page"], .ch-thread:hover { background: var(--on-surface-muted); color: var(--on-fg); }
-    .ch-main { display: flex; flex-direction: column; min-height: 100dvh; }
-    .ch-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 1.25rem; border-bottom: 1px solid var(--on-border); }
+    .ch-thread-meta { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; flex: 1; }
+    .ch-main { display: flex; flex-direction: column; min-height: 100dvh; background: var(--on-bg); }
+    .ch-top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.8rem 1.25rem; border-bottom: 1px solid var(--on-border); background: var(--on-bg); }
     .ch-log { flex: 1; max-width: 48rem; width: 100%; margin: 0 auto; padding: 1.5rem 1.25rem; display: flex; flex-direction: column; gap: 1rem; }
-    .ch-composer { border-top: 1px solid var(--on-border); padding: 1rem 1.25rem; background: var(--on-bg); }
-    .ch-composer-inner { max-width: 48rem; margin: 0 auto; display: flex; gap: 0.5rem; align-items: flex-end; }
-    @media (max-width: 780px) { .ch-shell { grid-template-columns: 1fr; } .ch-side { border-right: 0; border-bottom: 1px solid var(--on-border); } }
+    .ch-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 1rem; padding: 2rem 1rem; }
+    .ch-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; max-width: 34rem; width: 100%; }
+    .ch-chip-btn { text-align: left; justify-content: flex-start; white-space: normal; height: auto; padding: 0.7rem 0.85rem; }
+    .ch-composer { position: sticky; bottom: 0; border-top: 1px solid var(--on-border); padding: 0.9rem 1.25rem 1.1rem; background: var(--on-bg); }
+    .ch-composer-inner { max-width: 48rem; margin: 0 auto; display: flex; flex-direction: column; gap: 0.45rem; }
+    .ch-msg-foot { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-top: 0.4rem; }
+    @media (max-width: 780px) {
+      .ch-shell { grid-template-columns: 1fr; }
+      .ch-side { border-right: 0; border-bottom: 1px solid var(--on-border); }
+      .ch-chips { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
@@ -29,63 +38,65 @@
         <strong class="on-row on-gap-2"><i class="on-icon on-icon-sparkles" aria-hidden="true"></i>{{NAME}}</strong>
         <button class="on-btn" data-size="sm" data-on-theme-toggle type="button" aria-label="Toggle theme"><i class="on-icon on-icon-sun" aria-hidden="true"></i></button>
       </div>
-      <button class="on-btn on-btn-full" data-variant="primary" data-size="sm" type="button" onclick="newThread()"><i class="on-icon on-icon-plus" aria-hidden="true"></i> New Chat</button>
-      <nav id="thread-list" class="on-stack on-gap-1" aria-label="Conversations">
-        <button class="ch-thread" aria-current="page" data-id="t1" type="button">
-          <span class="on-bold on-truncate">Refactor auth middleware</span>
-          <span class="on-caption">2m ago</span>
-        </button>
-        <button class="ch-thread" data-id="t2" type="button">
-          <span class="on-truncate">Release notes v0.4.0</span>
-          <span class="on-caption">1h ago</span>
-        </button>
-        <button class="ch-thread" data-id="t3" type="button">
-          <span class="on-truncate">SQL index review</span>
-          <span class="on-caption">Yesterday</span>
-        </button>
-      </nav>
-      <div class="on-card on-p-4 on-stack on-gap-1" style="margin-top:auto">
-        <span class="on-caption">Connected Model</span>
-        <select class="on-select" aria-label="Model">
-          <option>Fast Agent (Low RAM)</option>
-          <option>Reasoning Pro</option>
-          <option>Local Ollama</option>
-        </select>
+
+      <button class="on-btn on-btn-full" data-variant="primary" data-size="sm" type="button" onclick="newThread()">
+        <i class="on-icon on-icon-plus" aria-hidden="true"></i> New Chat
+      </button>
+
+      <input id="thread-search" class="on-input" type="search" placeholder="Search chats..." oninput="renderSidebar()" aria-label="Search conversations" />
+
+      <nav id="thread-list" class="on-stack on-gap-1" aria-label="Conversations"></nav>
+
+      <div class="on-card on-p-4 on-stack on-gap-2" style="margin-top:auto">
+        <div class="on-stack on-gap-1">
+          <label class="on-caption" for="model-select">Connected Model</label>
+          <select id="model-select" class="on-select on-w-full" onchange="updateModelBadge()">
+            <option value="Fast Agent">Fast Agent (Low RAM)</option>
+            <option value="Reasoning Pro">Reasoning Pro</option>
+            <option value="Local Ollama">Local Ollama</option>
+          </select>
+        </div>
+        <div class="on-stack on-gap-1">
+          <div class="on-between on-text-xs">
+            <span class="on-muted">Context</span>
+            <span id="ctx-label" class="on-mono">24%</span>
+          </div>
+          <progress id="ctx-bar" class="on-progress" value="24" max="100" aria-label="Context usage"></progress>
+        </div>
       </div>
     </aside>
 
     <main class="ch-main">
       <header class="ch-top">
-        <div class="on-row on-gap-2">
-          <strong id="thread-title">Refactor auth middleware</strong>
+        <div class="on-row on-gap-2" style="min-width:0">
+          <strong id="thread-title" class="on-truncate">Refactor auth middleware</strong>
           <span class="on-badge" data-variant="success">Online</span>
+          <span id="model-badge" class="on-badge">Fast Agent</span>
         </div>
         <div class="on-row on-gap-2">
-          <button class="on-btn" data-size="sm" type="button" onclick="clearChat()"><i class="on-icon on-icon-trash" aria-hidden="true"></i> Clear</button>
+          <button class="on-btn" data-size="sm" type="button" onclick="exportThread()">
+            <i class="on-icon on-icon-download" aria-hidden="true"></i> Export
+          </button>
+          <button class="on-btn" data-size="sm" type="button" onclick="clearChat()">
+            <i class="on-icon on-icon-trash" aria-hidden="true"></i> Clear
+          </button>
         </div>
       </header>
 
-      <div id="chat-log" class="ch-log" role="log" aria-live="polite">
-        <article class="on-msg" data-role="user">
-          <span class="on-msg-role">You</span>
-          <div class="on-msg-body">Audit our session cookie flags and suggest a minimal hardening patch.</div>
-        </article>
-        <article class="on-msg" data-role="assistant">
-          <span class="on-msg-role">Agent</span>
-          <div class="on-msg-body on-stack on-gap-2">
-            <div class="on-row on-gap-2">
-              <span class="on-badge" data-variant="accent">Tool</span>
-              <span class="on-mono on-text-xs">validate_ui · 0 issues</span>
-            </div>
-            <p style="margin:0">Set <code>HttpOnly</code>, <code>Secure</code>, and <code>SameSite=Lax</code> on session cookies, and rotate the session ID after login.</p>
-          </div>
-        </article>
-      </div>
+      <div id="chat-log" class="ch-log" role="log" aria-live="polite"></div>
 
       <form class="ch-composer" onsubmit="sendMsg(event)">
         <div class="ch-composer-inner">
-          <input id="prompt-input" class="on-input on-flex-1" type="text" placeholder="Message your agent..." autocomplete="off" required />
-          <button class="on-btn" data-variant="primary" type="submit"><i class="on-icon on-icon-send" aria-hidden="true"></i> Send</button>
+          <div class="on-row on-gap-2">
+            <input id="prompt-input" class="on-input on-flex-1" type="text" placeholder="Message your agent..." autocomplete="off" required />
+            <button id="send-btn" class="on-btn" data-variant="primary" type="submit">
+              <i class="on-icon on-icon-send" aria-hidden="true"></i> Send
+            </button>
+          </div>
+          <div class="on-between on-text-xs on-muted">
+            <span>Demo mode — wire <code>sendMsg()</code> to your <code>/api/chat</code> endpoint.</span>
+            <span id="msg-count" class="on-mono">0 msgs</span>
+          </div>
         </div>
       </form>
     </main>
@@ -93,51 +104,237 @@
 
   <script src="/oniya/oniya.js" defer></script>
   <script>
+    const STARTERS = [
+      { title: "Review SQL query", prompt: "Suggest the best composite index for orders(user_id, status, created_at)." },
+      { title: "Draft release notes", prompt: "Summarize v0.4.0 changes in 3 crisp bullet points." },
+      { title: "Audit security headers", prompt: "Which HTTP headers should we set on a Go static server?" },
+      { title: "Build a dashboard card", prompt: "Show a compact KPI card example using Oniya UI classes." },
+    ];
+
+    const threads = [
+      {
+        id: "t1",
+        title: "Refactor auth middleware",
+        time: "2m ago",
+        messages: [
+          { role: "user", label: "You", text: "Audit our session cookie flags and suggest a minimal hardening patch." },
+          {
+            role: "assistant",
+            label: "Agent",
+            tool: "validate_ui · 0 issues",
+            text: "Set HttpOnly, Secure, and SameSite=Lax on session cookies, and rotate the session ID immediately after login.",
+            code: 'http.SetCookie(w, &http.Cookie{\n  Name:     "sid",\n  Value:    newID,\n  HttpOnly: true,\n  Secure:   true,\n  SameSite: http.SameSiteLaxMode,\n})',
+          },
+          { role: "user", label: "You", text: "Should we also add a CSRF token for POST endpoints?" },
+          {
+            role: "assistant",
+            label: "Agent",
+            tool: "security_check · passed",
+            text: "Yes — pair SameSite=Lax with a per-session double-submit token or verify the Origin header on all state-changing requests.",
+          },
+        ],
+      },
+      {
+        id: "t2",
+        title: "Release notes v0.4.0",
+        time: "1h ago",
+        messages: [
+          { role: "user", label: "You", text: "Draft crisp release highlights for Oniya UI v0.4.0." },
+          {
+            role: "assistant",
+            label: "Agent",
+            tool: "git_log · 4 commits",
+            text: "Here is a concise summary ready for GitHub Releases and your changelog:",
+            code: "## v0.4.0\n- TypeScript .d.ts + React, Vue & Svelte adapters\n- MCP Apps live preview (preview_ui + ui:// resources)\n- Playwright E2E CI suite & App Blocks\n- 9 runnable starter templates (3x3 grid)",
+          },
+        ],
+      },
+      {
+        id: "t3",
+        title: "SQL index review",
+        time: "Yesterday",
+        messages: [
+          { role: "user", label: "You", text: "Our query filtering orders by user_id and status sorted by created_at DESC is slow. What index should we add?" },
+          {
+            role: "assistant",
+            label: "Agent",
+            tool: "explain_plan · seq scan → index",
+            text: "Add a composite B-tree index putting equality columns first and the sort column last:",
+            code: "CREATE INDEX idx_orders_user_status_created\n  ON orders (user_id, status, created_at DESC);",
+          },
+          { role: "user", label: "You", text: "Nice — does that cover WHERE user_id = $1 AND status = $2 ORDER BY created_at DESC LIMIT 20?" },
+          {
+            role: "assistant",
+            label: "Agent",
+            tool: "verify_index · optimal",
+            text: "Yes. Postgres can satisfy both the filter and sort order in a single backward/forward index scan with zero in-memory sorting.",
+          },
+        ],
+      },
+    ];
+
+    let activeId = "t1";
     const log = document.getElementById("chat-log");
+    const listEl = document.getElementById("thread-list");
+    const titleEl = document.getElementById("thread-title");
     const input = document.getElementById("prompt-input");
 
-    function appendMsg(role, label, text) {
-      const el = document.createElement("article");
-      el.className = "on-msg";
-      el.setAttribute("data-role", role);
-      const r = document.createElement("span");
-      r.className = "on-msg-role";
-      r.textContent = label;
-      const b = document.createElement("div");
-      b.className = "on-msg-body";
-      b.textContent = text;
-      el.append(r, b);
-      log.appendChild(el);
-      el.scrollIntoView({ behavior: "smooth", block: "end" });
+    const getActive = () => threads.find((t) => t.id === activeId) || threads[0];
+
+    function esc(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function updateModelBadge() {
+      const val = document.getElementById("model-select").value;
+      document.getElementById("model-badge").textContent = val;
+      window.Oniya?.toast("Model: " + val);
+    }
+
+    function renderSidebar() {
+      const q = (document.getElementById("thread-search").value || "").trim().toLowerCase();
+      listEl.innerHTML = "";
+      threads
+        .filter((t) => !q || t.title.toLowerCase().includes(q))
+        .forEach((t) => {
+          const btn = document.createElement("button");
+          btn.className = "ch-thread";
+          btn.type = "button";
+          if (t.id === activeId) btn.setAttribute("aria-current", "page");
+          btn.innerHTML = `
+            <span class="ch-thread-meta">
+              <span class="on-truncate ${t.id === activeId ? "on-bold" : ""}">${esc(t.title)}</span>
+              <span class="on-caption">${esc(t.time)} · ${t.messages.length} msgs</span>
+            </span>`;
+          btn.addEventListener("click", () => {
+            activeId = t.id;
+            renderSidebar();
+            renderMessages();
+          });
+          listEl.appendChild(btn);
+        });
+    }
+
+    function renderMessages() {
+      const t = getActive();
+      titleEl.textContent = t.title;
+      document.getElementById("msg-count").textContent = `${t.messages.length} msg${t.messages.length === 1 ? "" : "s"}`;
+      const pct = Math.min(96, 12 + t.messages.length * 8);
+      document.getElementById("ctx-label").textContent = pct + "%";
+      document.getElementById("ctx-bar").value = pct;
+
+      log.innerHTML = "";
+      if (!t.messages.length) {
+        const empty = document.createElement("div");
+        empty.className = "ch-empty";
+        empty.innerHTML = `
+          <span class="on-badge" data-variant="accent">Ready</span>
+          <h2 class="on-subheading" style="margin:0">What should we build today?</h2>
+          <p class="on-muted on-text-sm" style="margin:0;max-width:26rem">Pick a starter prompt below or type your own message to begin this conversation.</p>
+          <div class="ch-chips"></div>`;
+        const chips = empty.querySelector(".ch-chips");
+        STARTERS.forEach((s) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "on-btn ch-chip-btn on-stack on-gap-1";
+          b.innerHTML = `<strong class="on-text-sm">${esc(s.title)}</strong><span class="on-caption">${esc(s.prompt)}</span>`;
+          b.addEventListener("click", () => {
+            input.value = s.prompt;
+            sendMsg(new Event("submit"));
+          });
+          chips.appendChild(b);
+        });
+        log.appendChild(empty);
+        return;
+      }
+
+      t.messages.forEach((m) => {
+        const el = document.createElement("article");
+        el.className = "on-msg";
+        el.setAttribute("data-role", m.role);
+        let body = "";
+        if (m.tool) {
+          body += `<div class="on-row on-gap-2"><span class="on-badge" data-variant="accent">Tool</span><span class="on-mono on-text-xs">${esc(m.tool)}</span></div>`;
+        }
+        body += `<p style="margin:0">${esc(m.text)}</p>`;
+        if (m.code) {
+          body += `<pre class="on-code on-text-xs" style="margin:0"><code>${esc(m.code)}</code></pre>`;
+        }
+        if (m.role === "assistant") {
+          body += `<div class="ch-msg-foot"><span class="on-caption">${esc(document.getElementById("model-select").value)}</span><button class="on-btn" data-size="sm" type="button">Copy</button></div>`;
+        }
+        el.innerHTML = `<span class="on-msg-role">${esc(m.label)}</span><div class="on-msg-body on-stack on-gap-2">${body}</div>`;
+        const copyBtn = el.querySelector(".ch-msg-foot button");
+        if (copyBtn) {
+          copyBtn.addEventListener("click", () => {
+            navigator.clipboard?.writeText(m.code ? m.text + "\n\n" + m.code : m.text);
+            window.Oniya?.toast("Copied reply");
+          });
+        }
+        log.appendChild(el);
+      });
     }
 
     function sendMsg(e) {
       e.preventDefault();
       const text = input.value.trim();
       if (!text) return;
-      appendMsg("user", "You", text);
+      const t = getActive();
+      if (t.messages.length === 0) t.title = text.slice(0, 34) + (text.length > 34 ? "…" : "");
+      t.time = "Just now";
+      t.messages.push({ role: "user", label: "You", text });
       input.value = "";
-      setTimeout(() => appendMsg("assistant", "Agent", "Got it — simulated reply for: \"" + text + "\". Wire this handler to your backend /api/chat endpoint."), 220);
+      renderSidebar();
+      renderMessages();
+
+      const thinking = document.createElement("article");
+      thinking.className = "on-msg";
+      thinking.setAttribute("data-role", "assistant");
+      thinking.innerHTML = `<span class="on-msg-role">Agent</span><div class="on-msg-body on-muted on-text-sm">Thinking…</div>`;
+      log.appendChild(thinking);
+      thinking.scrollIntoView({ behavior: "smooth", block: "end" });
+
+      setTimeout(() => {
+        t.messages.push({
+          role: "assistant",
+          label: "Agent",
+          tool: "preview_reply · 18ms",
+          text: `Here is a simulated response for "${text}". Connect sendMsg() to your backend API to stream live tokens.`,
+        });
+        renderSidebar();
+        renderMessages();
+        log.lastElementChild?.scrollIntoView({ behavior: "smooth", block: "end" });
+      }, 320);
     }
 
     function newThread() {
-      log.innerHTML = "";
-      document.getElementById("thread-title").textContent = "New conversation";
+      const id = "t" + Date.now();
+      threads.unshift({ id, title: "New conversation", time: "Just now", messages: [] });
+      activeId = id;
+      renderSidebar();
+      renderMessages();
+      input.focus();
       window.Oniya?.toast("Started a new chat");
     }
 
     function clearChat() {
-      log.innerHTML = "";
+      const t = getActive();
+      t.messages = [];
+      t.time = "Just now";
+      renderSidebar();
+      renderMessages();
       window.Oniya?.toast("Cleared messages");
     }
 
-    document.querySelectorAll(".ch-thread").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".ch-thread").forEach((b) => b.removeAttribute("aria-current"));
-        btn.setAttribute("aria-current", "page");
-        document.getElementById("thread-title").textContent = btn.querySelector("span")?.textContent || "Chat";
-      });
-    });
+    function exportThread() {
+      const t = getActive();
+      const md = `# ${t.title}\n\n` + t.messages.map((m) => `**${m.label}:** ${m.text}${m.code ? `\n\`\`\`\n${m.code}\n\`\`\`` : ""}`).join("\n\n");
+      navigator.clipboard?.writeText(md);
+      window.Oniya?.toast("Copied thread as Markdown");
+    }
+
+    renderSidebar();
+    renderMessages();
   </script>
 </body>
 </html>
