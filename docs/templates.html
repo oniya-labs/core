@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Templates — Oniya UI</title>
-  <meta name="description" content="Dedicated, full-page runnable starter templates built with Oniya UI: Mobile, SaaS, Admin, CMS, Kanban (drag & drop), Todo, and Listing." />
+  <meta name="description" content="Dedicated, full-page runnable starter templates built with Oniya UI: Mobile, SaaS, Admin, CMS, Kanban (drag & drop), Todo, Listing, AI Chat, and Docs." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&display=swap" rel="stylesheet" />
@@ -199,6 +199,30 @@
         <div class="tpl-foot">
           <a class="on-btn" data-variant="primary" data-size="sm" href="./templates/listing/">Open Live Page <i class="on-icon on-icon-arrow-up-right" aria-hidden="true"></i></a>
           <button class="on-btn" data-size="sm" type="button" onclick="copyCmd('npx @oniya-labs/ui init --name my-listing --template listing')">Copy CLI</button>
+        </div>
+      </article>
+
+      <article class="on-card tpl-card">
+        <div class="tpl-body">
+          <div class="on-between"><h2 class="on-card-title" style="font-size:1.1rem">AI Chat</h2><span class="on-badge" data-variant="success">New · v0.4.0</span></div>
+          <p class="on-card-desc">Agent workspace with thread sidebar, model picker, tool-trace cards &amp; prompt composer.</p>
+          <pre class="on-code on-text-xs"><code>npx @oniya-labs/ui init --name my-chat --template chat</code></pre>
+        </div>
+        <div class="tpl-foot">
+          <a class="on-btn" data-variant="primary" data-size="sm" href="./templates/chat/">Open Live Page <i class="on-icon on-icon-arrow-up-right" aria-hidden="true"></i></a>
+          <button class="on-btn" data-size="sm" type="button" onclick="copyCmd('npx @oniya-labs/ui init --name my-chat --template chat')">Copy CLI</button>
+        </div>
+      </article>
+
+      <article class="on-card tpl-card">
+        <div class="tpl-body">
+          <div class="on-between"><h2 class="on-card-title" style="font-size:1.1rem">Docs</h2><span class="on-badge" data-variant="success">New · v0.4.0</span></div>
+          <p class="on-card-desc">Knowledge base layout with searchable sidebar, callouts, tables, FAQ &amp; page nav.</p>
+          <pre class="on-code on-text-xs"><code>npx @oniya-labs/ui init --name my-docs --template docs</code></pre>
+        </div>
+        <div class="tpl-foot">
+          <a class="on-btn" data-variant="primary" data-size="sm" href="./templates/docs/">Open Live Page <i class="on-icon on-icon-arrow-up-right" aria-hidden="true"></i></a>
+          <button class="on-btn" data-size="sm" type="button" onclick="copyCmd('npx @oniya-labs/ui init --name my-docs --template docs')">Copy CLI</button>
         </div>
       </article>
     </div>

@@ -16,7 +16,7 @@ func Run(args []string) error {
 	fs := flag.NewFlagSet("init", flag.ContinueOnError)
 	name := fs.String("name", "", "Project name and target directory")
 	ui := fs.String("ui", "", "UI recipe: html | md | react | vue | svelte | blade")
-	template := fs.String("template", "", "Ready-built runnable template: mobile | saas | admin | cms | kanban | todo | listing")
+	template := fs.String("template", "", "Ready-built runnable template: mobile | saas | admin | cms | kanban | todo | listing | chat | docs")
 	backend := fs.String("backend", "", "Backend recipe: none | go | rust | node | bun | python")
 	lite := fs.Bool("lite", false, "Use oniya-lite.css note for IoT/Termux projects")
 	if err := fs.Parse(args); err != nil {
@@ -116,10 +116,10 @@ func writeAppTemplate(project, tpl string) error {
 		return err
 	}
 	switch tpl {
-	case "mobile", "saas", "admin", "cms", "kanban", "todo", "listing":
+	case "mobile", "saas", "admin", "cms", "kanban", "todo", "listing", "chat", "docs":
 		return writeTemplate("templates/"+tpl+"/index.html", filepath.Join(dir, "index.html"), project)
 	default:
-		return fmt.Errorf("unknown template %q (supported: mobile, saas, admin, cms, kanban, todo, listing)", tpl)
+		return fmt.Errorf("unknown template %q (supported: mobile, saas, admin, cms, kanban, todo, listing, chat, docs)", tpl)
 	}
 }
 

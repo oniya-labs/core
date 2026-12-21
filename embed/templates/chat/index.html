@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{NAME}} — AI Chat</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/oniya/oniya.css" />
+  <link rel="stylesheet" href="/oniya/oniya-icons-line.css" />
+  <style>
+    .ch-shell { display: grid; grid-template-columns: 260px 1fr; min-height: 100dvh; }
+    .ch-side { background: var(--on-surface); border-right: 1px solid var(--on-border); padding: 1.15rem; display: flex; flex-direction: column; gap: 0.75rem; }
+    .ch-thread { display: flex; flex-direction: column; gap: 0.15rem; padding: 0.5rem 0.7rem; border: 0; border-radius: var(--on-radius-md); background: transparent; color: var(--on-fg-muted); font: inherit; font-size: 0.875rem; cursor: pointer; text-align: left; }
+    .ch-thread[aria-current="page"], .ch-thread:hover { background: var(--on-surface-muted); color: var(--on-fg); }
+    .ch-main { display: flex; flex-direction: column; min-height: 100dvh; }
+    .ch-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 1.25rem; border-bottom: 1px solid var(--on-border); }
+    .ch-log { flex: 1; max-width: 48rem; width: 100%; margin: 0 auto; padding: 1.5rem 1.25rem; display: flex; flex-direction: column; gap: 1rem; }
+    .ch-composer { border-top: 1px solid var(--on-border); padding: 1rem 1.25rem; background: var(--on-bg); }
+    .ch-composer-inner { max-width: 48rem; margin: 0 auto; display: flex; gap: 0.5rem; align-items: flex-end; }
+    @media (max-width: 780px) { .ch-shell { grid-template-columns: 1fr; } .ch-side { border-right: 0; border-bottom: 1px solid var(--on-border); } }
+  </style>
+</head>
+<body>
+  <div class="ch-shell">
+    <aside class="ch-side">
+      <div class="on-between">
+        <strong class="on-row on-gap-2"><i class="on-icon on-icon-sparkles" aria-hidden="true"></i>{{NAME}}</strong>
+        <button class="on-btn" data-size="sm" data-on-theme-toggle type="button" aria-label="Toggle theme"><i class="on-icon on-icon-sun" aria-hidden="true"></i></button>
+      </div>
+      <button class="on-btn on-btn-full" data-variant="primary" data-size="sm" type="button" onclick="newThread()"><i class="on-icon on-icon-plus" aria-hidden="true"></i> New Chat</button>
+      <nav id="thread-list" class="on-stack on-gap-1" aria-label="Conversations">
+        <button class="ch-thread" aria-current="page" data-id="t1" type="button">
+          <span class="on-bold on-truncate">Refactor auth middleware</span>
+          <span class="on-caption">2m ago</span>
+        </button>
+        <button class="ch-thread" data-id="t2" type="button">
+          <span class="on-truncate">Release notes v0.4.0</span>
+          <span class="on-caption">1h ago</span>
+        </button>
+        <button class="ch-thread" data-id="t3" type="button">
+          <span class="on-truncate">SQL index review</span>
+          <span class="on-caption">Yesterday</span>
+        </button>
+      </nav>
+      <div class="on-card on-p-4 on-stack on-gap-1" style="margin-top:auto">
+        <span class="on-caption">Connected Model</span>
+        <select class="on-select" aria-label="Model">
+          <option>Fast Agent (Low RAM)</option>
+          <option>Reasoning Pro</option>
+          <option>Local Ollama</option>
+        </select>
+      </div>
+    </aside>
+
+    <main class="ch-main">
+      <header class="ch-top">
+        <div class="on-row on-gap-2">
+          <strong id="thread-title">Refactor auth middleware</strong>
+          <span class="on-badge" data-variant="success">Online</span>
+        </div>
+        <div class="on-row on-gap-2">
+          <button class="on-btn" data-size="sm" type="button" onclick="clearChat()"><i class="on-icon on-icon-trash" aria-hidden="true"></i> Clear</button>
+        </div>
+      </header>
+
+      <div id="chat-log" class="ch-log" role="log" aria-live="polite">
+        <article class="on-msg" data-role="user">
+          <span class="on-msg-role">You</span>
+          <div class="on-msg-body">Audit our session cookie flags and suggest a minimal hardening patch.</div>
+        </article>
+        <article class="on-msg" data-role="assistant">
+          <span class="on-msg-role">Agent</span>
+          <div class="on-msg-body on-stack on-gap-2">
+            <div class="on-row on-gap-2">
+              <span class="on-badge" data-variant="accent">Tool</span>
+              <span class="on-mono on-text-xs">validate_ui · 0 issues</span>
+            </div>
+            <p style="margin:0">Set <code>HttpOnly</code>, <code>Secure</code>, and <code>SameSite=Lax</code> on session cookies, and rotate the session ID after login.</p>
+          </div>
+        </article>
+      </div>
+
+      <form class="ch-composer" onsubmit="sendMsg(event)">
+        <div class="ch-composer-inner">
+          <input id="prompt-input" class="on-input on-flex-1" type="text" placeholder="Message your agent..." autocomplete="off" required />
+          <button class="on-btn" data-variant="primary" type="submit"><i class="on-icon on-icon-send" aria-hidden="true"></i> Send</button>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <script src="/oniya/oniya.js" defer></script>
+  <script>
+    const log = document.getElementById("chat-log");
+    const input = document.getElementById("prompt-input");
+
+    function appendMsg(role, label, text) {
+      const el = document.createElement("article");
+      el.className = "on-msg";
+      el.setAttribute("data-role", role);
+      const r = document.createElement("span");
+      r.className = "on-msg-role";
+      r.textContent = label;
+      const b = document.createElement("div");
+      b.className = "on-msg-body";
+      b.textContent = text;
+      el.append(r, b);
+      log.appendChild(el);
+      el.scrollIntoView({ behavior: "smooth", block: "end" });
+    }
+
+    function sendMsg(e) {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+      appendMsg("user", "You", text);
+      input.value = "";
+      setTimeout(() => appendMsg("assistant", "Agent", "Got it — simulated reply for: \"" + text + "\". Wire this handler to your backend /api/chat endpoint."), 220);
+    }
+
+    function newThread() {
+      log.innerHTML = "";
+      document.getElementById("thread-title").textContent = "New conversation";
+      window.Oniya?.toast("Started a new chat");
+    }
+
+    function clearChat() {
+      log.innerHTML = "";
+      window.Oniya?.toast("Cleared messages");
+    }
+
+    document.querySelectorAll(".ch-thread").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".ch-thread").forEach((b) => b.removeAttribute("aria-current"));
+        btn.setAttribute("aria-current", "page");
+        document.getElementById("thread-title").textContent = btn.querySelector("span")?.textContent || "Chat";
+      });
+    });
+  </script>
+</body>
+</html>
