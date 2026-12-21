@@ -133,9 +133,7 @@
         let ref = f.tpl;
         list.forEach((item, index) => {
           const frag = f.tpl.content.cloneNode(true);
-          const local = Object.create(state);
-          local[f.varName] = item;
-          local.$index = index;
+          const local = { ...initial, [f.varName]: item, $index: index };
           const tw = document.createTreeWalker(frag, NodeFilter.SHOW_TEXT);
           let tn;
           while ((tn = tw.nextNode())) {
