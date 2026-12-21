@@ -51,6 +51,10 @@ npx @oniya-labs/ui init --name my-saas --ui html --backend go
 # Scaffold a new polyglot project
 ./bin/oniya init --name my-saas --ui html --backend go
 
+# List or print ready-to-use component snippets
+./bin/oniya add --list
+./bin/oniya add button
+
 # Run unified dev server & reverse proxy from oniya.toml
 cd my-saas && ../bin/oniya dev
 

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/oniya-labs/core/internal/add"
 	"github.com/oniya-labs/core/internal/dev"
 	"github.com/oniya-labs/core/internal/doctor"
 	"github.com/oniya-labs/core/internal/initcmd"
@@ -26,6 +27,8 @@ func main() {
 	switch cmd {
 	case "init":
 		err = initcmd.Run(args)
+	case "add":
+		err = add.Run(args)
 	case "dev":
 		err = dev.Run(args)
 	case "mcp":
@@ -58,6 +61,7 @@ Usage:
 
 Commands:
   init       Scaffold a new Oniya project (UI + Backend + Agent MCP configs)
+  add        List or emit Oniya component snippets (use --list or --out <file>)
   dev        Start unified polyglot dev server & reverse proxy from oniya.toml
   mcp        Run the built-in stdio MCP server (AGY, Codex, Claude, etc.)
   validate   Validate HTML/template files against Oniya manifest & tokens

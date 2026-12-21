@@ -18,7 +18,7 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
-          go-version: "1.22"
+          go-version-file: go.mod
 
       - name: Run tests
         run: go test -v ./...
@@ -40,3 +40,28 @@ jobs:
         with:
           files: dist/*
           generate_release_notes: true
+
+  publish-npm:
+    needs: build-and-release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Stage @oniya-labs/ui assets and sync version
+        run: |
+          cp embed/oniya.css embed/oniya-lite.css embed/theme.css embed/oniya.js embed/manifest.json embed/tokens.json packages/ui/
+          VER="${GITHUB_REF_NAME#v}"
+          node -e "const fs=require('fs'),p='packages/ui/package.json',j=JSON.parse(fs.readFileSync(p,'utf8'));j.version='${VER}';fs.writeFileSync(p,JSON.stringify(j,null,2)+'\n');"
+
+      - name: Publish @oniya-labs/ui to npm
+        working-directory: packages/ui
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --access public
