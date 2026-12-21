@@ -76,3 +76,21 @@ layout: shell
 		t.Fatalf("expected 0 validation issues, got %+v", issues)
 	}
 }
+
+func TestRenderHexPalette(t *testing.T) {
+	dark := RenderMarkdown("---\npalette: \"#0ea5e9\"\n---\n# Hi\n")
+	if !strings.Contains(dark, `--on-accent:#0ea5e9;--on-accent-fg:#fff;`) {
+		t.Fatalf("expected inline hex palette variables for #0ea5e9, got:\n%s", dark)
+	}
+	if strings.Contains(dark, `data-on-palette=`) {
+		t.Fatalf("did not expect data-on-palette attribute for hex palette, got:\n%s", dark)
+	}
+	light := RenderMarkdown("---\npalette: #facc15\n---\n# Hi\n")
+	if !strings.Contains(light, `--on-accent-fg:#0f172a;`) {
+		t.Fatalf("expected dark foreground for bright hex palette #facc15, got:\n%s", light)
+	}
+	short := RenderMarkdown("---\npalette: #09f\n---\n# Hi\n")
+	if !strings.Contains(short, `--on-brand:#0099ff;`) {
+		t.Fatalf("expected 3-digit hex expansion for #09f, got:\n%s", short)
+	}
+}

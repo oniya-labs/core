@@ -2,7 +2,7 @@
 
 # Oniya Core (`@oniya-labs/ui`)
 
-A **polyglot, low-RAM, agent-native UI framework** for web apps, SaaS, docs, admin tools, and IoT—built with Tailwind v4 OKLCH tokens, **32 grouped zero-JS components**, **6 color themes**, a **production Markdown UI compiler (`.oniya.md`)**, **6 runnable full-page templates**, and a single-binary **Go** CLI & MCP server.
+A **polyglot, low-RAM, agent-native UI framework** for web apps, SaaS, docs, admin tools, and IoT—built with Tailwind v4 OKLCH tokens, **36 grouped zero-JS components**, **6 color themes + custom hex palettes**, a **production Markdown UI compiler (`.oniya.md`)**, **6 runnable full-page templates**, and a single-binary **Go** CLI & MCP server.
 
 Plug-and-play with **AGY, Codex, Claude**, and any MCP-compatible AI agent.
 
@@ -16,7 +16,7 @@ Plug-and-play with **AGY, Codex, Claude**, and any MCP-compatible AI agent.
 
 ## Highlights
 
-- **Tiny, zero-JS core CSS (`embed/oniya.css`)** — ~6 KB gzipped for all 32 grouped components, 6 OKLCH palettes (`zinc`, `blue`, `emerald`, `violet`, `amber`, `rose`), DM Sans typography, 12-column responsive grid, and color/spacing utilities.
+- **Tiny, zero-JS core CSS (`embed/oniya.css`)** — ~6.4 KB gzipped for all 36 grouped components, 6 OKLCH palettes (`zinc`, `blue`, `emerald`, `violet`, `amber`, `rose`) + custom hex codes, DM Sans typography, 12-column responsive grid, and color/spacing utilities.
 - **Ultra-slim IoT mode (`embed/oniya-lite.css`)** — **632 B gzipped** for Termux, Raspberry Pi, Chromebooks, and ESP32 web UIs.
 - **Tailwind v4 `@theme` preset (`embed/theme.css`)** — Drop directly into React, Vue, Svelte, or Laravel Vite builds.
 - **Production Markdown UI (`.oniya.md`)** — Write compact screens (with `layout: shell`, `:::nav`, `:::grid-2/3/4`, `:::stat`, `:::card`, `:::callout`, `:::form`, `:::input`, `:::textarea`, `:::switch`, `:::progress`, pipe tables, and strict URL sanitization). Compiles to zero-JS HTML via `oniya render` or MCP `render_md`.
@@ -47,7 +47,7 @@ cd my-app && npx @oniya-labs/ui dev
 ### Other CLI Commands
 
 ```sh
-oniya add --list                                        # List 32 grouped components & patterns
+oniya add --list                                        # List 36 grouped components & patterns
 oniya add tool-call                                     # Print component HTML + a11y note
 oniya render -o web/index.html pages/index.oniya.md     # Compile .oniya.md -> standalone HTML
 oniya mock --port 4000                                  # Zero-config mock REST/form API (/api/<resource>)

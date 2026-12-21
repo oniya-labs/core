@@ -714,6 +714,66 @@
   .on-step[data-status="done"] .on-step-dot { background: var(--on-success); border-color: var(--on-success); color: #fff; }
   .on-step[data-status="active"] { color: var(--on-fg); font-weight: 600; }
   .on-step[data-status="active"] .on-step-dot { background: var(--on-accent); border-color: var(--on-accent); color: var(--on-accent-fg); }
+
+  /* Navigation: Top Navbar */
+  .on-navbar {
+    position: sticky; top: 0; z-index: 40;
+    background: color-mix(in oklch, var(--on-surface) 88%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--on-border);
+  }
+  .on-navbar-inner {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 0.75rem 1rem; padding: 0.7rem 1rem; max-width: 1200px; margin: 0 auto;
+  }
+  .on-navbar-brand {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    font-weight: 700; font-size: 0.95rem; letter-spacing: -0.02em;
+    color: var(--on-fg); text-decoration: none; white-space: nowrap;
+  }
+  .on-navbar-links {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.9rem;
+    font-size: 0.85rem;
+  }
+  .on-navbar-links a {
+    color: var(--on-fg-muted); text-decoration: none; white-space: nowrap; padding: 0.2rem 0;
+  }
+  .on-navbar-links a:hover, .on-navbar-links a[aria-current="page"] { color: var(--on-fg); font-weight: 500; }
+  .on-navbar-actions { display: inline-flex; align-items: center; gap: 0.45rem; }
+
+  /* Layout: Page Header */
+  .on-header {
+    display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+    gap: 0.75rem 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--on-border);
+  }
+  .on-header-title { margin: 0; font-size: 1.5rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.2; }
+  .on-header-desc { margin: 0.25rem 0 0; font-size: 0.875rem; color: var(--on-fg-muted); }
+  .on-header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+
+  /* Layout: Hero Section */
+  .on-hero {
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    gap: 1rem; padding: 3rem 1.25rem;
+    background: var(--on-surface); border: 1px solid var(--on-border); border-radius: var(--on-radius-lg);
+  }
+  .on-hero-title { margin: 0; font-size: clamp(1.75rem, 4vw, 2.75rem); font-weight: 700; letter-spacing: -0.04em; line-height: 1.1; max-width: 18ch; }
+  .on-hero-desc { margin: 0; font-size: 0.975rem; color: var(--on-fg-muted); max-width: 52ch; }
+  .on-hero-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.6rem; }
+
+  /* Layout: Footer */
+  .on-footer {
+    border-top: 1px solid var(--on-border);
+    background: var(--on-surface);
+    color: var(--on-fg-muted);
+    font-size: 0.8125rem;
+  }
+  .on-footer-inner {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 0.75rem 1.5rem; padding: 1.25rem 1rem; max-width: 1200px; margin: 0 auto;
+  }
+  .on-footer-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+  .on-footer-links a { color: var(--on-fg-muted); text-decoration: none; }
+  .on-footer-links a:hover { color: var(--on-fg); text-decoration: underline; }
 }
 
 @layer oniya.utilities {

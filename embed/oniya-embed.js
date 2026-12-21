@@ -49,7 +49,7 @@
       if (end !== -1) {
         const meta = body.slice(4, end);
         body = body.slice(end + 4).replace(/^\n/, "");
-        const p = meta.match(/^palette:\s*(\w+)/m);
+        const p = meta.match(/^palette:\s*["']?(#[0-9a-fA-F]{3,6}|[a-zA-Z]+)["']?/m);
         if (p) palette = p[1].toLowerCase();
         const t = meta.match(/^theme:\s*(\w+)/m);
         if (t) theme = t[1].toLowerCase();
@@ -154,11 +154,28 @@
     return val && val.trim() ? val.trim() : fallback;
   }
 
+  function applyPalette(el, val) {
+    if (!val || val === "zinc") return;
+    if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(val)) {
+      const h = val.length === 4 ? val[1]+val[1]+val[2]+val[2]+val[3]+val[3] : val.slice(1);
+      const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
+      const hover = "#" + [r, g, b].map((c) => Math.floor(c * 0.88).toString(16).padStart(2, "0")).join("");
+      const fg = (r * 299 + g * 587 + b * 114) / 1000 > 165 ? "#0f172a" : "#fff";
+      const s = el.style;
+      s.setProperty("--on-brand", "#" + h);
+      s.setProperty("--on-accent", "#" + h);
+      s.setProperty("--on-accent-fg", fg);
+      s.setProperty("--on-accent-hover", hover);
+    } else {
+      el.setAttribute("data-on-palette", val);
+    }
+  }
+
   function mount(target, mdText) {
     const res = compile(mdText);
     const wrap = document.createElement("div");
     wrap.className = "oniya-scope on-stack on-gap-4";
-    if (res.palette && res.palette !== "zinc") wrap.setAttribute("data-on-palette", res.palette);
+    applyPalette(wrap, res.palette);
     if (res.theme === "light" || res.theme === "dark") wrap.setAttribute("data-on-theme", res.theme);
     wrap.innerHTML = res.html;
     target.replaceChildren(wrap);

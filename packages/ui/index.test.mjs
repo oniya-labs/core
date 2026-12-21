@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { palettes, renderMarkdown, safeURL, validateMarkup } from "./index.mjs";
+import { hexPaletteStyle, palettes, renderMarkdown, safeURL, validateMarkup } from "./index.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "embed", "manifest.json"), "utf8"));
@@ -46,4 +46,14 @@ test("validateMarkup catches unknown on-* classes", () => {
   const check = validateMarkup('<div class="on-card on-does-not-exist"></div>', manifest);
   assert.equal(check.valid, false);
   assert.equal(check.issues.length, 1);
+});
+
+test("hexPaletteStyle computes CSS variables for #RGB and #RRGGBB", () => {
+  assert.equal(
+    hexPaletteStyle("#0ea5e9"),
+    "--on-brand:#0ea5e9;--on-accent:#0ea5e9;--on-accent-fg:#fff;--on-accent-hover:#0c91cd;"
+  );
+  assert.ok(hexPaletteStyle("#facc15").includes("--on-accent-fg:#0f172a;"));
+  assert.ok(hexPaletteStyle("#09f").includes("--on-brand:#0099ff;"));
+  assert.equal(hexPaletteStyle("emerald"), "");
 });

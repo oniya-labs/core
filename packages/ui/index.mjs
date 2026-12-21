@@ -3,6 +3,23 @@
 
 export const palettes = ["zinc", "blue", "emerald", "violet", "amber", "rose"];
 
+/**
+ * Computes inline CSS custom properties for a hex palette (`#RGB` or `#RRGGBB`).
+ * Returns an empty string for named presets or invalid values.
+ * @param {string} val
+ */
+export function hexPaletteStyle(val) {
+  const s = String(val || "").trim();
+  if (!/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(s)) return "";
+  const h = (s.length === 4 ? s[1] + s[1] + s[2] + s[2] + s[3] + s[3] : s.slice(1)).toLowerCase();
+  const r = parseInt(h.slice(0, 2), 16);
+  const g = parseInt(h.slice(2, 4), 16);
+  const b = parseInt(h.slice(4, 6), 16);
+  const hover = "#" + [r, g, b].map((c) => Math.floor(c * 0.88).toString(16).padStart(2, "0")).join("");
+  const fg = (r * 299 + g * 587 + b * 114) / 1000 > 165 ? "#0f172a" : "#fff";
+  return `--on-brand:#${h};--on-accent:#${h};--on-accent-fg:${fg};--on-accent-hover:${hover};`;
+}
+
 const UTILITY_CLASSES = [
   "on-stack", "on-row", "on-between", "on-center", "on-wrap",
   "on-gap-1", "on-gap-2", "on-gap-4", "on-gap-6",

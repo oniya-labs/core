@@ -124,7 +124,11 @@ AI agents (AGY, Codex, Claude) use **3–5x fewer tokens** and emit guaranteed-v
             <thead><tr><th scope="col">Key</th><th scope="col">Values</th><th scope="col">Effect</th></tr></thead>
             <tbody>
               <tr><td class="on-mono">title</td><td>Any string</td><td>Sets <code>&lt;title&gt;</code> and sidebar brand in <code>layout: shell</code>.</td></tr>
-              <tr><td class="on-mono">palette</td><td><code>zinc</code>, <code>blue</code>, <code>emerald</code>, <code>violet</code>, <code>amber</code>, <code>rose</code></td><td>Sets <code>data-on-palette</code> color theme.</td></tr>
+              <tr>
+                <td class="on-mono">palette</td>
+                <td>Presets: <code>zinc</code>, <code>blue</code>, <code>emerald</code>, <code>violet</code>, <code>amber</code>, <code>rose</code><br />Hex: <code>palette: "#0ea5e9"</code> or <code>#09f</code></td>
+                <td>Sets <code>data-on-palette</code> for presets, or inline brand CSS variables with auto-contrast foreground for hex codes.</td>
+              </tr>
               <tr><td class="on-mono">theme</td><td><code>light</code> | <code>dark</code></td><td>Pins color mode (omit for automatic OS preference).</td></tr>
               <tr><td class="on-mono">layout</td><td><code>shell</code></td><td>Wraps page in <code>.on-shell</code> + sticky sidebar + <code>oniya.js</code>.</td></tr>
               <tr><td class="on-mono">lite</td><td><code>true</code> | <code>false</code></td><td>Uses ultra-slim <code>oniya-lite.css</code> (632 B gzipped) for IoT/Termux.</td></tr>
@@ -267,11 +271,23 @@ palette: emerald
         if (end !== -1) {
           const meta = body.slice(4, end);
           body = body.slice(end + 4).replace(/^\n/, "");
-          const pal = meta.match(/^palette:\s*(\w+)/m)?.[1];
+          const pal = meta.match(/^palette:\s*["']?(#[0-9a-fA-F]{3,6}|[a-zA-Z]+)["']?/m)?.[1]?.toLowerCase();
           const preview = document.getElementById("md-out");
           if (preview) {
-            if (pal && pal.toLowerCase() !== "zinc") preview.setAttribute("data-on-palette", pal.toLowerCase());
-            else preview.removeAttribute("data-on-palette");
+            preview.removeAttribute("data-on-palette");
+            ["--on-brand","--on-accent","--on-accent-fg","--on-accent-hover"].forEach(k => preview.style.removeProperty(k));
+            if (pal && /^#([0-9a-f]{3}|[0-9a-f]{6})$/.test(pal)) {
+              const h = pal.length === 4 ? pal[1]+pal[1]+pal[2]+pal[2]+pal[3]+pal[3] : pal.slice(1);
+              const r = parseInt(h.slice(0,2),16), g = parseInt(h.slice(2,4),16), b = parseInt(h.slice(4,6),16);
+              const hover = "#" + [r,g,b].map(c => Math.floor(c*0.88).toString(16).padStart(2,"0")).join("");
+              const fg = (r*299+g*587+b*114)/1000 > 165 ? "#0f172a" : "#fff";
+              preview.style.setProperty("--on-brand", "#" + h);
+              preview.style.setProperty("--on-accent", "#" + h);
+              preview.style.setProperty("--on-accent-fg", fg);
+              preview.style.setProperty("--on-accent-hover", hover);
+            } else if (pal && pal !== "zinc") {
+              preview.setAttribute("data-on-palette", pal);
+            }
           }
         }
       }

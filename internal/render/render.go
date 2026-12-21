@@ -366,7 +366,11 @@ func RenderMarkdown(src string) string {
 		htmlAttrs += fmt.Sprintf(` data-on-theme="%s"`, fm.Theme)
 	}
 	if fm.Palette != "" && fm.Palette != "zinc" {
-		htmlAttrs += fmt.Sprintf(` data-on-palette="%s"`, html.EscapeString(fm.Palette))
+		if style := hexPaletteStyle(fm.Palette); style != "" {
+			htmlAttrs += fmt.Sprintf(` style="%s"`, style)
+		} else {
+			htmlAttrs += fmt.Sprintf(` data-on-palette="%s"`, html.EscapeString(fm.Palette))
+		}
 	}
 
 	scriptTag := ""
@@ -448,6 +452,31 @@ func splitFrontmatter(src string) (Frontmatter, string) {
 		}
 	}
 	return fm, body
+}
+
+func hexPaletteStyle(val string) string {
+	s := strings.TrimPrefix(strings.TrimSpace(val), "#")
+	if len(s) == 3 {
+		s = string([]byte{s[0], s[0], s[1], s[1], s[2], s[2]})
+	}
+	if len(s) != 6 {
+		return ""
+	}
+	var rgb [3]int
+	for i := 0; i < 3; i++ {
+		var v int
+		if _, err := fmt.Sscanf(s[i*2:i*2+2], "%x", &v); err != nil {
+			return ""
+		}
+		rgb[i] = v
+	}
+	hex := fmt.Sprintf("#%02x%02x%02x", rgb[0], rgb[1], rgb[2])
+	hover := fmt.Sprintf("#%02x%02x%02x", rgb[0]*88/100, rgb[1]*88/100, rgb[2]*88/100)
+	fg := "#fff"
+	if (rgb[0]*299+rgb[1]*587+rgb[2]*114)/1000 > 165 {
+		fg = "#0f172a"
+	}
+	return fmt.Sprintf("--on-brand:%s;--on-accent:%s;--on-accent-fg:%s;--on-accent-hover:%s;", hex, hex, fg, hover)
 }
 
 func Run(args []string) error {
