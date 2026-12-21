@@ -689,7 +689,7 @@
       "a11y": [
         "Use role='status' for informative banners or role='alert' for urgent warnings."
       ],
-      "example": "<div class=\"on-banner\" data-variant=\"info\" role=\"status\"><span>Oniya v0.5 adds 8 new core components.</span><div class=\"on-banner-actions\"><a class=\"on-btn\" data-size=\"sm\" href=\"components.html\">View</a></div></div>"
+      "example": "<div class=\"on-banner\" data-variant=\"info\" role=\"status\"><span>Oniya v0.4.5 adds 8 new core components.</span><div class=\"on-banner-actions\"><a class=\"on-btn\" data-size=\"sm\" href=\"components.html\">View</a></div></div>"
     },
     {
       "name": "diff-view",
