@@ -119,6 +119,15 @@ func RenderEmail(src string, data map[string]any) string {
 				out.WriteString(fmt.Sprintf(`<tr><td style="padding:8px 0 16px;"><div style="padding:12px 14px;border:1px solid #e4e4e7;background:#f4f4f5;border-radius:6px;font-size:13px;line-height:1.5;color:#3f3f46;">%s</div></td></tr>`+"\n", inline(attrs["text"])))
 			case "stat":
 				out.WriteString(fmt.Sprintf(`<tr><td style="padding:6px 0;"><div style="padding:12px 14px;border:1px solid #e4e4e7;border-radius:8px;"><div style="font-size:12px;color:#71717a;">%s</div><div style="font-size:22px;font-weight:700;color:#0f172a;">%s</div></div></td></tr>`+"\n", html.EscapeString(attrs["label"]), html.EscapeString(attrs["value"])))
+			case "image":
+				src := html.EscapeString(safeURL(attrs["src"]))
+				alt := html.EscapeString(attrs["alt"])
+				w := html.EscapeString(attrs["width"])
+				wAttr := ""
+				if w != "" {
+					wAttr = fmt.Sprintf(` width="%s"`, w)
+				}
+				out.WriteString(fmt.Sprintf(`<tr><td style="padding:0 0 14px;"><img src="%s" alt="%s"%s style="display:block;max-width:100%%;height:auto;border-radius:8px;" /></td></tr>`+"\n", src, alt, wAttr))
 			case "sep":
 				out.WriteString(`<tr><td style="padding:10px 0;"><hr style="border:0;border-top:1px solid #e4e4e7;margin:0;" /></td></tr>` + "\n")
 			}

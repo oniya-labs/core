@@ -464,6 +464,15 @@ func RenderMarkdown(src string) string {
 					open = fmt.Sprintf(` data-on-open="%s"`, html.EscapeString(target))
 				}
 				out.WriteString(fmt.Sprintf(`<button class="on-fab" type="button" aria-label="%s"%s><i class="on-icon on-icon-%s" aria-hidden="true"></i></button>`+"\n", lbl, open, html.EscapeString(ic)))
+			case "image":
+				src := html.EscapeString(safeURL(attrs["src"]))
+				alt := html.EscapeString(attrs["alt"])
+				w := html.EscapeString(attrs["width"])
+				wAttr := ""
+				if w != "" {
+					wAttr = fmt.Sprintf(` width="%s"`, w)
+				}
+				out.WriteString(fmt.Sprintf(`<img src="%s" alt="%s"%s class="on-rounded-md" style="max-width:100%%;height:auto;display:block" />`+"\n", src, alt, wAttr))
 			case "button":
 				variant := ""
 				if v := attrs["variant"]; v != "" {

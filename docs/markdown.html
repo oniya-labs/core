@@ -216,13 +216,15 @@ npx @oniya-labs/ui dev</code></pre>
         </div>
         <div class="on-grid-2 on-gap-4">
           <pre class="on-code" style="margin:0"><code id="email-md-src">---
-title: Welcome to Acme
+title: Welcome to Oniya
 palette: "#0ea5e9"
 ---
 
-# Welcome aboard, Jordan!
+:::image src="https://oniya-labs.github.io/core/assets/favicon.svg" alt="Oniya" width="32"
 
-Thanks for joining **Acme**. Your workspace is ready — click below to get started.
+# Welcome aboard, {{user.name}}!
+
+Thanks for joining **Oniya**. Your workspace is ready — click below to get started.
 
 :::button label="Open Dashboard" variant="primary" href="https://example.com/app"
 
@@ -237,12 +239,9 @@ You received this email because you signed up at example.com.</code></pre>
 
           <div class="on-bg-muted on-rounded-md on-p-4" style="display:flex;align-items:center;justify-content:center">
             <div style="width:100%;max-width:26rem;background:#ffffff;color:#0f172a;border:1px solid #e4e4e7;border-radius:12px;padding:1.5rem;font-family:'DM Sans',system-ui,sans-serif">
-              <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:1.1rem">
-                <span style="display:inline-grid;place-items:center;width:1.65rem;height:1.65rem;border-radius:7px;background:#0ea5e9;color:#fff;font-size:0.75rem;font-weight:700">A</span>
-                <strong style="font-size:0.95rem">Acme</strong>
-              </div>
+              <img src="./assets/favicon.svg" alt="Oniya" width="32" height="32" style="display:block;border-radius:7px;margin-bottom:1.1rem" />
               <h4 style="margin:0 0 0.5rem;font-size:1.25rem;letter-spacing:-0.02em">Welcome aboard, Jordan!</h4>
-              <p style="margin:0 0 1.1rem;font-size:0.875rem;line-height:1.55;color:#52525b">Thanks for joining <strong>Acme</strong>. Your workspace is ready — click below to get started.</p>
+              <p style="margin:0 0 1.1rem;font-size:0.875rem;line-height:1.55;color:#52525b">Thanks for joining <strong>Oniya</strong>. Your workspace is ready — click below to get started.</p>
               <a href="#" onclick="event.preventDefault();Oniya.toast('Email preview CTA clicked')" style="display:inline-block;padding:0.6rem 1.1rem;border-radius:8px;background:#0ea5e9;color:#fff;font-size:0.85rem;font-weight:600;text-decoration:none">Open Dashboard</a>
               <hr style="border:0;border-top:1px solid #e4e4e7;margin:1.25rem 0" />
               <div style="padding:0.75rem;border-left:3px solid #0ea5e9;background:#f4f4f5;border-radius:6px;font-size:0.8rem;color:#3f3f46;margin-bottom:1rem">
@@ -321,6 +320,7 @@ Reply to this email anytime and our team will get right back to you.
               <tr><td class="on-mono">:::alert</td><td><code>text</code>, <code>variant</code></td><td>No</td></tr>
               <tr><td class="on-mono">:::badge</td><td><code>label</code>, <code>variant</code></td><td>No</td></tr>
               <tr><td class="on-mono">:::icon</td><td><code>name</code>, <code>size</code>, <code>color</code> (300 Lite / 1,000 Full icons)</td><td>No</td></tr>
+              <tr><td class="on-mono">:::image</td><td><code>src</code>, <code>alt</code>, <code>width</code> (safe URL, web &amp; email)</td><td>No</td></tr>
               <tr><td class="on-mono">:::appbar</td><td><code>title</code> (mobile sticky top bar)</td><td>No</td></tr>
               <tr><td class="on-mono">:::search</td><td><code>placeholder</code> (pill mobile search bar)</td><td>No</td></tr>
               <tr><td class="on-mono">:::segmented</td><td><code>items</code> (comma-separated, e.g. <code>"Today,Week,All"</code>)</td><td>No</td></tr>
@@ -539,6 +539,9 @@ palette: emerald
               const st = [attrs.color ? `color:${esc(attrs.color)}` : "", attrs.size ? `--on-icon-size:${esc(attrs.size)}` : ""].filter(Boolean).join(";");
               out.push(`<i class="on-icon ${"on-icon" + "-" + esc(ic)}"${st ? ` style="${st}"` : ""} aria-hidden="true"></i>`);
             }
+          } else if (name === "image") {
+            const w = attrs.width ? ` width="${esc(attrs.width)}"` : "";
+            out.push(`<img src="${esc(attrs.src || "")}" alt="${esc(attrs.alt || "")}"${w} class="on-rounded-md" style="max-width:100%;height:auto;display:block" />`);
           } else if (name === "appbar") {
             out.push(`<header class="on-appbar" style="position:static;border:1px solid var(--on-border);border-radius:var(--on-radius-md)"><span class="on-m-back" aria-hidden="true"><i class="on-icon on-icon-menu"></i></span><h2 class="on-appbar-title">${esc(attrs.title || "App")}</h2><span class="on-m-back" aria-hidden="true"><i class="on-icon on-icon-bell"></i></span></header>`);
           } else if (name === "search") {
