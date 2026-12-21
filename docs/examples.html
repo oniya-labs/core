@@ -320,6 +320,123 @@
         </div>
       </div>
     </section>
+
+    <!-- Polyglot Integration Guide -->
+    <section class="on-stack on-gap-4" id="polyglot" style="padding-top:1.5rem;border-top:1px solid var(--on-border)">
+      <div>
+        <h2 style="margin:0 0 0.3rem;font-size:1.5rem;letter-spacing:-0.03em">Polyglot: One UI, Any Stack</h2>
+        <p class="on-muted on-text-sm" style="margin:0">
+          Use the exact same <code>on-*</code> classes and OKLCH tokens across React, Vue, Svelte, Laravel Blade, HTML/HTMX, Go, Rust, Node, Bun, and Python—even inside <strong>one project</strong>.
+        </p>
+      </div>
+
+      <div class="on-card on-stack on-gap-4">
+        <div class="on-tabs" role="tablist" aria-label="Polyglot examples">
+          <button class="on-tab" role="tab" aria-selected="true" data-on-group="pg" data-on-panel="pg-toml" type="button">oniya.toml</button>
+          <button class="on-tab" role="tab" aria-selected="false" data-on-group="pg" data-on-panel="pg-html" type="button">HTML / HTMX</button>
+          <button class="on-tab" role="tab" aria-selected="false" data-on-group="pg" data-on-panel="pg-react" type="button">React</button>
+          <button class="on-tab" role="tab" aria-selected="false" data-on-group="pg" data-on-panel="pg-vue" type="button">Vue</button>
+          <button class="on-tab" role="tab" aria-selected="false" data-on-group="pg" data-on-panel="pg-svelte" type="button">Svelte</button>
+          <button class="on-tab" role="tab" aria-selected="false" data-on-group="pg" data-on-panel="pg-blade" type="button">Laravel Blade</button>
+        </div>
+
+        <div id="pg-toml" data-on-tabpanel="pg" class="on-stack on-gap-2">
+          <p class="on-card-desc">Run multiple UIs and backends behind one port with <code>oniya dev</code> (all sharing <code>/oniya/oniya.css</code>):</p>
+          <pre class="on-code"><code>[project]
+name = "my-polyglot-saas"
+
+[ui]
+css = "oniya/oniya.css"
+theme = "oniya/theme.css"
+manifest = "oniya/manifest.json"
+
+[[service]]
+name = "web"
+type = "html"
+mount = "/"
+dir = "./web"
+
+[[service]]
+name = "api-go"
+type = "go"
+mount = "/api"
+proxy = "http://127.0.0.1:4001"
+dev = "go run ./api/main.go"
+
+[[service]]
+name = "api-rust"
+type = "rust"
+mount = "/compute"
+proxy = "http://127.0.0.1:4002"</code></pre>
+        </div>
+
+        <div id="pg-html" data-on-tabpanel="pg" hidden>
+          <pre class="on-code"><code>&lt;link rel="stylesheet" href="/oniya/oniya.css" /&gt;
+&lt;article class="on-card on-stack on-gap-2"&gt;
+  &lt;div class="on-between"&gt;
+    &lt;h3 class="on-card-title"&gt;Live Status&lt;/h3&gt;
+    &lt;span class="on-badge" data-variant="success"&gt;OK&lt;/span&gt;
+  &lt;/div&gt;
+  &lt;button class="on-btn" data-variant="primary" hx-get="/api/health"&gt;Refresh&lt;/button&gt;
+&lt;/article&gt;</code></pre>
+        </div>
+
+        <div id="pg-react" data-on-tabpanel="pg" hidden>
+          <pre class="on-code"><code>// Import @oniya-labs/ui/theme.css after @import "tailwindcss";
+export function StatusCard({ onRefresh }: { onRefresh: () =&gt; void }) {
+  return (
+    &lt;article className="on-card on-stack on-gap-2"&gt;
+      &lt;div className="on-between"&gt;
+        &lt;h3 className="on-card-title"&gt;Live Status&lt;/h3&gt;
+        &lt;span className="on-badge" data-variant="success"&gt;OK&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;button className="on-btn" data-variant="primary" onClick={onRefresh}&gt;Refresh&lt;/button&gt;
+    &lt;/article&gt;
+  );
+}</code></pre>
+        </div>
+
+        <div id="pg-vue" data-on-tabpanel="pg" hidden>
+          <pre class="on-code"><code>&lt;template&gt;
+  &lt;article class="on-card on-stack on-gap-2"&gt;
+    &lt;div class="on-between"&gt;
+      &lt;h3 class="on-card-title"&gt;Live Status&lt;/h3&gt;
+      &lt;span class="on-badge" data-variant="success"&gt;OK&lt;/span&gt;
+    &lt;/div&gt;
+    &lt;button class="on-btn" data-variant="primary" @click="$emit('refresh')"&gt;Refresh&lt;/button&gt;
+  &lt;/article&gt;
+&lt;/template&gt;</code></pre>
+        </div>
+
+        <div id="pg-svelte" data-on-tabpanel="pg" hidden>
+          <pre class="on-code"><code>&lt;script lang="ts"&gt;
+  export let onRefresh = () =&gt; {};
+&lt;/script&gt;
+&lt;article class="on-card on-stack on-gap-2"&gt;
+  &lt;div class="on-between"&gt;
+    &lt;h3 class="on-card-title"&gt;Live Status&lt;/h3&gt;
+    &lt;span class="on-badge" data-variant="success"&gt;OK&lt;/span&gt;
+  &lt;/div&gt;
+  &lt;button class="on-btn" data-variant="primary" on:click={onRefresh}&gt;Refresh&lt;/button&gt;
+&lt;/article&gt;</code></pre>
+        </div>
+
+        <div id="pg-blade" data-on-tabpanel="pg" hidden>
+          <pre class="on-code"><code>&lt;article class="on-card on-stack on-gap-2"&gt;
+  &lt;div class="on-between"&gt;
+    &lt;h3 class="on-card-title"&gt;{{ $title ?? 'Live Status' }}&lt;/h3&gt;
+    &lt;span class="on-badge" data-variant="success"&gt;{{ $status ?? 'OK' }}&lt;/span&gt;
+  &lt;/div&gt;
+  &lt;button class="on-btn" data-variant="primary"&gt;Refresh&lt;/button&gt;
+&lt;/article&gt;</code></pre>
+        </div>
+      </div>
+
+      <div class="on-callout">
+        <span class="on-callout-title">Scaffold any stack in one command</span>
+        <span class="on-muted on-text-sm"><code>npx @oniya-labs/ui init --name my-app --ui react --backend go</code> (UIs: <code>html</code>, <code>react</code>, <code>vue</code>, <code>svelte</code>, <code>blade</code> · Backends: <code>go</code>, <code>rust</code>, <code>node</code>, <code>bun</code>, <code>python</code>)</span>
+      </div>
+    </section>
   </main>
 
   <script src="./assets/oniya.js" defer></script>
