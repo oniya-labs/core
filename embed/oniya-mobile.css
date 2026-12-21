@@ -326,18 +326,16 @@
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: radial-gradient(circle, currentColor 12%, transparent 13%) center / 1000% 1000%;
+    background: currentColor;
     opacity: 0;
-    transform: scale(0);
-    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.45s ease;
+    transition: opacity 0.28s ease-out;
   }
   .on-m-back:active::after, .on-tabbar-item:active::after, .on-list-item:active::after,
   .on-m-action-btn:active::after, .on-m-grid-tile:active::after, .on-m-fab-ext:active::after,
   .on-fab:active::after, .on-m-toggle:active::after, .on-m-check:active::after,
   .on-m-segmented button:active::after, .on-m-stepper button:active::after,
   .on-m-chipbar .on-chip:active::after {
-    transform: scale(2.4);
-    opacity: 0.16;
+    opacity: 0.09;
     transition: 0s;
   }
   .on-m-grid-tile:active, .on-list-item:active, .on-m-toggle:active,
