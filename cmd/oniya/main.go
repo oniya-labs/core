@@ -13,7 +13,7 @@ import (
 	"github.com/oniya-labs/core/internal/validate"
 )
 
-const version = "0.1.4"
+const version = "0.1.5"
 
 func main() {
 	if len(os.Args) < 2 {

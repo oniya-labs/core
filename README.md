@@ -1,78 +1,103 @@
 # Oniya Core (`@oniya-labs/ui`)
 
-A **polyglot, low-RAM, agent-native UI framework** with Tailwind v4 `@theme` tokens, standalone zero-JS CSS (including `oniya-lite.css` for Termux/IoT), composable stack recipes, and a built-in single-binary **Go** CLI & MCP server.
+A **polyglot, low-RAM, agent-native UI framework** for SaaS—built with Tailwind v4 OKLCH tokens, **32 grouped zero-JS components**, **6 color themes**, a **production Markdown UI compiler (`.oniya.md`)**, **6 runnable full-page templates**, and a single-binary **Go** CLI & MCP server.
 
 Plug-and-play with **AGY, Codex, Claude**, and any MCP-compatible AI agent.
 
-## Features
-- **Zero-JS Core CSS (`embed/oniya.css`)** — Works in React, Vue, Svelte, Go, Rust, Laravel, HTMX, and plain HTML.
-- **Ultra-Slim IoT Mode (`embed/oniya-lite.css`)** — Tiny CSS for Termux, Chromebooks, Raspberry Pi, and ESP32 web dashboards.
-- **Tailwind v4 `@theme` Preset (`embed/theme.css`)** — Semantic OKLCH light/dark tokens agents generate accurately.
-- **Single-Binary Go CLI & MCP (`cmd/oniya`)** — Zero external Go dependencies, ~5–15 MB RAM, effortless static cross-compilation.
-- **Composable Recipes (`embed/recipes/`)** — Mix UI (`html`, `react`, `vue`, `svelte`, `blade`) + Backend (`go`, `rust`, `node`, `bun`, `python`) + Agent configs (`.mcp.json`, `AGENTS.md`).
-- **Unified Dev Proxy (`oniya dev`)** — Run multiple UIs and backends declared in `oniya.toml` behind one port with `/oniya/*` served automatically.
+- **Docs & Live Demos:** https://oniya-labs.github.io/core/
+- **Components (32):** https://oniya-labs.github.io/core/components.html
+- **Templates (6 full-page apps):** https://oniya-labs.github.io/core/templates.html
+- **Markdown UI Playground:** https://oniya-labs.github.io/core/markdown.html
+- **npm:** https://www.npmjs.com/package/@oniya-labs/ui
 
-## Build
+---
 
-Requires **Go 1.22+**:
+## Highlights
 
-```sh
-go build -o bin/oniya ./cmd/oniya
-```
+- **Tiny, zero-JS core CSS (`embed/oniya.css`)** — ~6 KB gzipped for all 32 grouped components, 6 OKLCH palettes (`zinc`, `blue`, `emerald`, `violet`, `amber`, `rose`), DM Sans typography, 12-column responsive grid, and color/spacing utilities.
+- **Ultra-slim IoT mode (`embed/oniya-lite.css`)** — **632 B gzipped** for Termux, Raspberry Pi, Chromebooks, and ESP32 web UIs.
+- **Tailwind v4 `@theme` preset (`embed/theme.css`)** — Drop directly into React, Vue, Svelte, or Laravel Vite builds.
+- **Production Markdown UI (`.oniya.md`)** — Write compact screens (with `layout: shell`, `:::nav`, `:::grid-2/3/4`, `:::stat`, `:::card`, `:::callout`, `:::form`, `:::input`, `:::textarea`, `:::switch`, `:::progress`, pipe tables, and strict URL sanitization). Compiles to zero-JS HTML via `oniya render` or MCP `render_md`.
+- **6 Runnable Templates (`--template`)** — `saas`, `admin`, `cms`, `kanban` (drag & drop), `todo`, `listing`.
+- **Polyglot Recipes (`--ui` / `--backend`)** — Mix `html`, `md`, `react`, `vue`, `svelte`, `blade` with `go`, `rust`, `node`, `bun`, or `python` behind `oniya dev`.
+- **Single-Binary Go CLI & MCP** — Zero external Go dependencies, ~5–15 MB RAM, cross-compiled for 7 targets.
 
-### Cross-compile (Chromebook, Termux, Raspberry Pi, IoT)
-
-```sh
-# Linux x64 / Chromebook
-GOOS=linux GOARCH=amd64 go build -o bin/oniya-linux-amd64 ./cmd/oniya
-# Linux ARM64 (Raspberry Pi 4/5, ARM Chromebooks, servers)
-GOOS=linux GOARCH=arm64 go build -o bin/oniya-linux-arm64 ./cmd/oniya
-# Linux ARMv7 (older Raspberry Pi / IoT SBCs)
-GOOS=linux GOARCH=arm GOARM=7 go build -o bin/oniya-linux-armv7 ./cmd/oniya
-# Android ARM64 (Termux)
-GOOS=android GOARCH=arm64 go build -o bin/oniya-android-arm64 ./cmd/oniya
-```
+---
 
 ## Quick Start
 
 ### via `npx` (JS/TS developers)
 
 ```sh
-npx @oniya-labs/ui doctor
-npx @oniya-labs/ui init --name my-saas --ui html --backend go
-```
+# Interactive scaffold (UI + Backend + .mcp.json + AGENTS.md)
+npx @oniya-labs/ui init
 
-### via standalone Go binary (no Node needed)
+# Start with a Markdown UI app + Go backend
+npx @oniya-labs/ui init --name my-app --ui md --backend go
 
-```sh
-# Check local toolchains & device environment
-./bin/oniya doctor
-
-# Scaffold a new polyglot project
-./bin/oniya init --name my-saas --ui html --backend go
-
-# List or print ready-to-use component snippets
-./bin/oniya add --list
-./bin/oniya add button
+# Start with a full-page runnable template
+npx @oniya-labs/ui init --name my-saas --template saas --backend go
 
 # Run unified dev server & reverse proxy from oniya.toml
-cd my-saas && ../bin/oniya dev
-
-# Validate HTML/JSX/Vue/Svelte/Blade templates against manifest.json
-../bin/oniya validate .
-
-# Compile a compact Markdown UI file (.oniya.md) to standalone HTML
-../bin/oniya render examples/dashboard.oniya.md -o web/dashboard.html
-
-# Run the built-in stdio MCP server (used by .mcp.json)
-../bin/oniya mcp
+cd my-app && npx @oniya-labs/ui dev
 ```
 
-## Tailwind v4 Usage
+### Other CLI Commands
+
+```sh
+oniya add --list                                        # List 32 grouped components & patterns
+oniya add tool-call                                     # Print component HTML + a11y note
+oniya render -o web/index.html pages/index.oniya.md     # Compile .oniya.md -> standalone HTML
+oniya validate .                                        # Catch unknown on-* classes
+oniya doctor                                            # Detect local toolchains & Termux/ARM
+oniya mcp                                               # Run built-in stdio MCP server
+```
+
+### Tailwind v4 Usage
 
 ```css
 @import "tailwindcss";
 @import "@oniya-labs/ui/theme.css";
+```
+
+### Events & Theming (`oniya.js` — 879 B gzipped)
+
+```js
+Oniya.setTheme("dark");      // "light" | "dark" | null (system auto)
+Oniya.setPalette("emerald"); // zinc | blue | emerald | violet | amber | rose
+const off = Oniya.on("click", ".on-btn", (e, el) => Oniya.toast(el.textContent));
+```
+
+---
+
+## MCP Integration (`.mcp.json`)
+
+```json
+{
+  "mcpServers": {
+    "oniya": {
+      "command": "npx",
+      "args": ["@oniya-labs/ui", "mcp"]
+    }
+  }
+}
+```
+
+Exposes: `get_manifest`, `get_tokens`, `get_css`, `validate_ui`, and `render_md`.
+
+---
+
+## Build From Source (Go 1.22+)
+
+```sh
+go test ./...
+go build -ldflags="-s -w" -o bin/oniya ./cmd/oniya
+
+# Cross-compile for Chromebook, Termux, Raspberry Pi & IoT
+CGO_ENABLED=0 GOOS=linux   GOARCH=amd64          go build -ldflags="-s -w" -o dist/oniya-linux-amd64 ./cmd/oniya
+CGO_ENABLED=0 GOOS=linux   GOARCH=arm64          go build -ldflags="-s -w" -o dist/oniya-linux-arm64 ./cmd/oniya
+CGO_ENABLED=0 GOOS=linux   GOARCH=arm   GOARM=7  go build -ldflags="-s -w" -o dist/oniya-linux-armv7 ./cmd/oniya
+CGO_ENABLED=0 GOOS=android GOARCH=arm64          go build -ldflags="-s -w" -o dist/oniya-android-arm64 ./cmd/oniya
 ```
 
 ## License
