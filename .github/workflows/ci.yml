@@ -56,3 +56,4 @@ jobs:
           check embed/oniya.js 3072
           check embed/oniya-embed.js 4096
           check embed/oniya-router.js 2048
+          check embed/oniya-bind.js 3072

@@ -76,6 +76,7 @@ async function main() {
       "/templates.html",
       "/markdown.html",
       "/router.html",
+      "/bind.html",
       "/icons.html",
       "/mobile.html",
       "/spec.html",

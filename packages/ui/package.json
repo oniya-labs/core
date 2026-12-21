@@ -36,6 +36,7 @@
     "./oniya.js": "./oniya.js",
     "./oniya-embed.js": "./oniya-embed.js",
     "./oniya-router.js": "./oniya-router.js",
+    "./oniya-bind.js": "./oniya-bind.js",
     "./manifest.json": "./manifest.json",
     "./tokens.json": "./tokens.json"
   },
@@ -57,6 +58,7 @@
     "oniya.js",
     "oniya-embed.js",
     "oniya-router.js",
+    "oniya-bind.js",
     "manifest.json",
     "tokens.json"
   ]
