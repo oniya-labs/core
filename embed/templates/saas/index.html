@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{NAME}} — SaaS Starter (Oniya UI)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/oniya/oniya.css" />
+</head>
+<body>
+  <div class="on-shell">
+    <aside class="on-sidebar">
+      <nav aria-label="Main" class="on-stack on-gap-4">
+        <div class="on-row">
+          <span class="on-avatar" aria-label="{{NAME}}">ON</span>
+          <div><strong>{{NAME}}</strong><div class="on-text-xs on-muted">SaaS Template</div></div>
+        </div>
+        <div class="on-stack on-gap-1">
+          <a class="on-btn" data-variant="ghost" style="justify-content:flex-start" href="#overview">Overview</a>
+          <a class="on-btn" data-variant="ghost" style="justify-content:flex-start" href="#pricing">Pricing</a>
+          <a class="on-btn" data-variant="ghost" style="justify-content:flex-start" href="#customers">Customers</a>
+        </div>
+        <button class="on-btn" data-size="sm" data-on-theme-toggle type="button">Toggle Theme</button>
+      </nav>
+    </aside>
+    <main class="on-main on-stack on-gap-6">
+      <header id="overview" class="on-between">
+        <div>
+          <h1 style="margin:0;letter-spacing:-0.03em">{{NAME}}</h1>
+          <p class="on-muted on-text-sm" style="margin:0.2rem 0 0">Ready-to-ship SaaS dashboard &amp; pricing starter.</p>
+        </div>
+        <button class="on-btn" data-variant="primary" type="button" onclick="Oniya.toast('Ready to customize!')">+ New Project</button>
+      </header>
+      <section class="on-grid-4 on-gap-4">
+        <div class="on-stat"><span class="on-stat-label">MRR</span><span class="on-stat-value">$24,800</span><span class="on-badge" data-variant="success">+18%</span></div>
+        <div class="on-stat"><span class="on-stat-label">Active Teams</span><span class="on-stat-value">412</span><span class="on-badge" data-variant="accent">+34</span></div>
+        <div class="on-stat"><span class="on-stat-label">Conversion</span><span class="on-stat-value">4.8%</span><span class="on-badge" data-variant="success">+0.6%</span></div>
+        <div class="on-stat"><span class="on-stat-label">Churn</span><span class="on-stat-value">1.2%</span><span class="on-badge">Healthy</span></div>
+      </section>
+      <section id="pricing" class="on-grid-3 on-gap-4">
+        <article class="on-card on-stack"><div><h2 class="on-card-title">Starter</h2><p class="on-card-desc">Solo builders</p></div><div class="on-stat-value">$0<span class="on-muted on-text-sm">/mo</span></div><button class="on-btn on-w-full" type="button">Start Free</button></article>
+        <article class="on-card on-border-brand on-stack"><div class="on-between"><h2 class="on-card-title">Pro</h2><span class="on-badge" data-variant="accent">Popular</span></div><div class="on-stat-value">$29<span class="on-muted on-text-sm">/mo</span></div><button class="on-btn on-w-full" data-variant="primary" type="button">Upgrade</button></article>
+        <article class="on-card on-stack"><div><h2 class="on-card-title">Enterprise</h2><p class="on-card-desc">Scaling teams</p></div><div class="on-stat-value">Custom</div><button class="on-btn on-w-full" type="button">Contact</button></article>
+      </section>
+      <section id="customers" class="on-table-wrap">
+        <table class="on-table">
+          <thead><tr><th scope="col">Account</th><th scope="col">Plan</th><th scope="col">Status</th></tr></thead>
+          <tbody>
+            <tr><td class="on-bold">Acme Corp</td><td>Pro</td><td><span class="on-badge" data-variant="success">Active</span></td></tr>
+            <tr><td class="on-bold">Studio K</td><td>Starter</td><td><span class="on-badge" data-variant="accent">Trial</span></td></tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+  <script src="/oniya/oniya.js" defer></script>
+</body>
+</html>

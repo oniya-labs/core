@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{NAME}} — Listing Starter (Oniya UI)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/oniya/oniya.css" />
+</head>
+<body>
+  <main class="on-main on-stack on-gap-6">
+    <header class="on-between">
+      <div><h1 style="margin:0">{{NAME}} Directory</h1><p class="on-muted on-text-sm" style="margin:0.15rem 0 0">Curated marketplace &amp; listing template.</p></div>
+      <div class="on-row">
+        <button class="on-btn" data-size="sm" data-on-theme-toggle type="button">Theme</button>
+        <button class="on-btn" data-variant="primary" data-size="sm" type="button" onclick="Oniya.toast('Submit listing opened')">+ Submit</button>
+      </div>
+    </header>
+    <div class="on-between">
+      <div class="on-row">
+        <button class="on-chip" data-selected="true" type="button">All</button>
+        <button class="on-chip" type="button">SaaS</button>
+        <button class="on-chip" type="button">IoT</button>
+        <button class="on-chip" type="button">Agents</button>
+      </div>
+      <input class="on-input" style="max-width:16rem" type="search" placeholder="Search listings..." aria-label="Search listings" />
+    </div>
+    <div class="on-grid-3 on-gap-4">
+      <article class="on-card on-stack on-gap-2"><div class="on-between"><h2 class="on-card-title">InvoiceFlow</h2><span class="on-badge" data-variant="success">Live</span></div><p class="on-card-desc">Lightweight invoicing SaaS built with Go + Oniya.</p><div class="on-between"><span class="on-bold on-text-sm">$19/mo</span><button class="on-btn" data-size="sm" type="button">View</button></div></article>
+      <article class="on-card on-stack on-gap-2"><div class="on-between"><h2 class="on-card-title">PulsePi</h2><span class="on-badge" data-variant="accent">IoT</span></div><p class="on-card-desc">ESP32 &amp; Pi sensor dashboard with oniya-lite.css.</p><div class="on-between"><span class="on-bold on-text-sm">Free OSS</span><button class="on-btn" data-size="sm" type="button">View</button></div></article>
+      <article class="on-card on-stack on-gap-2"><div class="on-between"><h2 class="on-card-title">AgentDesk</h2><span class="on-badge">Beta</span></div><p class="on-card-desc">Multi-agent MCP workspace for AGY, Codex &amp; Claude.</p><div class="on-between"><span class="on-bold on-text-sm">$39/mo</span><button class="on-btn" data-size="sm" type="button">View</button></div></article>
+    </div>
+  </main>
+  <script src="/oniya/oniya.js" defer></script>
+</body>
+</html>

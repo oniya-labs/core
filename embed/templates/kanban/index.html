@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{NAME}} — Kanban Starter (Oniya UI)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/oniya/oniya.css" />
+</head>
+<body>
+  <main class="on-main on-stack on-gap-6">
+    <header class="on-between">
+      <h1 style="margin:0">{{NAME}} Board</h1>
+      <div class="on-row">
+        <button class="on-btn" data-size="sm" data-on-theme-toggle type="button">Theme</button>
+        <button class="on-btn" data-variant="primary" data-size="sm" data-on-open="task-dlg" type="button">+ Add Task</button>
+      </div>
+    </header>
+    <div class="on-grid-3 on-gap-4">
+      <section class="on-bg-muted on-border on-rounded-lg on-p-4 on-stack on-gap-2" id="col-backlog">
+        <div class="on-between"><strong>Backlog</strong><span class="on-badge">2</span></div>
+        <article class="on-card on-p-4 on-stack on-gap-2"><span class="on-bold on-text-sm">Design onboarding flow</span><span class="on-badge">Product</span></article>
+        <article class="on-card on-p-4 on-stack on-gap-2"><span class="on-bold on-text-sm">Connect billing webhook</span><span class="on-badge" data-variant="accent">Backend</span></article>
+      </section>
+      <section class="on-bg-muted on-border on-rounded-lg on-p-4 on-stack on-gap-2">
+        <div class="on-between"><strong>In Progress</strong><span class="on-badge" data-variant="accent">1</span></div>
+        <article class="on-card on-border-brand on-p-4 on-stack on-gap-2"><span class="on-bold on-text-sm">Build landing page</span><span class="on-badge" data-variant="accent">UI</span></article>
+      </section>
+      <section class="on-bg-muted on-border on-rounded-lg on-p-4 on-stack on-gap-2">
+        <div class="on-between"><strong>Done</strong><span class="on-badge" data-variant="success">1</span></div>
+        <article class="on-card on-p-4 on-stack on-gap-2"><span class="on-bold on-text-sm">Init Oniya project</span><span class="on-badge" data-variant="success">Shipped</span></article>
+      </section>
+    </div>
+  </main>
+  <dialog id="task-dlg" class="on-dialog" aria-labelledby="t-title">
+    <h2 id="t-title" class="on-card-title">New Task</h2>
+    <form class="on-stack on-gap-4" style="margin-top:0.75rem" onsubmit="addTask(event)">
+      <div class="on-field"><label class="on-label" for="t-name">Title</label><input id="t-name" class="on-input" required placeholder="Ship MVP..." /></div>
+      <div class="on-row" style="justify-content:flex-end">
+        <button class="on-btn" data-on-close type="button">Cancel</button>
+        <button class="on-btn" data-variant="primary" type="submit">Add</button>
+      </div>
+    </form>
+  </dialog>
+  <script src="/oniya/oniya.js" defer></script>
+  <script>
+    function addTask(e) {
+      e.preventDefault();
+      const input = document.getElementById("t-name");
+      const card = document.createElement("article");
+      card.className = "on-card on-p-4 on-stack on-gap-2";
+      const title = document.createElement("span");
+      title.className = "on-bold on-text-sm";
+      title.textContent = input.value.trim();
+      card.appendChild(title);
+      document.getElementById("col-backlog").appendChild(card);
+      input.value = "";
+      document.getElementById("task-dlg").close();
+      Oniya.toast("Task added");
+    }
+  </script>
+</body>
+</html>

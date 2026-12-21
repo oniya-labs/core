@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{NAME}} — Admin Starter (Oniya UI)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/oniya/oniya.css" />
+</head>
+<body>
+  <div class="on-shell">
+    <aside class="on-sidebar">
+      <nav aria-label="Admin" class="on-stack on-gap-4">
+        <strong>{{NAME}} Admin</strong>
+        <div class="on-stack on-gap-1">
+          <a class="on-btn" data-variant="ghost" style="justify-content:flex-start" href="#users">Users</a>
+          <a class="on-btn" data-variant="ghost" style="justify-content:flex-start" href="#roles">Roles</a>
+          <a class="on-btn" data-variant="ghost" style="justify-content:flex-start" href="#audit">Audit Log</a>
+        </div>
+        <button class="on-btn" data-size="sm" data-on-theme-toggle type="button">Theme</button>
+      </nav>
+    </aside>
+    <main class="on-main on-stack on-gap-6">
+      <header id="users" class="on-between">
+        <div>
+          <h1 style="margin:0">Users &amp; Permissions</h1>
+          <p class="on-muted on-text-sm" style="margin:0.2rem 0 0">Manage team access and workspace roles.</p>
+        </div>
+        <div class="on-row">
+          <input class="on-input" style="max-width:14rem" type="search" placeholder="Search users..." aria-label="Search users" />
+          <button class="on-btn" data-variant="primary" data-on-open="invite-dlg" type="button">+ Invite</button>
+        </div>
+      </header>
+      <div class="on-table-wrap">
+        <table class="on-table">
+          <thead><tr><th scope="col">User</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
+          <tbody>
+            <tr><td><div class="on-row"><span class="on-avatar">NI</span><div><div class="on-bold">Nith</div><div class="on-muted on-text-xs">nith@example.com</div></div></div></td><td><span class="on-badge" data-variant="accent">Owner</span></td><td><span class="on-badge" data-variant="success">Active</span></td><td><button class="on-btn" data-size="sm" data-variant="ghost" type="button">Edit</button></td></tr>
+            <tr><td><div class="on-row"><span class="on-avatar">OI</span><div><div class="on-bold">Oing</div><div class="on-muted on-text-xs">oing@example.com</div></div></div></td><td><span class="on-badge">Admin</span></td><td><span class="on-badge" data-variant="success">Active</span></td><td><button class="on-btn" data-size="sm" data-variant="ghost" type="button">Edit</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+  <dialog id="invite-dlg" class="on-dialog" aria-labelledby="inv-title">
+    <h2 id="inv-title" class="on-card-title">Invite Team Member</h2>
+    <div class="on-stack on-gap-4" style="margin-top:0.75rem">
+      <div class="on-field"><label class="on-label" for="inv-email">Email</label><input id="inv-email" class="on-input" type="email" placeholder="member@example.com" /></div>
+      <div class="on-field"><label class="on-label" for="inv-role">Role</label><select id="inv-role" class="on-select"><option>Member</option><option>Admin</option></select></div>
+      <div class="on-row" style="justify-content:flex-end">
+        <button class="on-btn" data-on-close type="button">Cancel</button>
+        <button class="on-btn" data-variant="primary" data-on-close type="button" onclick="Oniya.toast('Invite sent')">Send Invite</button>
+      </div>
+    </div>
+  </dialog>
+  <script src="/oniya/oniya.js" defer></script>
+</body>
+</html>

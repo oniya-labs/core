@@ -15,6 +15,7 @@ func Run(args []string) error {
 	fs := flag.NewFlagSet("init", flag.ContinueOnError)
 	name := fs.String("name", "", "Project name and target directory")
 	ui := fs.String("ui", "", "UI recipe: html | react | vue | svelte | blade")
+	template := fs.String("template", "", "Ready-built runnable template: saas | admin | cms | kanban | todo | listing")
 	backend := fs.String("backend", "", "Backend recipe: none | go | rust | node | bun | python")
 	lite := fs.Bool("lite", false, "Use oniya-lite.css note for IoT/Termux projects")
 	if err := fs.Parse(args); err != nil {
@@ -25,14 +26,18 @@ func Run(args []string) error {
 	if *name == "" {
 		*name = prompt(reader, "Project name", "my-oniya-app")
 	}
-	if *ui == "" {
+	if *ui == "" && *template == "" {
 		*ui = prompt(reader, "UI recipe (html, react, vue, svelte, blade)", "html")
+	}
+	if *ui == "" {
+		*ui = "html"
 	}
 	if *backend == "" {
 		*backend = prompt(reader, "Backend recipe (none, go, rust, node, bun, python)", "none")
 	}
 
 	*ui = strings.ToLower(strings.TrimSpace(*ui))
+	*template = strings.ToLower(strings.TrimSpace(*template))
 	*backend = strings.ToLower(strings.TrimSpace(*backend))
 
 	if err := os.MkdirAll(*name, 0o755); err != nil {
@@ -54,9 +59,15 @@ func Run(args []string) error {
 		}
 	}
 
-	// 2. Write UI recipe
-	if err := writeUIRecipe(*name, *ui); err != nil {
-		return err
+	// 2. Write UI recipe or ready-built runnable template
+	if *template != "" {
+		if err := writeAppTemplate(*name, *template); err != nil {
+			return err
+		}
+	} else {
+		if err := writeUIRecipe(*name, *ui); err != nil {
+			return err
+		}
 	}
 
 	// 3. Write optional Backend recipe
@@ -80,12 +91,30 @@ func Run(args []string) error {
 		return err
 	}
 
-	fmt.Printf("Created Oniya project %q (ui=%s, backend=%s)\n", *name, *ui, *backend)
+	if *template != "" {
+		fmt.Printf("Created Oniya project %q (template=%s, backend=%s)\n", *name, *template, *backend)
+	} else {
+		fmt.Printf("Created Oniya project %q (ui=%s, backend=%s)\n", *name, *ui, *backend)
+	}
 	fmt.Println("Next steps:")
 	fmt.Printf("  cd %s\n", *name)
+	fmt.Println("  oniya dev        # run immediately on http://127.0.0.1:3000")
 	fmt.Println("  oniya validate .")
 	fmt.Println("  oniya mcp        # connect AGY, Codex, or Claude via .mcp.json")
 	return nil
+}
+
+func writeAppTemplate(project, tpl string) error {
+	dir := filepath.Join(project, "web")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return err
+	}
+	switch tpl {
+	case "saas", "admin", "cms", "kanban", "todo", "listing":
+		return writeTemplate("templates/"+tpl+"/index.html", filepath.Join(dir, "index.html"), project)
+	default:
+		return fmt.Errorf("unknown template %q (supported: saas, admin, cms, kanban, todo, listing)", tpl)
+	}
 }
 
 func writeUIRecipe(project, ui string) error {

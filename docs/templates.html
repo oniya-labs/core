@@ -66,7 +66,7 @@
         <div>
           <h1 style="margin:0 0 0.3rem;font-size:2rem;letter-spacing:-0.03em">Templates</h1>
           <p class="on-muted on-text-sm" style="margin:0">
-            6 copy-paste app templates—<strong>SaaS, Admin, CMS, Kanban, Todo, and Listing</strong>—all powered by zero-JS Oniya UI.
+            6 full, runnable starter apps—run <code>npx @oniya-labs/ui init --name my-app --template saas</code> then <code>oniya dev</code>.
           </p>
         </div>
         <div class="on-card on-p-2 on-row" aria-label="Color theme switcher">
@@ -94,8 +94,8 @@
     <section id="tpl-saas" data-on-tabpanel="tpl" class="frame">
       <div class="frame-bar">
         <div class="dots"><span></span><span></span><span></span></div>
-        <span class="on-mono">template / saas-pricing</span>
-        <button class="on-btn" data-size="sm" type="button" onclick="copyTpl('tpl-saas')">Copy HTML</button>
+        <span class="on-mono">npx @oniya-labs/ui init --name my-saas --template saas</span>
+        <button class="on-btn" data-size="sm" type="button" onclick="copyText('npx @oniya-labs/ui init --name my-saas --template saas')">Copy CLI</button>
       </div>
       <div class="on-p-6 on-stack on-gap-6">
         <div style="text-align:center">
@@ -135,8 +135,8 @@
     <section id="tpl-admin" data-on-tabpanel="tpl" class="frame" hidden>
       <div class="frame-bar">
         <div class="dots"><span></span><span></span><span></span></div>
-        <span class="on-mono">template / admin-users</span>
-        <button class="on-btn" data-size="sm" type="button" onclick="copyTpl('tpl-admin')">Copy HTML</button>
+        <span class="on-mono">npx @oniya-labs/ui init --name my-admin --template admin</span>
+        <button class="on-btn" data-size="sm" type="button" onclick="copyText('npx @oniya-labs/ui init --name my-admin --template admin')">Copy CLI</button>
       </div>
       <div class="on-p-6 on-stack on-gap-4">
         <div class="on-between">
@@ -183,8 +183,8 @@
     <section id="tpl-cms" data-on-tabpanel="tpl" class="frame" hidden>
       <div class="frame-bar">
         <div class="dots"><span></span><span></span><span></span></div>
-        <span class="on-mono">template / cms-editor</span>
-        <button class="on-btn" data-size="sm" type="button" onclick="copyTpl('tpl-cms')">Copy HTML</button>
+        <span class="on-mono">npx @oniya-labs/ui init --name my-cms --template cms</span>
+        <button class="on-btn" data-size="sm" type="button" onclick="copyText('npx @oniya-labs/ui init --name my-cms --template cms')">Copy CLI</button>
       </div>
       <div class="on-p-6 on-grid-12 on-gap-4">
         <div class="on-col-span-8 on-card on-stack on-gap-4">
@@ -238,8 +238,8 @@ Zero-JS CSS core, 32 components, and a single-binary Go MCP server.</textarea>
     <section id="tpl-kanban" data-on-tabpanel="tpl" class="frame" hidden>
       <div class="frame-bar">
         <div class="dots"><span></span><span></span><span></span></div>
-        <span class="on-mono">template / kanban-board</span>
-        <button class="on-btn" data-size="sm" type="button" onclick="copyTpl('tpl-kanban')">Copy HTML</button>
+        <span class="on-mono">npx @oniya-labs/ui init --name my-kanban --template kanban</span>
+        <button class="on-btn" data-size="sm" type="button" onclick="copyText('npx @oniya-labs/ui init --name my-kanban --template kanban')">Copy CLI</button>
       </div>
       <div class="on-p-6 on-stack on-gap-4">
         <div class="on-between">
@@ -284,8 +284,8 @@ Zero-JS CSS core, 32 components, and a single-binary Go MCP server.</textarea>
     <section id="tpl-todo" data-on-tabpanel="tpl" class="frame" hidden>
       <div class="frame-bar">
         <div class="dots"><span></span><span></span><span></span></div>
-        <span class="on-mono">template / todo-app</span>
-        <button class="on-btn" data-size="sm" type="button" onclick="copyTpl('tpl-todo')">Copy HTML</button>
+        <span class="on-mono">npx @oniya-labs/ui init --name my-todo --template todo</span>
+        <button class="on-btn" data-size="sm" type="button" onclick="copyText('npx @oniya-labs/ui init --name my-todo --template todo')">Copy CLI</button>
       </div>
       <div class="on-p-6 on-stack on-gap-4" style="max-width:38rem;margin:0 auto">
         <div class="on-between">
@@ -313,8 +313,8 @@ Zero-JS CSS core, 32 components, and a single-binary Go MCP server.</textarea>
     <section id="tpl-listing" data-on-tabpanel="tpl" class="frame" hidden>
       <div class="frame-bar">
         <div class="dots"><span></span><span></span><span></span></div>
-        <span class="on-mono">template / listing-directory</span>
-        <button class="on-btn" data-size="sm" type="button" onclick="copyTpl('tpl-listing')">Copy HTML</button>
+        <span class="on-mono">npx @oniya-labs/ui init --name my-listing --template listing</span>
+        <button class="on-btn" data-size="sm" type="button" onclick="copyText('npx @oniya-labs/ui init --name my-listing --template listing')">Copy CLI</button>
       </div>
       <div class="on-p-6 on-stack on-gap-4">
         <div class="on-between">
@@ -349,11 +349,9 @@ Zero-JS CSS core, 32 components, and a single-binary Go MCP server.</textarea>
 
   <script src="./assets/oniya.js" defer></script>
   <script>
-    function copyTpl(id) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      navigator.clipboard?.writeText(el.innerHTML.trim());
-      window.Oniya?.toast("Copied template HTML");
+    function copyText(text) {
+      navigator.clipboard?.writeText(text);
+      window.Oniya?.toast("Copied CLI command");
     }
 
     function syncTodos() {

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{NAME}} — Todo Starter (Oniya UI)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/oniya/oniya.css" />
+</head>
+<body>
+  <main class="on-main on-stack on-gap-6" style="max-width:38rem">
+    <header class="on-between">
+      <div><h1 style="margin:0">{{NAME}}</h1><p class="on-muted on-text-sm" style="margin:0.15rem 0 0">Simple, zero-JS focus checklist.</p></div>
+      <div class="on-row">
+        <span id="count" class="on-badge">1 / 3 done</span>
+        <button class="on-btn" data-size="sm" data-on-theme-toggle type="button">Theme</button>
+      </div>
+    </header>
+    <progress id="prog" class="on-progress" value="33" max="100" aria-label="Completion">33%</progress>
+    <form class="on-row" onsubmit="addItem(event)">
+      <input id="new-item" class="on-input" style="flex:1" placeholder="Add a task..." aria-label="New task" />
+      <button class="on-btn" data-variant="primary" type="submit">Add</button>
+    </form>
+    <div id="list" class="on-card on-p-4 on-stack on-gap-2">
+      <label class="on-row todo" style="cursor:pointer"><input type="checkbox" class="on-check" checked onchange="sync()" /><span class="on-text-sm">Scaffold with Oniya</span></label>
+      <hr class="on-sep" />
+      <label class="on-row todo" style="cursor:pointer"><input type="checkbox" class="on-check" onchange="sync()" /><span class="on-text-sm">Customize color palette</span></label>
+      <hr class="on-sep" />
+      <label class="on-row todo" style="cursor:pointer"><input type="checkbox" class="on-check" onchange="sync()" /><span class="on-text-sm">Deploy to production</span></label>
+    </div>
+  </main>
+  <script src="/oniya/oniya.js" defer></script>
+  <script>
+    function sync() {
+      const items = [...document.querySelectorAll("#list .todo")];
+      let done = 0;
+      items.forEach((el) => {
+        const cb = el.querySelector("input");
+        el.querySelector("span").style.textDecoration = cb.checked ? "line-through" : "none";
+        if (cb.checked) done++;
+      });
+      document.getElementById("count").textContent = `${done} / ${items.length} done`;
+      document.getElementById("prog").value = items.length ? Math.round((done / items.length) * 100) : 0;
+    }
+    function addItem(e) {
+      e.preventDefault();
+      const input = document.getElementById("new-item");
+      const text = input.value.trim();
+      if (!text) return;
+      const list = document.getElementById("list");
+      const hr = document.createElement("hr"); hr.className = "on-sep";
+      const label = document.createElement("label"); label.className = "on-row todo"; label.style.cursor = "pointer";
+      const cb = document.createElement("input"); cb.type = "checkbox"; cb.className = "on-check"; cb.onchange = sync;
+      const span = document.createElement("span"); span.className = "on-text-sm"; span.textContent = text;
+      label.append(cb, span); list.append(hr, label);
+      input.value = ""; sync();
+    }
+    sync();
+  </script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{NAME}} — CMS Starter (Oniya UI)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/oniya/oniya.css" />
+</head>
+<body class="on-bg-base">
+  <main class="on-main on-stack on-gap-6">
+    <header class="on-between">
+      <div>
+        <nav class="on-breadcrumb" aria-label="Breadcrumb"><a href="#">Posts</a><span>/</span><span aria-current="page">Editor</span></nav>
+        <h1 style="margin:0.25rem 0 0">{{NAME}} CMS</h1>
+      </div>
+      <div class="on-row">
+        <button class="on-btn" data-size="sm" data-on-theme-toggle type="button">Theme</button>
+        <button class="on-btn" data-size="sm" type="button" onclick="Oniya.toast('Draft saved')">Save Draft</button>
+        <button class="on-btn" data-variant="primary" data-size="sm" type="button" onclick="Oniya.toast('Published!')">Publish</button>
+      </div>
+    </header>
+    <div class="on-grid-12 on-gap-4">
+      <section class="on-col-span-8 on-card on-stack on-gap-4">
+        <div class="on-field"><label class="on-label" for="title">Post Title</label><input id="title" class="on-input" type="text" value="Hello from {{NAME}}" /></div>
+        <div class="on-field"><label class="on-label" for="content">Content (Markdown)</label><textarea id="content" class="on-textarea" style="min-height:18rem"># Welcome to {{NAME}}
+
+Write, preview, and publish content with zero-JS Oniya UI.</textarea></div>
+      </section>
+      <aside class="on-col-span-4 on-card on-stack on-gap-4">
+        <h2 class="on-card-title">Publish Settings</h2>
+        <div class="on-field"><label class="on-label" for="slug">Slug</label><input id="slug" class="on-input on-mono" type="text" value="hello-from-oniya" /></div>
+        <div class="on-field"><label class="on-label" for="cat">Category</label><select id="cat" class="on-select"><option>Engineering</option><option>Product</option><option>Updates</option></select></div>
+        <label class="on-between" style="cursor:pointer"><span class="on-text-sm">Featured</span><input type="checkbox" role="switch" class="on-switch" checked /></label>
+      </aside>
+    </div>
+  </main>
+  <script src="/oniya/oniya.js" defer></script>
+</body>
+</html>
