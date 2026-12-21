@@ -289,4 +289,59 @@
     padding: 0.6rem 0.9rem; cursor: pointer;
     background: var(--on-surface); border: 1px solid var(--on-border); border-radius: var(--on-radius-md);
   }
+
+  /* 8. Touch Ripple & Component Motion (zero-JS, reduced-motion safe) */
+  .on-m-back, .on-tabbar-item, .on-list-item, .on-m-action-btn, .on-m-grid-tile,
+  .on-m-fab-ext, .on-fab, .on-m-toggle, .on-m-check, .on-m-segmented button,
+  .on-m-stepper button, .on-m-chipbar .on-chip {
+    position: relative;
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+  }
+  .on-m-back::after, .on-tabbar-item::after, .on-list-item::after, .on-m-action-btn::after,
+  .on-m-grid-tile::after, .on-m-fab-ext::after, .on-fab::after, .on-m-toggle::after,
+  .on-m-check::after, .on-m-segmented button::after, .on-m-stepper button::after,
+  .on-m-chipbar .on-chip::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle, currentColor 12%, transparent 13%) center / 1000% 1000%;
+    opacity: 0;
+    transform: scale(0);
+    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.45s ease;
+  }
+  .on-m-back:active::after, .on-tabbar-item:active::after, .on-list-item:active::after,
+  .on-m-action-btn:active::after, .on-m-grid-tile:active::after, .on-m-fab-ext:active::after,
+  .on-fab:active::after, .on-m-toggle:active::after, .on-m-check:active::after,
+  .on-m-segmented button:active::after, .on-m-stepper button:active::after,
+  .on-m-chipbar .on-chip:active::after {
+    transform: scale(2.4);
+    opacity: 0.16;
+    transition: 0s;
+  }
+  .on-m-grid-tile:active, .on-list-item:active, .on-m-toggle:active,
+  .on-m-check:active, .on-m-action-btn:active, .on-m-stepper button:active {
+    transform: scale(0.975);
+  }
+  .on-m-modal { animation: on-scale-in 0.2s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .on-m-card, .on-m-feed, .on-m-media, .on-m-empty, .on-m-profile {
+    animation: on-fade-in 0.22s ease-out both;
+  }
+  .on-m-accordion details[open] > div { animation: on-fade-in 0.18s ease-out both; }
+  .on-m-tip { animation: on-scale-in 0.18s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .on-m-dot { animation: on-pulse 2s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) {
+    .on-m-modal, .on-m-card, .on-m-feed, .on-m-media, .on-m-empty,
+    .on-m-profile, .on-m-tip, .on-m-dot, .on-m-spinner, .on-m-page-enter,
+    .on-m-snackbar, .on-m-accordion details[open] > div {
+      animation: none !important;
+    }
+    .on-m-back::after, .on-tabbar-item::after, .on-list-item::after,
+    .on-m-action-btn::after, .on-m-grid-tile::after, .on-m-fab-ext::after,
+    .on-fab::after, .on-m-toggle::after, .on-m-check::after,
+    .on-m-segmented button::after, .on-m-stepper button::after,
+    .on-m-chipbar .on-chip::after { display: none; }
+  }
 }
