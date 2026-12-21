@@ -106,7 +106,7 @@
   <main class="page-wrap on-stack on-gap-6">
     <div>
       <h1 class="on-heading">OKLCH Theme Builder &amp; Signature Presets</h1>
-      <p class="on-text on-muted">Try 6 opt-in personality themes (<code>oniya-themes.css</code>) or tune accent lightness, chroma, hue, and corner radius. Export CSS variables, a Tailwind v4 <code>@theme</code> preset, or <code>oniya.toml</code> settings.</p>
+      <p class="on-text on-muted">Try 9 opt-in personality themes (<code>oniya-themes.css</code>) or tune accent lightness, chroma, hue, and corner radius. Export CSS variables, a Tailwind v4 <code>@theme</code> preset, or <code>oniya.toml</code> settings.</p>
     </div>
 
     <section class="on-card on-stack on-gap-4" id="presets-gallery">
@@ -148,6 +148,21 @@
           <p class="on-text-xs on-muted on-m-0">Translucent blurred surfaces &amp; soft depth.</p>
           <button class="on-btn" data-variant="primary" data-size="sm" type="button" onclick="Oniya.setPreset('glass')">Apply Glass</button>
         </div>
+        <div class="on-card on-stack on-gap-2" data-on-preset="pastel">
+          <div class="on-between"><strong>Pastel</strong><span class="on-badge">Soft</span></div>
+          <p class="on-text-xs on-muted on-m-0">Airy blush &amp; lavender tones with rounded corners.</p>
+          <button class="on-btn" data-variant="primary" data-size="sm" type="button" onclick="Oniya.setPreset('pastel')">Apply Pastel</button>
+        </div>
+        <div class="on-card on-stack on-gap-2" data-on-preset="terminal">
+          <div class="on-between"><strong>Terminal</strong><span class="on-badge">CRT</span></div>
+          <p class="on-text-xs on-muted on-m-0">Dark phosphor green monospace hacker console.</p>
+          <button class="on-btn" data-variant="primary" data-size="sm" type="button" onclick="Oniya.setPreset('terminal')">Apply Terminal</button>
+        </div>
+        <div class="on-card on-stack on-gap-2" data-on-preset="nordic">
+          <div class="on-between"><strong>Nordic</strong><span class="on-badge">Arctic</span></div>
+          <p class="on-text-xs on-muted on-m-0">Calm slate-blue surfaces &amp; muted frosted teal.</p>
+          <button class="on-btn" data-variant="primary" data-size="sm" type="button" onclick="Oniya.setPreset('nordic')">Apply Nordic</button>
+        </div>
       </div>
     </section>
 
@@ -183,7 +198,7 @@ import "@oniya-labs/ui/oniya-themes.css";</code></pre>
         </div>
         <div class="on-stack on-gap-2">
           <div class="on-between"><span class="on-label">4. JavaScript API (Persisted in localStorage)</span><button class="on-btn" data-size="sm" type="button" onclick="copyText(document.getElementById('th-js').textContent)">Copy</button></div>
-          <pre class="on-code on-text-xs on-m-0"><code id="th-js">Oniya.setPreset("cyberpunk"); // minimal | classic | arcade | comic | cyberpunk | glass
+          <pre class="on-code on-text-xs on-m-0"><code id="th-js">Oniya.setPreset("cyberpunk"); // minimal | classic | arcade | comic | cyberpunk | glass | pastel | terminal | nordic
 Oniya.getPreset();            // returns active preset name
 Oniya.setPreset("default");   // reset back to default</code></pre>
         </div>

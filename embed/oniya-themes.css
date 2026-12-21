@@ -2,7 +2,7 @@
  * Oniya Signature Themes (opt-in) — v0.5.0
  * Distinct visual personalities via data-on-preset="<name>" on <html> or any container.
  * Uses only existing --on-* tokens so every core + mobile component transforms automatically.
- * Presets: minimal | classic | arcade | comic | cyberpunk | glass
+ * Presets: minimal | classic | arcade | comic | cyberpunk | glass | pastel | terminal | nordic
  */
 
 @layer oniya.tokens {
@@ -122,11 +122,73 @@
     --on-shadow-sm: 0 4px 16px oklch(0.2 0.04 260 / 0.08);
     --on-shadow-md: 0 14px 36px oklch(0.2 0.05 260 / 0.12);
   }
+
+  /* 7. Pastel — soft candy blush/lavender with pill-friendly radius */
+  [data-on-preset="pastel"] {
+    --on-bg: oklch(0.975 0.02 340);
+    --on-surface: oklch(0.995 0.01 340);
+    --on-surface-muted: oklch(0.945 0.03 305);
+    --on-border: oklch(0.88 0.04 325);
+    --on-fg: oklch(0.26 0.04 315);
+    --on-fg-muted: oklch(0.5 0.04 315);
+    --on-accent: oklch(0.66 0.16 345);
+    --on-accent-fg: #fff;
+    --on-accent-hover: oklch(0.59 0.18 345);
+    --on-brand: oklch(0.64 0.15 280);
+    --on-radius-sm: 0.75rem;
+    --on-radius-md: 1rem;
+    --on-radius-lg: 1.35rem;
+    --on-shadow-sm: 0 4px 14px oklch(0.66 0.14 340 / 0.14);
+    --on-shadow-md: 0 10px 28px oklch(0.64 0.14 285 / 0.16);
+  }
+
+  /* 8. Terminal — dark CRT phosphor green monospace */
+  [data-on-preset="terminal"] {
+    color-scheme: dark;
+    --on-bg: oklch(0.09 0.015 150);
+    --on-surface: oklch(0.12 0.02 150);
+    --on-surface-muted: oklch(0.16 0.025 150);
+    --on-border: oklch(0.55 0.16 148 / 0.55);
+    --on-fg: oklch(0.88 0.19 148);
+    --on-fg-muted: oklch(0.64 0.13 148);
+    --on-accent: oklch(0.78 0.21 148);
+    --on-accent-fg: oklch(0.09 0.02 150);
+    --on-accent-hover: oklch(0.86 0.18 148);
+    --on-brand: oklch(0.78 0.21 148);
+    --on-radius-sm: 0px;
+    --on-radius-md: 0px;
+    --on-radius-lg: 0px;
+    --on-shadow-sm: 0 0 8px oklch(0.78 0.21 148 / 0.2);
+    --on-shadow-md: 0 0 18px oklch(0.78 0.21 148 / 0.25);
+    --on-font-sans: var(--on-font-mono);
+  }
+
+  /* 9. Nordic — calm arctic slate-blue & muted frosted teal */
+  [data-on-preset="nordic"] {
+    --on-bg: oklch(0.96 0.012 235);
+    --on-surface: oklch(0.985 0.008 235);
+    --on-surface-muted: oklch(0.925 0.016 235);
+    --on-border: oklch(0.84 0.02 235);
+    --on-fg: oklch(0.24 0.028 245);
+    --on-fg-muted: oklch(0.48 0.028 240);
+    --on-accent: oklch(0.52 0.08 220);
+    --on-accent-fg: oklch(0.98 0.006 235);
+    --on-accent-hover: oklch(0.46 0.09 220);
+    --on-brand: oklch(0.58 0.09 205);
+    --on-radius-sm: 0.3rem;
+    --on-radius-md: 0.55rem;
+    --on-radius-lg: 0.85rem;
+    --on-shadow-sm: 0 2px 6px oklch(0.24 0.03 245 / 0.05);
+    --on-shadow-md: 0 8px 20px oklch(0.24 0.03 245 / 0.08);
+  }
 }
 
 @layer oniya.components {
   [data-on-preset="classic"] { font-family: var(--on-font-sans); }
-  [data-on-preset="arcade"] { font-family: var(--on-font-mono); }
+  [data-on-preset="arcade"], [data-on-preset="terminal"] { font-family: var(--on-font-mono); }
+  [data-on-preset="terminal"] :is(.on-card, .on-btn[data-variant="primary"], .on-banner) {
+    box-shadow: var(--on-shadow-sm);
+  }
   [data-on-preset="arcade"] :is(.on-card, .on-btn, .on-input, .on-stat, .on-badge, .on-banner, .on-alert) {
     border: 2px solid var(--on-border);
     box-shadow: var(--on-shadow-sm);
