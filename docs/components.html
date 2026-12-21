@@ -47,13 +47,14 @@
 
     .comp-card { scroll-margin-top: 4.75rem; padding: 0; overflow: hidden; }
     .comp-head { padding: 1rem 1.2rem; border-bottom: 1px solid var(--on-border); display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
-    .comp-preview { padding: 1.35rem 1.2rem; background: var(--on-bg); border-bottom: 1px solid var(--on-border); }
-    .comp-preview .on-shell { min-height: 7.5rem; border: 1px solid var(--on-border); border-radius: var(--on-radius-md); overflow: hidden; }
-    .comp-preview .on-sidebar { position: static; height: auto; }
-    .comp-code-wrap { position: relative; padding: 0.9rem 1.2rem; background: var(--on-surface-muted); border-bottom: 1px solid var(--on-border); }
-    .comp-code { margin: 0; overflow-x: auto; font-size: 0.78rem; line-height: 1.55; padding-right: 5rem; }
+    .comp-preview { padding: 1.35rem 1.2rem; background: var(--on-bg); border-bottom: 1px solid var(--on-border); overflow: hidden; }
+    .comp-preview .on-shell { min-height: 7rem; grid-template-columns: 110px 1fr; border: 1px solid var(--on-border); border-radius: var(--on-radius-md); overflow: hidden; }
+    .comp-preview .on-sidebar { position: static; height: auto; padding: 0.75rem; font-size: 0.8rem; }
+    .comp-preview .on-main { padding: 0.75rem; font-size: 0.8rem; }
+    .comp-code-wrap { padding: 0.75rem 1.2rem 0.9rem; background: var(--on-surface-muted); border-bottom: 1px solid var(--on-border); display: flex; flex-direction: column; gap: 0.45rem; }
+    .comp-code-bar { display: flex; align-items: center; justify-content: space-between; font-size: 0.7rem; color: var(--on-fg-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .comp-code { margin: 0; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 0.78rem; line-height: 1.55; scrollbar-width: thin; }
     .comp-foot { padding: 0.65rem 1.2rem; font-size: 0.78rem; color: var(--on-fg-muted); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
-    .copy-abs { position: absolute; top: 0.6rem; right: 0.75rem; }
   </style>
 </head>
 <body>
@@ -232,8 +233,11 @@
                     </div>
                     <div class="comp-preview">${previewHtml}</div>
                     <div class="comp-code-wrap">
+                      <div class="comp-code-bar">
+                        <span>HTML</span>
+                        <button class="on-btn" data-size="sm" type="button" data-copy-html="${c.name}">Copy</button>
+                      </div>
                       <pre class="comp-code"><code>${escapeHtml(c.example)}</code></pre>
-                      <button class="on-btn copy-abs" data-size="sm" type="button" data-copy-html="${c.name}">Copy</button>
                     </div>
                     <div class="comp-foot">
                       <span><strong>A11y:</strong> ${escapeHtml(a11y)}</span>
