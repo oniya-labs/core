@@ -57,3 +57,10 @@ test("hexPaletteStyle computes CSS variables for #RGB and #RRGGBB", () => {
   assert.ok(hexPaletteStyle("#09f").includes("--on-brand:#0099ff;"));
   assert.equal(hexPaletteStyle("emerald"), "");
 });
+
+test("renderMarkdown substitutes nested {{var}} data", () => {
+  const res = renderMarkdown("# Hello {{user.name}} ({{plan}})", {
+    data: { user: { name: "Jordan" }, plan: "Pro" },
+  });
+  assert.ok(res.html.includes("Hello Jordan (Pro)"));
+});

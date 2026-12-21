@@ -1,6 +1,7 @@
 package render
 
 import (
+	"encoding/json"
 	"flag"
 	"fmt"
 	"html"
@@ -383,6 +384,86 @@ func RenderMarkdown(src string) string {
 					cur = ` aria-current="page"`
 				}
 				out.WriteString(fmt.Sprintf(`<a class="on-tabbar-item" href="#"%s><i class="on-icon on-icon-%s" aria-hidden="true"></i><span>%s</span></a>`+"\n", cur, html.EscapeString(ic), html.EscapeString(attrs["label"])))
+			case "tabs":
+				needsJS = true
+				grp := attrs["group"]
+				if grp == "" {
+					grp = "mdtabs"
+				}
+				items := strings.Split(attrs["items"], ",")
+				out.WriteString(`<div class="on-tabs" role="tablist">` + "\n")
+				for idx, it := range items {
+					label := strings.TrimSpace(it)
+					if label == "" {
+						continue
+					}
+					sel := "false"
+					if idx == 0 {
+						sel = "true"
+					}
+					slug := strings.ToLower(strings.ReplaceAll(label, " ", "-"))
+					out.WriteString(fmt.Sprintf(`<button class="on-tab" role="tab" aria-selected="%s" data-on-group="%s" data-on-panel="%s-%s" type="button">%s</button>`, sel, html.EscapeString(grp), html.EscapeString(grp), html.EscapeString(slug), html.EscapeString(label)))
+				}
+				out.WriteString("\n</div>\n")
+			case "tabpanel":
+				grp := attrs["group"]
+				if grp == "" {
+					grp = "mdtabs"
+				}
+				id := strings.ToLower(strings.ReplaceAll(strings.TrimSpace(attrs["id"]), " ", "-"))
+				hid := " hidden"
+				if attrs["active"] == "true" || attrs["active"] == "1" {
+					hid = ""
+				}
+				out.WriteString(fmt.Sprintf(`<div id="%s-%s" data-on-tabpanel="%s"%s class="on-stack on-gap-2">`+"\n", html.EscapeString(grp), html.EscapeString(id), html.EscapeString(grp), hid))
+				openBlocks = append(openBlocks, "</div>")
+			case "accordion":
+				out.WriteString(`<div class="on-accordion">` + "\n")
+				openBlocks = append(openBlocks, "</div>")
+			case "section":
+				op := ""
+				if attrs["open"] == "true" || attrs["open"] == "1" {
+					op = " open"
+				}
+				out.WriteString(fmt.Sprintf(`<details class="on-accordion-item"%s><summary>%s</summary><div class="on-accordion-body">`+"\n", op, html.EscapeString(attrs["title"])))
+				openBlocks = append(openBlocks, "</div></details>")
+			case "modal":
+				needsJS = true
+				id := html.EscapeString(attrs["id"])
+				if id == "" {
+					id = "md-modal"
+				}
+				out.WriteString(fmt.Sprintf(`<dialog id="%s" class="on-dialog" aria-label="%s">`+"\n", id, html.EscapeString(attrs["title"])))
+				if t := attrs["title"]; t != "" {
+					out.WriteString(fmt.Sprintf(`<h3 class="on-card-title">%s</h3>`+"\n", html.EscapeString(t)))
+				}
+				openBlocks = append(openBlocks, `<div class="on-row" style="justify-content:flex-end;margin-top:1rem"><button class="on-btn" data-on-close type="button">Close</button></div></dialog>`)
+			case "sheet":
+				needsJS = true
+				id := html.EscapeString(attrs["id"])
+				if id == "" {
+					id = "md-sheet"
+				}
+				out.WriteString(fmt.Sprintf(`<dialog id="%s" class="on-sheet" aria-label="%s"><div class="on-sheet-handle"></div>`+"\n", id, html.EscapeString(attrs["title"])))
+				if t := attrs["title"]; t != "" {
+					out.WriteString(fmt.Sprintf(`<strong style="display:block;margin-bottom:0.5rem">%s</strong>`+"\n", html.EscapeString(t)))
+				}
+				openBlocks = append(openBlocks, `</dialog>`)
+			case "fab":
+				needsJS = true
+				ic := strings.ToLower(strings.TrimSpace(attrs["icon"]))
+				if ic == "" {
+					ic = "plus"
+				}
+				lbl := html.EscapeString(attrs["label"])
+				if lbl == "" {
+					lbl = "Action"
+				}
+				open := ""
+				if target := strings.TrimSpace(attrs["open"]); target != "" {
+					open = fmt.Sprintf(` data-on-open="%s"`, html.EscapeString(target))
+				}
+				out.WriteString(fmt.Sprintf(`<button class="on-fab" type="button" aria-label="%s"%s><i class="on-icon on-icon-%s" aria-hidden="true"></i></button>`+"\n", lbl, open, html.EscapeString(ic)))
 			case "button":
 				variant := ""
 				if v := attrs["variant"]; v != "" {
@@ -569,19 +650,37 @@ func Run(args []string) error {
 	fs := flag.NewFlagSet("render", flag.ContinueOnError)
 	outPath := fs.String("o", "", "Output HTML file path (prints to stdout if omitted)")
 	cssPath := fs.String("css", "", "Optional stylesheet href override")
+	dataPath := fs.String("data", "", "Optional JSON file for {{var}} template substitution")
+	emailMode := fs.Bool("email", false, "Emit table-safe, inline-styled HTML email (no <script>)")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
 	if fs.NArg() < 1 {
-		return fmt.Errorf("usage: oniya render [-o output.html] <file.oniya.md>")
+		return fmt.Errorf("usage: oniya render [-o output.html] [--data vars.json] [--email] <file.oniya.md>")
 	}
-	data, err := os.ReadFile(fs.Arg(0))
+	raw, err := os.ReadFile(fs.Arg(0))
 	if err != nil {
 		return err
 	}
-	rendered := RenderMarkdown(string(data))
-	if *cssPath != "" {
-		rendered = strings.Replace(rendered, `href="/oniya/oniya.css"`, fmt.Sprintf(`href="%s"`, html.EscapeString(*cssPath)), 1)
+	var vars map[string]any
+	if *dataPath != "" {
+		jsonBytes, err := os.ReadFile(*dataPath)
+		if err != nil {
+			return err
+		}
+		if err := json.Unmarshal(jsonBytes, &vars); err != nil {
+			return fmt.Errorf("invalid --data JSON: %w", err)
+		}
+	}
+	src := ApplyVars(string(raw), vars)
+	var rendered string
+	if *emailMode {
+		rendered = RenderEmail(src, nil)
+	} else {
+		rendered = RenderMarkdown(src)
+		if *cssPath != "" {
+			rendered = strings.Replace(rendered, `href="/oniya/oniya.css"`, fmt.Sprintf(`href="%s"`, html.EscapeString(*cssPath)), 1)
+		}
 	}
 	if *outPath != "" {
 		if err := os.WriteFile(*outPath, []byte(rendered), 0o644); err != nil {

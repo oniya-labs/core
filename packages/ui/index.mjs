@@ -84,8 +84,15 @@ function parseAttrs(s) {
  * Compile compact Oniya Markdown UI (.oniya.md) into HTML + extracted frontmatter.
  * @param {string} src
  */
-export function renderMarkdown(src) {
-  let body = String(src || "").replace(/\r\n/g, "\n").trimStart();
+export function renderMarkdown(src, options = {}) {
+  let raw = String(src || "").replace(/\r\n/g, "\n").trimStart();
+  if (options && options.data && typeof options.data === "object") {
+    raw = raw.replace(/\{\{\s*([a-zA-Z0-9_.-]+)\s*\}\}/g, (match, key) => {
+      const val = key.split(".").reduce((acc, k) => (acc && typeof acc === "object" && k in acc ? acc[k] : undefined), options.data);
+      return val === undefined ? match : String(val);
+    });
+  }
+  let body = raw;
   let title = "";
   let palette = "";
   let theme = "";

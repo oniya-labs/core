@@ -281,7 +281,7 @@ Reply to this email anytime and our team will get right back to you.
         </div>
         <div class="on-callout">
           <span class="on-callout-title">CLI / Go / Any Backend</span>
-          <span class="on-text-xs on-muted">Email clients strip <code>&lt;script&gt;</code> tags, so compile your <code>.oniya.md</code> right before sending: <code>npx @oniya-labs/ui render -o welcome.html welcome.oniya.md</code> or call <code>renderMarkdown()</code> from <code>@oniya-labs/ui</code>.</span>
+          <span class="on-text-xs on-muted">Email clients strip <code>&lt;script&gt;</code> tags, so compile your <code>.oniya.md</code> with the built-in table-safe email flag: <code>npx @oniya-labs/ui render --email --data vars.json -o welcome.html welcome.oniya.md</code> (substitutes <code>{{user.name}}</code> automatically).</span>
         </div>
       </article>
 
@@ -329,6 +329,10 @@ Reply to this email anytime and our team will get right back to you.
               <tr><td class="on-mono">:::spinner</td><td><code>label</code> (mobile loading spinner row)</td><td>No</td></tr>
               <tr><td class="on-mono">:::timeline / :::event</td><td><code>title</code>, <code>time</code></td><td>Yes (<code>:::timeline</code>)</td></tr>
               <tr><td class="on-mono">:::tabbar / :::tab</td><td><code>icon</code>, <code>label</code>, <code>active="true"</code></td><td>Yes (<code>:::tabbar</code>)</td></tr>
+              <tr><td class="on-mono">:::tabs / :::tabpanel</td><td><code>group</code>, <code>items</code> / <code>id</code>, <code>active="true"</code></td><td>Yes (<code>:::tabpanel</code>)</td></tr>
+              <tr><td class="on-mono">:::accordion / :::section</td><td><code>title</code>, <code>open="true"</code></td><td>Yes</td></tr>
+              <tr><td class="on-mono">:::modal / :::sheet</td><td><code>id</code>, <code>title</code> (native <code>&lt;dialog&gt;</code>)</td><td>Yes</td></tr>
+              <tr><td class="on-mono">:::fab</td><td><code>icon</code>, <code>label</code>, <code>open="id"</code></td><td>No</td></tr>
               <tr><td class="on-mono">:::button</td><td><code>label</code>, <code>variant</code>, <code>href</code>, <code>type</code></td><td>No</td></tr>
               <tr><td class="on-mono">:::input</td><td><code>name</code>, <code>label</code>, <code>type</code>, <code>placeholder</code>, <code>required="true"</code></td><td>No</td></tr>
               <tr><td class="on-mono">:::textarea</td><td><code>name</code>, <code>label</code>, <code>placeholder</code></td><td>No</td></tr>

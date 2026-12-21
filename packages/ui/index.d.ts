@@ -38,6 +38,6 @@ export interface ValidationResult {
 export declare const palettes: readonly OniyaPalette[];
 export declare function hexPaletteStyle(val: string): string;
 export declare function safeURL(raw: string): string;
-export declare function renderMarkdown(src: string): RenderMarkdownResult;
+export declare function renderMarkdown(src: string, options?: { data?: Record<string, unknown> }): RenderMarkdownResult;
 export declare function getAllowedClasses(manifest: Partial<OniyaManifest>): Set<string>;
 export declare function validateMarkup(markup: string, manifest: Partial<OniyaManifest>): ValidationResult;

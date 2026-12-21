@@ -94,3 +94,74 @@ func TestRenderHexPalette(t *testing.T) {
 		t.Fatalf("expected 3-digit hex expansion for #09f, got:\n%s", short)
 	}
 }
+
+func TestRenderEmailWithVars(t *testing.T) {
+	src := `---
+title: Welcome
+palette: "#0ea5e9"
+---
+# Hello {{user.name}}!
+Your plan is **{{plan}}**.
+:::button label="Open App" href="https://example.com/app"
+:::sep
+:::callout title="Tip"
+Reply anytime.
+:::
+`
+	out := RenderEmail(src, map[string]any{
+		"user": map[string]any{"name": "Jordan"},
+		"plan": "Pro",
+	})
+	for _, want := range []string{
+		`role="presentation"`,
+		`Hello Jordan!`,
+		`<strong>Pro</strong>`,
+		`background:#0ea5e9`,
+		`Open App`,
+		`Tip`,
+	} {
+		if !strings.Contains(out, want) {
+			t.Fatalf("expected email output to contain %q\ngot:\n%s", want, out)
+		}
+	}
+	if strings.Contains(out, "<script") {
+		t.Fatalf("email output must not contain <script>, got:\n%s", out)
+	}
+}
+
+func TestRenderInteractiveDirectives(t *testing.T) {
+	src := `
+:::tabs group="demo" items="One,Two"
+:::tabpanel group="demo" id="one" active="true"
+First tab
+:::
+:::tabpanel group="demo" id="two"
+Second tab
+:::
+:::accordion
+:::section title="FAQ 1" open="true"
+Answer 1
+:::
+:::
+:::modal id="info-dlg" title="Details"
+Modal body
+:::
+:::sheet id="more-sheet" title="More"
+Sheet body
+:::
+:::fab icon="plus" label="Add" open="more-sheet"
+`
+	out := RenderMarkdown(src)
+	for _, want := range []string{
+		`class="on-tabs"`,
+		`data-on-tabpanel="demo"`,
+		`class="on-accordion"`,
+		`class="on-dialog"`,
+		`class="on-sheet"`,
+		`class="on-fab"`,
+	} {
+		if !strings.Contains(out, want) {
+			t.Fatalf("expected output to contain %q\ngot:\n%s", want, out)
+		}
+	}
+}
