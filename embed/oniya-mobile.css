@@ -292,12 +292,17 @@
 
   /* 8. Touch Ripple & Component Motion (zero-JS, reduced-motion safe) */
   .on-m-back, .on-tabbar-item, .on-list-item, .on-m-action-btn, .on-m-grid-tile,
-  .on-m-fab-ext, .on-fab, .on-m-toggle, .on-m-check, .on-m-segmented button,
+  .on-m-fab-ext, .on-m-toggle, .on-m-check, .on-m-segmented button,
   .on-m-stepper button, .on-m-chipbar .on-chip {
     position: relative;
     overflow: hidden;
     -webkit-tap-highlight-color: transparent;
     transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+  }
+  .on-fab {
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.12s ease, background-color 0.15s ease;
   }
   .on-m-back::after, .on-tabbar-item::after, .on-list-item::after, .on-m-action-btn::after,
   .on-m-grid-tile::after, .on-m-fab-ext::after, .on-fab::after, .on-m-toggle::after,
