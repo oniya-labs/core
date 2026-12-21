@@ -313,6 +313,76 @@ func RenderMarkdown(src string) string {
 					}
 					out.WriteString(fmt.Sprintf(`<i class="on-icon on-icon-%s"%s aria-hidden="true"></i>`+"\n", html.EscapeString(iconName), styleAttr))
 				}
+			case "appbar":
+				out.WriteString(fmt.Sprintf(`<header class="on-appbar" style="position:static;border:1px solid var(--on-border);border-radius:var(--on-radius-md)"><span class="on-m-back" aria-hidden="true"><i class="on-icon on-icon-menu"></i></span><h2 class="on-appbar-title">%s</h2><span class="on-m-back" aria-hidden="true"><i class="on-icon on-icon-bell"></i></span></header>`+"\n", html.EscapeString(attrs["title"])))
+			case "search":
+				ph := attrs["placeholder"]
+				if ph == "" {
+					ph = "Search..."
+				}
+				out.WriteString(fmt.Sprintf(`<label class="on-m-search"><i class="on-icon on-icon-search on-muted" aria-hidden="true"></i><input type="search" placeholder="%s" aria-label="%s" /></label>`+"\n", html.EscapeString(ph), html.EscapeString(ph)))
+			case "segmented":
+				needsJS = true
+				items := strings.Split(attrs["items"], ",")
+				out.WriteString(`<div class="on-m-segmented" role="group">` + "\n")
+				for idx, it := range items {
+					label := strings.TrimSpace(it)
+					if label == "" {
+						continue
+					}
+					pressed := "false"
+					if idx == 0 {
+						pressed = "true"
+					}
+					out.WriteString(fmt.Sprintf(`<button type="button" aria-pressed="%s">%s</button>`, pressed, html.EscapeString(label)))
+				}
+				out.WriteString("\n</div>\n")
+			case "list":
+				out.WriteString(`<div class="on-list">` + "\n")
+				openBlocks = append(openBlocks, "</div>")
+			case "item":
+				ic := strings.ToLower(strings.TrimSpace(attrs["icon"]))
+				icHTML := ""
+				if ic != "" {
+					icHTML = fmt.Sprintf(`<i class="on-icon on-icon-%s" aria-hidden="true"></i>`, html.EscapeString(ic))
+				}
+				sub := ""
+				if s := attrs["sub"]; s != "" {
+					sub = fmt.Sprintf(`<span class="on-m-tile-sub">%s</span>`, html.EscapeString(s))
+				}
+				out.WriteString(fmt.Sprintf(`<button class="on-list-item" type="button"><span class="on-row">%s<span class="on-m-tile-body"><span class="on-m-tile-title">%s</span>%s</span></span><i class="on-icon on-icon-chevron-right on-muted" aria-hidden="true"></i></button>`+"\n", icHTML, html.EscapeString(attrs["title"]), sub))
+			case "toggle":
+				checked := ""
+				if attrs["checked"] == "true" || attrs["checked"] == "1" {
+					checked = " checked"
+				}
+				sub := ""
+				if s := attrs["sub"]; s != "" {
+					sub = fmt.Sprintf(`<span class="on-text-xs on-muted">%s</span>`, html.EscapeString(s))
+				}
+				out.WriteString(fmt.Sprintf(`<label class="on-m-toggle"><div class="on-stack" style="gap:0.1rem"><strong class="on-text-sm">%s</strong>%s</div><input type="checkbox" role="switch" class="on-switch"%s /></label>`+"\n", html.EscapeString(attrs["label"]), sub, checked))
+			case "spinner":
+				lbl := attrs["label"]
+				if lbl == "" {
+					lbl = "Loading..."
+				}
+				out.WriteString(fmt.Sprintf(`<div class="on-row" style="gap:0.75rem"><span class="on-m-spinner" role="status" aria-label="%s"></span><span class="on-text-sm on-muted">%s</span></div>`+"\n", html.EscapeString(lbl), html.EscapeString(lbl)))
+			case "timeline":
+				out.WriteString(`<div class="on-m-timeline">` + "\n")
+				openBlocks = append(openBlocks, "</div>")
+			case "event":
+				out.WriteString(fmt.Sprintf(`<div class="on-m-event"><strong>%s</strong><span class="on-text-xs on-muted">%s</span></div>`+"\n", html.EscapeString(attrs["title"]), html.EscapeString(attrs["time"])))
+			case "tabbar":
+				needsJS = true
+				out.WriteString(`<nav class="on-tabbar" aria-label="Mobile navigation" style="position:static;border:1px solid var(--on-border);border-radius:var(--on-radius-md)">` + "\n")
+				openBlocks = append(openBlocks, "</nav>")
+			case "tab":
+				ic := strings.ToLower(strings.TrimSpace(attrs["icon"]))
+				cur := ""
+				if attrs["active"] == "true" || attrs["active"] == "1" {
+					cur = ` aria-current="page"`
+				}
+				out.WriteString(fmt.Sprintf(`<a class="on-tabbar-item" href="#"%s><i class="on-icon on-icon-%s" aria-hidden="true"></i><span>%s</span></a>`+"\n", cur, html.EscapeString(ic), html.EscapeString(attrs["label"])))
 			case "button":
 				variant := ""
 				if v := attrs["variant"]; v != "" {

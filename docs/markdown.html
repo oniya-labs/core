@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
   <link rel="stylesheet" href="./assets/oniya.css" />
+  <link rel="stylesheet" href="./assets/oniya-mobile.css" />
   <link rel="stylesheet" href="./assets/oniya-icons-line.css" />
   <style>
     .site-header { position: sticky; top: 0; z-index: 50; border-bottom: 1px solid var(--on-border); background: color-mix(in oklch, var(--on-bg) 85%, transparent); backdrop-filter: blur(12px); }
@@ -214,6 +215,14 @@ npx @oniya-labs/ui dev</code></pre>
               <tr><td class="on-mono">:::alert</td><td><code>text</code>, <code>variant</code></td><td>No</td></tr>
               <tr><td class="on-mono">:::badge</td><td><code>label</code>, <code>variant</code></td><td>No</td></tr>
               <tr><td class="on-mono">:::icon</td><td><code>name</code>, <code>size</code>, <code>color</code> (300 Lite / 1,000 Full icons)</td><td>No</td></tr>
+              <tr><td class="on-mono">:::appbar</td><td><code>title</code> (mobile sticky top bar)</td><td>No</td></tr>
+              <tr><td class="on-mono">:::search</td><td><code>placeholder</code> (pill mobile search bar)</td><td>No</td></tr>
+              <tr><td class="on-mono">:::segmented</td><td><code>items</code> (comma-separated, e.g. <code>"Today,Week,All"</code>)</td><td>No</td></tr>
+              <tr><td class="on-mono">:::list / :::item</td><td><code>icon</code>, <code>title</code>, <code>sub</code> (grouped touch list rows)</td><td>Yes (<code>:::list</code>)</td></tr>
+              <tr><td class="on-mono">:::toggle</td><td><code>label</code>, <code>sub</code>, <code>checked="true"</code></td><td>No</td></tr>
+              <tr><td class="on-mono">:::spinner</td><td><code>label</code> (mobile loading spinner row)</td><td>No</td></tr>
+              <tr><td class="on-mono">:::timeline / :::event</td><td><code>title</code>, <code>time</code></td><td>Yes (<code>:::timeline</code>)</td></tr>
+              <tr><td class="on-mono">:::tabbar / :::tab</td><td><code>icon</code>, <code>label</code>, <code>active="true"</code></td><td>Yes (<code>:::tabbar</code>)</td></tr>
               <tr><td class="on-mono">:::button</td><td><code>label</code>, <code>variant</code>, <code>href</code>, <code>type</code></td><td>No</td></tr>
               <tr><td class="on-mono">:::input</td><td><code>name</code>, <code>label</code>, <code>type</code>, <code>placeholder</code>, <code>required="true"</code></td><td>No</td></tr>
               <tr><td class="on-mono">:::textarea</td><td><code>name</code>, <code>label</code>, <code>placeholder</code></td><td>No</td></tr>
@@ -420,6 +429,39 @@ palette: emerald
               const st = [attrs.color ? `color:${esc(attrs.color)}` : "", attrs.size ? `--on-icon-size:${esc(attrs.size)}` : ""].filter(Boolean).join(";");
               out.push(`<i class="on-icon ${"on-icon" + "-" + esc(ic)}"${st ? ` style="${st}"` : ""} aria-hidden="true"></i>`);
             }
+          } else if (name === "appbar") {
+            out.push(`<header class="on-appbar" style="position:static;border:1px solid var(--on-border);border-radius:var(--on-radius-md)"><span class="on-m-back" aria-hidden="true"><i class="on-icon on-icon-menu"></i></span><h2 class="on-appbar-title">${esc(attrs.title || "App")}</h2><span class="on-m-back" aria-hidden="true"><i class="on-icon on-icon-bell"></i></span></header>`);
+          } else if (name === "search") {
+            const ph = esc(attrs.placeholder || "Search...");
+            out.push(`<label class="on-m-search"><i class="on-icon on-icon-search on-muted" aria-hidden="true"></i><input type="search" placeholder="${ph}" aria-label="${ph}" /></label>`);
+          } else if (name === "segmented") {
+            const items = String(attrs.items || "Day,Week,All").split(",").map(s => s.trim()).filter(Boolean);
+            out.push(`<div class="on-m-segmented" role="group">${items.map((it, i) => `<button type="button" aria-pressed="${i === 0}">${esc(it)}</button>`).join("")}</div>`);
+          } else if (name === "list") {
+            out.push(`<div class="on-list">`);
+            stack.push("</div>");
+          } else if (name === "item") {
+            const ic = String(attrs.icon || "").trim().toLowerCase();
+            const icH = ic ? `<i class="on-icon ${"on-icon" + "-" + esc(ic)}" aria-hidden="true"></i>` : "";
+            const subH = attrs.sub ? `<span class="on-m-tile-sub">${esc(attrs.sub)}</span>` : "";
+            out.push(`<button class="on-list-item" type="button"><span class="on-row">${icH}<span class="on-m-tile-body"><span class="on-m-tile-title">${esc(attrs.title || "")}</span>${subH}</span></span><i class="on-icon on-icon-chevron-right on-muted" aria-hidden="true"></i></button>`);
+          } else if (name === "toggle") {
+            const subH = attrs.sub ? `<span class="on-text-xs on-muted">${esc(attrs.sub)}</span>` : "";
+            out.push(`<label class="on-m-toggle"><div class="on-stack" style="gap:0.1rem"><strong class="on-text-sm">${esc(attrs.label || "")}</strong>${subH}</div><input type="checkbox" role="switch" class="on-switch"${attrs.checked === "true" ? " checked" : ""} /></label>`);
+          } else if (name === "spinner") {
+            const lbl = esc(attrs.label || "Loading...");
+            out.push(`<div class="on-row" style="gap:0.75rem"><span class="on-m-spinner" role="status" aria-label="${lbl}"></span><span class="on-text-sm on-muted">${lbl}</span></div>`);
+          } else if (name === "timeline") {
+            out.push(`<div class="on-m-timeline">`);
+            stack.push("</div>");
+          } else if (name === "event") {
+            out.push(`<div class="on-m-event"><strong>${esc(attrs.title || "")}</strong><span class="on-text-xs on-muted">${esc(attrs.time || "")}</span></div>`);
+          } else if (name === "tabbar") {
+            out.push(`<nav class="on-tabbar" aria-label="Mobile navigation" style="position:static;border:1px solid var(--on-border);border-radius:var(--on-radius-md)">`);
+            stack.push("</nav>");
+          } else if (name === "tab") {
+            const ic = String(attrs.icon || "home").trim().toLowerCase();
+            out.push(`<a class="on-tabbar-item" href="#"${attrs.active === "true" ? ' aria-current="page"' : ""}><i class="on-icon ${"on-icon" + "-" + esc(ic)}" aria-hidden="true"></i><span>${esc(attrs.label || "")}</span></a>`);
           } else if (name === "button") {
             out.push(attrs.href ? `<a class="on-btn"${v} href="${esc(attrs.href)}" style="width:fit-content">${esc(attrs.label || "Button")}</a>` : `<button class="on-btn"${v} type="${esc(attrs.type || "button")}" style="width:fit-content">${esc(attrs.label || "Button")}</button>`);
           } else if (name === "sep") {
@@ -519,27 +561,34 @@ Ultra-light page targeting **oniya-lite.css (632 B gzipped)** for ESP32 & Termux
 
 :::alert text="Battery level is at 84%. Solar charging active." variant="success"`,
       mobile: `---
-title: Mobile Status
+title: Mobile App
 palette: "#0ea5e9"
 ---
 
-# Mobile App (v0.3.0)
+:::appbar title="My Mobile App"
+:::search placeholder="Search updates..."
+:::segmented items="Today,Week,All"
 
-Built with **hex palette**, **Oniya Icons**, and ready for \`oniya pwa\` / \`tauri\` / \`capacitor\`.
+:::toggle label="Push Notifications" sub="Live deploy alerts" checked="true"
 
-:::grid-3
-:::icon name="smartphone" size="1.5rem" color="#0ea5e9"
-:::icon name="zap" size="1.5rem" color="#f97316"
-:::icon name="check-circle" size="1.5rem" color="#10b981"
+:::list
+:::item icon="user" title="Account" sub="Profile & billing"
+:::item icon="shield" title="Security" sub="2FA enabled"
+:::item icon="bell" title="Alerts" sub="3 active rules"
 :::
 
-:::grid-2
-:::stat label="Components" value="46" badge="Mobile UI" variant="accent"
-:::stat label="Icons" value="300" badge="Lite Pack" variant="success"
+:::timeline
+:::event title="Build passed" time="10:42 AM · 0 issues"
+:::event title="Published to edge" time="10:43 AM · 3 regions"
 :::
 
-:::progress label="Offline Cache" value="100" max="100"
-:::button label="Open Mobile UI" variant="primary" href="./mobile.html"`,
+:::spinner label="Syncing offline cache..."
+
+:::tabbar
+:::tab icon="home" label="Home" active="true"
+:::tab icon="activity" label="Activity"
+:::tab icon="user" label="Profile"
+:::`,
     };
 
     function loadPreset(key, btn) {
