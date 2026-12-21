@@ -79,7 +79,11 @@
       "name": "button",
       "group": "Forms",
       "class": "on-btn",
-      "summary": "Interactive action button supporting semantic variants and sizes.",
+      "parts": [
+        "on-btn-icon",
+        "on-btn-full"
+      ],
+      "summary": "Interactive action button supporting semantic variants, sizes, and icon start/end/only.",
       "variants": [
         "primary",
         "ghost",
@@ -92,7 +96,7 @@
       "a11y": [
         "Always provide visible text or aria-label for icon-only buttons."
       ],
-      "example": "<div class=\"on-row\"><button class=\"on-btn\" data-variant=\"primary\">Primary</button><button class=\"on-btn\">Default</button><button class=\"on-btn\" data-variant=\"ghost\">Ghost</button><button class=\"on-btn\" data-variant=\"danger\">Danger</button></div>"
+      "example": "<div class=\"on-stack on-gap-2\"><div class=\"on-row on-wrap on-gap-2\"><button class=\"on-btn\" data-variant=\"primary\">Primary</button><button class=\"on-btn\">Default</button><button class=\"on-btn\" data-variant=\"ghost\">Ghost</button><button class=\"on-btn\" data-variant=\"danger\">Danger</button></div><div class=\"on-row on-wrap on-gap-2\"><button class=\"on-btn\" data-variant=\"primary\"><i class=\"on-icon on-icon-plus\" aria-hidden=\"true\"></i> Icon Start</button><button class=\"on-btn\">Icon End <i class=\"on-icon on-icon-arrow-right\" aria-hidden=\"true\"></i></button><button class=\"on-btn on-btn-icon\" aria-label=\"Settings\"><i class=\"on-icon on-icon-settings\" aria-hidden=\"true\"></i></button><button class=\"on-btn on-btn-icon\" data-variant=\"primary\" aria-label=\"Search\"><i class=\"on-icon on-icon-search\" aria-hidden=\"true\"></i></button><button class=\"on-btn on-btn-icon\" data-variant=\"ghost\" aria-label=\"More options\"><i class=\"on-icon on-icon-more-h\" aria-hidden=\"true\"></i></button></div></div>"
     },
     {
       "name": "field",

@@ -153,6 +153,9 @@
   .on-btn[data-variant="danger"] { background: var(--on-danger); border-color: var(--on-danger); color: #fff; }
   .on-btn[data-size="sm"] { padding: 0.35rem 0.7rem; font-size: 0.8125rem; }
   .on-btn[data-size="lg"] { padding: 0.7rem 1.35rem; font-size: 0.9375rem; }
+  .on-btn-icon { width: 2.25rem; height: 2.25rem; padding: 0; gap: 0; flex-shrink: 0; }
+  .on-btn-icon[data-size="sm"] { width: 1.9rem; height: 1.9rem; padding: 0; }
+  .on-btn-icon[data-size="lg"] { width: 2.75rem; height: 2.75rem; padding: 0; }
 
   /* Card */
   .on-card {

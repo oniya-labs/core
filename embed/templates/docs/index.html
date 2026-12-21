@@ -10,13 +10,18 @@
   <link rel="stylesheet" href="/oniya/oniya.css" />
   <link rel="stylesheet" href="/oniya/oniya-icons-line.css" />
   <style>
-    .dc-shell { display: grid; grid-template-columns: 240px 1fr; min-height: 100dvh; }
     .dc-top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem 1.25rem; border-bottom: 1px solid var(--on-border); background: var(--on-bg); }
-    .dc-side { background: var(--on-surface); border-right: 1px solid var(--on-border); padding: 1.25rem; display: flex; flex-direction: column; gap: 1rem; }
-    .dc-link { display: block; padding: 0.4rem 0.65rem; border-radius: var(--on-radius-sm); color: var(--on-fg-muted); font-size: 0.875rem; text-decoration: none; }
+    .dc-shell { display: grid; grid-template-columns: 248px minmax(0, 1fr) 196px; min-height: calc(100dvh - 3.5rem); max-width: 82rem; margin: 0 auto; }
+    .dc-side { border-right: 1px solid var(--on-border); padding: 1.25rem 1rem; display: flex; flex-direction: column; gap: 1rem; }
+    .dc-link { display: flex; align-items: center; gap: 0.5rem; padding: 0.42rem 0.65rem; border: 0; border-radius: var(--on-radius-sm); background: transparent; color: var(--on-fg-muted); font: inherit; font-size: 0.875rem; cursor: pointer; text-align: left; width: 100%; }
     .dc-link:hover, .dc-link[aria-current="page"] { background: var(--on-surface-muted); color: var(--on-fg); font-weight: 500; }
-    .dc-content { max-width: 50rem; width: 100%; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
-    @media (max-width: 780px) { .dc-shell { grid-template-columns: 1fr; } .dc-side { border-right: 0; border-bottom: 1px solid var(--on-border); } }
+    .dc-content { max-width: 48rem; width: 100%; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+    .dc-toc { border-left: 1px solid var(--on-border); padding: 2rem 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
+    .dc-toc a { font-size: 0.8125rem; color: var(--on-fg-muted); text-decoration: none; padding: 0.15rem 0; }
+    .dc-toc a:hover { color: var(--on-fg); }
+    .dc-code-box { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+    @media (max-width: 1024px) { .dc-shell { grid-template-columns: 230px minmax(0, 1fr); } .dc-toc { display: none; } }
+    @media (max-width: 760px) { .dc-shell { grid-template-columns: 1fr; } .dc-side { border-right: 0; border-bottom: 1px solid var(--on-border); } }
   </style>
 </head>
 <body>
@@ -27,102 +32,275 @@
       <span class="on-badge">v0.4.0</span>
     </div>
     <div class="on-row on-gap-2">
-      <input id="docs-search" class="on-input" type="search" placeholder="Search docs..." oninput="filterNav(this.value)" style="width:14rem;max-width:100%" />
-      <button class="on-btn" data-size="sm" data-on-theme-toggle type="button" aria-label="Toggle theme"><i class="on-icon on-icon-sun" aria-hidden="true"></i></button>
+      <input id="docs-search" class="on-input" type="search" placeholder="Search docs... (/)" oninput="renderSidebar()" style="width:15rem;max-width:100%" aria-label="Search documentation" />
+      <button class="on-btn on-btn-icon" data-size="sm" data-on-theme-toggle type="button" aria-label="Toggle theme"><i class="on-icon on-icon-sun" aria-hidden="true"></i></button>
     </div>
   </header>
 
   <div class="dc-shell">
     <aside class="dc-side">
-      <nav id="docs-nav" class="on-stack on-gap-4" aria-label="Documentation">
-        <div class="on-stack on-gap-1">
-          <span class="on-caption">Getting Started</span>
-          <a class="dc-link" href="#intro" aria-current="page">Introduction</a>
-          <a class="dc-link" href="#install">Installation</a>
-          <a class="dc-link" href="#config">Configuration</a>
-        </div>
-        <div class="on-stack on-gap-1">
-          <span class="on-caption">Reference</span>
-          <a class="dc-link" href="#cli">CLI Commands</a>
-          <a class="dc-link" href="#faq">FAQ</a>
-        </div>
-      </nav>
+      <nav id="docs-nav" class="on-stack on-gap-4" aria-label="Documentation"></nav>
     </aside>
 
-    <main class="dc-content on-stack on-gap-6">
-      <section id="intro" class="on-stack on-gap-2">
-        <span class="on-caption">Getting Started</span>
-        <h1 class="on-heading">Introduction</h1>
-        <p class="on-text">Welcome to <strong>{{NAME}}</strong>. This zero-dependency documentation starter ships with live sidebar filtering, semantic callouts, copyable code snippets, and automatic dark mode.</p>
-        <div class="on-callout">
-          <span class="on-callout-title">Tip</span>
-          <span class="on-muted on-text-sm">Edit this file directly or pair it with <code>oniya render</code> to compile Markdown pages into static HTML.</span>
-        </div>
-      </section>
+    <main id="docs-main" class="dc-content on-stack on-gap-6"></main>
 
-      <section id="install" class="on-stack on-gap-2">
-        <h2 class="on-subheading">Installation</h2>
-        <div class="on-between on-card on-p-4">
-          <code class="on-mono on-text-sm">npx @oniya-labs/ui init --name my-docs --template docs</code>
-          <button class="on-btn" data-size="sm" type="button" onclick="copyText('npx @oniya-labs/ui init --name my-docs --template docs')">Copy</button>
-        </div>
-      </section>
-
-      <section id="config" class="on-stack on-gap-2">
-        <h2 class="on-subheading">Configuration</h2>
-        <div class="on-table-wrap">
-          <table class="on-table">
-            <thead><tr><th scope="col">Option</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead>
-            <tbody>
-              <tr><td><code>theme</code></td><td><code>system</code></td><td>Light, dark, or OS preference via <code>data-on-theme</code>.</td></tr>
-              <tr><td><code>palette</code></td><td><code>zinc</code></td><td>Named preset or custom hex color token.</td></tr>
-              <tr><td><code>port</code></td><td><code>3000</code></td><td>Local port used by <code>oniya dev</code>.</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section id="cli" class="on-stack on-gap-2">
-        <h2 class="on-subheading">CLI Commands</h2>
-        <pre class="on-code"><code>oniya dev        # start local server with hot reload
-oniya validate . # verify classes, ARIA, and variants
-oniya mcp        # expose docs &amp; preview tools over stdio</code></pre>
-      </section>
-
-      <section id="faq" class="on-stack on-gap-2">
-        <h2 class="on-subheading">FAQ</h2>
-        <details class="on-accordion-item">
-          <summary>Does it require a bundler?</summary>
-          <div class="on-accordion-body on-text-sm on-muted">No. Everything runs from plain HTML, CSS, and optional progressive-enhancement JS.</div>
-        </details>
-      </section>
-
-      <hr class="on-sep" />
-      <nav class="on-between" aria-label="Page navigation">
-        <a class="on-btn" data-size="sm" href="#intro"><i class="on-icon on-icon-arrow-left" aria-hidden="true"></i> Previous</a>
-        <a class="on-btn" data-variant="primary" data-size="sm" href="#cli">Next <i class="on-icon on-icon-arrow-right" aria-hidden="true"></i></a>
-      </nav>
-    </main>
+    <aside class="dc-toc" aria-label="On this page">
+      <span class="on-caption on-bold">On this page</span>
+      <div id="docs-toc" class="on-stack on-gap-1"></div>
+    </aside>
   </div>
 
   <script src="/oniya/oniya.js" defer></script>
   <script>
+    const PAGES = [
+      {
+        id: "intro",
+        group: "Getting Started",
+        title: "Introduction",
+        summary: "Zero-dependency, low-RAM UI framework built for humans and AI agents.",
+        toc: ["Overview", "Key Highlights", "Next Steps"],
+        html: `
+          <div id="sec-0" class="on-stack on-gap-2">
+            <h2 class="on-subheading">Overview</h2>
+            <p class="on-text">Welcome to <strong>{{NAME}}</strong>. This multi-page documentation starter includes live sidebar search, copyable commands, keyboard shortcuts (<code>/</code> to search), interactive components, and automatic dark mode.</p>
+            <div class="on-callout"><span class="on-callout-title">Built for speed</span><span class="on-muted on-text-sm">No bundler required — ship plain HTML, OKLCH CSS tokens, and optional progressive-enhancement JS.</span></div>
+          </div>
+          <div id="sec-1" class="on-stack on-gap-2">
+            <h2 class="on-subheading">Key Highlights</h2>
+            <div class="on-grid on-sm-grid-2 on-gap-4">
+              <article class="on-card on-stack on-gap-1"><strong class="on-text-sm">Tiny Footprint</strong><p class="on-muted on-text-xs" style="margin:0">~8 KB gzipped core CSS with built-in motion and dark mode.</p></article>
+              <article class="on-card on-stack on-gap-1"><strong class="on-text-sm">Agent Native</strong><p class="on-muted on-text-xs" style="margin:0">Machine-readable manifest, CLI validator, and MCP server.</p></article>
+              <article class="on-card on-stack on-gap-1"><strong class="on-text-sm">300 Lite / 1,000 Full Icons</strong><p class="on-muted on-text-xs" style="margin:0">Single-Tone, Light/Slim, and Duotone icon packs.</p></article>
+              <article class="on-card on-stack on-gap-1"><strong class="on-text-sm">9 Starter Templates</strong><p class="on-muted on-text-xs" style="margin:0">Mobile, SaaS, Admin, CMS, Kanban, Todo, Listing, AI Chat, and Docs.</p></article>
+            </div>
+          </div>
+          <div id="sec-2" class="on-stack on-gap-2">
+            <h2 class="on-subheading">Next Steps</h2>
+            <p class="on-text on-muted">Jump into <strong>Installation</strong> to scaffold your own project in one command, or inspect live components including icon buttons.</p>
+          </div>`,
+      },
+      {
+        id: "install",
+        group: "Getting Started",
+        title: "Installation",
+        summary: "Scaffold with the CLI, install via npm, or drop in a stylesheet.",
+        toc: ["CLI Quick Start", "npm Package", "CDN Drop-In"],
+        html: `
+          <div id="sec-0" class="on-stack on-gap-2">
+            <h2 class="on-subheading">CLI Quick Start</h2>
+            <div class="on-card on-p-4 dc-code-box">
+              <code class="on-mono on-text-sm">npx @oniya-labs/ui init --name my-docs --template docs</code>
+              <button class="on-btn" data-size="sm" type="button" onclick="copyText('npx @oniya-labs/ui init --name my-docs --template docs')"><i class="on-icon on-icon-copy" aria-hidden="true"></i> Copy</button>
+            </div>
+          </div>
+          <div id="sec-1" class="on-stack on-gap-2">
+            <h2 class="on-subheading">npm Package</h2>
+            <div class="on-card on-p-4 dc-code-box">
+              <code class="on-mono on-text-sm">npm install @oniya-labs/ui</code>
+              <button class="on-btn" data-size="sm" type="button" onclick="copyText('npm install @oniya-labs/ui')"><i class="on-icon on-icon-copy" aria-hidden="true"></i> Copy</button>
+            </div>
+            <p class="on-muted on-text-sm">Includes TypeScript <code>.d.ts</code> definitions plus zero-dependency adapters for React, Vue, and Svelte.</p>
+          </div>
+          <div id="sec-2" class="on-stack on-gap-2">
+            <h2 class="on-subheading">CDN Drop-In</h2>
+            <pre class="on-code on-text-xs"><code>&lt;link rel="stylesheet" href="https://oniya-labs.github.io/core/assets/oniya.css" /&gt;
+&lt;link rel="stylesheet" href="https://oniya-labs.github.io/core/assets/oniya-icons-line.css" /&gt;
+&lt;script src="https://oniya-labs.github.io/core/assets/oniya.js" defer&gt;&lt;/script&gt;</code></pre>
+          </div>`,
+      },
+      {
+        id: "config",
+        group: "Getting Started",
+        title: "Configuration",
+        summary: "Configure theme, palette, and services via attributes or oniya.toml.",
+        toc: ["Options Table", "Sample oniya.toml"],
+        html: `
+          <div id="sec-0" class="on-stack on-gap-2">
+            <h2 class="on-subheading">Options Table</h2>
+            <div class="on-table-wrap">
+              <table class="on-table">
+                <thead><tr><th scope="col">Option</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead>
+                <tbody>
+                  <tr><td><code>data-on-theme</code></td><td><code>system</code></td><td>Set <code>light</code> or <code>dark</code> on <code>&lt;html&gt;</code>.</td></tr>
+                  <tr><td><code>data-on-palette</code></td><td><code>zinc</code></td><td><code>blue</code>, <code>emerald</code>, <code>violet</code>, <code>amber</code>, <code>rose</code>, or hex.</td></tr>
+                  <tr><td><code>port</code></td><td><code>3000</code></td><td>Local port used by <code>oniya dev</code>.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div id="sec-1" class="on-stack on-gap-2">
+            <h2 class="on-subheading">Sample oniya.toml</h2>
+            <pre class="on-code on-text-xs"><code>[project]
+name = "my-app"
+
+[ui]
+css = "oniya/oniya.css"
+theme = "oniya/theme.css"
+
+[[service]]
+name = "web"
+type = "html"
+mount = "/"
+dir = "./web"</code></pre>
+          </div>`,
+      },
+      {
+        id: "cli",
+        group: "Reference",
+        title: "CLI Commands",
+        summary: "Single static Go binary for scaffolding, live dev, validation, and MCP.",
+        toc: ["Core Commands", "Mobile & Packaging"],
+        html: `
+          <div id="sec-0" class="on-stack on-gap-2">
+            <h2 class="on-subheading">Core Commands</h2>
+            <pre class="on-code on-text-xs"><code>oniya init --name my-app --template docs
+oniya dev        # start local server with hot reload
+oniya validate . # verify classes, ARIA, and variants
+oniya render page.oniya.md --email --data vars.json
+oniya mcp        # expose docs &amp; preview_ui over stdio</code></pre>
+          </div>
+          <div id="sec-1" class="on-stack on-gap-2">
+            <h2 class="on-subheading">Mobile &amp; Packaging</h2>
+            <pre class="on-code on-text-xs"><code>oniya pwa        # add manifest.webmanifest &amp; service worker
+oniya tauri      # scaffold desktop/mobile Tauri wrapper
+oniya capacitor  # scaffold iOS/Android Capacitor wrapper</code></pre>
+          </div>`,
+      },
+      {
+        id: "components",
+        group: "Reference",
+        title: "Components",
+        summary: "Live interactive preview of buttons (including icon buttons), alerts, and progress.",
+        toc: ["Icon Buttons", "Alerts & Status"],
+        html: `
+          <div id="sec-0" class="on-stack on-gap-2">
+            <h2 class="on-subheading">Icon Buttons</h2>
+            <p class="on-muted on-text-sm">Combine <code>.on-btn</code> with Oniya icons for start, end, or square icon-only actions (<code>.on-btn-icon</code>).</p>
+            <div class="on-card on-p-4 on-row on-wrap on-gap-2">
+              <button class="on-btn" data-variant="primary" type="button"><i class="on-icon on-icon-plus" aria-hidden="true"></i> Icon Start</button>
+              <button class="on-btn" type="button">Icon End <i class="on-icon on-icon-arrow-right" aria-hidden="true"></i></button>
+              <button class="on-btn on-btn-icon" type="button" aria-label="Settings"><i class="on-icon on-icon-settings" aria-hidden="true"></i></button>
+              <button class="on-btn on-btn-icon" data-variant="primary" type="button" aria-label="Search"><i class="on-icon on-icon-search" aria-hidden="true"></i></button>
+              <button class="on-btn on-btn-icon" data-variant="ghost" type="button" aria-label="More"><i class="on-icon on-icon-more-h" aria-hidden="true"></i></button>
+            </div>
+          </div>
+          <div id="sec-1" class="on-stack on-gap-2">
+            <h2 class="on-subheading">Alerts &amp; Status</h2>
+            <div class="on-alert" data-variant="success" role="status"><strong>Ready:</strong> All components validated with 0 errors.</div>
+            <div class="on-stack on-gap-1">
+              <div class="on-between on-text-xs"><span>Documentation coverage</span><span class="on-mono">100%</span></div>
+              <progress class="on-progress" value="100" max="100" aria-label="Coverage"></progress>
+            </div>
+          </div>`,
+      },
+      {
+        id: "faq",
+        group: "Reference",
+        title: "FAQ",
+        summary: "Common questions about bundles, dark mode, and frameworks.",
+        toc: ["General Questions"],
+        html: `
+          <div id="sec-0" class="on-stack on-gap-2">
+            <h2 class="on-subheading">General Questions</h2>
+            <details class="on-accordion-item" open>
+              <summary>Does it require a bundler?</summary>
+              <div class="on-accordion-body on-text-sm on-muted">No. Everything runs from plain HTML, CSS, and optional progressive-enhancement JS.</div>
+            </details>
+            <details class="on-accordion-item">
+              <summary>Can I use it with React, Vue, or Svelte?</summary>
+              <div class="on-accordion-body on-text-sm on-muted">Yes. Import <code>@oniya-labs/ui/react</code>, <code>@oniya-labs/ui/vue</code>, or <code>@oniya-labs/ui/svelte</code> — all ship with TypeScript types and zero extra dependencies.</div>
+            </details>
+            <details class="on-accordion-item">
+              <summary>How do I customize the accent color?</summary>
+              <div class="on-accordion-body on-text-sm on-muted">Set <code>data-on-palette="emerald"</code> (or any preset), or pass a custom hex code like <code>#0ea5e9</code> in <code>.oniya.md</code> frontmatter.</div>
+            </details>
+          </div>`,
+      },
+    ];
+
+    let activeId = "intro";
+    const navEl = document.getElementById("docs-nav");
+    const mainEl = document.getElementById("docs-main");
+    const tocEl = document.getElementById("docs-toc");
+
     function copyText(t) {
       navigator.clipboard?.writeText(t);
-      window.Oniya?.toast("Copied command");
+      window.Oniya?.toast("Copied to clipboard");
     }
-    function filterNav(q) {
-      const needle = q.trim().toLowerCase();
-      document.querySelectorAll("#docs-nav .dc-link").forEach((a) => {
-        a.style.display = !needle || a.textContent.toLowerCase().includes(needle) ? "" : "none";
+
+    function renderSidebar() {
+      const q = (document.getElementById("docs-search").value || "").trim().toLowerCase();
+      const filtered = PAGES.filter((p) => !q || p.title.toLowerCase().includes(q) || p.summary.toLowerCase().includes(q));
+      const groups = [...new Set(filtered.map((p) => p.group))];
+      navEl.innerHTML = "";
+      if (!groups.length) {
+        navEl.innerHTML = `<span class="on-caption">No matching pages</span>`;
+        return;
+      }
+      groups.forEach((g) => {
+        const wrap = document.createElement("div");
+        wrap.className = "on-stack on-gap-1";
+        wrap.innerHTML = `<span class="on-caption on-bold">${g}</span>`;
+        filtered
+          .filter((p) => p.group === g)
+          .forEach((p) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "dc-link";
+            btn.textContent = p.title;
+            if (p.id === activeId) btn.setAttribute("aria-current", "page");
+            btn.addEventListener("click", () => go(p.id));
+            wrap.appendChild(btn);
+          });
+        navEl.appendChild(wrap);
       });
     }
-    document.querySelectorAll("#docs-nav .dc-link").forEach((a) => {
-      a.addEventListener("click", () => {
-        document.querySelectorAll("#docs-nav .dc-link").forEach((l) => l.removeAttribute("aria-current"));
-        a.setAttribute("aria-current", "page");
-      });
+
+    function renderPage() {
+      const idx = Math.max(0, PAGES.findIndex((p) => p.id === activeId));
+      const p = PAGES[idx];
+      const prev = PAGES[idx - 1];
+      const next = PAGES[idx + 1];
+
+      mainEl.innerHTML = `
+        <div class="on-stack on-gap-2">
+          <span class="on-caption">${p.group}</span>
+          <h1 class="on-heading">${p.title}</h1>
+          <p class="on-muted on-text">${p.summary}</p>
+        </div>
+        ${p.html}
+        <div class="on-card on-p-4 on-between on-wrap on-gap-2">
+          <span class="on-text-sm">Was this page helpful?</span>
+          <div class="on-row on-gap-2">
+            <button class="on-btn" data-size="sm" type="button" onclick="window.Oniya?.toast('Thanks for the feedback!')"><i class="on-icon on-icon-thumbs-up" aria-hidden="true"></i> Yes</button>
+            <button class="on-btn" data-size="sm" type="button" onclick="window.Oniya?.toast('Feedback noted — we will improve this page.')"><i class="on-icon on-icon-thumbs-down" aria-hidden="true"></i> No</button>
+          </div>
+        </div>
+        <hr class="on-sep" />
+        <nav class="on-between" aria-label="Page navigation">
+          ${prev ? `<button class="on-btn" data-size="sm" type="button" onclick="go('${prev.id}')"><i class="on-icon on-icon-arrow-left" aria-hidden="true"></i> ${prev.title}</button>` : `<span></span>`}
+          ${next ? `<button class="on-btn" data-variant="primary" data-size="sm" type="button" onclick="go('${next.id}')">${next.title} <i class="on-icon on-icon-arrow-right" aria-hidden="true"></i></button>` : `<span></span>`}
+        </nav>`;
+
+      tocEl.innerHTML = p.toc.map((label, i) => `<a href="#sec-${i}">${label}</a>`).join("");
+    }
+
+    function go(id) {
+      activeId = id;
+      renderSidebar();
+      renderPage();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "/" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") {
+        e.preventDefault();
+        document.getElementById("docs-search").focus();
+      }
     });
+
+    renderSidebar();
+    renderPage();
   </script>
 </body>
 </html>
