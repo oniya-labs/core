@@ -81,9 +81,48 @@
       return;
     }
 
-    const tab = e.target.closest(".on-tab[data-on-panel]");
-    if (tab) {
+    const tab = e.target.closest(".on-tab");
+    if (tab && !tab.dataset.group) {
       activateTab(tab);
+      return;
+    }
+
+    const segBtn = e.target.closest(".on-m-segmented button");
+    if (segBtn) {
+      segBtn.closest(".on-m-segmented").querySelectorAll("button").forEach((b) => {
+        b.setAttribute("aria-pressed", String(b === segBtn));
+      });
+      return;
+    }
+
+    const stepBtn = e.target.closest(".on-m-stepper button");
+    if (stepBtn) {
+      const box = stepBtn.closest(".on-m-stepper");
+      const out = box && box.querySelector("output");
+      if (out) {
+        const cur = parseInt(out.textContent, 10) || 0;
+        const txt = stepBtn.textContent.trim();
+        const next = txt === "+" ? cur + 1 : Math.max(0, cur - 1);
+        out.textContent = String(next);
+      }
+      return;
+    }
+
+    const mobChip = e.target.closest(".on-m-chipbar .on-chip");
+    if (mobChip) {
+      mobChip.closest(".on-m-chipbar").querySelectorAll(".on-chip").forEach((c) => {
+        c.dataset.selected = String(c === mobChip);
+      });
+      return;
+    }
+
+    const tbItem = e.target.closest(".on-tabbar-item");
+    if (tbItem && tbItem.getAttribute("href") === "#") {
+      e.preventDefault();
+      tbItem.closest(".on-tabbar, .on-m-rail")?.querySelectorAll(".on-tabbar-item").forEach((a) => {
+        if (a === tbItem) a.setAttribute("aria-current", "page");
+        else a.removeAttribute("aria-current");
+      });
       return;
     }
 
@@ -95,7 +134,20 @@
     }
   });
 
+  document.addEventListener("input", (e) => {
+    const pin = e.target && e.target.closest ? e.target.closest(".on-m-pin input") : null;
+    if (pin && pin.value.length === 1) {
+      const next = pin.nextElementSibling;
+      if (next && next.tagName === "INPUT") next.focus();
+    }
+  });
+
   document.addEventListener("keydown", (e) => {
+    const pin = e.target && e.target.closest ? e.target.closest(".on-m-pin input") : null;
+    if (pin && e.key === "Backspace" && !pin.value) {
+      const prev = pin.previousElementSibling;
+      if (prev && prev.tagName === "INPUT") prev.focus();
+    }
     // Cmd/Ctrl + K opens first command palette on the page
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
       const cmd = document.querySelector("dialog.on-cmd");

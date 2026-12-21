@@ -153,6 +153,12 @@ npx @oniya-labs/ui tauri --dir dist       # or: capacitor</code></pre>
       el.querySelectorAll("[data-copy]").forEach((btn) => {
         btn.addEventListener("click", () => copyText(btn.dataset.copy));
       });
+      el.querySelectorAll(".on-m-action-btn, .on-m-swipe-actions button, .on-m-snackbar button, .on-m-fab-ext, .on-fab").forEach((btn) => {
+        btn.addEventListener("click", () => window.Oniya?.toast(btn.textContent.trim() || btn.getAttribute("aria-label") || "Action triggered"));
+      });
+      el.querySelectorAll(".on-m-grid-tile").forEach((a) => {
+        a.addEventListener("click", (e) => { e.preventDefault(); window.Oniya?.toast(a.textContent.trim()); });
+      });
     }
 
     fetch("./assets/mobile.json")

@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Components — Oniya UI</title>
-  <meta name="description" content="Interactive catalog of all 42 grouped Oniya Labs UI components (including Mobile app primitives), icons, motion utilities, and MCP metadata." />
+  <meta name="description" content="Interactive catalog of all 37 grouped Oniya Labs UI components, icons, motion utilities, and MCP metadata." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&display=swap" rel="stylesheet" />
@@ -119,7 +119,7 @@
           <div>
             <h1 style="margin:0 0 0.3rem;font-size:2rem;letter-spacing:-0.03em">Component Catalog</h1>
             <p class="on-muted on-text-sm" style="margin:0">
-              <span id="total-count">42</span> grouped components, utilities, and 6 OKLCH color themes—loaded live from <code>./assets/manifest.json</code>.
+              <span id="total-count">37</span> grouped components, utilities, and 6 OKLCH color themes—loaded live from <code>./assets/manifest.json</code>.
             </p>
           </div>
           <div class="on-card on-p-2 on-row" aria-label="Color theme switcher">
@@ -137,6 +137,16 @@
       <div class="on-between">
         <div class="on-tabs" role="tablist" aria-label="Filter by group" id="group-tabs"></div>
         <input id="search" class="on-input" style="max-width:19rem" type="search" placeholder="Search components or .class..." aria-label="Search components" />
+      </div>
+
+      <div class="on-callout">
+        <div class="on-between" style="width:100%">
+          <div>
+            <span class="on-callout-title">Looking for Mobile App Components?</span>
+            <p class="on-text-xs on-muted" style="margin:0.15rem 0 0">32 dedicated PWA, Tauri &amp; Capacitor components (appbar, tabbar, bottom sheet, swipe row, PIN input, FAB) live in <code>oniya-mobile.css</code>.</p>
+          </div>
+          <a class="on-btn" data-variant="primary" data-size="sm" href="./mobile.html">Open Mobile UI</a>
+        </div>
       </div>
 
       <div id="catalog" class="on-stack on-gap-6">
@@ -466,7 +476,7 @@ off();</code></pre>
 
   <script src="./assets/oniya.js" defer></script>
   <script>
-    const GROUP_ORDER = ["Agentic", "Forms", "Layout", "Navigation", "Mobile", "Data & Display", "Feedback"];
+    const GROUP_ORDER = ["Agentic", "Forms", "Layout", "Navigation", "Data & Display", "Feedback"];
     let allComponents = [];
     let activeGroup = "All";
     let query = "";

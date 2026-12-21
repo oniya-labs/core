@@ -3,16 +3,30 @@
   "name": "oniya-ui",
   "version": "0.2.3",
   "prefix": "on",
-  "palettes": ["zinc", "blue", "emerald", "violet", "amber", "rose"],
+  "palettes": [
+    "zinc",
+    "blue",
+    "emerald",
+    "violet",
+    "amber",
+    "rose"
+  ],
   "components": [
     {
       "name": "agent-message",
       "group": "Agentic",
       "class": "on-msg",
       "summary": "Agentic chat message bubble for user and assistant turns.",
-      "parts": ["on-msg-role", "on-msg-body"],
-      "variants": ["user"],
-      "a11y": ["Label each turn with a clear role heading (User, Assistant, Agent)."],
+      "parts": [
+        "on-msg-role",
+        "on-msg-body"
+      ],
+      "variants": [
+        "user"
+      ],
+      "a11y": [
+        "Label each turn with a clear role heading (User, Assistant, Agent)."
+      ],
       "example": "<article class=\"on-msg\" data-role=\"assistant\"><span class=\"on-msg-role\">Assistant</span><div class=\"on-msg-body\">Ready to build your SaaS dashboard.</div></article>"
     },
     {
@@ -20,9 +34,14 @@
       "group": "Agentic",
       "class": "on-tool",
       "summary": "Zero-JS collapsible MCP tool call inspector using native <details>.",
-      "parts": ["on-tool-summary", "on-tool-body"],
+      "parts": [
+        "on-tool-summary",
+        "on-tool-body"
+      ],
       "variants": [],
-      "a11y": ["Use descriptive tool name text inside <summary>."],
+      "a11y": [
+        "Use descriptive tool name text inside <summary>."
+      ],
       "example": "<details class=\"on-tool\" open><summary class=\"on-tool-summary\"><span>oniya.validate_ui</span><span class=\"on-badge\" data-variant=\"success\">OK</span></summary><pre class=\"on-tool-body\">{\"valid\":true,\"issues\":[]}</pre></details>"
     },
     {
@@ -30,9 +49,14 @@
       "group": "Agentic",
       "class": "on-prompt",
       "summary": "Agentic prompt composer card with textarea, metadata slot, and send button.",
-      "parts": ["on-prompt-input", "on-prompt-footer"],
+      "parts": [
+        "on-prompt-input",
+        "on-prompt-footer"
+      ],
       "variants": [],
-      "a11y": ["Provide aria-label on the prompt textarea and submit button."],
+      "a11y": [
+        "Provide aria-label on the prompt textarea and submit button."
+      ],
       "example": "<form class=\"on-prompt\" onsubmit=\"event.preventDefault()\"><textarea class=\"on-prompt-input\" placeholder=\"Ask your agent to build UI...\" aria-label=\"Prompt\"></textarea><div class=\"on-prompt-footer\"><span class=\"on-badge\">MCP Connected</span><button class=\"on-btn\" data-variant=\"primary\" data-size=\"sm\" type=\"submit\">Send</button></div></form>"
     },
     {
@@ -40,9 +64,15 @@
       "group": "Agentic",
       "class": "on-cmd",
       "summary": "Command palette overlay using native HTML <dialog>.",
-      "parts": ["on-cmd-input", "on-cmd-list", "on-cmd-item"],
+      "parts": [
+        "on-cmd-input",
+        "on-cmd-list",
+        "on-cmd-item"
+      ],
       "variants": [],
-      "a11y": ["Provide aria-label on the dialog and search input."],
+      "a11y": [
+        "Provide aria-label on the dialog and search input."
+      ],
       "example": "<dialog id=\"cmd\" class=\"on-cmd\" aria-label=\"Command palette\"><input class=\"on-cmd-input\" placeholder=\"Jump to...\" aria-label=\"Search commands\" /><div class=\"on-cmd-list\"><button class=\"on-cmd-item\" data-on-close>New Project <kbd class=\"on-kbd\">⌘N</kbd></button></div></dialog>"
     },
     {
@@ -50,9 +80,18 @@
       "group": "Forms",
       "class": "on-btn",
       "summary": "Interactive action button supporting semantic variants and sizes.",
-      "variants": ["primary", "ghost", "danger"],
-      "sizes": ["sm", "lg"],
-      "a11y": ["Always provide visible text or aria-label for icon-only buttons."],
+      "variants": [
+        "primary",
+        "ghost",
+        "danger"
+      ],
+      "sizes": [
+        "sm",
+        "lg"
+      ],
+      "a11y": [
+        "Always provide visible text or aria-label for icon-only buttons."
+      ],
       "example": "<div class=\"on-row\"><button class=\"on-btn\" data-variant=\"primary\">Primary</button><button class=\"on-btn\">Default</button><button class=\"on-btn\" data-variant=\"ghost\">Ghost</button><button class=\"on-btn\" data-variant=\"danger\">Danger</button></div>"
     },
     {
@@ -60,9 +99,14 @@
       "group": "Forms",
       "class": "on-field",
       "summary": "Form field wrapper pairing label and input.",
-      "parts": ["on-label", "on-input"],
+      "parts": [
+        "on-label",
+        "on-input"
+      ],
       "variants": [],
-      "a11y": ["Connect <label for> to the input id."],
+      "a11y": [
+        "Connect <label for> to the input id."
+      ],
       "example": "<div class=\"on-field\"><label class=\"on-label\" for=\"email-demo\">Email</label><input id=\"email-demo\" class=\"on-input\" type=\"email\" placeholder=\"team@oniyalabs.com\" /></div>"
     },
     {
@@ -71,7 +115,9 @@
       "class": "on-textarea",
       "summary": "Styled multiline input for prompts, descriptions, and notes.",
       "variants": [],
-      "a11y": ["Pair with a <label for> element."],
+      "a11y": [
+        "Pair with a <label for> element."
+      ],
       "example": "<div class=\"on-field\"><label class=\"on-label\" for=\"bio-demo\">Description</label><textarea id=\"bio-demo\" class=\"on-textarea\" placeholder=\"Tell us about your project...\"></textarea></div>"
     },
     {
@@ -80,7 +126,9 @@
       "class": "on-select",
       "summary": "Styled native <select> dropdown for forms and filters.",
       "variants": [],
-      "a11y": ["Pair with a <label for> element."],
+      "a11y": [
+        "Pair with a <label for> element."
+      ],
       "example": "<div class=\"on-field\"><label class=\"on-label\" for=\"plan-demo\">Plan</label><select id=\"plan-demo\" class=\"on-select\"><option>Free</option><option>Pro</option><option>Enterprise</option></select></div>"
     },
     {
@@ -89,7 +137,9 @@
       "class": "on-check",
       "summary": "Styled native checkbox control with accessible focus ring.",
       "variants": [],
-      "a11y": ["Wrap inside a <label> or connect with for/id."],
+      "a11y": [
+        "Wrap inside a <label> or connect with for/id."
+      ],
       "example": "<label class=\"on-row\"><input type=\"checkbox\" class=\"on-check\" checked /><span class=\"on-text-sm\">Enable email notifications</span></label>"
     },
     {
@@ -98,7 +148,9 @@
       "class": "on-radio",
       "summary": "Styled native radio button control for mutually exclusive options.",
       "variants": [],
-      "a11y": ["Group related radios with the same name inside a <fieldset>."],
+      "a11y": [
+        "Group related radios with the same name inside a <fieldset>."
+      ],
       "example": "<div class=\"on-row\"><label class=\"on-row\"><input type=\"radio\" name=\"tier\" class=\"on-radio\" checked /><span class=\"on-text-sm\">Monthly</span></label><label class=\"on-row\"><input type=\"radio\" name=\"tier\" class=\"on-radio\" /><span class=\"on-text-sm\">Annual</span></label></div>"
     },
     {
@@ -107,7 +159,9 @@
       "class": "on-switch",
       "summary": "CSS-only accessible toggle switch.",
       "variants": [],
-      "a11y": ["Use role='switch' and pair with a <label>."],
+      "a11y": [
+        "Use role='switch' and pair with a <label>."
+      ],
       "example": "<label class=\"on-row\"><input type=\"checkbox\" role=\"switch\" class=\"on-switch\" checked /><span class=\"on-text-sm\">Enable MCP guard</span></label>"
     },
     {
@@ -116,7 +170,9 @@
       "class": "on-chip",
       "summary": "Compact selectable filter pill for tags and categories.",
       "variants": [],
-      "a11y": ["Use <button> with aria-pressed or data-selected state."],
+      "a11y": [
+        "Use <button> with aria-pressed or data-selected state."
+      ],
       "example": "<div class=\"on-row\"><button class=\"on-chip\" data-selected=\"true\" type=\"button\">All</button><button class=\"on-chip\" type=\"button\">Agentic</button><button class=\"on-chip\" type=\"button\">SaaS</button></div>"
     },
     {
@@ -124,9 +180,14 @@
       "group": "Layout",
       "class": "on-shell",
       "summary": "Responsive SaaS application shell with sticky sidebar and main content area.",
-      "parts": ["on-sidebar", "on-main"],
+      "parts": [
+        "on-sidebar",
+        "on-main"
+      ],
       "variants": [],
-      "a11y": ["Use <nav aria-label='Main'> inside .on-sidebar and <main> for .on-main."],
+      "a11y": [
+        "Use <nav aria-label='Main'> inside .on-sidebar and <main> for .on-main."
+      ],
       "example": "<div class=\"on-shell\"><aside class=\"on-sidebar\"><strong>Sidebar</strong></aside><main class=\"on-main\">Main content</main></div>"
     },
     {
@@ -134,9 +195,14 @@
       "group": "Layout",
       "class": "on-card",
       "summary": "Surface container for grouping SaaS content, metrics, and forms.",
-      "parts": ["on-card-title", "on-card-desc"],
+      "parts": [
+        "on-card-title",
+        "on-card-desc"
+      ],
       "variants": [],
-      "a11y": ["Use semantic heading levels inside .on-card-title."],
+      "a11y": [
+        "Use semantic heading levels inside .on-card-title."
+      ],
       "example": "<section class=\"on-card\"><h3 class=\"on-card-title\">Monthly Usage</h3><p class=\"on-card-desc\">Active team seats and API calls.</p></section>"
     },
     {
@@ -145,7 +211,9 @@
       "class": "on-sep",
       "summary": "Subtle horizontal divider rule matching semantic border tokens.",
       "variants": [],
-      "a11y": ["Use semantic <hr class='on-sep'> between distinct sections."],
+      "a11y": [
+        "Use semantic <hr class='on-sep'> between distinct sections."
+      ],
       "example": "<div><span class=\"on-text-sm\">Above divider</span><hr class=\"on-sep\" /><span class=\"on-text-sm on-muted\">Below divider</span></div>"
     },
     {
@@ -153,9 +221,14 @@
       "group": "Layout",
       "class": "on-accordion",
       "summary": "Zero-JS stacked collapsible sections using native <details>.",
-      "parts": ["on-accordion-item", "on-accordion-body"],
+      "parts": [
+        "on-accordion-item",
+        "on-accordion-body"
+      ],
       "variants": [],
-      "a11y": ["Use concise, descriptive <summary> headings."],
+      "a11y": [
+        "Use concise, descriptive <summary> headings."
+      ],
       "example": "<div class=\"on-accordion\"><details class=\"on-accordion-item\" open><summary>How does MCP work?</summary><div class=\"on-accordion-body\">Run oniya mcp over stdio.</div></details><details class=\"on-accordion-item\"><summary>Does it need Node?</summary><div class=\"on-accordion-body\">No—core CSS & Go CLI have zero Node dependency.</div></details></div>"
     },
     {
@@ -163,9 +236,15 @@
       "group": "Layout",
       "class": "on-header",
       "summary": "Page or section header with title, description, and right-aligned actions.",
-      "parts": ["on-header-title", "on-header-desc", "on-header-actions"],
+      "parts": [
+        "on-header-title",
+        "on-header-desc",
+        "on-header-actions"
+      ],
       "variants": [],
-      "a11y": ["Use a single <h1> for the primary page header."],
+      "a11y": [
+        "Use a single <h1> for the primary page header."
+      ],
       "example": "<header class=\"on-header\"><div><h1 class=\"on-header-title\">Projects</h1><p class=\"on-header-desc\">Manage active workspaces and deployments.</p></div><div class=\"on-header-actions\"><button class=\"on-btn\" data-size=\"sm\">Export</button><button class=\"on-btn\" data-variant=\"primary\" data-size=\"sm\">New project</button></div></header>"
     },
     {
@@ -173,9 +252,15 @@
       "group": "Layout",
       "class": "on-hero",
       "summary": "Centered landing hero section for websites, docs, and product launches.",
-      "parts": ["on-hero-title", "on-hero-desc", "on-hero-actions"],
+      "parts": [
+        "on-hero-title",
+        "on-hero-desc",
+        "on-hero-actions"
+      ],
       "variants": [],
-      "a11y": ["Keep the hero headline concise and pair it with clear action labels."],
+      "a11y": [
+        "Keep the hero headline concise and pair it with clear action labels."
+      ],
       "example": "<section class=\"on-hero\"><span class=\"on-badge\" data-variant=\"accent\">v0.2.3</span><h1 class=\"on-hero-title\">Ship fast on any stack</h1><p class=\"on-hero-desc\">Low-RAM, agent-native UI components built for humans and AI.</p><div class=\"on-hero-actions\"><a class=\"on-btn\" data-variant=\"primary\" href=\"#\">Get started</a><a class=\"on-btn\" href=\"#\">Docs</a></div></section>"
     },
     {
@@ -183,9 +268,14 @@
       "group": "Layout",
       "class": "on-footer",
       "summary": "Clean responsive footer bar with copyright notice and navigation links.",
-      "parts": ["on-footer-inner", "on-footer-links"],
+      "parts": [
+        "on-footer-inner",
+        "on-footer-links"
+      ],
       "variants": [],
-      "a11y": ["Wrap footer navigation links in <nav aria-label='Footer'>."],
+      "a11y": [
+        "Wrap footer navigation links in <nav aria-label='Footer'>."
+      ],
       "example": "<footer class=\"on-footer\"><div class=\"on-footer-inner\"><span>© 2026 Oniya Labs</span><nav class=\"on-footer-links\" aria-label=\"Footer\"><a href=\"#\">Docs</a><a href=\"#\">Templates</a><a href=\"#\">GitHub</a></nav></div></footer>"
     },
     {
@@ -193,9 +283,16 @@
       "group": "Navigation",
       "class": "on-navbar",
       "summary": "Sticky translucent top navigation bar with brand, links, and actions.",
-      "parts": ["on-navbar-inner", "on-navbar-brand", "on-navbar-links", "on-navbar-actions"],
+      "parts": [
+        "on-navbar-inner",
+        "on-navbar-brand",
+        "on-navbar-links",
+        "on-navbar-actions"
+      ],
       "variants": [],
-      "a11y": ["Wrap navigation links in <nav aria-label='Primary'> and mark active link with aria-current='page'."],
+      "a11y": [
+        "Wrap navigation links in <nav aria-label='Primary'> and mark active link with aria-current='page'."
+      ],
       "example": "<header class=\"on-navbar\"><div class=\"on-navbar-inner\"><a class=\"on-navbar-brand\" href=\"#\">Oniya UI</a><nav class=\"on-navbar-links\" aria-label=\"Primary\"><a href=\"#\" aria-current=\"page\">Home</a><a href=\"#\">Components</a><a href=\"#\">Docs</a></nav><div class=\"on-navbar-actions\"><button class=\"on-btn\" data-size=\"sm\">Sign in</button></div></div></header>"
     },
     {
@@ -203,9 +300,13 @@
       "group": "Navigation",
       "class": "on-tabs",
       "summary": "Segmented tab switcher powered by native attributes and micro-JS.",
-      "parts": ["on-tab"],
+      "parts": [
+        "on-tab"
+      ],
       "variants": [],
-      "a11y": ["Wrap tabs in role='tablist', buttons in role='tab' with aria-selected."],
+      "a11y": [
+        "Wrap tabs in role='tablist', buttons in role='tab' with aria-selected."
+      ],
       "example": "<div class=\"on-tabs\" role=\"tablist\"><button class=\"on-tab\" role=\"tab\" aria-selected=\"true\">Overview</button><button class=\"on-tab\" role=\"tab\" aria-selected=\"false\">Billing</button><button class=\"on-tab\" role=\"tab\" aria-selected=\"false\">Team</button></div>"
     },
     {
@@ -213,9 +314,14 @@
       "group": "Navigation",
       "class": "on-menu",
       "summary": "Zero-JS dropdown action menu using native <details>.",
-      "parts": ["on-menu-panel", "on-menu-item"],
+      "parts": [
+        "on-menu-panel",
+        "on-menu-item"
+      ],
       "variants": [],
-      "a11y": ["Style the <summary> trigger with .on-btn for clear affordance."],
+      "a11y": [
+        "Style the <summary> trigger with .on-btn for clear affordance."
+      ],
       "example": "<details class=\"on-menu\"><summary class=\"on-btn\" data-size=\"sm\">Actions ▾</summary><div class=\"on-menu-panel\"><button class=\"on-menu-item\" type=\"button\">Duplicate</button><button class=\"on-menu-item\" type=\"button\">Archive</button></div></details>"
     },
     {
@@ -224,7 +330,9 @@
       "class": "on-breadcrumb",
       "summary": "Accessible navigation trail showing current location.",
       "variants": [],
-      "a11y": ["Use <nav aria-label='Breadcrumb'> and aria-current='page' on the final item."],
+      "a11y": [
+        "Use <nav aria-label='Breadcrumb'> and aria-current='page' on the final item."
+      ],
       "example": "<nav class=\"on-breadcrumb\" aria-label=\"Breadcrumb\"><a href=\"#\">Home</a><span>/</span><a href=\"#\">Projects</a><span>/</span><span aria-current=\"page\">Settings</span></nav>"
     },
     {
@@ -232,9 +340,17 @@
       "group": "Navigation",
       "class": "on-steps",
       "summary": "Horizontal progress stepper for onboarding and agent workflows.",
-      "parts": ["on-step", "on-step-dot"],
-      "variants": ["done", "active"],
-      "a11y": ["Use <ol class='on-steps'> to convey ordered sequence."],
+      "parts": [
+        "on-step",
+        "on-step-dot"
+      ],
+      "variants": [
+        "done",
+        "active"
+      ],
+      "a11y": [
+        "Use <ol class='on-steps'> to convey ordered sequence."
+      ],
       "example": "<ol class=\"on-steps\"><li class=\"on-step\" data-status=\"done\"><span class=\"on-step-dot\">✓</span>Init</li><li class=\"on-step\" data-status=\"active\"><span class=\"on-step-dot\">2</span>Build UI</li><li class=\"on-step\"><span class=\"on-step-dot\">3</span>Ship</li></ol>"
     },
     {
@@ -242,9 +358,13 @@
       "group": "Data & Display",
       "class": "on-table",
       "summary": "Responsive scrollable data table for SaaS records.",
-      "parts": ["on-table-wrap"],
+      "parts": [
+        "on-table-wrap"
+      ],
       "variants": [],
-      "a11y": ["Use <thead>, <th> with scope='col', and <tbody>."],
+      "a11y": [
+        "Use <thead>, <th> with scope='col', and <tbody>."
+      ],
       "example": "<div class=\"on-table-wrap\"><table class=\"on-table\"><thead><tr><th scope=\"col\">Service</th><th scope=\"col\">Status</th></tr></thead><tbody><tr><td>web</td><td><span class=\"on-badge\" data-variant=\"success\">Live</span></td></tr></tbody></table></div>"
     },
     {
@@ -252,9 +372,14 @@
       "group": "Data & Display",
       "class": "on-stat",
       "summary": "KPI metric card for SaaS dashboards.",
-      "parts": ["on-stat-label", "on-stat-value"],
+      "parts": [
+        "on-stat-label",
+        "on-stat-value"
+      ],
       "variants": [],
-      "a11y": ["Pair metric values with clear text labels and units."],
+      "a11y": [
+        "Pair metric values with clear text labels and units."
+      ],
       "example": "<div class=\"on-stat\"><span class=\"on-stat-label\">MRR</span><span class=\"on-stat-value\">$12,480</span><span class=\"on-badge\" data-variant=\"success\">+14%</span></div>"
     },
     {
@@ -263,7 +388,9 @@
       "class": "on-avatar",
       "summary": "Circular user avatar supporting initials or image.",
       "variants": [],
-      "a11y": ["Provide alt text for images or aria-label for initials."],
+      "a11y": [
+        "Provide alt text for images or aria-label for initials."
+      ],
       "example": "<div class=\"on-row\"><span class=\"on-avatar\" aria-label=\"Alex Rivera\">AR</span><span class=\"on-avatar\" aria-label=\"Maya Chen\">MC</span></div>"
     },
     {
@@ -271,8 +398,14 @@
       "group": "Data & Display",
       "class": "on-badge",
       "summary": "Compact status pill or label.",
-      "variants": ["accent", "success", "danger"],
-      "a11y": ["Never rely on color alone to convey status; include clear text."],
+      "variants": [
+        "accent",
+        "success",
+        "danger"
+      ],
+      "a11y": [
+        "Never rely on color alone to convey status; include clear text."
+      ],
       "example": "<div class=\"on-row\"><span class=\"on-badge\">Neutral</span><span class=\"on-badge\" data-variant=\"accent\">Accent</span><span class=\"on-badge\" data-variant=\"success\">Healthy</span><span class=\"on-badge\" data-variant=\"danger\">Failed</span></div>"
     },
     {
@@ -281,7 +414,9 @@
       "class": "on-kbd",
       "summary": "Keyboard shortcut keycap badge.",
       "variants": [],
-      "a11y": ["Pair with descriptive action labels."],
+      "a11y": [
+        "Pair with descriptive action labels."
+      ],
       "example": "<div class=\"on-row\"><span class=\"on-text-sm\">Search</span><kbd class=\"on-kbd\">⌘</kbd><kbd class=\"on-kbd\">K</kbd></div>"
     },
     {
@@ -290,7 +425,9 @@
       "class": "on-code",
       "summary": "Scrollable monospace code block matching theme tokens.",
       "variants": [],
-      "a11y": ["Wrap code inside <pre class='on-code'><code>...</code></pre>."],
+      "a11y": [
+        "Wrap code inside <pre class='on-code'><code>...</code></pre>."
+      ],
       "example": "<pre class=\"on-code\"><code>npx @oniya-labs/ui init --ui html --backend go</code></pre>"
     },
     {
@@ -299,7 +436,9 @@
       "class": "on-icon",
       "summary": "300 Lite & 1,000 Full CSS SVG mask icons (Single-Tone, Light/Slim, Duotone) inheriting currentColor.",
       "variants": [],
-      "a11y": ["Add aria-hidden='true' on decorative icons; pair with visible text or aria-label."],
+      "a11y": [
+        "Add aria-hidden='true' on decorative icons; pair with visible text or aria-label."
+      ],
       "example": "<div class=\"on-row\" style=\"gap:1rem\"><i class=\"on-icon on-icon-home\" style=\"--on-icon-size:1.35rem\" aria-hidden=\"true\"></i><i class=\"on-icon on-icon-zap on-text-accent\" style=\"--on-icon-size:1.35rem\" aria-hidden=\"true\"></i><i class=\"on-icon on-icon-check-circle on-text-success\" style=\"--on-icon-size:1.35rem\" aria-hidden=\"true\"></i><i class=\"on-icon on-icon-refresh on-spin\" style=\"--on-icon-size:1.35rem\" aria-hidden=\"true\"></i><a class=\"on-btn\" data-size=\"sm\" href=\"./icons.html\">Browse 300/1,000 icons</a></div>"
     },
     {
@@ -307,8 +446,13 @@
       "group": "Feedback",
       "class": "on-alert",
       "summary": "Inline feedback banner for informational, success, or error states.",
-      "variants": ["success", "danger"],
-      "a11y": ["Use role='alert' for urgent danger messages."],
+      "variants": [
+        "success",
+        "danger"
+      ],
+      "a11y": [
+        "Use role='alert' for urgent danger messages."
+      ],
       "example": "<div class=\"on-alert\" data-variant=\"success\">All checks passed via Oniya MCP.</div>"
     },
     {
@@ -316,9 +460,17 @@
       "group": "Feedback",
       "class": "on-callout",
       "summary": "Accent-bordered callout box for docs tips, warnings, and highlights.",
-      "parts": ["on-callout-title"],
-      "variants": ["success", "warning", "danger"],
-      "a11y": ["Use semantic titles to convey purpose."],
+      "parts": [
+        "on-callout-title"
+      ],
+      "variants": [
+        "success",
+        "warning",
+        "danger"
+      ],
+      "a11y": [
+        "Use semantic titles to convey purpose."
+      ],
       "example": "<div class=\"on-callout\"><span class=\"on-callout-title\">Tip</span><span>Switch color themes with data-on-palette=\"emerald\" on &lt;html&gt;.</span></div>"
     },
     {
@@ -327,7 +479,9 @@
       "class": "on-dialog",
       "summary": "Modal overlay using the native HTML <dialog> element.",
       "variants": [],
-      "a11y": ["Pair with data-on-open / data-on-close and aria-labelledby."],
+      "a11y": [
+        "Pair with data-on-open / data-on-close and aria-labelledby."
+      ],
       "example": "<dialog id=\"dlg\" class=\"on-dialog\"><h3 class=\"on-card-title\">Hello from Oniya</h3><p class=\"on-card-desc\">Native modal dialog.</p><div class=\"on-row\" style=\"margin-top:1rem\"><button class=\"on-btn\" data-variant=\"primary\" data-on-close>Close</button></div></dialog>"
     },
     {
@@ -336,7 +490,9 @@
       "class": "on-empty",
       "summary": "Empty-state container prompting the user's next action.",
       "variants": [],
-      "a11y": ["Include a concise title and primary call-to-action."],
+      "a11y": [
+        "Include a concise title and primary call-to-action."
+      ],
       "example": "<div class=\"on-empty\"><p style=\"margin:0 0 0.75rem\">No projects yet</p><button class=\"on-btn\" data-variant=\"primary\">Create project</button></div>"
     },
     {
@@ -345,7 +501,9 @@
       "class": "on-progress",
       "summary": "Native HTML <progress> bar styled with OKLCH tokens.",
       "variants": [],
-      "a11y": ["Include aria-label or an associated <label>."],
+      "a11y": [
+        "Include aria-label or an associated <label>."
+      ],
       "example": "<progress class=\"on-progress\" value=\"68\" max=\"100\" aria-label=\"Upload progress\">68%</progress>"
     },
     {
@@ -354,57 +512,10 @@
       "class": "on-skeleton",
       "summary": "Pure-CSS shimmering loading placeholder respecting reduced motion.",
       "variants": [],
-      "a11y": ["Add aria-busy='true' on the loading container."],
+      "a11y": [
+        "Add aria-busy='true' on the loading container."
+      ],
       "example": "<div class=\"on-stack\" aria-busy=\"true\"><span class=\"on-skeleton\" style=\"width:55%\"></span><span class=\"on-skeleton\" style=\"width:90%\"></span></div>"
-    },
-    {
-      "name": "appbar",
-      "group": "Mobile",
-      "class": "on-appbar",
-      "summary": "Safe-area-aware sticky top bar for mobile web, PWA, Tauri, and Capacitor apps.",
-      "parts": ["on-appbar-title"],
-      "variants": [],
-      "a11y": ["Provide aria-label on icon-only navigation buttons."],
-      "example": "<header class=\"on-appbar\" style=\"position:static;border:1px solid var(--on-border);border-radius:var(--on-radius-md)\"><button class=\"on-btn\" data-variant=\"ghost\" data-size=\"sm\" aria-label=\"Back\" type=\"button\"><i class=\"on-icon on-icon-arrow-left\" aria-hidden=\"true\"></i></button><h3 class=\"on-appbar-title\">Account</h3><button class=\"on-btn\" data-variant=\"ghost\" data-size=\"sm\" aria-label=\"Settings\" type=\"button\"><i class=\"on-icon on-icon-settings\" aria-hidden=\"true\"></i></button></header>"
-    },
-    {
-      "name": "tabbar",
-      "group": "Mobile",
-      "class": "on-tabbar",
-      "summary": "Fixed mobile bottom navigation bar with safe-area padding, icons, and active state.",
-      "parts": ["on-tabbar-item"],
-      "variants": [],
-      "a11y": ["Wrap in <nav aria-label='Mobile navigation'> and set aria-current='page' on the active item."],
-      "example": "<nav class=\"on-tabbar\" aria-label=\"Mobile navigation\" style=\"position:static;border:1px solid var(--on-border);border-radius:var(--on-radius-md)\"><a class=\"on-tabbar-item\" href=\"#\" aria-current=\"page\"><i class=\"on-icon on-icon-home\" aria-hidden=\"true\"></i><span>Home</span></a><a class=\"on-tabbar-item\" href=\"#\"><i class=\"on-icon on-icon-search\" aria-hidden=\"true\"></i><span>Search</span></a><a class=\"on-tabbar-item\" href=\"#\"><i class=\"on-icon on-icon-bell\" aria-hidden=\"true\"></i><span>Alerts</span></a><a class=\"on-tabbar-item\" href=\"#\"><i class=\"on-icon on-icon-user\" aria-hidden=\"true\"></i><span>Profile</span></a></nav>"
-    },
-    {
-      "name": "sheet",
-      "group": "Mobile",
-      "class": "on-sheet",
-      "summary": "Native <dialog> bottom sheet drawer with drag handle and slide-up animation.",
-      "parts": ["on-sheet-handle"],
-      "variants": [],
-      "a11y": ["Trigger with data-on-open='id' and close with Escape or data-on-close."],
-      "example": "<div class=\"on-card on-stack on-gap-2\" style=\"max-width:20rem\"><div class=\"on-sheet-handle\"></div><strong>Share Link</strong><p class=\"on-text-sm on-muted\" style=\"margin:0\">Anyone with this URL can view.</p><button class=\"on-btn\" data-variant=\"primary\" data-size=\"sm\" type=\"button\">Copy URL</button></div>"
-    },
-    {
-      "name": "fab",
-      "group": "Mobile",
-      "class": "on-fab",
-      "summary": "Circular floating action button pinned above the mobile bottom tab bar.",
-      "variants": [],
-      "a11y": ["Always include aria-label describing the primary action."],
-      "example": "<button class=\"on-fab\" style=\"position:static\" aria-label=\"Create new item\" type=\"button\"><i class=\"on-icon on-icon-plus\" aria-hidden=\"true\"></i></button>"
-    },
-    {
-      "name": "list",
-      "group": "Mobile",
-      "class": "on-list",
-      "summary": "Tappable iOS/Android settings-style grouped list rows with icons and trailing indicators.",
-      "parts": ["on-list-item"],
-      "variants": [],
-      "a11y": ["Keep touch targets at least 48px tall (min-height: 3rem built in)."],
-      "example": "<div class=\"on-list\" style=\"max-width:22rem\"><button class=\"on-list-item\" type=\"button\"><span class=\"on-row\"><i class=\"on-icon on-icon-user\" aria-hidden=\"true\"></i><span>Profile</span></span><i class=\"on-icon on-icon-chevron-right on-muted\" aria-hidden=\"true\"></i></button><button class=\"on-list-item\" type=\"button\"><span class=\"on-row\"><i class=\"on-icon on-icon-bell\" aria-hidden=\"true\"></i><span>Notifications</span></span><i class=\"on-icon on-icon-chevron-right on-muted\" aria-hidden=\"true\"></i></button><button class=\"on-list-item\" type=\"button\"><span class=\"on-row\"><i class=\"on-icon on-icon-shield\" aria-hidden=\"true\"></i><span>Security</span></span><i class=\"on-icon on-icon-chevron-right on-muted\" aria-hidden=\"true\"></i></button></div>"
     }
   ],
   "patterns": [
