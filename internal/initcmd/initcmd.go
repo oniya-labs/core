@@ -9,12 +9,13 @@ import (
 	"strings"
 
 	embedassets "github.com/oniya-labs/core/embed"
+	"github.com/oniya-labs/core/internal/render"
 )
 
 func Run(args []string) error {
 	fs := flag.NewFlagSet("init", flag.ContinueOnError)
 	name := fs.String("name", "", "Project name and target directory")
-	ui := fs.String("ui", "", "UI recipe: html | react | vue | svelte | blade")
+	ui := fs.String("ui", "", "UI recipe: html | md | react | vue | svelte | blade")
 	template := fs.String("template", "", "Ready-built runnable template: saas | admin | cms | kanban | todo | listing")
 	backend := fs.String("backend", "", "Backend recipe: none | go | rust | node | bun | python")
 	lite := fs.Bool("lite", false, "Use oniya-lite.css note for IoT/Termux projects")
@@ -27,7 +28,7 @@ func Run(args []string) error {
 		*name = prompt(reader, "Project name", "my-oniya-app")
 	}
 	if *ui == "" && *template == "" {
-		*ui = prompt(reader, "UI recipe (html, react, vue, svelte, blade)", "html")
+		*ui = prompt(reader, "UI recipe (html, md, react, vue, svelte, blade)", "html")
 	}
 	if *ui == "" {
 		*ui = "html"
@@ -125,6 +126,21 @@ func writeUIRecipe(project, ui string) error {
 	switch ui {
 	case "html":
 		return writeTemplate("recipes/ui/html/index.html", filepath.Join(dir, "index.html"), project)
+	case "md", "markdown":
+		pagesDir := filepath.Join(project, "pages")
+		if err := os.MkdirAll(pagesDir, 0o755); err != nil {
+			return err
+		}
+		raw, err := embedassets.FS.ReadFile("recipes/ui/md/index.oniya.md")
+		if err != nil {
+			return err
+		}
+		md := strings.ReplaceAll(string(raw), "{{NAME}}", project)
+		if err := os.WriteFile(filepath.Join(pagesDir, "index.oniya.md"), []byte(md), 0o644); err != nil {
+			return err
+		}
+		htmlOut := render.RenderMarkdown(md)
+		return os.WriteFile(filepath.Join(dir, "index.html"), []byte(htmlOut), 0o644)
 	case "react":
 		return writeTemplate("recipes/ui/react/App.tsx", filepath.Join(dir, "App.tsx"), project)
 	case "vue":
@@ -134,7 +150,7 @@ func writeUIRecipe(project, ui string) error {
 	case "blade", "laravel":
 		return writeTemplate("recipes/ui/blade/app.blade.php", filepath.Join(dir, "app.blade.php"), project)
 	default:
-		return fmt.Errorf("unknown ui recipe %q (supported: html, react, vue, svelte, blade)", ui)
+		return fmt.Errorf("unknown ui recipe %q (supported: html, md, react, vue, svelte, blade)", ui)
 	}
 }
 
@@ -174,7 +190,11 @@ func buildConfig(name, ui, backend string, lite bool) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "[project]\nname = %q\n\n", name)
 	fmt.Fprintf(&b, "[ui]\ncss = %q\ntheme = \"oniya/theme.css\"\nmanifest = \"oniya/manifest.json\"\n\n", cssFile)
-	fmt.Fprintf(&b, "[[service]]\nname = \"web\"\ntype = %q\nmount = \"/\"\ndir = \"./web\"\n", ui)
+	svcType := ui
+	if ui == "md" || ui == "markdown" {
+		svcType = "html"
+	}
+	fmt.Fprintf(&b, "[[service]]\nname = \"web\"\ntype = %q\nmount = \"/\"\ndir = \"./web\"\n", svcType)
 	if backend != "none" && backend != "" {
 		var devCmd, proxyURL string
 		switch backend {

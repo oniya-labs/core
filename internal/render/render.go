@@ -13,15 +13,16 @@ type Frontmatter struct {
 	Title   string
 	Palette string
 	Theme   string
+	Layout  string
 	Lite    bool
 	CSS     string
 }
 
 var (
-	attrRe   = regexp.MustCompile(`([a-zA-Z0-9_-]+)="([^"]*)"`)
-	boldRe   = regexp.MustCompile(`\*\*([^*]+)\*\*`)
-	codeRe   = regexp.MustCompile("`([^`]+)`")
-	linkRe   = regexp.MustCompile(`\[([^\]]+)\]\(([^)]+)\)`)
+	attrRe = regexp.MustCompile(`([a-zA-Z0-9_-]+)="([^"]*)"`)
+	boldRe = regexp.MustCompile(`\*\*([^*]+)\*\*`)
+	codeRe = regexp.MustCompile("`([^`]+)`")
+	linkRe = regexp.MustCompile(`\[([^\]]+)\]\(([^)]+)\)`)
 )
 
 func parseAttrs(s string) map[string]string {
@@ -32,15 +33,64 @@ func parseAttrs(s string) map[string]string {
 	return out
 }
 
+// safeURL allows only safe navigation schemes and relative paths.
+func safeURL(raw string) string {
+	u := strings.TrimSpace(raw)
+	if u == "" {
+		return "#"
+	}
+	low := strings.ToLower(u)
+	if strings.HasPrefix(low, "http://") ||
+		strings.HasPrefix(low, "https://") ||
+		strings.HasPrefix(low, "mailto:") ||
+		strings.HasPrefix(u, "/") ||
+		strings.HasPrefix(u, "./") ||
+		strings.HasPrefix(u, "../") ||
+		strings.HasPrefix(u, "#") {
+		return u
+	}
+	return "#"
+}
+
 func inline(s string) string {
 	esc := html.EscapeString(s)
 	esc = codeRe.ReplaceAllString(esc, `<code class="on-mono">$1</code>`)
 	esc = boldRe.ReplaceAllString(esc, `<strong>$1</strong>`)
-	esc = linkRe.ReplaceAllString(esc, `<a href="$2">$1</a>`)
+	esc = linkRe.ReplaceAllStringFunc(esc, func(match string) string {
+		m := linkRe.FindStringSubmatch(match)
+		if len(m) != 3 {
+			return match
+		}
+		href := html.EscapeString(safeURL(html.UnescapeString(m[2])))
+		return fmt.Sprintf(`<a href="%s">%s</a>`, href, m[1])
+	})
 	return esc
 }
 
-// RenderMarkdown compiles an Oniya Markdown UI document (.oniya.md) into standalone HTML.
+func parseTableRow(line string) []string {
+	trimmed := strings.Trim(strings.TrimSpace(line), "|")
+	parts := strings.Split(trimmed, "|")
+	cells := make([]string, 0, len(parts))
+	for _, p := range parts {
+		cells = append(cells, strings.TrimSpace(p))
+	}
+	return cells
+}
+
+func isSeparatorRow(line string) bool {
+	t := strings.Trim(strings.TrimSpace(line), "|")
+	if t == "" {
+		return false
+	}
+	for _, r := range t {
+		if r != '-' && r != ':' && r != '|' && r != ' ' {
+			return false
+		}
+	}
+	return strings.Contains(t, "-")
+}
+
+// RenderMarkdown compiles a production Oniya Markdown UI document (.oniya.md) into standalone HTML.
 func RenderMarkdown(src string) string {
 	fm, body := splitFrontmatter(src)
 	if fm.Title == "" {
@@ -55,14 +105,27 @@ func RenderMarkdown(src string) string {
 	}
 
 	var out strings.Builder
+	var navOut strings.Builder
 	lines := strings.Split(strings.ReplaceAll(body, "\r\n", "\n"), "\n")
 
 	var inList bool
-	var openBlocks []string // stack of closing tags for container directives (grid, card, callout)
+	var inTable bool
+	var tableHeaderDone bool
+	var inNav bool
+	var openBlocks []string
+	var needsJS bool
+
 	closeList := func() {
 		if inList {
 			out.WriteString("</ul>\n")
 			inList = false
+		}
+	}
+	closeTable := func() {
+		if inTable {
+			out.WriteString("</tbody></table></div>\n")
+			inTable = false
+			tableHeaderDone = false
 		}
 	}
 
@@ -70,18 +133,63 @@ func RenderMarkdown(src string) string {
 		line := strings.TrimSpace(raw)
 		if line == "" {
 			closeList()
+			closeTable()
 			continue
 		}
 
 		// Closing directive fence `:::`
 		if line == ":::" {
 			closeList()
+			closeTable()
+			if inNav {
+				inNav = false
+				continue
+			}
 			if len(openBlocks) > 0 {
 				last := openBlocks[len(openBlocks)-1]
 				openBlocks = openBlocks[:len(openBlocks)-1]
 				out.WriteString(last + "\n")
 			}
 			continue
+		}
+
+		// Inside :::nav block, collect links for sidebar shell
+		if inNav {
+			if strings.HasPrefix(line, "- ") {
+				navOut.WriteString(inline(strings.TrimPrefix(line, "- ")) + "\n")
+			} else {
+				navOut.WriteString(inline(line) + "\n")
+			}
+			continue
+		}
+
+		// Markdown pipe tables (works standalone or inside :::table)
+		if strings.HasPrefix(line, "|") && strings.HasSuffix(line, "|") {
+			closeList()
+			if isSeparatorRow(line) {
+				continue
+			}
+			cells := parseTableRow(line)
+			if !inTable {
+				out.WriteString(`<div class="on-table-wrap"><table class="on-table"><thead><tr>` + "\n")
+				for _, c := range cells {
+					out.WriteString(fmt.Sprintf(`<th scope="col">%s</th>`, inline(c)))
+				}
+				out.WriteString("\n</tr></thead><tbody>\n")
+				inTable = true
+				tableHeaderDone = true
+				continue
+			}
+			if tableHeaderDone {
+				out.WriteString("<tr>")
+				for _, c := range cells {
+					out.WriteString(fmt.Sprintf(`<td>%s</td>`, inline(c)))
+				}
+				out.WriteString("</tr>\n")
+			}
+			continue
+		} else if inTable {
+			closeTable()
 		}
 
 		// Component directives `:::name key="val"`
@@ -93,6 +201,8 @@ func RenderMarkdown(src string) string {
 			attrs := parseAttrs(attrStr)
 
 			switch name {
+			case "nav":
+				inNav = true
 			case "grid", "grid-2", "grid-3", "grid-4":
 				out.WriteString(fmt.Sprintf(`<div class="on-%s on-gap-4">`+"\n", name))
 				openBlocks = append(openBlocks, "</div>")
@@ -105,6 +215,54 @@ func RenderMarkdown(src string) string {
 					out.WriteString(fmt.Sprintf(`<p class="on-card-desc">%s</p>`+"\n", html.EscapeString(d)))
 				}
 				openBlocks = append(openBlocks, "</section>")
+			case "form":
+				action := html.EscapeString(safeURL(attrs["action"]))
+				method := strings.ToLower(attrs["method"])
+				if method != "get" {
+					method = "post"
+				}
+				out.WriteString(fmt.Sprintf(`<form class="on-card on-stack on-gap-4" action="%s" method="%s">`+"\n", action, method))
+				openBlocks = append(openBlocks, "</form>")
+			case "input":
+				id := html.EscapeString(attrs["id"])
+				if id == "" {
+					id = html.EscapeString(attrs["name"])
+				}
+				typ := html.EscapeString(attrs["type"])
+				if typ == "" {
+					typ = "text"
+				}
+				label := html.EscapeString(attrs["label"])
+				ph := html.EscapeString(attrs["placeholder"])
+				nameAttr := html.EscapeString(attrs["name"])
+				req := ""
+				if attrs["required"] == "true" {
+					req = " required"
+				}
+				out.WriteString(fmt.Sprintf(`<div class="on-field"><label class="on-label" for="%s">%s</label><input id="%s" name="%s" class="on-input" type="%s" placeholder="%s"%s /></div>`+"\n", id, label, id, nameAttr, typ, ph, req))
+			case "textarea":
+				id := html.EscapeString(attrs["id"])
+				if id == "" {
+					id = html.EscapeString(attrs["name"])
+				}
+				out.WriteString(fmt.Sprintf(`<div class="on-field"><label class="on-label" for="%s">%s</label><textarea id="%s" name="%s" class="on-textarea" placeholder="%s"></textarea></div>`+"\n", id, html.EscapeString(attrs["label"]), id, html.EscapeString(attrs["name"]), html.EscapeString(attrs["placeholder"])))
+			case "switch":
+				checked := ""
+				if attrs["checked"] == "true" {
+					checked = " checked"
+				}
+				out.WriteString(fmt.Sprintf(`<label class="on-row" style="cursor:pointer"><input type="checkbox" role="switch" class="on-switch" name="%s"%s /><span class="on-text-sm">%s</span></label>`+"\n", html.EscapeString(attrs["name"]), checked, html.EscapeString(attrs["label"])))
+			case "progress":
+				val := html.EscapeString(attrs["value"])
+				if val == "" {
+					val = "0"
+				}
+				max := html.EscapeString(attrs["max"])
+				if max == "" {
+					max = "100"
+				}
+				label := html.EscapeString(attrs["label"])
+				out.WriteString(fmt.Sprintf(`<div class="on-stack on-gap-1"><div class="on-between on-text-xs"><span>%s</span><span class="on-mono">%s%%</span></div><progress class="on-progress" value="%s" max="%s" aria-label="%s">%s%%</progress></div>`+"\n", label, val, val, max, label, val))
 			case "callout":
 				variant := ""
 				if v := attrs["variant"]; v != "" {
@@ -144,12 +302,19 @@ func RenderMarkdown(src string) string {
 				if v := attrs["variant"]; v != "" {
 					variant = fmt.Sprintf(` data-variant="%s"`, html.EscapeString(v))
 				}
+				btnType := html.EscapeString(attrs["type"])
+				if btnType == "" {
+					btnType = "button"
+				}
 				label := html.EscapeString(attrs["label"])
 				if href := attrs["href"]; href != "" {
-					out.WriteString(fmt.Sprintf(`<a class="on-btn"%s href="%s">%s</a>`+"\n", variant, html.EscapeString(href), label))
+					out.WriteString(fmt.Sprintf(`<a class="on-btn"%s href="%s">%s</a>`+"\n", variant, html.EscapeString(safeURL(href)), label))
 				} else {
-					out.WriteString(fmt.Sprintf(`<button class="on-btn"%s type="button">%s</button>`+"\n", variant, label))
+					out.WriteString(fmt.Sprintf(`<button class="on-btn"%s type="%s">%s</button>`+"\n", variant, btnType, label))
 				}
+			case "theme-toggle":
+				needsJS = true
+				out.WriteString(`<button class="on-btn" data-size="sm" data-on-theme-toggle type="button">Theme</button>` + "\n")
 			case "sep":
 				out.WriteString(`<hr class="on-sep" />` + "\n")
 			default:
@@ -191,6 +356,7 @@ func RenderMarkdown(src string) string {
 	}
 
 	closeList()
+	closeTable()
 	for i := len(openBlocks) - 1; i >= 0; i-- {
 		out.WriteString(openBlocks[i] + "\n")
 	}
@@ -203,6 +369,35 @@ func RenderMarkdown(src string) string {
 		htmlAttrs += fmt.Sprintf(` data-on-palette="%s"`, html.EscapeString(fm.Palette))
 	}
 
+	scriptTag := ""
+	if needsJS || fm.Layout == "shell" {
+		scriptTag = "\n  <script src=\"/oniya/oniya.js\" defer></script>"
+	}
+
+	var bodyHTML string
+	if fm.Layout == "shell" {
+		navLinks := strings.TrimSpace(navOut.String())
+		if navLinks == "" {
+			navLinks = `<a href="#">Overview</a>`
+		}
+		bodyHTML = fmt.Sprintf(`  <div class="on-shell">
+    <aside class="on-sidebar">
+      <nav aria-label="Main" class="on-stack on-gap-4">
+        <strong>%s</strong>
+        <div class="on-stack on-gap-1">
+%s
+        </div>
+        <button class="on-btn" data-size="sm" data-on-theme-toggle type="button">Theme</button>
+      </nav>
+    </aside>
+    <main class="on-main on-stack on-gap-6">
+%s    </main>
+  </div>`, html.EscapeString(fm.Title), navLinks, out.String())
+	} else {
+		bodyHTML = fmt.Sprintf(`  <main class="on-main on-stack on-gap-6">
+%s  </main>`, out.String())
+	}
+
 	return fmt.Sprintf(`<!doctype html>
 <html %s>
 <head>
@@ -212,11 +407,10 @@ func RenderMarkdown(src string) string {
   <link rel="stylesheet" href="%s" />
 </head>
 <body>
-  <main class="on-main on-stack on-gap-6">
-%s  </main>
+%s%s
 </body>
 </html>
-`, htmlAttrs, html.EscapeString(fm.Title), html.EscapeString(fm.CSS), out.String())
+`, htmlAttrs, html.EscapeString(fm.Title), html.EscapeString(fm.CSS), bodyHTML, scriptTag)
 }
 
 func splitFrontmatter(src string) (Frontmatter, string) {
@@ -245,6 +439,8 @@ func splitFrontmatter(src string) (Frontmatter, string) {
 			fm.Palette = strings.ToLower(val)
 		case "theme":
 			fm.Theme = strings.ToLower(val)
+		case "layout":
+			fm.Layout = strings.ToLower(val)
 		case "css":
 			fm.CSS = val
 		case "lite":
@@ -262,7 +458,7 @@ func Run(args []string) error {
 		return err
 	}
 	if fs.NArg() < 1 {
-		return fmt.Errorf("usage: oniya render <file.oniya.md> [-o output.html]")
+		return fmt.Errorf("usage: oniya render [-o output.html] <file.oniya.md>")
 	}
 	data, err := os.ReadFile(fs.Arg(0))
 	if err != nil {

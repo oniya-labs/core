@@ -12,7 +12,13 @@ func TestRenderMarkdownProducesValidOniyaHTML(t *testing.T) {
 title: Revenue Dashboard
 palette: emerald
 theme: dark
+layout: shell
 ---
+
+:::nav
+- [Overview](#overview)
+- [Settings](#settings)
+:::
 
 # Revenue Dashboard
 
@@ -21,25 +27,45 @@ theme: dark
 :::stat label="Teams" value="412" badge="+34" variant="accent"
 :::
 
-:::callout title="Agent Tip" variant="success"
-Compact **Markdown UI** compiles to zero-JS HTML.
+| Service | Status |
+| --- | --- |
+| api | Healthy |
+
+:::form action="/api/contact" method="post"
+:::input name="email" label="Email" type="email" placeholder="you@example.com" required="true"
+:::switch name="alerts" label="Enable alerts" checked="true"
+:::button label="Save" variant="primary" type="submit"
 :::
 
-:::button label="Create Workspace" variant="primary"
+:::progress label="Setup" value="80" max="100"
+
+[Unsafe](javascript:alert(1))
+:::button label="Bad Link" href="javascript:alert(1)"
 `
 	out := RenderMarkdown(src)
 	for _, want := range []string{
 		`data-on-palette="emerald"`,
 		`data-on-theme="dark"`,
+		`class="on-shell"`,
+		`class="on-sidebar"`,
 		`class="on-grid-4 on-gap-4"`,
 		`class="on-stat"`,
-		`class="on-callout" data-variant="success"`,
-		`<strong>Markdown UI</strong>`,
-		`class="on-btn" data-variant="primary"`,
+		`class="on-table"`,
+		`<th scope="col">Service</th>`,
+		`<td>Healthy</td>`,
+		`<form class="on-card on-stack on-gap-4" action="/api/contact" method="post">`,
+		`class="on-input"`,
+		`class="on-switch"`,
+		`class="on-progress"`,
+		`src="/oniya/oniya.js"`,
 	} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("expected output to contain %q\ngot:\n%s", want, out)
 		}
+	}
+
+	if strings.Contains(strings.ToLower(out), "javascript:") {
+		t.Fatalf("expected javascript: URLs to be sanitized, got:\n%s", out)
 	}
 
 	issues, err := validate.CheckContent("rendered.html", out)
