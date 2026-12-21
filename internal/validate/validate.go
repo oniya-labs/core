@@ -105,6 +105,22 @@ func AllowedClasses() (map[string]bool, error) {
 			}
 		}
 	}
+	if mobData, err := embedassets.FS.ReadFile("mobile.json"); err == nil {
+		var mob struct {
+			Components []struct {
+				Class string   `json:"class"`
+				Parts []string `json:"parts"`
+			} `json:"components"`
+		}
+		if json.Unmarshal(mobData, &mob) == nil {
+			for _, mc := range mob.Components {
+				allowed[mc.Class] = true
+				for _, p := range mc.Parts {
+					allowed[p] = true
+				}
+			}
+		}
+	}
 	return allowed, nil
 }
 

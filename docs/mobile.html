@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mobile UI — Oniya UI</title>
+  <meta name="description" content="32 opt-in zero-JS mobile-app components for PWA, Tauri, and Capacitor (oniya-mobile.css)." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <link rel="stylesheet" href="./assets/oniya.css" />
+  <link rel="stylesheet" href="./assets/oniya-mobile.css" />
+  <link rel="stylesheet" href="./assets/oniya-icons-line.css" />
+  <style>
+    .site-header { position: sticky; top: 0; z-index: 50; border-bottom: 1px solid var(--on-border); background: color-mix(in oklch, var(--on-bg) 85%, transparent); backdrop-filter: blur(12px); }
+    .header-inner { max-width: 80rem; margin: 0 auto; padding: 0 1.25rem; height: 3.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .brand { display: inline-flex; align-items: center; gap: 0.55rem; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; }
+    .nav-links { display: flex; align-items: center; gap: 0.25rem; }
+    .nav-links a { padding: 0.35rem 0.65rem; border-radius: var(--on-radius-sm); font-size: 0.875rem; color: var(--on-fg-muted); white-space: nowrap; }
+    .nav-links a:hover, .nav-links a[aria-current="page"] { color: var(--on-fg); background: var(--on-surface-muted); }
+    .nav-links summary { display: inline-flex; align-items: center; gap: 0.3rem; list-style: none; padding: 0.35rem 0.65rem; border-radius: var(--on-radius-sm); font-size: 0.875rem; color: var(--on-fg-muted); cursor: pointer; white-space: nowrap; }
+    .nav-links summary::-webkit-details-marker { display: none; }
+    .nav-links summary:hover, .nav-links details[open] > summary, .nav-links summary[data-active="true"] { color: var(--on-fg); background: var(--on-surface-muted); }
+    .nav-links summary .on-icon { transition: transform 0.15s ease; --on-icon-size: 0.85em; }
+    .nav-links details[open] > summary .on-icon { transform: rotate(180deg); }
+    .nav-links .on-menu-panel a { padding: 0.45rem 0.65rem; border-radius: var(--on-radius-sm); font-size: 0.85rem; color: var(--on-fg-muted); white-space: nowrap; }
+    .nav-links .on-menu-panel a:hover, .nav-links .on-menu-panel a[aria-current="page"] { color: var(--on-fg); background: var(--on-surface-muted); }
+    @media (max-width: 720px) { .nav-links { display: none; } }
+    .page-wrap { max-width: 80rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    .mob-preview { background: var(--on-bg); border: 1px solid var(--on-border); border-radius: var(--on-radius-md); padding: 1rem; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./index.html"><img src="./assets/favicon.svg" alt="" width="24" height="24" style="border-radius:6px" /><span>Oniya</span><span class="on-badge">v0.2.3</span></a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="./components.html">Components</a>
+        <a href="./templates.html">Templates</a>
+        <details class="on-menu">
+          <summary data-active="true">Build <i class="on-icon on-icon-chevron-down" aria-hidden="true"></i></summary>
+          <div class="on-menu-panel">
+            <a class="on-menu-item" href="./examples.html">Examples</a>
+            <a class="on-menu-item" href="./markdown.html">Markdown UI</a>
+            <a class="on-menu-item" href="./forms.html">Forms</a>
+            <a class="on-menu-item" href="./icons.html">Icons</a>
+            <a class="on-menu-item" href="./mobile.html" aria-current="page">Mobile UI</a>
+          </div>
+        </details>
+        <details class="on-menu">
+          <summary>Docs <i class="on-icon on-icon-chevron-down" aria-hidden="true"></i></summary>
+          <div class="on-menu-panel">
+            <a class="on-menu-item" href="./start.html">Get Started</a>
+            <a class="on-menu-item" href="./deploy.html">Deploy</a>
+            <a class="on-menu-item" href="./guides.html">Apps &amp; Mobile</a>
+          </div>
+        </details>
+      </nav>
+      <div class="on-row">
+        <button class="on-btn" data-size="sm" data-on-theme-toggle type="button">Theme</button>
+        <a class="on-btn" data-variant="primary" data-size="sm" href="https://github.com/oniya-labs/core">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-wrap on-stack on-gap-6">
+    <div>
+      <nav class="on-breadcrumb" aria-label="Breadcrumb" style="margin-bottom:0.5rem"><a href="./index.html">Home</a><span>/</span><span aria-current="page">Mobile UI</span></nav>
+      <header class="on-header">
+        <div>
+          <h1 class="on-header-title">Mobile App Components <span class="on-badge" data-variant="accent">v0.3.0</span></h1>
+          <p class="on-header-desc"><span id="mob-count">32</span> opt-in, zero-JS mobile-app primitives in <code>oniya-mobile.css</code> — built for <strong>PWA, Tauri &amp; Capacitor</strong>.</p>
+        </div>
+        <div class="on-header-actions">
+          <button class="on-btn" data-size="sm" type="button" onclick="copyText('<link rel=&quot;stylesheet&quot; href=&quot;https://oniya-labs.github.io/core/assets/oniya-mobile.css&quot; />')">Copy CDN link</button>
+          <a class="on-btn" data-variant="primary" data-size="sm" href="./guides.html">PWA / Tauri / Cap</a>
+        </div>
+      </header>
+    </div>
+
+    <section class="on-card on-stack on-gap-2">
+      <h2 class="on-card-title">Usage</h2>
+      <pre class="on-code" style="margin:0"><code>&lt;link rel="stylesheet" href="https://oniya-labs.github.io/core/assets/oniya.css" /&gt;
+&lt;link rel="stylesheet" href="https://oniya-labs.github.io/core/assets/oniya-mobile.css" /&gt;
+&lt;link rel="stylesheet" href="https://oniya-labs.github.io/core/assets/oniya-icons-line.css" /&gt;
+
+&lt;!-- Pair with one-command packaging --&gt;
+npx @oniya-labs/ui pwa --dir dist --name "My App"
+npx @oniya-labs/ui tauri --dir dist       # or: capacitor</code></pre>
+    </section>
+
+    <div class="on-between">
+      <div class="on-row" id="group-bar">
+        <button class="on-chip" data-selected="true" type="button" data-g="All">All</button>
+      </div>
+      <input id="search" class="on-input" style="max-width:17rem" type="search" placeholder="Search mobile components..." aria-label="Search mobile components" />
+    </div>
+
+    <div id="catalog" class="on-grid-2 on-gap-4"></div>
+  </main>
+
+  <footer class="on-footer">
+    <div class="on-footer-inner">
+      <span>© 2026 Oniya Labs · MIT License</span>
+      <nav class="on-footer-links" aria-label="Footer">
+        <a href="./components.html">Components</a>
+        <a href="./icons.html">Icons</a>
+        <a href="./guides.html">Apps &amp; Mobile</a>
+        <a href="https://github.com/oniya-labs/core">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="./assets/oniya.js" defer></script>
+  <script>
+    let allItems = [];
+    let activeGroup = "All";
+
+    function copyText(txt) {
+      navigator.clipboard?.writeText(txt);
+      window.Oniya?.toast("Copied to clipboard");
+    }
+
+    function render() {
+      const q = document.getElementById("search").value.trim().toLowerCase();
+      const filtered = allItems.filter((c) => {
+        const matchG = activeGroup === "All" || c.group === activeGroup;
+        const matchQ = !q || c.name.includes(q) || c.class.includes(q) || c.summary.toLowerCase().includes(q);
+        return matchG && matchQ;
+      });
+      const el = document.getElementById("catalog");
+      if (!filtered.length) {
+        el.innerHTML = `<div class="on-empty" style="grid-column:1/-1">No mobile components match your filter.</div>`;
+        return;
+      }
+      el.innerHTML = filtered.map((c) => `
+        <article class="on-card on-stack on-gap-4">
+          <div class="on-between">
+            <div>
+              <h3 class="on-card-title">${c.name}</h3>
+              <p class="on-card-desc">${c.summary}</p>
+            </div>
+            <span class="on-badge">.${c.class}</span>
+          </div>
+          <div class="mob-preview">${c.example}</div>
+          <div class="on-between">
+            <span class="on-text-xs on-muted">${c.group}</span>
+            <button class="on-btn" data-size="sm" type="button" data-copy="${c.example.replace(/"/g, '&quot;')}">Copy HTML</button>
+          </div>
+        </article>
+      `).join("");
+      el.querySelectorAll("[data-copy]").forEach((btn) => {
+        btn.addEventListener("click", () => copyText(btn.dataset.copy));
+      });
+    }
+
+    fetch("./assets/mobile.json")
+      .then((r) => r.json())
+      .then((data) => {
+        allItems = data.components || [];
+        document.getElementById("mob-count").textContent = String(allItems.length);
+        const groups = [...new Set(allItems.map((i) => i.group))];
+        const bar = document.getElementById("group-bar");
+        groups.forEach((g) => {
+          const b = document.createElement("button");
+          b.className = "on-chip";
+          b.type = "button";
+          b.dataset.g = g;
+          b.textContent = g;
+          bar.appendChild(b);
+        });
+        bar.querySelectorAll(".on-chip").forEach((chip) => {
+          chip.addEventListener("click", () => {
+            activeGroup = chip.dataset.g;
+            bar.querySelectorAll(".on-chip").forEach((c) => { c.dataset.selected = String(c === chip); });
+            render();
+          });
+        });
+        render();
+      })
+      .catch(() => {
+        document.getElementById("catalog").innerHTML = `<div class="on-alert" data-variant="danger">Failed to load ./assets/mobile.json</div>`;
+      });
+
+    document.getElementById("search").addEventListener("input", render);
+  </script>
+</body>
+</html>
