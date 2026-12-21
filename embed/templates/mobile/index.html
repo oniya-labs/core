@@ -92,12 +92,12 @@
         </div>
 
         <div class="on-m-grid-tiles">
-          <a class="on-m-grid-tile" href="#" onclick="event.preventDefault();Oniya.toast('Quick Deploy started')">
+          <a class="on-m-grid-tile" href="#" onclick="event.preventDefault();showLoading('Deploying...', () => Oniya.toast('Deployed 3 services!', { variant: 'success' }))">
             <i class="on-icon on-icon-zap on-text-accent" style="--on-icon-size:1.3rem" aria-hidden="true"></i>
             <strong class="on-text-sm">Quick Deploy</strong>
             <span class="on-text-xs on-muted">3 live services</span>
           </a>
-          <a class="on-m-grid-tile" href="#" onclick="event.preventDefault();Oniya.toast('Files opened')">
+          <a class="on-m-grid-tile" href="#" onclick="event.preventDefault();Oniya.toast('Files synced', { variant: 'accent' })">
             <i class="on-icon on-icon-folder on-text-accent" style="--on-icon-size:1.3rem" aria-hidden="true"></i>
             <strong class="on-text-sm">Files</strong>
             <span class="on-text-xs on-muted">24 items</span>
@@ -153,36 +153,39 @@
       </main>
 
       <!-- View 2: Activity -->
-      <main id="view-activity" class="app-body" hidden>
+      <main id="view-activity" class="app-body on-m-page-enter" hidden>
+        <div class="on-m-card">
+          <div class="on-between">
+            <strong class="on-text-sm">Storage Usage</strong>
+            <span class="on-mono on-text-xs">68%</span>
+          </div>
+          <div class="on-m-progress"><div class="on-m-progress-bar" style="width:68%"></div></div>
+        </div>
         <div class="on-m-media">
           <div class="on-m-thumb"><i class="on-icon on-icon-rocket" style="--on-icon-size:1.3rem" aria-hidden="true"></i></div>
           <div class="on-m-tile-body">
             <span class="on-m-tile-title">Release v0.3.0</span>
-            <span class="on-m-tile-sub">Mobile UI pack + PWA ready</span>
+            <span class="on-m-tile-sub">46 mobile components + ripple</span>
           </div>
           <span class="on-badge" data-variant="success">Live</span>
         </div>
-        <div class="on-m-media">
-          <div class="on-m-thumb"><i class="on-icon on-icon-shield" style="--on-icon-size:1.3rem" aria-hidden="true"></i></div>
-          <div class="on-m-tile-body">
-            <span class="on-m-tile-title">Security Check</span>
-            <span class="on-m-tile-sub">0 issues across all pages</span>
-          </div>
-          <span class="on-badge">OK</span>
-        </div>
-        <div class="on-m-empty">
-          <i class="on-icon on-icon-inbox on-muted" style="--on-icon-size:2rem" aria-hidden="true"></i>
-          <strong>All caught up</strong>
-          <span class="on-text-xs on-muted">No pending alerts in your queue.</span>
+        <div class="on-m-timeline">
+          <div class="on-m-event"><strong>Build completed</strong><span class="on-text-xs on-muted">10:42 AM · 0 issues</span></div>
+          <div class="on-m-event"><strong>Published to edge</strong><span class="on-text-xs on-muted">10:43 AM · 3 regions</span></div>
         </div>
       </main>
 
       <!-- View 3: Profile -->
-      <main id="view-profile" class="app-body" hidden>
+      <main id="view-profile" class="app-body on-m-page-enter" hidden>
         <div class="on-m-profile">
           <span class="on-avatar" style="width:3.75rem;height:3.75rem;font-size:1.2rem">JL</span>
           <strong style="font-size:1.05rem">Jordan Lee</strong>
           <span class="on-text-xs on-muted">@jordan · Pro Plan</span>
+          <div class="on-m-avatars" style="margin-top:0.25rem">
+            <span class="on-avatar" style="width:1.85rem;height:1.85rem;font-size:0.65rem">AR</span>
+            <span class="on-avatar" style="width:1.85rem;height:1.85rem;font-size:0.65rem">MC</span>
+            <span class="on-avatar" style="width:1.85rem;height:1.85rem;font-size:0.65rem">+4</span>
+          </div>
         </div>
 
         <div class="on-m-metrics">
@@ -191,13 +194,17 @@
           <div class="on-m-metric"><strong>99.9%</strong><span>Uptime</span></div>
         </div>
 
+        <label class="on-m-toggle">
+          <div class="on-stack" style="gap:0.1rem">
+            <strong class="on-text-sm">Push Notifications</strong>
+            <span class="on-text-xs on-muted">Live deploy &amp; alert updates</span>
+          </div>
+          <input type="checkbox" role="switch" class="on-switch" checked />
+        </label>
+
         <div class="on-list">
           <button class="on-list-item" type="button" onclick="Oniya.toast('Profile settings')">
             <span class="on-row"><i class="on-icon on-icon-user" aria-hidden="true"></i><span>Account</span></span>
-            <i class="on-icon on-icon-chevron-right on-muted" aria-hidden="true"></i>
-          </button>
-          <button class="on-list-item" type="button" onclick="Oniya.toast('Notification preferences')">
-            <span class="on-row"><i class="on-icon on-icon-bell" aria-hidden="true"></i><span>Notifications</span></span>
             <i class="on-icon on-icon-chevron-right on-muted" aria-hidden="true"></i>
           </button>
           <button class="on-list-item" type="button" onclick="Oniya.toast('Privacy & Security')">
@@ -254,6 +261,13 @@
         </form>
       </div>
     </div>
+    <!-- In-Frame Loading Spinner Overlay -->
+    <div id="loading-overlay" class="on-m-loading-backdrop" style="position:absolute" hidden>
+      <div class="on-m-loading-card">
+        <span class="on-m-spinner" role="status" aria-label="Loading"></span>
+        <span id="loading-label">Loading...</span>
+      </div>
+    </div>
   </div>
 
   <script src="/oniya/oniya.js" defer></script>
@@ -303,6 +317,13 @@
         document.getElementById("app-title").textContent = titles[v] || "{{NAME}}";
       });
     });
+
+    function showLoading(label, done, ms = 1200) {
+      const ov = document.getElementById("loading-overlay");
+      document.getElementById("loading-label").textContent = label || "Loading...";
+      ov.hidden = false;
+      setTimeout(() => { ov.hidden = true; if (done) done(); }, ms);
+    }
 
     const backdrop = document.getElementById("sheet-backdrop");
     const openSheet = () => { backdrop.hidden = false; document.getElementById("note-title").focus(); };
