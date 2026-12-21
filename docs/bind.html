@@ -189,6 +189,10 @@
           <tbody>
             <tr><td class="on-mono">data-on-scope="{ ... }"</td><td>Creates a reactive Proxy state scope for everything inside the element.</td></tr>
             <tr><td class="on-mono">data-on-let="a = expr; b = expr2"</td><td>Declares derived/computed variables in the scope, recomputed before every render (no global leak or Proxy loop).</td></tr>
+            <tr><td class="on-mono">data-on-init="stmt"</td><td>Runs once when the scope mounts.</td></tr>
+            <tr><td class="on-mono">data-on-persist="key"</td><td>Auto-saves and restores scope state in <code>localStorage[key]</code>.</td></tr>
+            <tr><td class="on-mono">data-on-watch="key:stmt"</td><td>Runs <code>stmt</code> whenever <code>key</code> changes.</td></tr>
+            <tr><td class="on-mono">data-on-fetch="/api/items"</td><td>Fetches JSON on mount into <code>data</code> (or <code>data-on-fetch-target</code>) with <code>loading</code> &amp; <code>error</code> flags.</td></tr>
             <tr><td class="on-mono">data-on-show="expr"</td><td>Shows element when truthy (sets native <code>hidden</code> when falsy).</td></tr>
             <tr><td class="on-mono">data-on-hide="expr"</td><td>Inverse of <code>data-on-show</code> — hides element when truthy.</td></tr>
             <tr><td class="on-mono">data-on-if="expr"</td><td>Adds or removes the element from the DOM cleanly (like <code>v-if</code>).</td></tr>
@@ -197,9 +201,14 @@
             <tr><td class="on-mono">data-on-text="expr"</td><td>Sets <code>textContent</code> safely (XSS-free).</td></tr>
             <tr><td class="on-mono">{{ expr }}</td><td>Live text node interpolation inside any <code>data-on-scope</code>.</td></tr>
             <tr><td class="on-mono">data-on-model="key"</td><td>Two-way binding for inputs, textareas, selects, and checkboxes.</td></tr>
+            <tr><td class="on-mono">data-on-bind:&lt;attr&gt;="expr"</td><td>Reactive HTML attribute binding (handles boolean attrs like <code>disabled</code>, <code>open</code>, <code>checked</code>).</td></tr>
             <tr><td class="on-mono">data-on-class="cls:expr"</td><td>Toggles CSS class names conditionally (semicolon-separated pairs).</td></tr>
-            <tr><td class="on-mono">data-on-click="stmt"</td><td>Runs a state mutation statement on click and triggers a microtask re-render.</td></tr>
-            <tr><td class="on-mono">template[data-on-for="item in list"]</td><td>Renders repeated fragments with <code>{{ item }}</code> and <code>{{ $index }}</code>.</td></tr>
+            <tr><td class="on-mono">data-on-style="prop:expr"</td><td>Sets or removes inline CSS properties dynamically.</td></tr>
+            <tr><td class="on-mono">data-on-click/submit/change/input/keydown/keyup</td><td>Shorthand event handlers (<code>submit</code> automatically calls <code>preventDefault()</code>).</td></tr>
+            <tr><td class="on-mono">data-on-ev="evt.mod:stmt"</td><td>Generic event listener with modifiers: <code>.prevent</code>, <code>.stop</code>, <code>.enter</code>, <code>.escape</code>, <code>.once</code>.</td></tr>
+            <tr><td class="on-mono">data-on-ref="name"</td><td>Registers the element on <code>$refs.name</code> inside scope expressions.</td></tr>
+            <tr><td class="on-mono">template[data-on-for="item in list"]</td><td>Renders repeated fragments with <code>{{ item }}</code>, <code>{{ $index }}</code>, and full directive support (<code>data-on-click</code>, <code>data-on-class</code>, <code>data-on-bind:*</code>).</td></tr>
+            <tr><td class="on-mono">$el · $refs · $dispatch · $toast · $fetch</td><td>Built-in magic helpers available in every expression and event handler.</td></tr>
           </tbody>
         </table>
       </div>
@@ -207,7 +216,7 @@
   </main>
 
   <script src="./assets/oniya.js" defer></script>
-  <script src="./assets/oniya-bind.js?v=0.4.4" defer></script>
+  <script src="./assets/oniya-bind.js?v=0.5.0" defer></script>
   <script>
     function copyEl(id) {
       const el = document.getElementById(id);
