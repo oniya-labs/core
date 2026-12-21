@@ -54,6 +54,25 @@
     }
   };
 
+  // Auto-generate OTP inputs for empty .on-m-pin[data-length="4|6|8"]
+  const initPins = () => {
+    document.querySelectorAll(".on-m-pin[data-length]").forEach((el) => {
+      if (el.children.length > 0) return;
+      const len = Math.max(1, Math.min(12, parseInt(el.dataset.length, 10) || 4));
+      for (let i = 1; i <= len; i++) {
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.inputMode = "numeric";
+        inp.maxLength = 1;
+        inp.placeholder = "•";
+        inp.setAttribute("aria-label", `Digit ${i}`);
+        el.appendChild(inp);
+      }
+    });
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initPins);
+  else initPins();
+
   // Restore saved theme & preset immediately on load
   const savedTheme = readTheme();
   if (savedTheme) applyTheme(savedTheme);

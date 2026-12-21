@@ -73,6 +73,14 @@
       "example": "<div class=\"on-m-actionsheet\"><div class=\"on-m-action-group\"><button class=\"on-m-action-btn\" type=\"button\">Share</button><button class=\"on-m-action-btn\" data-variant=\"danger\" type=\"button\">Delete Item</button></div><div class=\"on-m-action-group\"><button class=\"on-m-action-btn\" type=\"button\">Cancel</button></div></div>"
     },
     {
+      "name": "action-sheet-android",
+      "group": "Sheets & Overlays",
+      "class": "on-m-actionsheet",
+      "parts": ["on-m-action-group", "on-m-action-btn"],
+      "summary": "Android Material 3 edge-to-edge bottom action sheet with left-aligned icon rows (data-style='android').",
+      "example": "<div class=\"on-m-actionsheet\" data-style=\"android\"><div class=\"on-sheet-handle\" style=\"margin:0.15rem auto 0.35rem\"></div><div class=\"on-m-action-group\"><button class=\"on-m-action-btn\" type=\"button\"><i class=\"on-icon on-icon-share\" aria-hidden=\"true\"></i><span>Share</span></button><button class=\"on-m-action-btn\" type=\"button\"><i class=\"on-icon on-icon-download\" aria-hidden=\"true\"></i><span>Export CSV</span></button><button class=\"on-m-action-btn\" data-variant=\"danger\" type=\"button\"><i class=\"on-icon on-icon-trash\" aria-hidden=\"true\"></i><span>Delete Item</span></button></div></div>"
+    },
+    {
       "name": "snackbar",
       "group": "Sheets & Overlays",
       "class": "on-m-snackbar",
@@ -178,8 +186,8 @@
       "name": "pin-input",
       "group": "Inputs & Controls",
       "class": "on-m-pin",
-      "summary": "4-digit OTP / passcode box input group.",
-      "example": "<div class=\"on-m-pin\"><input maxlength=\"1\" value=\"4\" aria-label=\"Digit 1\" /><input maxlength=\"1\" value=\"8\" aria-label=\"Digit 2\" /><input maxlength=\"1\" placeholder=\"•\" aria-label=\"Digit 3\" /><input maxlength=\"1\" placeholder=\"•\" aria-label=\"Digit 4\" /></div>"
+      "summary": "4, 6, or 8-digit OTP / passcode input group. Set data-length='4|6|8' to auto-render boxes.",
+      "example": "<div class=\"on-stack on-gap-2\"><div class=\"on-m-pin\" data-length=\"4\"><input maxlength=\"1\" value=\"4\" aria-label=\"Digit 1\" /><input maxlength=\"1\" value=\"8\" aria-label=\"Digit 2\" /><input maxlength=\"1\" placeholder=\"•\" aria-label=\"Digit 3\" /><input maxlength=\"1\" placeholder=\"•\" aria-label=\"Digit 4\" /></div><div class=\"on-m-pin\" data-length=\"6\"><input maxlength=\"1\" placeholder=\"•\" aria-label=\"Digit 1\" /><input maxlength=\"1\" placeholder=\"•\" aria-label=\"Digit 2\" /><input maxlength=\"1\" placeholder=\"•\" aria-label=\"Digit 3\" /><input maxlength=\"1\" placeholder=\"•\" aria-label=\"Digit 4\" /><input maxlength=\"1\" placeholder=\"•\" aria-label=\"Digit 5\" /><input maxlength=\"1\" placeholder=\"•\" aria-label=\"Digit 6\" /></div><div class=\"on-m-pin\" data-length=\"8\"><input maxlength=\"1\" placeholder=\"•\" aria-label=\"Digit 1\" /><input maxlength=\"1\" placeholder=\"•\" aria-label=\"Digit 2\" /><input maxlength=\"1\" placeholder=\"•\" aria-label=\"Digit 3\" /><input maxlength=\"1\" placeholder=\"•\" aria-label=\"Digit 4\" /><input maxlength=\"1\" placeholder=\"•\" aria-label=\"Digit 5\" /><input maxlength=\"1\" placeholder=\"•\" aria-label=\"Digit 6\" /><input maxlength=\"1\" placeholder=\"•\" aria-label=\"Digit 7\" /><input maxlength=\"1\" placeholder=\"•\" aria-label=\"Digit 8\" /></div></div>"
     },
     {
       "name": "range-bar",
