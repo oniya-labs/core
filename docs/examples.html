@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Examples — Oniya UI</title>
+  <meta name="description" content="Complete copy-paste SaaS and Agentic UI starter examples built with Oniya UI: Analytics Dashboard, AI Agent Workspace, and Settings & Billing." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./assets/oniya.css" />
+  <style>
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      border-bottom: 1px solid var(--on-border);
+      background: color-mix(in oklch, var(--on-bg) 85%, transparent);
+      backdrop-filter: blur(12px);
+    }
+    .header-inner { max-width: 78rem; margin: 0 auto; padding: 0 1.25rem; height: 3.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .brand { display: inline-flex; align-items: center; gap: 0.55rem; font-weight: 600; letter-spacing: -0.02em; }
+    .brand-mark {
+      width: 1.5rem; height: 1.5rem; border-radius: 0.45rem;
+      display: inline-grid; place-items: center;
+      background: var(--on-accent); color: var(--on-accent-fg);
+      font-size: 0.7rem; font-weight: 700;
+    }
+    .nav-links { display: flex; align-items: center; gap: 0.25rem; }
+    .nav-links a { padding: 0.35rem 0.65rem; border-radius: var(--on-radius-sm); font-size: 0.875rem; color: var(--on-fg-muted); }
+    .nav-links a:hover, .nav-links a[aria-current="page"] { color: var(--on-fg); background: var(--on-surface-muted); }
+    @media (max-width: 680px) { .nav-links { display: none; } }
+
+    .container { max-width: 78rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    .browser-frame {
+      border: 1px solid var(--on-border);
+      border-radius: var(--on-radius-lg);
+      background: var(--on-bg);
+      overflow: hidden;
+      box-shadow: var(--on-shadow-md);
+    }
+    .browser-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      padding: 0.6rem 1rem;
+      background: var(--on-surface-muted);
+      border-bottom: 1px solid var(--on-border);
+      font-size: 0.78rem; color: var(--on-fg-muted);
+    }
+    .browser-dots { display: flex; gap: 0.35rem; }
+    .browser-dots span { width: 0.6rem; height: 0.6rem; border-radius: 9999px; background: var(--on-border); display: block; }
+    .demo-shell { display: grid; grid-template-columns: 200px 1fr; min-height: 24rem; }
+    .demo-sidebar { border-right: 1px solid var(--on-border); background: var(--on-surface); padding: 1rem; display: flex; flex-direction: column; gap: 0.3rem; }
+    .demo-nav { padding: 0.4rem 0.6rem; border-radius: var(--on-radius-sm); font-size: 0.83rem; color: var(--on-fg-muted); }
+    .demo-nav[data-active="true"] { background: var(--on-surface-muted); color: var(--on-fg); font-weight: 500; }
+    @media (max-width: 780px) { .demo-shell { grid-template-columns: 1fr; } .demo-sidebar { border-right: 0; border-bottom: 1px solid var(--on-border); flex-direction: row; flex-wrap: wrap; } }
+
+    .palette-dot {
+      width: 1.2rem; height: 1.2rem; border-radius: 9999px; border: 2px solid var(--on-border);
+      cursor: pointer; padding: 0; transition: transform 120ms ease;
+    }
+    .palette-dot:hover { transform: scale(1.12); }
+    .palette-dot[aria-pressed="true"] { border-color: var(--on-fg); box-shadow: 0 0 0 2px var(--on-bg), 0 0 0 3px var(--on-fg); }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./index.html">
+        <span class="brand-mark" aria-hidden="true">O</span>
+        <span>Oniya</span>
+        <span class="on-badge">v0.1.2</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="./index.html">Home</a>
+        <a href="./components.html">Components</a>
+        <a href="./examples.html" aria-current="page">Examples</a>
+        <a href="./index.html#mcp">MCP</a>
+      </nav>
+      <div class="on-row">
+        <button class="on-btn" data-size="sm" data-on-theme-toggle type="button">Theme</button>
+        <a class="on-btn" data-variant="primary" data-size="sm" href="https://github.com/oniya-labs/core">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container on-stack on-gap-6">
+    <div>
+      <nav class="on-breadcrumb" aria-label="Breadcrumb" style="margin-bottom:0.6rem">
+        <a href="./index.html">Home</a><span>/</span><span aria-current="page">Examples</span>
+      </nav>
+      <div class="on-between">
+        <div>
+          <h1 style="margin:0 0 0.3rem;font-size:2rem;letter-spacing:-0.03em">Starter Examples</h1>
+          <p class="on-muted on-text-sm" style="margin:0">
+            Complete SaaS &amp; Agentic layouts built solely with <code>oniya.css</code> (6 KB gzipped) and zero framework JS.
+          </p>
+        </div>
+        <div class="on-card on-p-2 on-row" aria-label="Color theme switcher">
+          <span class="on-text-xs on-muted" style="padding-left:0.25rem">Palette</span>
+          <button class="palette-dot" data-palette="zinc" aria-label="Zinc" aria-pressed="true" style="background:oklch(0.25 0.01 260)" type="button"></button>
+          <button class="palette-dot" data-palette="blue" aria-label="Blue" aria-pressed="false" style="background:oklch(0.55 0.21 258)" type="button"></button>
+          <button class="palette-dot" data-palette="emerald" aria-label="Emerald" aria-pressed="false" style="background:oklch(0.56 0.16 155)" type="button"></button>
+          <button class="palette-dot" data-palette="violet" aria-label="Violet" aria-pressed="false" style="background:oklch(0.56 0.22 292)" type="button"></button>
+          <button class="palette-dot" data-palette="amber" aria-label="Amber" aria-pressed="false" style="background:oklch(0.68 0.17 72)" type="button"></button>
+          <button class="palette-dot" data-palette="rose" aria-label="Rose" aria-pressed="false" style="background:oklch(0.58 0.22 14)" type="button"></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="on-between">
+      <div class="on-tabs" role="tablist" aria-label="Starter examples">
+        <button class="on-tab" role="tab" aria-selected="true" data-on-group="ex" data-on-panel="ex-dashboard" type="button">SaaS Dashboard</button>
+        <button class="on-tab" role="tab" aria-selected="false" data-on-group="ex" data-on-panel="ex-agent" type="button">AI Agent Workspace</button>
+        <button class="on-tab" role="tab" aria-selected="false" data-on-group="ex" data-on-panel="ex-settings" type="button">Settings &amp; Billing</button>
+      </div>
+      <span class="on-text-xs on-muted on-mono">npx @oniya-labs/ui init --ui html --backend go</span>
+    </div>
+
+    <!-- Example 1: SaaS Analytics Dashboard -->
+    <section id="ex-dashboard" data-on-tabpanel="ex" class="browser-frame">
+      <div class="browser-bar">
+        <div class="browser-dots"><span></span><span></span><span></span></div>
+        <span class="on-mono">app.oniyalabs.com / dashboard</span>
+        <button class="on-btn" data-size="sm" type="button" onclick="copyExample('ex-dashboard')">Copy HTML</button>
+      </div>
+      <div class="demo-shell">
+        <aside class="demo-sidebar">
+          <div class="on-row" style="margin-bottom:0.6rem">
+            <span class="on-avatar" aria-label="Oniya">ON</span>
+            <div>
+              <div class="on-bold on-text-sm">Oniya Cloud</div>
+              <div class="on-muted on-text-xs">Pro Plan</div>
+            </div>
+          </div>
+          <a class="demo-nav" data-active="true" href="#">Overview</a>
+          <a class="demo-nav" href="#">Customers</a>
+          <a class="demo-nav" href="#">Deployments</a>
+          <a class="demo-nav" href="#">Agents (MCP)</a>
+          <a class="demo-nav" href="#">Settings</a>
+        </aside>
+        <div class="on-p-6 on-stack on-gap-4">
+          <div class="on-between">
+            <div>
+              <h2 style="margin:0;font-size:1.35rem;letter-spacing:-0.02em">Overview</h2>
+              <p class="on-muted on-text-xs" style="margin:0.15rem 0 0">Last 30 days across all workspaces</p>
+            </div>
+            <div class="on-row">
+              <button class="on-btn" data-size="sm" type="button" onclick="Oniya.toast('Exported CSV')">Export</button>
+              <button class="on-btn" data-variant="primary" data-size="sm" type="button" onclick="Oniya.toast('New workspace created')">+ New Workspace</button>
+            </div>
+          </div>
+          <div class="on-grid-4 on-gap-4">
+            <div class="on-stat">
+              <span class="on-stat-label">Monthly Revenue</span>
+              <span class="on-stat-value">$24,800</span>
+              <span class="on-badge" data-variant="success">+18.2%</span>
+            </div>
+            <div class="on-stat">
+              <span class="on-stat-label">Active Teams</span>
+              <span class="on-stat-value">412</span>
+              <span class="on-badge" data-variant="accent">+34 new</span>
+            </div>
+            <div class="on-stat">
+              <span class="on-stat-label">MCP Calls / Day</span>
+              <span class="on-stat-value">18.4k</span>
+              <span class="on-badge">99.98% ok</span>
+            </div>
+            <div class="on-stat">
+              <span class="on-stat-label">Avg. Latency</span>
+              <span class="on-stat-value">42ms</span>
+              <span class="on-badge" data-variant="success">-6ms</span>
+            </div>
+          </div>
+          <div class="on-grid-12 on-gap-4">
+            <div class="on-col-span-8 on-table-wrap">
+              <table class="on-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Workspace</th>
+                    <th scope="col">Stack</th>
+                    <th scope="col">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td class="on-bold">acme-portal</td><td class="on-mono on-text-xs">React + Go</td><td><span class="on-badge" data-variant="success">Live</span></td></tr>
+                  <tr><td class="on-bold">khmer-pay</td><td class="on-mono on-text-xs">Vue + Rust</td><td><span class="on-badge" data-variant="success">Live</span></td></tr>
+                  <tr><td class="on-bold">iot-fleet</td><td class="on-mono on-text-xs">HTML Lite + Go</td><td><span class="on-badge" data-variant="accent">Syncing</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <aside class="on-col-span-4 on-card on-stack on-gap-2">
+              <h3 class="on-card-title">Agent Activity</h3>
+              <ol class="on-steps" style="flex-direction:column;align-items:flex-start;gap:0.55rem">
+                <li class="on-step" data-status="done"><span class="on-step-dot">✓</span>Validated billing card</li>
+                <li class="on-step" data-status="done"><span class="on-step-dot">✓</span>Synced emerald tokens</li>
+                <li class="on-step" data-status="active"><span class="on-step-dot">3</span>Auditing a11y labels</li>
+              </ol>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Example 2: AI Agent Workspace -->
+    <section id="ex-agent" data-on-tabpanel="ex" class="browser-frame" hidden>
+      <div class="browser-bar">
+        <div class="browser-dots"><span></span><span></span><span></span></div>
+        <span class="on-mono">app.oniyalabs.com / agent-workspace</span>
+        <button class="on-btn" data-size="sm" type="button" onclick="copyExample('ex-agent')">Copy HTML</button>
+      </div>
+      <div class="on-p-6 on-stack on-gap-4" style="max-width:52rem;margin:0 auto">
+        <div class="on-between">
+          <div class="on-row">
+            <h2 style="margin:0;font-size:1.25rem">Oniya Agent Session</h2>
+            <span class="on-badge" data-variant="success">MCP Connected</span>
+          </div>
+          <div class="on-row">
+            <span class="on-text-xs on-muted">Command</span>
+            <kbd class="on-kbd">⌘</kbd><kbd class="on-kbd">K</kbd>
+          </div>
+        </div>
+        <div id="agent-thread" class="on-stack on-gap-4">
+          <article class="on-msg" data-role="user">
+            <span class="on-msg-role">User</span>
+            <div class="on-msg-body">Add a responsive pricing grid with 3 tiers using Oniya utilities and verify it.</div>
+          </article>
+          <details class="on-tool" open>
+            <summary class="on-tool-summary">
+              <span>oniya.get_tokens</span>
+              <span class="on-badge" data-variant="success">200 OK · 4ms</span>
+            </summary>
+            <pre class="on-tool-body">{"palettes":["zinc","blue","emerald","violet","amber","rose"],"prefix":"on"}</pre>
+          </details>
+          <details class="on-tool">
+            <summary class="on-tool-summary">
+              <span>oniya.validate_ui</span>
+              <span class="on-badge" data-variant="success">0 issues</span>
+            </summary>
+            <pre class="on-tool-body">{"valid":true,"issues":[]}</pre>
+          </details>
+          <article class="on-msg" data-role="assistant">
+            <span class="on-msg-role">Assistant</span>
+            <div class="on-msg-body">Built with <code>.on-grid-3</code>, <code>.on-card</code>, and <code>.on-btn[data-variant="primary"]</code>. Zero unknown classes detected.</div>
+          </article>
+        </div>
+        <form class="on-prompt" onsubmit="sendAgentPrompt(event)">
+          <textarea id="agent-input" class="on-prompt-input" placeholder="Try typing a message to preview the live thread..." aria-label="Agent prompt"></textarea>
+          <div class="on-prompt-footer">
+            <div class="on-row">
+              <button class="on-chip" data-selected="true" type="button">AGY</button>
+              <button class="on-chip" type="button">Codex</button>
+              <button class="on-chip" type="button">Claude</button>
+            </div>
+            <button class="on-btn" data-variant="primary" data-size="sm" type="submit">Send</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Example 3: Settings & Billing -->
+    <section id="ex-settings" data-on-tabpanel="ex" class="browser-frame" hidden>
+      <div class="browser-bar">
+        <div class="browser-dots"><span></span><span></span><span></span></div>
+        <span class="on-mono">app.oniyalabs.com / settings</span>
+        <button class="on-btn" data-size="sm" type="button" onclick="copyExample('ex-settings')">Copy HTML</button>
+      </div>
+      <div class="on-p-6 on-stack on-gap-6" style="max-width:52rem;margin:0 auto">
+        <div>
+          <nav class="on-breadcrumb" aria-label="Breadcrumb" style="margin-bottom:0.4rem">
+            <a href="#">Dashboard</a><span>/</span><span aria-current="page">Settings</span>
+          </nav>
+          <h2 style="margin:0;font-size:1.35rem;letter-spacing:-0.02em">Workspace Settings</h2>
+        </div>
+
+        <section class="on-card on-stack on-gap-4">
+          <h3 class="on-card-title">General</h3>
+          <div class="on-grid-2 on-gap-4">
+            <div class="on-field">
+              <label class="on-label" for="s-name">Workspace name</label>
+              <input id="s-name" class="on-input" type="text" value="Oniya Labs" />
+            </div>
+            <div class="on-field">
+              <label class="on-label" for="s-region">Primary region</label>
+              <select id="s-region" class="on-select">
+                <option>Singapore (ap-southeast-1)</option>
+                <option>US West (us-west-2)</option>
+                <option>Frankfurt (eu-central-1)</option>
+              </select>
+            </div>
+          </div>
+          <div class="on-field">
+            <label class="on-label" for="s-desc">Description</label>
+            <textarea id="s-desc" class="on-textarea" placeholder="Describe this SaaS workspace..."></textarea>
+          </div>
+          <hr class="on-sep" />
+          <div class="on-between">
+            <label class="on-row" style="cursor:pointer">
+              <input type="checkbox" role="switch" class="on-switch" checked />
+              <span class="on-text-sm on-bold">Enforce MCP validation on PRs</span>
+            </label>
+            <button class="on-btn" data-variant="primary" data-size="sm" type="button" onclick="Oniya.toast('Settings saved')">Save changes</button>
+          </div>
+        </section>
+
+        <section class="on-card on-stack on-gap-2">
+          <div class="on-between">
+            <h3 class="on-card-title">Plan Usage</h3>
+            <span class="on-badge" data-variant="accent">Pro Plan</span>
+          </div>
+          <div class="on-between on-text-xs on-muted">
+            <span>Hosted seats (7 / 10)</span>
+            <span class="on-mono">70%</span>
+          </div>
+          <progress class="on-progress" value="70" max="100" aria-label="Seat usage">70%</progress>
+        </section>
+
+        <div class="on-callout" data-variant="danger">
+          <span class="on-callout-title">Danger Zone</span>
+          <span class="on-muted on-text-sm">Deleting this workspace permanently removes all hosted projects and API keys.</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="./assets/oniya.js" defer></script>
+  <script>
+    function copyExample(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      navigator.clipboard?.writeText(el.innerHTML.trim());
+      window.Oniya?.toast("Copied example HTML");
+    }
+
+    function sendAgentPrompt(e) {
+      e.preventDefault();
+      const input = document.getElementById("agent-input");
+      const text = input.value.trim();
+      if (!text) return;
+      const thread = document.getElementById("agent-thread");
+      const msg = document.createElement("article");
+      msg.className = "on-msg";
+      msg.setAttribute("data-role", "user");
+      const role = document.createElement("span");
+      role.className = "on-msg-role";
+      role.textContent = "User";
+      const body = document.createElement("div");
+      body.className = "on-msg-body";
+      body.textContent = text;
+      msg.append(role, body);
+      thread.appendChild(msg);
+      input.value = "";
+      window.Oniya?.toast("Added to preview thread");
+    }
+
+    document.querySelectorAll("[data-palette]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const pal = btn.dataset.palette;
+        window.Oniya?.setPalette(pal);
+        document.querySelectorAll("[data-palette]").forEach((b) => {
+          b.setAttribute("aria-pressed", String(b === btn));
+        });
+        window.Oniya?.toast(`Palette: ${pal}`);
+      });
+    });
+  </script>
+</body>
+</html>
