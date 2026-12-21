@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.1",
   "name": "oniya-ui",
-  "version": "0.4.3",
+  "version": "0.4.4",
   "prefix": "on",
   "palettes": [
     "zinc",
@@ -119,7 +119,7 @@
       "a11y": [
         "State the exact command or file scope before Approve/Deny actions."
       ],
-      "example": "<div class=\"on-approval\" role=\"region\" aria-label=\"Action approval\"><div class=\"on-between\"><strong>Run shell command?</strong><span class=\"on-badge\" data-variant=\"warning\">Approval</span></div><pre class=\"on-code on-text-xs\" style=\"margin:0\"><code>git tag v0.4.3 &amp;&amp; git push origin v0.4.3</code></pre><div class=\"on-approval-actions\"><button class=\"on-btn\" data-size=\"sm\" type=\"button\">Deny</button><button class=\"on-btn\" data-variant=\"primary\" data-size=\"sm\" type=\"button\"><i class=\"on-icon on-icon-check\" aria-hidden=\"true\"></i> Approve</button></div></div>"
+      "example": "<div class=\"on-approval\" role=\"region\" aria-label=\"Action approval\"><div class=\"on-between\"><strong>Run shell command?</strong><span class=\"on-badge\" data-variant=\"warning\">Approval</span></div><pre class=\"on-code on-text-xs\" style=\"margin:0\"><code>git tag v0.4.4 &amp;&amp; git push origin v0.4.4</code></pre><div class=\"on-approval-actions\"><button class=\"on-btn\" data-size=\"sm\" type=\"button\">Deny</button><button class=\"on-btn\" data-variant=\"primary\" data-size=\"sm\" type=\"button\"><i class=\"on-icon on-icon-check\" aria-hidden=\"true\"></i> Approve</button></div></div>"
     },
     {
       "name": "citation",
@@ -353,7 +353,7 @@
       "a11y": [
         "Keep the hero headline concise and pair it with clear action labels."
       ],
-      "example": "<section class=\"on-hero\"><span class=\"on-badge\" data-variant=\"accent\">v0.4.3</span><h1 class=\"on-hero-title\">Ship fast on any stack</h1><p class=\"on-hero-desc\">Low-RAM, agent-native UI components built for humans and AI.</p><div class=\"on-hero-actions\"><a class=\"on-btn\" data-variant=\"primary\" href=\"#\">Get started</a><a class=\"on-btn\" href=\"#\">Docs</a></div></section>"
+      "example": "<section class=\"on-hero\"><span class=\"on-badge\" data-variant=\"accent\">v0.4.4</span><h1 class=\"on-hero-title\">Ship fast on any stack</h1><p class=\"on-hero-desc\">Low-RAM, agent-native UI components built for humans and AI.</p><div class=\"on-hero-actions\"><a class=\"on-btn\" data-variant=\"primary\" href=\"#\">Get started</a><a class=\"on-btn\" href=\"#\">Docs</a></div></section>"
     },
     {
       "name": "footer",

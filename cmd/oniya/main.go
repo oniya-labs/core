@@ -17,7 +17,7 @@ import (
 	"github.com/oniya-labs/core/internal/wrap"
 )
 
-const version = "0.4.3"
+const version = "0.4.4"
 
 func main() {
 	if len(os.Args) < 2 {

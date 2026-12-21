@@ -1,5 +1,5 @@
 /*
- * Oniya Bind v0.4.3 — Zero-dependency opt-in micro reactivity & directives.
+ * Oniya Bind v0.4.4 — Zero-dependency opt-in micro reactivity & directives.
  * Supports data-on-scope, data-on-show, data-on-hide, data-on-if, data-on-text,
  * data-on-model, data-on-class, data-on-click, data-on-for, and {{ expr }} interpolation.
  */
