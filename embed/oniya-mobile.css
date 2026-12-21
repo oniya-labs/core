@@ -45,9 +45,26 @@
   .on-m-actionsheet {
     position: relative; z-index: 1;
     display: flex; flex-direction: column; gap: 0.5rem;
-    width: 100%; max-width: 28rem; margin: 0 auto; padding: 0.75rem;
+    width: 100%; max-width: 28rem; margin: 0 auto; padding: 0;
     animation: on-rt-sheet 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
+  /* Android / Material 3 edge-to-edge bottom sheet variant */
+  .on-m-actionsheet[data-style="android"] {
+    max-width: 100%; gap: 0;
+    background: var(--on-surface);
+    border-top: 1px solid var(--on-border);
+    border-radius: var(--on-radius-lg) var(--on-radius-lg) 0 0;
+    padding: 0.5rem 0 0.75rem;
+  }
+  .on-m-actionsheet[data-style="android"] .on-m-action-group {
+    border: 0; border-radius: 0; background: transparent;
+  }
+  .on-m-actionsheet[data-style="android"] .on-m-action-btn {
+    display: flex; align-items: center; gap: 0.75rem;
+    padding: 0 1.15rem; text-align: left; justify-content: flex-start;
+  }
+  .on-m-actionsheet[data-style="android"] .on-m-action-btn + .on-m-action-btn { border-top: 0; }
+  .on-m-backdrop:has(.on-m-actionsheet[data-style="android"]) { padding: 0; }
   .on-m-action-group {
     display: flex; flex-direction: column; overflow: hidden;
     background: var(--on-surface); border: 1px solid var(--on-border);
@@ -61,11 +78,16 @@
   .on-m-action-btn:active { background: var(--on-surface-muted); }
   .on-m-action-btn[data-variant="danger"] { color: var(--on-danger); }
   .on-m-snackbar {
+    position: relative; z-index: 65;
     display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
     padding: 0.75rem 1rem; border-radius: var(--on-radius-md);
     background: var(--on-fg); color: var(--on-bg);
     font-size: 0.85rem; box-shadow: var(--on-shadow-md);
     animation: on-slide-up 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .on-m-snackbar[data-fixed] {
+    position: fixed; left: 0.75rem; right: 0.75rem; bottom: 0.75rem;
+    max-width: 28rem; margin: 0 auto;
   }
   .on-m-snackbar button {
     border: 0; background: none; color: var(--on-brand); font-weight: 600;
@@ -79,7 +101,7 @@
   }
   .on-m-backdrop {
     position: fixed; inset: 0; z-index: 60;
-    display: flex; align-items: flex-end; justify-content: center; padding: 0.75rem;
+    display: flex; align-items: flex-end; justify-content: center; padding: 0.5rem;
     background: rgb(0 0 0 / 0.42); backdrop-filter: blur(2px);
   }
   .on-m-backdrop[data-align="center"] { align-items: center; }

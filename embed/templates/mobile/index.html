@@ -196,12 +196,9 @@
         </div>
         <div class="on-row on-gap-2 on-wrap">
           <button class="on-btn" data-size="sm" type="button" onclick="Oniya.toast('Saved locally')">Show Toast</button>
-          <button class="on-btn" data-size="sm" type="button" onclick="document.getElementById('demo-snackbar').hidden=false;setTimeout(()=>document.getElementById('demo-snackbar').hidden=true,2400)">Snackbar</button>
-          <button class="on-btn" data-size="sm" type="button" onclick="document.getElementById('demo-actionsheet').hidden=false">Action Sheet</button>
-        </div>
-        <div id="demo-snackbar" class="on-m-snackbar" role="status" hidden>
-          <span>Offline cache updated</span>
-          <button class="on-btn" data-variant="ghost" data-size="sm" type="button" onclick="this.parentElement.hidden=true">Undo</button>
+          <button class="on-btn" data-size="sm" type="button" onclick="document.getElementById('demo-snackbar').hidden=false;setTimeout(()=>document.getElementById('demo-snackbar').hidden=true,2800)">Snackbar</button>
+          <button class="on-btn" data-size="sm" type="button" onclick="document.getElementById('demo-actionsheet').hidden=false">iOS Sheet</button>
+          <button class="on-btn" data-size="sm" type="button" onclick="document.getElementById('demo-actionsheet-android').hidden=false">Android Sheet</button>
         </div>
       </main>
 
@@ -370,8 +367,14 @@
       </button>
     </nav>
 
-    <!-- Action Sheet Overlay (over FAB, tabbar & timeline) -->
-    <div id="demo-actionsheet" class="on-m-backdrop" style="position:absolute;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;padding-bottom:0.75rem" hidden onclick="if(event.target===this)this.hidden=true">
+    <!-- Snackbar Overlay (above FAB & tabbar) -->
+    <div id="demo-snackbar" class="on-m-snackbar" role="status" style="position:absolute;left:0.75rem;right:0.75rem;bottom:4.9rem;z-index:65" hidden>
+      <span>Offline cache updated</span>
+      <button type="button" onclick="this.parentElement.hidden=true;Oniya.toast('Undone')">Undo</button>
+    </div>
+
+    <!-- iOS Action Sheet Overlay (over FAB, tabbar & timeline) -->
+    <div id="demo-actionsheet" class="on-m-backdrop" style="position:absolute;inset:0;z-index:60" hidden onclick="if(event.target===this)this.hidden=true">
       <div class="on-m-actionsheet on-rt-sheet">
         <div class="on-m-action-group">
           <button class="on-m-action-btn" type="button" onclick="document.getElementById('demo-actionsheet').hidden=true;Oniya.toast('Exported CSV')">Export CSV</button>
@@ -379,6 +382,18 @@
         </div>
         <div class="on-m-action-group">
           <button class="on-m-action-btn" data-variant="danger" type="button" onclick="document.getElementById('demo-actionsheet').hidden=true">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Android Material 3 Action Sheet Overlay -->
+    <div id="demo-actionsheet-android" class="on-m-backdrop" style="position:absolute;inset:0;z-index:60" hidden onclick="if(event.target===this)this.hidden=true">
+      <div class="on-m-actionsheet" data-style="android">
+        <div class="on-sheet-handle" style="margin:0.15rem auto 0.35rem"></div>
+        <div class="on-m-action-group">
+          <button class="on-m-action-btn" type="button" onclick="document.getElementById('demo-actionsheet-android').hidden=true;Oniya.toast('Shared link')"><i class="on-icon on-icon-share" aria-hidden="true"></i><span>Share link</span></button>
+          <button class="on-m-action-btn" type="button" onclick="document.getElementById('demo-actionsheet-android').hidden=true;Oniya.toast('Exported CSV')"><i class="on-icon on-icon-download" aria-hidden="true"></i><span>Export CSV</span></button>
+          <button class="on-m-action-btn" data-variant="danger" type="button" onclick="document.getElementById('demo-actionsheet-android').hidden=true;Oniya.toast('Deleted item',{variant:'danger'})"><i class="on-icon on-icon-trash" aria-hidden="true"></i><span>Delete item</span></button>
         </div>
       </div>
     </div>
