@@ -1,5 +1,5 @@
 /*
- * Oniya Router v0.4.4 — Zero-dependency opt-in micro router for HTML & .oniya.md pages.
+ * Oniya Router v0.4.5 — Zero-dependency opt-in micro router for HTML & .oniya.md pages.
  * Supports hash mode (#/path, works on GitHub Pages/PWA/Tauri/Capacitor) and history mode.
  */
 (() => {
