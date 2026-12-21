@@ -200,9 +200,9 @@ npx @oniya-labs/ui validate web/index.html</code></pre>
       </div>
       <div class="on-grid-2 on-gap-4">
         <article class="on-card on-stack on-gap-2">
-          <div class="on-between"><h3 class="on-card-title">1. Contact Form Embed (Copy &amp; Paste)</h3><button class="on-btn" data-size="sm" type="button" onclick="copyEl('embed-inline')">Copy</button></div>
+          <div class="on-between"><h3 class="on-card-title">1. Contact Form + Mock API (Copy &amp; Paste)</h3><button class="on-btn" data-size="sm" type="button" onclick="copyEl('embed-inline')">Copy</button></div>
           <pre class="on-code"><code id="embed-inline">&lt;link rel="stylesheet" href="https://oniya-labs.github.io/core/assets/oniya.css" /&gt;
-&lt;script src="https://oniya-labs.github.io/core/assets/oniya-embed.js" defer&gt;&lt;/script&gt;
+&lt;script src="https://oniya-labs.github.io/core/assets/oniya-embed.js?v=2" defer&gt;&lt;/script&gt;
 
 &lt;script type="text/oniya-md"&gt;
 ---
@@ -216,6 +216,20 @@ palette: emerald
 :::switch name="updates" label="Send product updates" checked="true"
 :::button label="Send Message" variant="primary" type="submit"
 :::
+&lt;/script&gt;
+
+&lt;script&gt;
+  // Mock API handler (swap with fetch('/api/contact', ...) in production)
+  document.addEventListener("submit", (e) =&gt; {
+    if (!e.target.closest("form.on-card")) return;
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(e.target).entries());
+    const out = document.createElement("pre");
+    out.className = "on-code";
+    out.textContent = "Mock 201 Created:\n" + JSON.stringify(data, null, 2);
+    e.target.after(out);
+    e.target.reset();
+  });
 &lt;/script&gt;</code></pre>
         </article>
 
