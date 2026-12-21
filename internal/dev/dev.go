@@ -1,0 +1,194 @@
+package dev
+
+import (
+	"bufio"
+	"flag"
+	"fmt"
+	"log"
+	"net/http"
+	"net/http/httputil"
+	"net/url"
+	"os"
+	"os/exec"
+	"os/signal"
+	"path/filepath"
+	"strings"
+	"syscall"
+
+	embedassets "github.com/oniya-labs/core/embed"
+)
+
+type Service struct {
+	Name  string
+	Type  string
+	Mount string
+	Dir   string
+	Proxy string
+	Dev   string
+}
+
+type Config struct {
+	Name     string
+	Services []Service
+}
+
+func Run(args []string) error {
+	fs := flag.NewFlagSet("dev", flag.ContinueOnError)
+	configPath := fs.String("config", "oniya.toml", "Path to oniya.toml")
+	host := fs.String("host", "127.0.0.1", "Host interface to bind")
+	port := fs.String("port", "3000", "Port for the unified dev proxy")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+
+	cfg, err := LoadConfig(*configPath)
+	if err != nil {
+		return err
+	}
+
+	mux := http.NewServeMux()
+
+	// Serve /oniya/* from local ./oniya directory if present, otherwise embedded assets.
+	if info, err := os.Stat("oniya"); err == nil && info.IsDir() {
+		mux.Handle("/oniya/", http.StripPrefix("/oniya/", http.FileServer(http.Dir("oniya"))))
+	} else {
+		mux.Handle("/oniya/", http.StripPrefix("/oniya/", http.FileServer(http.FS(embedassets.FS))))
+	}
+
+	var procs []*exec.Cmd
+	defer stopAll(procs)
+
+	for _, svc := range cfg.Services {
+		mount := svc.Mount
+		if mount == "" {
+			mount = "/"
+		}
+		if svc.Dev != "" {
+			cmd := exec.Command("sh", "-c", svc.Dev)
+			cmd.Stdout = os.Stdout
+			cmd.Stderr = os.Stderr
+			if err := cmd.Start(); err != nil {
+				return fmt.Errorf("failed to start service %q (%s): %w", svc.Name, svc.Dev, err)
+			}
+			procs = append(procs, cmd)
+			log.Printf("started service %q: %s (pid %d)", svc.Name, svc.Dev, cmd.Process.Pid)
+		}
+
+		if svc.Proxy != "" {
+			target, err := url.Parse(svc.Proxy)
+			if err != nil {
+				return fmt.Errorf("invalid proxy URL for %q: %w", svc.Name, err)
+			}
+			proxy := httputil.NewSingleHostReverseProxy(target)
+			prefix := strings.TrimRight(mount, "/")
+			if prefix == "" {
+				mux.Handle("/", proxy)
+			} else {
+				mux.Handle(prefix+"/", http.StripPrefix(prefix, proxy))
+			}
+			log.Printf("mounted proxy %s -> %s (%s)", mount, svc.Proxy, svc.Name)
+			continue
+		}
+
+		if svc.Dir != "" && (svc.Type == "html" || svc.Type == "static") {
+			absDir := filepath.Clean(svc.Dir)
+			fsHandler := http.FileServer(http.Dir(absDir))
+			prefix := strings.TrimRight(mount, "/")
+			if prefix == "" {
+				mux.Handle("/", fsHandler)
+			} else {
+				mux.Handle(prefix+"/", http.StripPrefix(prefix, fsHandler))
+			}
+			log.Printf("mounted static %s -> %s (%s)", mount, absDir, svc.Name)
+		}
+	}
+
+	addr := *host + ":" + *port
+	server := &http.Server{Addr: addr, Handler: mux}
+
+	sigCh := make(chan os.Signal, 1)
+	signal.Notify(sigCh, syscall.SIGINT, syscall.SIGTERM)
+	go func() {
+		<-sigCh
+		stopAll(procs)
+		_ = server.Close()
+	}()
+
+	log.Printf("Oniya dev (%s) listening on http://%s", cfg.Name, addr)
+	if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+		return err
+	}
+	return nil
+}
+
+func stopAll(procs []*exec.Cmd) {
+	for _, cmd := range procs {
+		if cmd != nil && cmd.Process != nil {
+			_ = cmd.Process.Signal(syscall.SIGTERM)
+		}
+	}
+}
+
+// LoadConfig is a minimal zero-dependency parser for the subset of TOML used by oniya.toml.
+func LoadConfig(path string) (*Config, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+
+	cfg := &Config{Name: "oniya-app"}
+	var section string
+	var cur *Service
+
+	scanner := bufio.NewScanner(f)
+	for scanner.Scan() {
+		line := strings.TrimSpace(scanner.Text())
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		if line == "[[service]]" {
+			cfg.Services = append(cfg.Services, Service{})
+			cur = &cfg.Services[len(cfg.Services)-1]
+			section = "service"
+			continue
+		}
+		if strings.HasPrefix(line, "[") && strings.HasSuffix(line, "]") {
+			section = strings.TrimSpace(line[1 : len(line)-1])
+			cur = nil
+			continue
+		}
+		k, v, ok := strings.Cut(line, "=")
+		if !ok {
+			continue
+		}
+		key := strings.TrimSpace(k)
+		val := strings.Trim(strings.TrimSpace(v), `"'`)
+
+		switch section {
+		case "project":
+			if key == "name" {
+				cfg.Name = val
+			}
+		case "service":
+			if cur == nil {
+				continue
+			}
+			switch key {
+			case "name":
+				cur.Name = val
+			case "type":
+				cur.Type = val
+			case "mount":
+				cur.Mount = val
+			case "dir":
+				cur.Dir = val
+			case "proxy":
+				cur.Proxy = val
+			case "dev":
+				cur.Dev = val
+			}
+		}
+	}
+	return cfg, scanner.Err()
+}

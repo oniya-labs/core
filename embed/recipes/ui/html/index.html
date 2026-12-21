@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{NAME}} — Oniya UI</title>
+  <link rel="stylesheet" href="/oniya/oniya.css" />
+</head>
+<body>
+  <div class="on-shell">
+    <aside class="on-sidebar">
+      <nav aria-label="Main" class="on-stack">
+        <strong>{{NAME}}</strong>
+        <a href="#overview">Overview</a>
+        <a href="#status">Status</a>
+        <button class="on-btn" data-size="sm" data-on-theme-toggle>Toggle Theme</button>
+      </nav>
+    </aside>
+    <main class="on-main on-stack">
+      <header class="on-row">
+        <h1 style="margin:0">Welcome to {{NAME}}</h1>
+        <span class="on-badge" data-variant="success">Oniya Ready</span>
+      </header>
+      <section class="on-grid">
+        <div class="on-card">
+          <h2 class="on-card-title">UI Core</h2>
+          <p class="on-card-desc">Zero-JS HTML + OKLCH CSS tokens.</p>
+        </div>
+        <div class="on-card">
+          <h2 class="on-card-title">Agent MCP</h2>
+          <p class="on-card-desc">Plug-and-play with AGY, Codex &amp; Claude.</p>
+        </div>
+      </section>
+      <div class="on-row">
+        <button class="on-btn" data-variant="primary" data-on-open="hello-dlg">Open Dialog</button>
+      </div>
+      <dialog id="hello-dlg" class="on-dialog" aria-labelledby="dlg-title">
+        <h2 id="dlg-title" class="on-card-title">Hello from Oniya</h2>
+        <p class="on-card-desc">Native dialog, zero framework overhead.</p>
+        <div class="on-row" style="margin-top:1rem">
+          <button class="on-btn" data-variant="primary" data-on-close>Close</button>
+        </div>
+      </dialog>
+    </main>
+  </div>
+  <script src="/oniya/oniya.js" defer></script>
+</body>
+</html>

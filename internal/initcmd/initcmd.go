@@ -1,0 +1,186 @@
+package initcmd
+
+import (
+	"bufio"
+	"flag"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+
+	embedassets "github.com/oniya-labs/core/embed"
+)
+
+func Run(args []string) error {
+	fs := flag.NewFlagSet("init", flag.ContinueOnError)
+	name := fs.String("name", "", "Project name and target directory")
+	ui := fs.String("ui", "", "UI recipe: html | react | vue | svelte | blade")
+	backend := fs.String("backend", "", "Backend recipe: none | go | rust | node | bun | python")
+	lite := fs.Bool("lite", false, "Use oniya-lite.css note for IoT/Termux projects")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+
+	reader := bufio.NewReader(os.Stdin)
+	if *name == "" {
+		*name = prompt(reader, "Project name", "my-oniya-app")
+	}
+	if *ui == "" {
+		*ui = prompt(reader, "UI recipe (html, react, vue, svelte, blade)", "html")
+	}
+	if *backend == "" {
+		*backend = prompt(reader, "Backend recipe (none, go, rust, node, bun, python)", "none")
+	}
+
+	*ui = strings.ToLower(strings.TrimSpace(*ui))
+	*backend = strings.ToLower(strings.TrimSpace(*backend))
+
+	if err := os.MkdirAll(*name, 0o755); err != nil {
+		return err
+	}
+
+	// 1. Copy core Oniya assets into <project>/oniya/
+	oniyaDir := filepath.Join(*name, "oniya")
+	if err := os.MkdirAll(oniyaDir, 0o755); err != nil {
+		return err
+	}
+	for _, f := range []string{"tokens.json", "theme.css", "oniya.css", "oniya-lite.css", "oniya.js", "manifest.json"} {
+		data, err := embedassets.FS.ReadFile(f)
+		if err != nil {
+			return err
+		}
+		if err := os.WriteFile(filepath.Join(oniyaDir, f), data, 0o644); err != nil {
+			return err
+		}
+	}
+
+	// 2. Write UI recipe
+	if err := writeUIRecipe(*name, *ui); err != nil {
+		return err
+	}
+
+	// 3. Write optional Backend recipe
+	if *backend != "none" && *backend != "" {
+		if err := writeBackendRecipe(*name, *backend); err != nil {
+			return err
+		}
+	}
+
+	// 4. Write Agent MCP configs (.mcp.json + AGENTS.md)
+	if err := writeTemplate("recipes/agents/mcp.json", filepath.Join(*name, ".mcp.json"), *name); err != nil {
+		return err
+	}
+	if err := writeTemplate("recipes/agents/AGENTS.md", filepath.Join(*name, "AGENTS.md"), *name); err != nil {
+		return err
+	}
+
+	// 5. Write oniya.toml
+	toml := buildConfig(*name, *ui, *backend, *lite)
+	if err := os.WriteFile(filepath.Join(*name, "oniya.toml"), []byte(toml), 0o644); err != nil {
+		return err
+	}
+
+	fmt.Printf("Created Oniya project %q (ui=%s, backend=%s)\n", *name, *ui, *backend)
+	fmt.Println("Next steps:")
+	fmt.Printf("  cd %s\n", *name)
+	fmt.Println("  oniya validate .")
+	fmt.Println("  oniya mcp        # connect AGY, Codex, or Claude via .mcp.json")
+	return nil
+}
+
+func writeUIRecipe(project, ui string) error {
+	dir := filepath.Join(project, "web")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return err
+	}
+	switch ui {
+	case "html":
+		return writeTemplate("recipes/ui/html/index.html", filepath.Join(dir, "index.html"), project)
+	case "react":
+		return writeTemplate("recipes/ui/react/App.tsx", filepath.Join(dir, "App.tsx"), project)
+	case "vue":
+		return writeTemplate("recipes/ui/vue/App.vue", filepath.Join(dir, "App.vue"), project)
+	case "svelte":
+		return writeTemplate("recipes/ui/svelte/App.svelte", filepath.Join(dir, "App.svelte"), project)
+	case "blade", "laravel":
+		return writeTemplate("recipes/ui/blade/app.blade.php", filepath.Join(dir, "app.blade.php"), project)
+	default:
+		return fmt.Errorf("unknown ui recipe %q (supported: html, react, vue, svelte, blade)", ui)
+	}
+}
+
+func writeBackendRecipe(project, backend string) error {
+	dir := filepath.Join(project, "api")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return err
+	}
+	switch backend {
+	case "go":
+		return writeTemplate("recipes/backend/go/main.go", filepath.Join(dir, "main.go"), project)
+	case "rust":
+		return writeTemplate("recipes/backend/rust/main.rs", filepath.Join(dir, "main.rs"), project)
+	case "node", "bun":
+		return writeTemplate("recipes/backend/node/server.mjs", filepath.Join(dir, "server.mjs"), project)
+	case "python":
+		return writeTemplate("recipes/backend/python/server.py", filepath.Join(dir, "server.py"), project)
+	default:
+		return fmt.Errorf("unknown backend recipe %q (supported: none, go, rust, node, bun, python)", backend)
+	}
+}
+
+func writeTemplate(src, dst, projectName string) error {
+	data, err := embedassets.FS.ReadFile(src)
+	if err != nil {
+		return err
+	}
+	rendered := strings.ReplaceAll(string(data), "{{NAME}}", projectName)
+	return os.WriteFile(dst, []byte(rendered), 0o644)
+}
+
+func buildConfig(name, ui, backend string, lite bool) string {
+	cssFile := "oniya/oniya.css"
+	if lite {
+		cssFile = "oniya/oniya-lite.css"
+	}
+	var b strings.Builder
+	fmt.Fprintf(&b, "[project]\nname = %q\n\n", name)
+	fmt.Fprintf(&b, "[ui]\ncss = %q\ntheme = \"oniya/theme.css\"\nmanifest = \"oniya/manifest.json\"\n\n", cssFile)
+	fmt.Fprintf(&b, "[[service]]\nname = \"web\"\ntype = %q\nmount = \"/\"\ndir = \"./web\"\n", ui)
+	if backend != "none" && backend != "" {
+		var devCmd, proxyURL string
+		switch backend {
+		case "go":
+			devCmd = "go run ./api/main.go"
+			proxyURL = "http://127.0.0.1:4001"
+		case "rust":
+			proxyURL = "http://127.0.0.1:4002"
+		case "node":
+			devCmd = "node ./api/server.mjs"
+			proxyURL = "http://127.0.0.1:4003"
+		case "bun":
+			devCmd = "bun run ./api/server.mjs"
+			proxyURL = "http://127.0.0.1:4003"
+		case "python":
+			devCmd = "python3 ./api/server.py"
+			proxyURL = "http://127.0.0.1:4004"
+		}
+		fmt.Fprintf(&b, "\n[[service]]\nname = \"api\"\ntype = %q\nmount = \"/api\"\ndir = \"./api\"\nproxy = %q\n", backend, proxyURL)
+		if devCmd != "" {
+			fmt.Fprintf(&b, "dev = %q\n", devCmd)
+		}
+	}
+	return b.String()
+}
+
+func prompt(r *bufio.Reader, label, def string) string {
+	fmt.Printf("? %s (%s): ", label, def)
+	line, err := r.ReadString('\n')
+	if err != nil {
+		return def
+	}
+	val := strings.TrimSpace(line)
+	if val == "" {
+		return def
+	}
+	return val
+}

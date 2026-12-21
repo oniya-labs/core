@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Oniya UI Playground</title>
+  <link rel="stylesheet" href="../embed/oniya.css" />
+</head>
+<body>
+  <div class="on-shell">
+    <aside class="on-sidebar">
+      <nav aria-label="Main" class="on-stack">
+        <strong>Oniya UI</strong>
+        <span class="on-muted">v0.1.0</span>
+        <a href="#components">Components</a>
+        <a href="#table">Table</a>
+        <a href="#form">Form</a>
+        <button class="on-btn" data-size="sm" data-on-theme-toggle>Toggle Theme</button>
+      </nav>
+    </aside>
+
+    <main class="on-main on-stack">
+      <header class="on-row">
+        <h1 style="margin:0">Oniya Labs Core</h1>
+        <span class="on-badge" data-variant="accent">Tailwind v4 + Zero-JS</span>
+        <span class="on-badge" data-variant="success">MCP Ready</span>
+      </header>
+
+      <section id="components" class="on-grid">
+        <article class="on-card">
+          <h2 class="on-card-title">Buttons</h2>
+          <p class="on-card-desc">Semantic variants with native focus styles.</p>
+          <div class="on-row" style="margin-top:0.75rem">
+            <button class="on-btn" data-variant="primary" onclick="Oniya.toast('Saved!')">Primary</button>
+            <button class="on-btn">Default</button>
+            <button class="on-btn" data-variant="ghost">Ghost</button>
+            <button class="on-btn" data-variant="danger">Danger</button>
+          </div>
+        </article>
+
+        <article class="on-card">
+          <h2 class="on-card-title">Dialog</h2>
+          <p class="on-card-desc">Uses native HTML &lt;dialog&gt; element.</p>
+          <div class="on-row" style="margin-top:0.75rem">
+            <button class="on-btn" data-variant="primary" data-on-open="demo-dlg">Open Dialog</button>
+          </div>
+        </article>
+      </section>
+
+      <div class="on-alert" data-variant="success">
+        Zero build step required for standalone CSS, Go, Rust, Laravel, Termux &amp; IoT dashboards.
+      </div>
+
+      <section id="table" class="on-table-wrap">
+        <table class="on-table">
+          <thead>
+            <tr>
+              <th scope="col">Asset</th>
+              <th scope="col">Purpose</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="on-mono">oniya.css</td>
+              <td>Standalone zero-JS CSS core</td>
+              <td><span class="on-badge" data-variant="success">Ready</span></td>
+            </tr>
+            <tr>
+              <td class="on-mono">oniya-lite.css</td>
+              <td>Ultra-slim CSS for Termux / ESP32 / IoT</td>
+              <td><span class="on-badge" data-variant="success">Ready</span></td>
+            </tr>
+            <tr>
+              <td class="on-mono">theme.css</td>
+              <td>Tailwind v4 @theme preset</td>
+              <td><span class="on-badge" data-variant="accent">Preset</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="form" class="on-card on-stack">
+        <h2 class="on-card-title">Form Field</h2>
+        <div class="on-field">
+          <label class="on-label" for="email">Workspace email</label>
+          <input id="email" class="on-input" type="email" placeholder="team@oniyalabs.com" />
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="demo-dlg" class="on-dialog" aria-labelledby="demo-dlg-title">
+    <h2 id="demo-dlg-title" class="on-card-title">Agent-Native Dialog</h2>
+    <p class="on-card-desc">Controlled via data-on-open and data-on-close with Light DOM.</p>
+    <div class="on-row" style="margin-top:1rem">
+      <button class="on-btn" data-variant="primary" data-on-close>Done</button>
+    </div>
+  </dialog>
+
+  <script src="../embed/oniya.js" defer></script>
+</body>
+</html>

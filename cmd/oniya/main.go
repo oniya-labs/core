@@ -1,0 +1,67 @@
+package main
+
+import (
+	"fmt"
+	"os"
+
+	"github.com/oniya-labs/core/internal/dev"
+	"github.com/oniya-labs/core/internal/doctor"
+	"github.com/oniya-labs/core/internal/initcmd"
+	"github.com/oniya-labs/core/internal/mcp"
+	"github.com/oniya-labs/core/internal/validate"
+)
+
+const version = "0.1.0"
+
+func main() {
+	if len(os.Args) < 2 {
+		printHelp()
+		os.Exit(0)
+	}
+
+	cmd := os.Args[1]
+	args := os.Args[2:]
+
+	var err error
+	switch cmd {
+	case "init":
+		err = initcmd.Run(args)
+	case "dev":
+		err = dev.Run(args)
+	case "mcp":
+		err = mcp.RunStdio(version)
+	case "doctor":
+		doctor.Run()
+	case "validate":
+		err = validate.Run(args)
+	case "version", "-v", "--version":
+		fmt.Printf("oniya %s\n", version)
+	case "help", "-h", "--help":
+		printHelp()
+	default:
+		fmt.Fprintf(os.Stderr, "oniya: unknown command %q\n\n", cmd)
+		printHelp()
+		os.Exit(1)
+	}
+
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "oniya %s error: %v\n", cmd, err)
+		os.Exit(1)
+	}
+}
+
+func printHelp() {
+	fmt.Println(`Oniya — Polyglot, low-RAM, agent-native UI framework CLI (MIT)
+
+Usage:
+  oniya <command> [options]
+
+Commands:
+  init       Scaffold a new Oniya project (UI + Backend + Agent MCP configs)
+  dev        Start unified polyglot dev server & reverse proxy from oniya.toml
+  mcp        Run the built-in stdio MCP server (AGY, Codex, Claude, etc.)
+  validate   Validate HTML/template files against Oniya manifest & tokens
+  doctor     Detect local toolchains (Go, Rust, Node, Bun, PHP, Termux/ARM)
+  version    Print CLI version
+  help       Show this help message`)
+}

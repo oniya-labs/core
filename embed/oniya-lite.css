@@ -1,0 +1,12 @@
+/* Oniya UI Lite — Ultra-slim CSS for Termux, low-RAM devices, ESP32/IoT web UIs */
+:root{--b:#f7f8fa;--s:#fff;--d:#dfe3ea;--f:#1a1e26;--m:#5f6675;--a:#2f6feb}
+@media(prefers-color-scheme:dark){:root{--b:#12151c;--s:#1a1f29;--d:#2e3545;--f:#edf0f7;--m:#9aa3b5;--a:#6aa1ff}}
+*{box-sizing:border-box}body{margin:0;padding:1rem;background:var(--b);color:var(--f);font:14px/1.45 system-ui,sans-serif}
+.on-card{background:var(--s);border:1px solid var(--d);border-radius:10px;padding:1rem;margin-bottom:.75rem}
+.on-btn{display:inline-block;padding:.45rem .8rem;border:1px solid var(--d);border-radius:7px;background:var(--s);color:var(--f);font:inherit;cursor:pointer;text-decoration:none}
+.on-btn[data-variant=primary]{background:var(--a);border-color:var(--a);color:#fff}
+.on-input{width:100%;padding:.45rem .65rem;border:1px solid var(--d);border-radius:7px;background:var(--s);color:var(--f);font:inherit}
+.on-row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.on-grid{display:grid;gap:.75rem;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.on-badge{padding:.1rem .45rem;border-radius:99px;background:var(--d);font-size:12px}
+.on-muted{color:var(--m)}
