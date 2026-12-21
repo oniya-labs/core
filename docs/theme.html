@@ -151,6 +151,45 @@
       </div>
     </section>
 
+    <section class="on-card on-stack on-gap-4" id="install-themes">
+      <div class="on-between on-wrap on-gap-2">
+        <div>
+          <h2 class="on-card-title">How to Install &amp; Use</h2>
+          <p class="on-card-desc">Add <code>oniya-themes.css</code> after <code>oniya.css</code> — it is opt-in (~1.5 KB gz) and works globally or scoped to any section.</p>
+        </div>
+        <span class="on-badge">v0.5.0</span>
+      </div>
+      <div class="on-grid on-grid-1 on-md-grid-2 on-gap-4">
+        <div class="on-stack on-gap-2">
+          <div class="on-between"><span class="on-label">1. CDN Drop-in</span><button class="on-btn" data-size="sm" type="button" onclick="copyText(document.getElementById('th-cdn').textContent)">Copy</button></div>
+          <pre class="on-code on-text-xs on-m-0"><code id="th-cdn">&lt;link rel="stylesheet" href="https://oniya-labs.github.io/core/assets/oniya.css" /&gt;
+&lt;link rel="stylesheet" href="https://oniya-labs.github.io/core/assets/oniya-themes.css" /&gt;
+&lt;script src="https://oniya-labs.github.io/core/assets/oniya.js" defer&gt;&lt;/script&gt;</code></pre>
+        </div>
+        <div class="on-stack on-gap-2">
+          <div class="on-between"><span class="on-label">2. npm / Bundler</span><button class="on-btn" data-size="sm" type="button" onclick="copyText(document.getElementById('th-npm').textContent)">Copy</button></div>
+          <pre class="on-code on-text-xs on-m-0"><code id="th-npm">npm i @oniya-labs/ui
+
+import "@oniya-labs/ui/oniya.css";
+import "@oniya-labs/ui/oniya-themes.css";</code></pre>
+        </div>
+        <div class="on-stack on-gap-2">
+          <div class="on-between"><span class="on-label">3. HTML Attribute (Global or Scoped)</span><button class="on-btn" data-size="sm" type="button" onclick="copyText(document.getElementById('th-html').textContent)">Copy</button></div>
+          <pre class="on-code on-text-xs on-m-0"><code id="th-html">&lt;!-- Whole site --&gt;
+&lt;html lang="en" data-on-preset="arcade"&gt;
+
+&lt;!-- Or a single section --&gt;
+&lt;section class="on-card" data-on-preset="comic"&gt;...&lt;/section&gt;</code></pre>
+        </div>
+        <div class="on-stack on-gap-2">
+          <div class="on-between"><span class="on-label">4. JavaScript API (Persisted in localStorage)</span><button class="on-btn" data-size="sm" type="button" onclick="copyText(document.getElementById('th-js').textContent)">Copy</button></div>
+          <pre class="on-code on-text-xs on-m-0"><code id="th-js">Oniya.setPreset("cyberpunk"); // minimal | classic | arcade | comic | cyberpunk | glass
+Oniya.getPreset();            // returns active preset name
+Oniya.setPreset("default");   // reset back to default</code></pre>
+        </div>
+      </div>
+    </section>
+
     <div class="on-grid on-grid-1 on-lg-grid-3 on-gap-6">
       <section class="on-card on-stack on-gap-4">
         <h2 class="on-card-title">Controls</h2>
@@ -317,6 +356,11 @@
         return `:root {\n  --on-brand: ${brand};\n  --on-accent: ${brand};\n  --on-accent-hover: ${hover};\n  --on-accent-fg: ${fg};\n  --on-radius-sm: ${rSm}rem;\n  --on-radius-md: ${r}rem;\n  --on-radius-lg: ${rLg}rem;\n}`;
       }
 
+      function copyText(text) {
+        navigator.clipboard?.writeText(String(text || "").trim());
+        if (window.Oniya) Oniya.toast("Copied to clipboard", { variant: "success" });
+      }
+      window.copyText = copyText;
       function render() { out.textContent = buildOutput(); }
       [lEl, cEl, hEl, rEl, fgEl].forEach((el) => el.addEventListener("input", render));
       $("tb-reset").addEventListener("click", () => {
