@@ -145,8 +145,8 @@
             <p class="on-muted on-text-xs" style="margin:0.15rem 0 0">Manage team roles and workspace access.</p>
           </div>
           <div class="on-row">
-            <input class="on-input" style="max-width:14rem" type="search" placeholder="Search users..." aria-label="Search users" />
-            <button class="on-btn" data-variant="primary" data-size="sm" type="button" onclick="Oniya.toast('Invite modal ready')">+ Invite User</button>
+            <input id="admin-search" class="on-input" style="max-width:14rem" type="search" placeholder="Search users..." aria-label="Search users" oninput="filterAdmin()" />
+            <button class="on-btn" data-variant="primary" data-size="sm" type="button" data-on-open="admin-invite-dlg">+ Invite User</button>
           </div>
         </div>
         <div class="on-table-wrap">
@@ -154,24 +154,24 @@
             <thead>
               <tr><th scope="col">User</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Action</th></tr>
             </thead>
-            <tbody>
+            <tbody id="admin-tbody">
               <tr>
                 <td><div class="on-row"><span class="on-avatar" aria-label="Nith">NI</span><div><div class="on-bold">Nith</div><div class="on-muted on-text-xs">nith@oniyalabs.com</div></div></div></td>
                 <td><span class="on-badge" data-variant="accent">Owner</span></td>
                 <td><span class="on-badge" data-variant="success">Active</span></td>
-                <td><button class="on-btn" data-size="sm" data-variant="ghost" type="button">Edit</button></td>
+                <td><button class="on-btn" data-size="sm" data-variant="ghost" type="button" onclick="Oniya.toast('Editing Nith')">Edit</button></td>
               </tr>
               <tr>
                 <td><div class="on-row"><span class="on-avatar" aria-label="Oing">OI</span><div><div class="on-bold">Oing</div><div class="on-muted on-text-xs">oing@oniyalabs.com</div></div></div></td>
                 <td><span class="on-badge">Admin</span></td>
                 <td><span class="on-badge" data-variant="success">Active</span></td>
-                <td><button class="on-btn" data-size="sm" data-variant="ghost" type="button">Edit</button></td>
+                <td><button class="on-btn" data-size="sm" data-variant="ghost" type="button" onclick="Oniya.toast('Editing Oing')">Edit</button></td>
               </tr>
               <tr>
                 <td><div class="on-row"><span class="on-avatar" aria-label="Yaya">YA</span><div><div class="on-bold">Yaya</div><div class="on-muted on-text-xs">yaya@oniyalabs.com</div></div></div></td>
                 <td><span class="on-badge">Member</span></td>
                 <td><span class="on-badge">Invited</span></td>
-                <td><button class="on-btn" data-size="sm" data-variant="ghost" type="button">Resend</button></td>
+                <td><button class="on-btn" data-size="sm" data-variant="ghost" type="button" onclick="Oniya.toast('Invite resent to Yaya')">Resend</button></td>
               </tr>
             </tbody>
           </table>
@@ -189,10 +189,10 @@
       <div class="on-p-6 on-grid-12 on-gap-4">
         <div class="on-col-span-8 on-card on-stack on-gap-4">
           <div class="on-between">
-            <span class="on-badge" data-variant="accent">Draft</span>
+            <span id="cms-status" class="on-badge" data-variant="accent">Draft</span>
             <div class="on-row">
-              <button class="on-btn" data-size="sm" type="button" onclick="Oniya.toast('Saved draft')">Save Draft</button>
-              <button class="on-btn" data-variant="primary" data-size="sm" type="button" onclick="Oniya.toast('Published post!')">Publish</button>
+              <button class="on-btn" data-size="sm" type="button" onclick="setCmsStatus('Draft', 'accent', 'Saved draft')">Save Draft</button>
+              <button class="on-btn" data-variant="primary" data-size="sm" type="button" onclick="setCmsStatus('Published', 'success', 'Published post!')">Publish</button>
             </div>
           </div>
           <div class="on-field">
@@ -225,10 +225,10 @@ Zero-JS CSS core, 32 components, and a single-binary Go MCP server.</textarea>
             <input type="checkbox" role="switch" class="on-switch" checked />
           </label>
           <hr class="on-sep" />
-          <div class="on-row">
-            <span class="on-chip" data-selected="true">UI</span>
-            <span class="on-chip">MCP</span>
-            <span class="on-chip">Go</span>
+          <div class="on-row" id="cms-tags">
+            <button class="on-chip" data-selected="true" type="button" onclick="toggleChip(this)">UI</button>
+            <button class="on-chip" type="button" onclick="toggleChip(this)">MCP</button>
+            <button class="on-chip" type="button" onclick="toggleChip(this)">Go</button>
           </div>
         </aside>
       </div>
@@ -243,37 +243,66 @@ Zero-JS CSS core, 32 components, and a single-binary Go MCP server.</textarea>
       </div>
       <div class="on-p-6 on-stack on-gap-4">
         <div class="on-between">
-          <h2 style="margin:0;font-size:1.35rem">Product Roadmap</h2>
-          <button class="on-btn" data-variant="primary" data-size="sm" type="button" onclick="Oniya.toast('Add task dialog ready')">+ Add Task</button>
+          <div>
+            <h2 style="margin:0;font-size:1.35rem">Product Roadmap</h2>
+            <p class="on-muted on-text-xs" style="margin:0.15rem 0 0">Click ← / → to move cards between columns, or add a new task.</p>
+          </div>
+          <button class="on-btn" data-variant="primary" data-size="sm" type="button" data-on-open="kanban-dlg">+ Add Task</button>
         </div>
-        <div class="on-grid-3 on-gap-4">
-          <div class="kanban-col">
-            <div class="on-between"><strong class="on-text-sm">Backlog</strong><span class="on-badge">2</span></div>
-            <div class="on-card on-p-4 on-stack on-gap-2">
+        <div class="on-grid-3 on-gap-4" id="kanban-board">
+          <div class="kanban-col" data-col="backlog">
+            <div class="on-between"><strong class="on-text-sm">Backlog</strong><span class="on-badge" data-col-count="backlog">2</span></div>
+            <div class="on-card on-p-4 on-stack on-gap-2" data-task>
               <span class="on-bold on-text-sm">Pricing calculator block</span>
-              <div class="on-row"><span class="on-badge">SaaS</span><span class="on-text-xs on-muted">Low</span></div>
+              <div class="on-between">
+                <span class="on-badge">SaaS</span>
+                <div class="on-row on-gap-1">
+                  <button class="on-btn" data-size="sm" data-variant="ghost" type="button" aria-label="Move right" onclick="moveCard(this, 1)">→</button>
+                </div>
+              </div>
             </div>
-            <div class="on-card on-p-4 on-stack on-gap-2">
+            <div class="on-card on-p-4 on-stack on-gap-2" data-task>
               <span class="on-bold on-text-sm">Django recipe</span>
-              <div class="on-row"><span class="on-badge" data-variant="accent">Polyglot</span></div>
+              <div class="on-between">
+                <span class="on-badge" data-variant="accent">Polyglot</span>
+                <div class="on-row on-gap-1">
+                  <button class="on-btn" data-size="sm" data-variant="ghost" type="button" aria-label="Move right" onclick="moveCard(this, 1)">→</button>
+                </div>
+              </div>
             </div>
           </div>
-          <div class="kanban-col">
-            <div class="on-between"><strong class="on-text-sm">In Progress</strong><span class="on-badge" data-variant="accent">1</span></div>
-            <div class="on-card on-border-brand on-p-4 on-stack on-gap-2">
+          <div class="kanban-col" data-col="progress">
+            <div class="on-between"><strong class="on-text-sm">In Progress</strong><span class="on-badge" data-variant="accent" data-col-count="progress">1</span></div>
+            <div class="on-card on-border-brand on-p-4 on-stack on-gap-2" data-task>
               <span class="on-bold on-text-sm">Starter templates gallery</span>
-              <div class="on-between"><span class="on-badge" data-variant="accent">Docs</span><span class="on-avatar" style="width:1.6rem;height:1.6rem;font-size:0.65rem">NI</span></div>
+              <div class="on-between">
+                <span class="on-badge" data-variant="accent">Docs</span>
+                <div class="on-row on-gap-1">
+                  <button class="on-btn" data-size="sm" data-variant="ghost" type="button" aria-label="Move left" onclick="moveCard(this, -1)">←</button>
+                  <button class="on-btn" data-size="sm" data-variant="ghost" type="button" aria-label="Move right" onclick="moveCard(this, 1)">→</button>
+                </div>
+              </div>
             </div>
           </div>
-          <div class="kanban-col">
-            <div class="on-between"><strong class="on-text-sm">Done</strong><span class="on-badge" data-variant="success">2</span></div>
-            <div class="on-card on-p-4 on-stack on-gap-2">
+          <div class="kanban-col" data-col="done">
+            <div class="on-between"><strong class="on-text-sm">Done</strong><span class="on-badge" data-variant="success" data-col-count="done">2</span></div>
+            <div class="on-card on-p-4 on-stack on-gap-2" data-task>
               <span class="on-bold on-text-sm">32 grouped components</span>
-              <span class="on-badge" data-variant="success">Shipped</span>
+              <div class="on-between">
+                <span class="on-badge" data-variant="success">Shipped</span>
+                <div class="on-row on-gap-1">
+                  <button class="on-btn" data-size="sm" data-variant="ghost" type="button" aria-label="Move left" onclick="moveCard(this, -1)">←</button>
+                </div>
+              </div>
             </div>
-            <div class="on-card on-p-4 on-stack on-gap-2">
+            <div class="on-card on-p-4 on-stack on-gap-2" data-task>
               <span class="on-bold on-text-sm">Go CLI + npm v0.1.1</span>
-              <span class="on-badge" data-variant="success">Live</span>
+              <div class="on-between">
+                <span class="on-badge" data-variant="success">Live</span>
+                <div class="on-row on-gap-1">
+                  <button class="on-btn" data-size="sm" data-variant="ghost" type="button" aria-label="Move left" onclick="moveCard(this, -1)">←</button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -318,40 +347,176 @@ Zero-JS CSS core, 32 components, and a single-binary Go MCP server.</textarea>
       </div>
       <div class="on-p-6 on-stack on-gap-4">
         <div class="on-between">
-          <div class="on-row">
-            <button class="on-chip" data-selected="true" type="button">All</button>
-            <button class="on-chip" type="button">SaaS</button>
-            <button class="on-chip" type="button">IoT</button>
-            <button class="on-chip" type="button">Agents</button>
+          <div class="on-row" id="listing-chips">
+            <button class="on-chip" data-selected="true" data-cat="all" type="button" onclick="setListingCat(this)">All</button>
+            <button class="on-chip" data-cat="saas" type="button" onclick="setListingCat(this)">SaaS</button>
+            <button class="on-chip" data-cat="iot" type="button" onclick="setListingCat(this)">IoT</button>
+            <button class="on-chip" data-cat="agents" type="button" onclick="setListingCat(this)">Agents</button>
           </div>
-          <input class="on-input" style="max-width:16rem" type="search" placeholder="Search listings..." aria-label="Search listings" />
+          <input id="listing-search" class="on-input" style="max-width:16rem" type="search" placeholder="Search listings..." aria-label="Search listings" oninput="filterListings()" />
         </div>
-        <div class="on-grid-3 on-gap-4">
-          <article class="on-card on-stack on-gap-2">
+        <div class="on-grid-3 on-gap-4" id="listing-grid">
+          <article class="on-card on-stack on-gap-2" data-cat="saas">
             <div class="on-between"><h3 class="on-card-title">InvoiceFlow</h3><span class="on-badge" data-variant="success">Live</span></div>
             <p class="on-card-desc">Lightweight invoicing &amp; billing SaaS built with Go + Oniya.</p>
-            <div class="on-between"><span class="on-bold on-text-sm">$19/mo</span><button class="on-btn" data-size="sm" type="button">View</button></div>
+            <div class="on-between"><span class="on-bold on-text-sm">$19/mo</span><button class="on-btn" data-size="sm" type="button" onclick="Oniya.toast('Opened InvoiceFlow')">View</button></div>
           </article>
-          <article class="on-card on-stack on-gap-2">
+          <article class="on-card on-stack on-gap-2" data-cat="iot">
             <div class="on-between"><h3 class="on-card-title">PulsePi</h3><span class="on-badge" data-variant="accent">IoT</span></div>
             <p class="on-card-desc">ESP32 &amp; Raspberry Pi sensor UI using 632 B oniya-lite.css.</p>
-            <div class="on-between"><span class="on-bold on-text-sm">Free OSS</span><button class="on-btn" data-size="sm" type="button">View</button></div>
+            <div class="on-between"><span class="on-bold on-text-sm">Free OSS</span><button class="on-btn" data-size="sm" type="button" onclick="Oniya.toast('Opened PulsePi')">View</button></div>
           </article>
-          <article class="on-card on-stack on-gap-2">
+          <article class="on-card on-stack on-gap-2" data-cat="agents">
             <div class="on-between"><h3 class="on-card-title">AgentDesk</h3><span class="on-badge">Beta</span></div>
             <p class="on-card-desc">Multi-agent MCP workspace supporting AGY, Codex &amp; Claude.</p>
-            <div class="on-between"><span class="on-bold on-text-sm">$39/mo</span><button class="on-btn" data-size="sm" type="button">View</button></div>
+            <div class="on-between"><span class="on-bold on-text-sm">$39/mo</span><button class="on-btn" data-size="sm" type="button" onclick="Oniya.toast('Opened AgentDesk')">View</button></div>
           </article>
         </div>
       </div>
     </section>
   </main>
 
+  <dialog id="kanban-dlg" class="on-dialog" aria-labelledby="k-dlg-title">
+    <h2 id="k-dlg-title" class="on-card-title">New Kanban Task</h2>
+    <form class="on-stack on-gap-4" style="margin-top:0.75rem" onsubmit="addKanbanTask(event)">
+      <div class="on-field"><label class="on-label" for="k-title">Task title</label><input id="k-title" class="on-input" required placeholder="Ship v0.1.2 release..." /></div>
+      <div class="on-field"><label class="on-label" for="k-tag">Tag</label><select id="k-tag" class="on-select"><option>SaaS</option><option>UI</option><option>MCP</option><option>Docs</option></select></div>
+      <div class="on-row" style="justify-content:flex-end">
+        <button class="on-btn" data-on-close type="button">Cancel</button>
+        <button class="on-btn" data-variant="primary" type="submit">Add Task</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="admin-invite-dlg" class="on-dialog" aria-labelledby="a-dlg-title">
+    <h2 id="a-dlg-title" class="on-card-title">Invite Team Member</h2>
+    <form class="on-stack on-gap-4" style="margin-top:0.75rem" onsubmit="addAdminUser(event)">
+      <div class="on-field"><label class="on-label" for="a-name">Name</label><input id="a-name" class="on-input" required placeholder="Dara" /></div>
+      <div class="on-field"><label class="on-label" for="a-email">Email</label><input id="a-email" class="on-input" type="email" required placeholder="dara@oniyalabs.com" /></div>
+      <div class="on-field"><label class="on-label" for="a-role">Role</label><select id="a-role" class="on-select"><option>Member</option><option>Admin</option></select></div>
+      <div class="on-row" style="justify-content:flex-end">
+        <button class="on-btn" data-on-close type="button">Cancel</button>
+        <button class="on-btn" data-variant="primary" type="submit">Send Invite</button>
+      </div>
+    </form>
+  </dialog>
+
   <script src="./assets/oniya.js" defer></script>
   <script>
     function copyText(text) {
       navigator.clipboard?.writeText(text);
       window.Oniya?.toast("Copied CLI command");
+    }
+
+    // Kanban
+    const COLS = ["backlog", "progress", "done"];
+    function updateKanbanCounts() {
+      COLS.forEach((col) => {
+        const count = document.querySelectorAll(`.kanban-col[data-col="${col}"] [data-task]`).length;
+        const badge = document.querySelector(`[data-col-count="${col}"]`);
+        if (badge) badge.textContent = count;
+      });
+    }
+    function syncCardButtons(card, colIdx) {
+      card.classList.toggle("on-border-brand", colIdx === 1);
+      const btns = card.querySelector(".on-row.on-gap-1");
+      if (!btns) return;
+      btns.innerHTML = "";
+      if (colIdx > 0) {
+        const left = document.createElement("button");
+        left.className = "on-btn"; left.dataset.size = "sm"; left.dataset.variant = "ghost";
+        left.type = "button"; left.textContent = "←"; left.onclick = () => moveCard(left, -1);
+        btns.appendChild(left);
+      }
+      if (colIdx < COLS.length - 1) {
+        const right = document.createElement("button");
+        right.className = "on-btn"; right.dataset.size = "sm"; right.dataset.variant = "ghost";
+        right.type = "button"; right.textContent = "→"; right.onclick = () => moveCard(right, 1);
+        btns.appendChild(right);
+      }
+    }
+    function moveCard(btn, delta) {
+      const card = btn.closest("[data-task]");
+      const col = card.closest(".kanban-col");
+      const nextIdx = COLS.indexOf(col.dataset.col) + delta;
+      if (nextIdx < 0 || nextIdx >= COLS.length) return;
+      document.querySelector(`.kanban-col[data-col="${COLS[nextIdx]}"]`).appendChild(card);
+      syncCardButtons(card, nextIdx);
+      updateKanbanCounts();
+    }
+    function addKanbanTask(e) {
+      e.preventDefault();
+      const title = document.getElementById("k-title").value.trim();
+      const tag = document.getElementById("k-tag").value;
+      if (!title) return;
+      const card = document.createElement("div");
+      card.className = "on-card on-p-4 on-stack on-gap-2";
+      card.setAttribute("data-task", "");
+      const t = document.createElement("span"); t.className = "on-bold on-text-sm"; t.textContent = title;
+      const row = document.createElement("div"); row.className = "on-between";
+      const b = document.createElement("span"); b.className = "on-badge"; b.dataset.variant = "accent"; b.textContent = tag;
+      const actions = document.createElement("div"); actions.className = "on-row on-gap-1";
+      row.append(b, actions); card.append(t, row);
+      document.querySelector('.kanban-col[data-col="backlog"]').appendChild(card);
+      syncCardButtons(card, 0);
+      updateKanbanCounts();
+      document.getElementById("k-title").value = "";
+      document.getElementById("kanban-dlg").close();
+      Oniya.toast("Added task to Backlog");
+    }
+
+    // Admin
+    function filterAdmin() {
+      const q = document.getElementById("admin-search").value.toLowerCase();
+      document.querySelectorAll("#admin-tbody tr").forEach((tr) => {
+        tr.hidden = !tr.textContent.toLowerCase().includes(q);
+      });
+    }
+    function addAdminUser(e) {
+      e.preventDefault();
+      const name = document.getElementById("a-name").value.trim();
+      const email = document.getElementById("a-email").value.trim();
+      const role = document.getElementById("a-role").value;
+      const initials = name.slice(0, 2).toUpperCase();
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td><div class="on-row"><span class="on-avatar"></span><div><div class="on-bold"></div><div class="on-muted on-text-xs"></div></div></div></td><td><span class="on-badge"></span></td><td><span class="on-badge">Invited</span></td><td><button class="on-btn" data-size="sm" data-variant="ghost" type="button">Resend</button></td>`;
+      tr.querySelector(".on-avatar").textContent = initials;
+      tr.querySelector(".on-bold").textContent = name;
+      tr.querySelector(".on-muted").textContent = email;
+      tr.querySelectorAll(".on-badge")[0].textContent = role;
+      document.getElementById("admin-tbody").appendChild(tr);
+      document.getElementById("a-name").value = "";
+      document.getElementById("a-email").value = "";
+      document.getElementById("admin-invite-dlg").close();
+      Oniya.toast(`Invited ${name}`);
+    }
+
+    // CMS
+    function setCmsStatus(text, variant, msg) {
+      const b = document.getElementById("cms-status");
+      b.textContent = text; b.dataset.variant = variant;
+      Oniya.toast(msg);
+    }
+    function toggleChip(el) {
+      el.dataset.selected = String(el.dataset.selected !== "true");
+    }
+
+    // Listing
+    let listingCat = "all";
+    function setListingCat(el) {
+      listingCat = el.dataset.cat;
+      document.querySelectorAll("#listing-chips .on-chip").forEach((c) => {
+        c.dataset.selected = String(c === el);
+      });
+      filterListings();
+    }
+    function filterListings() {
+      const q = document.getElementById("listing-search").value.toLowerCase();
+      document.querySelectorAll("#listing-grid article").forEach((card) => {
+        const matchCat = listingCat === "all" || card.dataset.cat === listingCat;
+        const matchQ = card.textContent.toLowerCase().includes(q);
+        card.hidden = !(matchCat && matchQ);
+      });
     }
 
     function syncTodos() {

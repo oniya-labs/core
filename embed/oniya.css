@@ -169,6 +169,7 @@
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
+    width: fit-content;
     padding: 0.15rem 0.55rem;
     border-radius: var(--on-radius-full);
     background: var(--on-surface-muted);
@@ -622,6 +623,7 @@
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
+    width: fit-content;
     padding: 0.22rem 0.65rem;
     border-radius: var(--on-radius-full);
     border: 1px solid var(--on-border);
