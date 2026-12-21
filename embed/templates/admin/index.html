@@ -3,58 +3,201 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{{NAME}} — Admin Starter (Oniya UI)</title>
+  <title>Keystone IAM — Admin Console</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/oniya/oniya.css" />
+  <style>
+    .adm-top { position: sticky; top: 0; z-index: 30; border-bottom: 1px solid var(--on-border); background: var(--on-surface); }
+    .adm-top-inner { max-width: 78rem; margin: 0 auto; padding: 0 1.25rem; height: 3.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .adm-main { max-width: 78rem; margin: 0 auto; padding: 1.75rem 1.25rem 3rem; }
+  </style>
 </head>
 <body>
-  <div class="on-shell">
-    <aside class="on-sidebar">
-      <nav aria-label="Admin" class="on-stack on-gap-4">
-        <strong>{{NAME}} Admin</strong>
-        <div class="on-stack on-gap-1">
-          <a class="on-btn" data-variant="ghost" style="justify-content:flex-start" href="#users">Users</a>
-          <a class="on-btn" data-variant="ghost" style="justify-content:flex-start" href="#roles">Roles</a>
-          <a class="on-btn" data-variant="ghost" style="justify-content:flex-start" href="#audit">Audit Log</a>
-        </div>
-        <button class="on-btn" data-size="sm" data-on-theme-toggle type="button">Theme</button>
-      </nav>
-    </aside>
-    <main class="on-main on-stack on-gap-6">
-      <header id="users" class="on-between">
-        <div>
-          <h1 style="margin:0">Users &amp; Permissions</h1>
-          <p class="on-muted on-text-sm" style="margin:0.2rem 0 0">Manage team access and workspace roles.</p>
-        </div>
-        <div class="on-row">
-          <input class="on-input" style="max-width:14rem" type="search" placeholder="Search users..." aria-label="Search users" />
-          <button class="on-btn" data-variant="primary" data-on-open="invite-dlg" type="button">+ Invite</button>
-        </div>
-      </header>
-      <div class="on-table-wrap">
-        <table class="on-table">
-          <thead><tr><th scope="col">User</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
-          <tbody>
-            <tr><td><div class="on-row"><span class="on-avatar">NI</span><div><div class="on-bold">Nith</div><div class="on-muted on-text-xs">nith@example.com</div></div></div></td><td><span class="on-badge" data-variant="accent">Owner</span></td><td><span class="on-badge" data-variant="success">Active</span></td><td><button class="on-btn" data-size="sm" data-variant="ghost" type="button">Edit</button></td></tr>
-            <tr><td><div class="on-row"><span class="on-avatar">OI</span><div><div class="on-bold">Oing</div><div class="on-muted on-text-xs">oing@example.com</div></div></div></td><td><span class="on-badge">Admin</span></td><td><span class="on-badge" data-variant="success">Active</span></td><td><button class="on-btn" data-size="sm" data-variant="ghost" type="button">Edit</button></td></tr>
-          </tbody>
-        </table>
+  <header class="adm-top">
+    <div class="adm-top-inner">
+      <div class="on-row">
+        <span class="on-badge" data-variant="accent">IAM</span>
+        <strong>Keystone Console</strong>
+        <span class="on-muted on-text-xs on-sm-show on-hide">Production Cluster</span>
       </div>
-    </main>
-  </div>
-  <dialog id="invite-dlg" class="on-dialog" aria-labelledby="inv-title">
-    <h2 id="inv-title" class="on-card-title">Invite Team Member</h2>
-    <div class="on-stack on-gap-4" style="margin-top:0.75rem">
-      <div class="on-field"><label class="on-label" for="inv-email">Email</label><input id="inv-email" class="on-input" type="email" placeholder="member@example.com" /></div>
-      <div class="on-field"><label class="on-label" for="inv-role">Role</label><select id="inv-role" class="on-select"><option>Member</option><option>Admin</option></select></div>
-      <div class="on-row" style="justify-content:flex-end">
-        <button class="on-btn" data-on-close type="button">Cancel</button>
-        <button class="on-btn" data-variant="primary" data-on-close type="button" onclick="Oniya.toast('Invite sent')">Send Invite</button>
+      <div class="on-row">
+        <button class="on-btn" data-size="sm" data-on-theme-toggle type="button">Theme</button>
+        <button class="on-btn" data-variant="primary" data-size="sm" data-on-open="inv-dlg" type="button">+ Invite User</button>
       </div>
     </div>
+  </header>
+
+  <main class="adm-main on-stack on-gap-6">
+    <div class="on-between">
+      <div>
+        <h1 style="margin:0;font-size:1.65rem;letter-spacing:-0.03em">Access Management</h1>
+        <p class="on-muted on-text-sm" style="margin:0.15rem 0 0">Manage identities, role permissions, and live audit events.</p>
+      </div>
+      <div class="on-tabs" role="tablist" aria-label="Admin sections">
+        <button class="on-tab" role="tab" aria-selected="true" data-tab="users" type="button">Users</button>
+        <button class="on-tab" role="tab" aria-selected="false" data-tab="roles" type="button">Roles &amp; RBAC</button>
+        <button class="on-tab" role="tab" aria-selected="false" data-tab="audit" type="button">Audit Log <span class="on-badge" id="audit-count">0</span></button>
+      </div>
+    </div>
+
+    <div class="on-grid-4 on-gap-4" id="adm-stats"></div>
+
+    <!-- Users -->
+    <section id="tab-users" class="on-stack on-gap-4">
+      <div class="on-between">
+        <div class="on-row" id="role-filters">
+          <button class="on-chip" data-selected="true" data-role="All" type="button">All</button>
+          <button class="on-chip" data-role="Owner" type="button">Owner</button>
+          <button class="on-chip" data-role="Admin" type="button">Admin</button>
+          <button class="on-chip" data-role="Member" type="button">Member</button>
+        </div>
+        <input id="user-search" class="on-input" style="max-width:17rem" type="search" placeholder="Search name or email..." aria-label="Search users" />
+      </div>
+      <div class="on-table-wrap">
+        <table class="on-table">
+          <thead><tr><th scope="col">Member</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
+          <tbody id="user-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Roles -->
+    <section id="tab-roles" class="on-grid-3 on-gap-4" hidden>
+      <article class="on-card on-stack on-gap-2"><div class="on-between"><h2 class="on-card-title">Owner</h2><span class="on-badge" data-variant="accent">Full</span></div><p class="on-card-desc">Billing, SSO configuration, member deletion, and API key rotation.</p></article>
+      <article class="on-card on-stack on-gap-2"><div class="on-between"><h2 class="on-card-title">Admin</h2><span class="on-badge">Write</span></div><p class="on-card-desc">Invite/suspend users, manage workspaces, and inspect audit logs.</p></article>
+      <article class="on-card on-stack on-gap-2"><div class="on-between"><h2 class="on-card-title">Member</h2><span class="on-badge">Read</span></div><p class="on-card-desc">Standard application access with scoped workspace tokens.</p></article>
+    </section>
+
+    <!-- Audit Log -->
+    <section id="tab-audit" class="on-table-wrap" hidden>
+      <table class="on-table">
+        <thead><tr><th scope="col">Time</th><th scope="col">Event</th><th scope="col">Target</th></tr></thead>
+        <tbody id="audit-tbody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <dialog id="inv-dlg" class="on-dialog" aria-labelledby="inv-title">
+    <h2 id="inv-title" class="on-card-title">Invite User</h2>
+    <form class="on-stack on-gap-4" style="margin-top:0.85rem" onsubmit="inviteUser(event)">
+      <div class="on-field"><label class="on-label" for="u-name">Full name</label><input id="u-name" class="on-input" required placeholder="Elena Park" /></div>
+      <div class="on-field"><label class="on-label" for="u-email">Email</label><input id="u-email" class="on-input" type="email" required placeholder="elena@acme.example" /></div>
+      <div class="on-field"><label class="on-label" for="u-role">Role</label><select id="u-role" class="on-select"><option>Member</option><option>Admin</option><option>Owner</option></select></div>
+      <div class="on-row" style="justify-content:flex-end">
+        <button class="on-btn" data-on-close type="button">Cancel</button>
+        <button class="on-btn" data-variant="primary" type="submit">Send Invite</button>
+      </div>
+    </form>
   </dialog>
+
   <script src="/oniya/oniya.js" defer></script>
+  <script>
+    const KEY = "oniya_tpl_admin_v1";
+    const INITIAL = {
+      users: [
+        { id: 1, name: "Alex Rivera", email: "alex@acme.example", role: "Owner", status: "Active" },
+        { id: 2, name: "Maya Chen", email: "maya@acme.example", role: "Admin", status: "Active" },
+        { id: 3, name: "Sam Patel", email: "sam@acme.example", role: "Member", status: "Active" },
+        { id: 4, name: "Jordan Lee", email: "jordan@acme.example", role: "Member", status: "Suspended" },
+      ],
+      logs: [
+        { ts: new Date().toLocaleTimeString(), event: "session.started", target: "Keystone Console" },
+      ],
+    };
+    let state = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || INITIAL; } catch { return INITIAL; } })();
+    let roleFilter = "All";
+
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} }
+    function log(event, target) { state.logs.unshift({ ts: new Date().toLocaleTimeString(), event, target }); save(); renderAudit(); }
+    function initials(n) { return n.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase(); }
+
+    function renderStats() {
+      const total = state.users.length;
+      const active = state.users.filter((u) => u.status === "Active").length;
+      const suspended = state.users.filter((u) => u.status === "Suspended").length;
+      const admins = state.users.filter((u) => u.role === "Admin" || u.role === "Owner").length;
+      document.getElementById("adm-stats").innerHTML = `
+        <div class="on-stat"><span class="on-stat-label">Total Users</span><span class="on-stat-value">${total}</span></div>
+        <div class="on-stat"><span class="on-stat-label">Active</span><span class="on-stat-value">${active}</span><span class="on-badge" data-variant="success">Healthy</span></div>
+        <div class="on-stat"><span class="on-stat-label">Privileged</span><span class="on-stat-value">${admins}</span><span class="on-badge" data-variant="accent">RBAC</span></div>
+        <div class="on-stat"><span class="on-stat-label">Suspended</span><span class="on-stat-value">${suspended}</span>${suspended ? `<span class="on-badge" data-variant="danger">Review</span>` : ""}</div>
+      `;
+    }
+
+    function renderUsers() {
+      const q = document.getElementById("user-search").value.toLowerCase();
+      const rows = state.users.filter((u) => {
+        if (roleFilter !== "All" && u.role !== roleFilter) return false;
+        return u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q);
+      });
+      document.getElementById("user-tbody").innerHTML = rows.length ? rows.map((u) => `
+        <tr>
+          <td><div class="on-row"><span class="on-avatar">${initials(u.name)}</span><div><div class="on-bold">${u.name}</div><div class="on-muted on-text-xs">${u.email}</div></div></div></td>
+          <td><span class="on-badge" data-variant="${u.role === "Owner" ? "accent" : ""}">${u.role}</span></td>
+          <td><span class="on-badge" data-variant="${u.status === "Active" ? "success" : "danger"}">${u.status}</span></td>
+          <td><div class="on-row">
+            <button class="on-btn" data-size="sm" data-variant="ghost" type="button" onclick="toggleStatus(${u.id})">${u.status === "Active" ? "Suspend" : "Activate"}</button>
+            <button class="on-btn" data-size="sm" data-variant="ghost" type="button" onclick="deleteUser(${u.id})">Delete</button>
+          </div></td>
+        </tr>`).join("") : `<tr><td colspan="4" class="on-muted" style="text-align:center">No matching users</td></tr>`;
+      renderStats();
+    }
+
+    function renderAudit() {
+      document.getElementById("audit-count").textContent = state.logs.length;
+      document.getElementById("audit-tbody").innerHTML = state.logs.map((l) => `
+        <tr><td class="on-mono on-text-xs on-muted">${l.ts}</td><td class="on-mono on-text-xs">${l.event}</td><td class="on-text-sm">${l.target}</td></tr>`).join("");
+    }
+
+    function toggleStatus(id) {
+      const u = state.users.find((x) => x.id === id);
+      if (!u) return;
+      u.status = u.status === "Active" ? "Suspended" : "Active";
+      log(`user.${u.status.toLowerCase()}`, u.email);
+      renderUsers();
+      Oniya.toast(`${u.name}: ${u.status}`);
+    }
+    function deleteUser(id) {
+      const u = state.users.find((x) => x.id === id);
+      state.users = state.users.filter((x) => x.id !== id);
+      if (u) log("user.deleted", u.email);
+      renderUsers();
+      Oniya.toast("User deleted");
+    }
+    function inviteUser(e) {
+      e.preventDefault();
+      const name = document.getElementById("u-name").value.trim();
+      const email = document.getElementById("u-email").value.trim();
+      const role = document.getElementById("u-role").value;
+      if (!name || !email) return;
+      state.users.unshift({ id: Date.now(), name, email, role, status: "Active" });
+      log("user.invited", `${email} (${role})`);
+      renderUsers();
+      document.getElementById("u-name").value = "";
+      document.getElementById("u-email").value = "";
+      document.getElementById("inv-dlg").close();
+      Oniya.toast(`Invited ${name}`);
+    }
+
+    document.querySelectorAll("[data-tab]").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const t = tab.dataset.tab;
+        document.querySelectorAll("[data-tab]").forEach((b) => b.setAttribute("aria-selected", String(b === tab)));
+        ["users", "roles", "audit"].forEach((k) => { document.getElementById(`tab-${k}`).hidden = k !== t; });
+      });
+    });
+    document.querySelectorAll("#role-filters [data-role]").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        roleFilter = chip.dataset.role;
+        document.querySelectorAll("#role-filters [data-role]").forEach((c) => c.dataset.selected = String(c === chip));
+        renderUsers();
+      });
+    });
+    document.getElementById("user-search").addEventListener("input", renderUsers);
+
+    renderUsers(); renderAudit();
+  </script>
 </body>
 </html>

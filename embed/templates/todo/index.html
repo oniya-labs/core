@@ -3,61 +3,120 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{{NAME}} — Todo Starter (Oniya UI)</title>
+  <title>Daymark — Focus Tasks</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/oniya/oniya.css" />
+  <style>
+    .td-shell { display: grid; grid-template-columns: 230px 1fr; min-height: 100dvh; }
+    .td-side { background: var(--on-surface); border-right: 1px solid var(--on-border); padding: 1.15rem; display: flex; flex-direction: column; gap: 0.75rem; }
+    .td-nav { display: flex; justify-content: space-between; align-items: center; padding: 0.48rem 0.7rem; border: 0; border-radius: var(--on-radius-md); background: transparent; color: var(--on-fg-muted); font: inherit; font-size: 0.875rem; font-weight: 500; cursor: pointer; text-align: left; }
+    .td-nav[aria-current="page"] { background: var(--on-surface-muted); color: var(--on-fg); font-weight: 600; }
+    .td-item[data-done="true"] .td-text { text-decoration: line-through; color: var(--on-fg-muted); }
+    @media (max-width: 760px) { .td-shell { grid-template-columns: 1fr; } .td-side { border-right: 0; border-bottom: 1px solid var(--on-border); } }
+  </style>
 </head>
 <body>
-  <main class="on-main on-stack on-gap-6" style="max-width:38rem">
-    <header class="on-between">
-      <div><h1 style="margin:0">{{NAME}}</h1><p class="on-muted on-text-sm" style="margin:0.15rem 0 0">Simple, zero-JS focus checklist.</p></div>
-      <div class="on-row">
-        <span id="count" class="on-badge">1 / 3 done</span>
-        <button class="on-btn" data-size="sm" data-on-theme-toggle type="button">Theme</button>
+  <div class="td-shell">
+    <aside class="td-side">
+      <div class="on-between"><strong>Daymark</strong><button class="on-btn" data-size="sm" data-on-theme-toggle type="button">Theme</button></div>
+      <nav class="on-stack on-gap-1" aria-label="Views">
+        <button class="td-nav" data-filter="all" aria-current="page" type="button">All Tasks <span class="on-badge" id="cnt-all">0</span></button>
+        <button class="td-nav" data-filter="active" type="button">Active <span class="on-badge" data-variant="accent" id="cnt-active">0</span></button>
+        <button class="td-nav" data-filter="done" type="button">Completed <span class="on-badge" data-variant="success" id="cnt-done">0</span></button>
+      </nav>
+      <div class="on-card on-p-4 on-stack on-gap-2" style="margin-top:auto">
+        <div class="on-between on-text-xs"><span class="on-bold">Daily Goal</span><span class="on-mono" id="pct-label">0%</span></div>
+        <progress id="goal-bar" class="on-progress" value="0" max="100" aria-label="Daily progress">0%</progress>
       </div>
-    </header>
-    <progress id="prog" class="on-progress" value="33" max="100" aria-label="Completion">33%</progress>
-    <form class="on-row" onsubmit="addItem(event)">
-      <input id="new-item" class="on-input" style="flex:1" placeholder="Add a task..." aria-label="New task" />
-      <button class="on-btn" data-variant="primary" type="submit">Add</button>
-    </form>
-    <div id="list" class="on-card on-p-4 on-stack on-gap-2">
-      <label class="on-row todo" style="cursor:pointer"><input type="checkbox" class="on-check" checked onchange="sync()" /><span class="on-text-sm">Scaffold with Oniya</span></label>
-      <hr class="on-sep" />
-      <label class="on-row todo" style="cursor:pointer"><input type="checkbox" class="on-check" onchange="sync()" /><span class="on-text-sm">Customize color palette</span></label>
-      <hr class="on-sep" />
-      <label class="on-row todo" style="cursor:pointer"><input type="checkbox" class="on-check" onchange="sync()" /><span class="on-text-sm">Deploy to production</span></label>
-    </div>
-  </main>
+    </aside>
+
+    <main class="on-main on-stack on-gap-6" style="max-width:46rem">
+      <div class="on-between">
+        <div><h1 style="margin:0;font-size:1.65rem;letter-spacing:-0.03em" id="view-heading">All Tasks</h1><p class="on-muted on-text-sm" style="margin:0.15rem 0 0">Changes save automatically to localStorage.</p></div>
+        <input id="td-search" class="on-input" style="max-width:14rem" type="search" placeholder="Search..." aria-label="Search tasks" />
+      </div>
+
+      <form class="on-card on-p-4 on-row" onsubmit="addTodo(event)">
+        <input id="td-input" class="on-input" style="flex:1" required placeholder="What needs to get done?" aria-label="New task" />
+        <select id="td-prio" class="on-select" style="width:auto">
+          <option value="Normal">Normal</option>
+          <option value="High">High</option>
+          <option value="Low">Low</option>
+        </select>
+        <button class="on-btn" data-variant="primary" type="submit">Add</button>
+      </form>
+
+      <div id="td-list" class="on-stack on-gap-2"></div>
+    </main>
+  </div>
+
   <script src="/oniya/oniya.js" defer></script>
   <script>
-    function sync() {
-      const items = [...document.querySelectorAll("#list .todo")];
-      let done = 0;
-      items.forEach((el) => {
-        const cb = el.querySelector("input");
-        el.querySelector("span").style.textDecoration = cb.checked ? "line-through" : "none";
-        if (cb.checked) done++;
+    const KEY = "oniya_tpl_todo_v2";
+    const INITIAL = [
+      { id: 1, text: "Review Q4 product roadmap", prio: "High", done: true },
+      { id: 2, text: "Ship accessible dark-mode tokens", prio: "Normal", done: true },
+      { id: 3, text: "Prepare customer demo environment", prio: "High", done: false },
+      { id: 4, text: "Document API webhook retries", prio: "Low", done: false },
+    ];
+    let items = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || INITIAL; } catch { return INITIAL; } })();
+    let filter = "all";
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch {} }
+    function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+    function render() {
+      const doneCount = items.filter((i) => i.done).length;
+      const pct = items.length ? Math.round((doneCount / items.length) * 100) : 0;
+      document.getElementById("cnt-all").textContent = items.length;
+      document.getElementById("cnt-active").textContent = items.length - doneCount;
+      document.getElementById("cnt-done").textContent = doneCount;
+      document.getElementById("pct-label").textContent = `${pct}%`;
+      document.getElementById("goal-bar").value = pct;
+
+      const q = document.getElementById("td-search").value.toLowerCase();
+      const shown = items.filter((i) => {
+        if (filter === "active" && i.done) return false;
+        if (filter === "done" && !i.done) return false;
+        return i.text.toLowerCase().includes(q);
       });
-      document.getElementById("count").textContent = `${done} / ${items.length} done`;
-      document.getElementById("prog").value = items.length ? Math.round((done / items.length) * 100) : 0;
+      const list = document.getElementById("td-list");
+      list.innerHTML = shown.length ? shown.map((i) => `
+        <div class="on-card on-p-4 on-between td-item" data-done="${i.done}">
+          <label class="on-row" style="cursor:pointer;flex:1">
+            <input type="checkbox" class="on-check" ${i.done ? "checked" : ""} onchange="toggle(${i.id})" />
+            <span class="on-text-sm td-text">${esc(i.text)}</span>
+          </label>
+          <div class="on-row">
+            <span class="on-badge"${i.prio === "High" ? ' data-variant="danger"' : (i.prio === "Low" ? "" : ' data-variant="accent"')}>${i.prio}</span>
+            <button class="on-btn" data-size="sm" data-variant="ghost" type="button" aria-label="Delete task" onclick="del(${i.id})">×</button>
+          </div>
+        </div>`).join("") : `<div class="on-empty">No tasks in this view.</div>`;
     }
-    function addItem(e) {
+
+    function toggle(id) { const i = items.find((x) => x.id === id); if (i) { i.done = !i.done; save(); render(); } }
+    function del(id) { items = items.filter((x) => x.id !== id); save(); render(); Oniya.toast("Task removed"); }
+    function addTodo(e) {
       e.preventDefault();
-      const input = document.getElementById("new-item");
+      const input = document.getElementById("td-input");
       const text = input.value.trim();
       if (!text) return;
-      const list = document.getElementById("list");
-      const hr = document.createElement("hr"); hr.className = "on-sep";
-      const label = document.createElement("label"); label.className = "on-row todo"; label.style.cursor = "pointer";
-      const cb = document.createElement("input"); cb.type = "checkbox"; cb.className = "on-check"; cb.onchange = sync;
-      const span = document.createElement("span"); span.className = "on-text-sm"; span.textContent = text;
-      label.append(cb, span); list.append(hr, label);
-      input.value = ""; sync();
+      items.unshift({ id: Date.now(), text, prio: document.getElementById("td-prio").value, done: false });
+      input.value = ""; save(); render(); Oniya.toast("Added task");
     }
-    sync();
+
+    document.querySelectorAll(".td-nav").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        filter = btn.dataset.filter;
+        document.querySelectorAll(".td-nav").forEach((b) => b.removeAttribute("aria-current"));
+        btn.setAttribute("aria-current", "page");
+        document.getElementById("view-heading").textContent = btn.firstChild.textContent.trim();
+        render();
+      });
+    });
+    document.getElementById("td-search").addEventListener("input", render);
+    render();
   </script>
 </body>
 </html>

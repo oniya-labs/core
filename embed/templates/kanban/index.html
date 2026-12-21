@@ -3,72 +3,62 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{{NAME}} — Kanban Board (Oniya UI)</title>
+  <title>Flowboard — Kanban Board</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/oniya/oniya.css" />
   <style>
-    .kb-col { min-height: 18rem; transition: border-color 140ms ease, background 140ms ease; }
-    .kb-col.is-over { border-color: var(--on-brand); background: color-mix(in oklch, var(--on-brand) 8%, var(--on-surface-muted)); }
-    .kb-card { cursor: grab; user-select: none; }
-    .kb-card:active { cursor: grabbing; }
-    .kb-card.is-dragging { opacity: 0.45; }
+    .fb-top { position: sticky; top: 0; z-index: 30; border-bottom: 1px solid var(--on-border); background: var(--on-surface); }
+    .fb-top-inner { max-width: 90rem; margin: 0 auto; padding: 0 1.25rem; height: 3.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .fb-main { max-width: 90rem; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
+    .fb-board { display: grid; grid-template-columns: repeat(4, minmax(240px, 1fr)); gap: 1rem; overflow-x: auto; align-items: start; }
+    .fb-col { min-height: 22rem; background: var(--on-surface-muted); border: 1px solid var(--on-border); border-radius: var(--on-radius-lg); padding: 0.75rem; display: flex; flex-direction: column; gap: 0.65rem; transition: border-color 140ms ease, background 140ms ease; }
+    .fb-col.is-over { border-color: var(--on-brand); background: color-mix(in oklch, var(--on-brand) 9%, var(--on-surface-muted)); }
+    .fb-card { cursor: grab; user-select: none; }
+    .fb-card:active { cursor: grabbing; }
+    .fb-card.is-dragging { opacity: 0.4; }
   </style>
 </head>
 <body>
-  <main class="on-main on-stack on-gap-6">
-    <header class="on-between">
-      <div>
-        <h1 style="margin:0;letter-spacing:-0.03em">{{NAME}} Board</h1>
-        <p class="on-muted on-text-sm" style="margin:0.2rem 0 0">Drag and drop cards between columns, or use ← / → buttons.</p>
-      </div>
+  <header class="fb-top">
+    <div class="fb-top-inner">
+      <div class="on-row"><strong>Flowboard</strong><span class="on-badge" data-variant="accent">Sprint 12</span></div>
       <div class="on-row">
         <button class="on-btn" data-size="sm" data-on-theme-toggle type="button">Theme</button>
-        <button class="on-btn" data-variant="primary" data-size="sm" data-on-open="task-dlg" type="button">+ Add Task</button>
+        <button class="on-btn" data-size="sm" data-variant="primary" data-on-open="task-dlg" type="button">+ New Task</button>
       </div>
-    </header>
+    </div>
+  </header>
 
-    <div class="on-grid-3 on-gap-4" id="board">
-      <section class="kb-col on-bg-muted on-border on-rounded-lg on-p-4 on-stack on-gap-2" data-col="backlog">
-        <div class="on-between"><strong>Backlog</strong><span class="on-badge" data-count="backlog">2</span></div>
-        <article class="kb-card on-card on-p-4 on-stack on-gap-2" draggable="true" data-task>
-          <span class="on-bold on-text-sm">Pricing calculator block</span>
-          <div class="on-between"><span class="on-badge">SaaS</span><span class="on-row on-gap-1" data-moves></span></div>
-        </article>
-        <article class="kb-card on-card on-p-4 on-stack on-gap-2" draggable="true" data-task>
-          <span class="on-bold on-text-sm">Django recipe</span>
-          <div class="on-between"><span class="on-badge" data-variant="accent">Polyglot</span><span class="on-row on-gap-1" data-moves></span></div>
-        </article>
-      </section>
+  <main class="fb-main on-stack on-gap-4">
+    <div class="on-between">
+      <div class="on-row" id="tag-filter">
+        <button class="on-chip" data-selected="true" data-tag="All" type="button">All</button>
+        <button class="on-chip" data-tag="UI" type="button">UI</button>
+        <button class="on-chip" data-tag="API" type="button">API</button>
+        <button class="on-chip" data-tag="Docs" type="button">Docs</button>
+        <button class="on-chip" data-tag="Bug" type="button">Bug</button>
+      </div>
+      <input id="kb-search" class="on-input" style="max-width:16rem" type="search" placeholder="Filter tasks..." aria-label="Filter tasks" />
+    </div>
 
-      <section class="kb-col on-bg-muted on-border on-rounded-lg on-p-4 on-stack on-gap-2" data-col="progress">
-        <div class="on-between"><strong>In Progress</strong><span class="on-badge" data-variant="accent" data-count="progress">1</span></div>
-        <article class="kb-card on-card on-border-brand on-p-4 on-stack on-gap-2" draggable="true" data-task>
-          <span class="on-bold on-text-sm">Dedicated template pages</span>
-          <div class="on-between"><span class="on-badge" data-variant="accent">Docs</span><span class="on-row on-gap-1" data-moves></span></div>
-        </article>
-      </section>
-
-      <section class="kb-col on-bg-muted on-border on-rounded-lg on-p-4 on-stack on-gap-2" data-col="done">
-        <div class="on-between"><strong>Done</strong><span class="on-badge" data-variant="success" data-count="done">2</span></div>
-        <article class="kb-card on-card on-p-4 on-stack on-gap-2" draggable="true" data-task>
-          <span class="on-bold on-text-sm">32 grouped components</span>
-          <div class="on-between"><span class="on-badge" data-variant="success">Shipped</span><span class="on-row on-gap-1" data-moves></span></div>
-        </article>
-        <article class="kb-card on-card on-p-4 on-stack on-gap-2" draggable="true" data-task>
-          <span class="on-bold on-text-sm">Go CLI + npm v0.1.2</span>
-          <div class="on-between"><span class="on-badge" data-variant="success">Live</span><span class="on-row on-gap-1" data-moves></span></div>
-        </article>
-      </section>
+    <div class="fb-board" id="board">
+      <section class="fb-col" data-col="backlog"><div class="on-between"><strong class="on-text-sm">Backlog</strong><span class="on-badge" data-count="backlog">0</span></div><div class="on-stack on-gap-2" data-list="backlog"></div></section>
+      <section class="fb-col" data-col="progress"><div class="on-between"><strong class="on-text-sm">In Progress</strong><span class="on-badge" data-variant="accent" data-count="progress">0</span></div><div class="on-stack on-gap-2" data-list="progress"></div></section>
+      <section class="fb-col" data-col="review"><div class="on-between"><strong class="on-text-sm">In Review</strong><span class="on-badge" data-count="review">0</span></div><div class="on-stack on-gap-2" data-list="review"></div></section>
+      <section class="fb-col" data-col="done"><div class="on-between"><strong class="on-text-sm">Done</strong><span class="on-badge" data-variant="success" data-count="done">0</span></div><div class="on-stack on-gap-2" data-list="done"></div></section>
     </div>
   </main>
 
   <dialog id="task-dlg" class="on-dialog" aria-labelledby="t-title">
-    <h2 id="t-title" class="on-card-title">New Task</h2>
-    <form class="on-stack on-gap-4" style="margin-top:0.75rem" onsubmit="addTask(event)">
-      <div class="on-field"><label class="on-label" for="t-name">Title</label><input id="t-name" class="on-input" required placeholder="Ship MVP..." /></div>
-      <div class="on-field"><label class="on-label" for="t-tag">Tag</label><select id="t-tag" class="on-select"><option>SaaS</option><option>UI</option><option>MCP</option><option>Docs</option></select></div>
+    <h2 id="t-title" class="on-card-title">Create Task</h2>
+    <form class="on-stack on-gap-4" style="margin-top:0.85rem" onsubmit="addTask(event)">
+      <div class="on-field"><label class="on-label" for="t-name">Title</label><input id="t-name" class="on-input" required placeholder="Implement webhook retries" /></div>
+      <div class="on-grid-2 on-gap-2">
+        <div class="on-field"><label class="on-label" for="t-tag">Tag</label><select id="t-tag" class="on-select"><option>UI</option><option>API</option><option>Docs</option><option>Bug</option></select></div>
+        <div class="on-field"><label class="on-label" for="t-prio">Priority</label><select id="t-prio" class="on-select"><option>Normal</option><option>High</option><option>Low</option></select></div>
+      </div>
       <div class="on-row" style="justify-content:flex-end">
         <button class="on-btn" data-on-close type="button">Cancel</button>
         <button class="on-btn" data-variant="primary" type="submit">Add Task</button>
@@ -78,95 +68,84 @@
 
   <script src="/oniya/oniya.js" defer></script>
   <script>
-    const COLS = ["backlog", "progress", "done"];
-    let dragged = null;
+    const KEY = "oniya_tpl_kanban_v2";
+    const COLS = ["backlog", "progress", "review", "done"];
+    const INITIAL = [
+      { id: 1, title: "Design onboarding checklist", tag: "UI", prio: "High", col: "backlog", owner: "AR" },
+      { id: 2, title: "Add rate limiting middleware", tag: "API", prio: "Normal", col: "backlog", owner: "MC" },
+      { id: 3, title: "Fix mobile dialog scroll lock", tag: "Bug", prio: "High", col: "progress", owner: "SP" },
+      { id: 4, title: "Publish MCP tool reference", tag: "Docs", prio: "Normal", col: "review", owner: "JL" },
+      { id: 5, title: "Ship 32 grouped components", tag: "UI", prio: "Normal", col: "done", owner: "AR" },
+    ];
+    let tasks = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || INITIAL; } catch { return INITIAL; } })();
+    let tagFilter = "All";
+    let draggedId = null;
 
-    function syncBoard() {
-      COLS.forEach((colName, idx) => {
-        const col = document.querySelector(`.kb-col[data-col="${colName}"]`);
-        const cards = [...col.querySelectorAll("[data-task]")];
-        document.querySelector(`[data-count="${colName}"]`).textContent = cards.length;
-        cards.forEach((card) => {
-          card.classList.toggle("on-border-brand", idx === 1);
-          const moves = card.querySelector("[data-moves]");
-          moves.innerHTML = "";
-          if (idx > 0) {
-            const b = document.createElement("button");
-            b.className = "on-btn"; b.dataset.size = "sm"; b.dataset.variant = "ghost"; b.type = "button";
-            b.setAttribute("aria-label", "Move left"); b.textContent = "←";
-            b.onclick = () => moveTo(card, idx - 1);
-            moves.appendChild(b);
-          }
-          if (idx < COLS.length - 1) {
-            const b = document.createElement("button");
-            b.className = "on-btn"; b.dataset.size = "sm"; b.dataset.variant = "ghost"; b.type = "button";
-            b.setAttribute("aria-label", "Move right"); b.textContent = "→";
-            b.onclick = () => moveTo(card, idx + 1);
-            moves.appendChild(b);
-          }
-        });
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(tasks)); } catch {} }
+    function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+    function render() {
+      const q = document.getElementById("kb-search").value.toLowerCase();
+      COLS.forEach((col, idx) => {
+        const list = document.querySelector(`[data-list="${col}"]`);
+        const items = tasks.filter((t) => t.col === col && (tagFilter === "All" || t.tag === tagFilter) && t.title.toLowerCase().includes(q));
+        document.querySelector(`[data-count="${col}"]`).textContent = items.length;
+        list.innerHTML = items.map((t) => {
+          const pv = t.prio === "High" ? "danger" : (t.tag === "UI" ? "accent" : "");
+          return `<article class="fb-card on-card on-p-4 on-stack on-gap-2 ${col === "progress" ? "on-border-brand" : ""}" draggable="true" data-id="${t.id}">
+            <div class="on-between">
+              <span class="on-badge"${pv ? ` data-variant="${pv}"` : ""}>${t.tag} · ${t.prio}</span>
+              <button class="on-btn" data-size="sm" data-variant="ghost" type="button" aria-label="Delete" onclick="delTask(${t.id})">×</button>
+            </div>
+            <div class="on-bold on-text-sm">${esc(t.title)}</div>
+            <div class="on-between">
+              <span class="on-avatar" style="width:1.65rem;height:1.65rem;font-size:0.65rem">${t.owner}</span>
+              <span class="on-row on-gap-1">
+                ${idx > 0 ? `<button class="on-btn" data-size="sm" data-variant="ghost" type="button" aria-label="Move left" onclick="moveTask(${t.id}, ${idx - 1})">←</button>` : ""}
+                ${idx < COLS.length - 1 ? `<button class="on-btn" data-size="sm" data-variant="ghost" type="button" aria-label="Move right" onclick="moveTask(${t.id}, ${idx + 1})">→</button>` : ""}
+              </span>
+            </div>
+          </article>`;
+        }).join("");
+      });
+      document.querySelectorAll(".fb-card").forEach((el) => {
+        el.addEventListener("dragstart", () => { draggedId = Number(el.dataset.id); el.classList.add("is-dragging"); });
+        el.addEventListener("dragend", () => { el.classList.remove("is-dragging"); draggedId = null; document.querySelectorAll(".fb-col").forEach((c) => c.classList.remove("is-over")); });
       });
     }
 
-    function moveTo(card, idx) {
-      document.querySelector(`.kb-col[data-col="${COLS[idx]}"]`).appendChild(card);
-      syncBoard();
-    }
-
-    function bindCard(card) {
-      card.addEventListener("dragstart", () => {
-        dragged = card;
-        card.classList.add("is-dragging");
-      });
-      card.addEventListener("dragend", () => {
-        card.classList.remove("is-dragging");
-        dragged = null;
-        document.querySelectorAll(".kb-col").forEach((c) => c.classList.remove("is-over"));
-      });
-    }
-
-    document.querySelectorAll(".kb-col").forEach((col) => {
-      col.addEventListener("dragover", (e) => {
-        e.preventDefault();
-        col.classList.add("is-over");
-      });
-      col.addEventListener("dragleave", () => col.classList.remove("is-over"));
-      col.addEventListener("drop", (e) => {
-        e.preventDefault();
-        col.classList.remove("is-over");
-        if (dragged) {
-          col.appendChild(dragged);
-          syncBoard();
-          window.Oniya?.toast(`Moved to ${col.dataset.col}`);
-        }
+    document.querySelectorAll(".fb-col").forEach((colEl) => {
+      colEl.addEventListener("dragover", (e) => { e.preventDefault(); colEl.classList.add("is-over"); });
+      colEl.addEventListener("dragleave", () => colEl.classList.remove("is-over"));
+      colEl.addEventListener("drop", (e) => {
+        e.preventDefault(); colEl.classList.remove("is-over");
+        const t = tasks.find((x) => x.id === draggedId);
+        if (t) { t.col = colEl.dataset.col; save(); render(); Oniya.toast(`Moved to ${t.col}`); }
       });
     });
 
+    function moveTask(id, nextIdx) { const t = tasks.find((x) => x.id === id); if (t) { t.col = COLS[nextIdx]; save(); render(); } }
+    function delTask(id) { tasks = tasks.filter((x) => x.id !== id); save(); render(); Oniya.toast("Task deleted"); }
     function addTask(e) {
       e.preventDefault();
-      const input = document.getElementById("t-name");
-      const tag = document.getElementById("t-tag").value;
-      const title = input.value.trim();
+      const title = document.getElementById("t-name").value.trim();
       if (!title) return;
-      const card = document.createElement("article");
-      card.className = "kb-card on-card on-p-4 on-stack on-gap-2";
-      card.draggable = true;
-      card.setAttribute("data-task", "");
-      const t = document.createElement("span"); t.className = "on-bold on-text-sm"; t.textContent = title;
-      const row = document.createElement("div"); row.className = "on-between";
-      const b = document.createElement("span"); b.className = "on-badge"; b.dataset.variant = "accent"; b.textContent = tag;
-      const moves = document.createElement("span"); moves.className = "on-row on-gap-1"; moves.setAttribute("data-moves", "");
-      row.append(b, moves); card.append(t, row);
-      bindCard(card);
-      document.querySelector('.kb-col[data-col="backlog"]').appendChild(card);
-      input.value = "";
+      tasks.unshift({ id: Date.now(), title, tag: document.getElementById("t-tag").value, prio: document.getElementById("t-prio").value, col: "backlog", owner: "AR" });
+      save(); render();
+      document.getElementById("t-name").value = "";
       document.getElementById("task-dlg").close();
-      syncBoard();
-      window.Oniya?.toast("Task added to Backlog");
+      Oniya.toast("Task added");
     }
 
-    document.querySelectorAll("[data-task]").forEach(bindCard);
-    syncBoard();
+    document.querySelectorAll("#tag-filter [data-tag]").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        tagFilter = chip.dataset.tag;
+        document.querySelectorAll("#tag-filter [data-tag]").forEach((c) => c.dataset.selected = String(c === chip));
+        render();
+      });
+    });
+    document.getElementById("kb-search").addEventListener("input", render);
+    render();
   </script>
 </body>
 </html>

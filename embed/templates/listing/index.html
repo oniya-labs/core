@@ -3,36 +3,170 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{{NAME}} — Listing Starter (Oniya UI)</title>
+  <title>Catalogly — Directory & Marketplace</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/oniya/oniya.css" />
+  <style>
+    .ct-top { position: sticky; top: 0; z-index: 30; border-bottom: 1px solid var(--on-border); background: color-mix(in oklch, var(--on-bg) 88%, transparent); backdrop-filter: blur(10px); }
+    .ct-inner { max-width: 78rem; margin: 0 auto; padding: 0 1.25rem; }
+  </style>
 </head>
 <body>
-  <main class="on-main on-stack on-gap-6">
-    <header class="on-between">
-      <div><h1 style="margin:0">{{NAME}} Directory</h1><p class="on-muted on-text-sm" style="margin:0.15rem 0 0">Curated marketplace &amp; listing template.</p></div>
+  <header class="ct-top">
+    <div class="ct-inner on-between" style="height:3.5rem">
+      <div class="on-row"><strong>Catalogly</strong><span class="on-badge">Directory</span></div>
       <div class="on-row">
+        <button class="on-btn" data-size="sm" data-variant="ghost" type="button" id="saved-btn">Saved <span class="on-badge" id="saved-count">0</span></button>
         <button class="on-btn" data-size="sm" data-on-theme-toggle type="button">Theme</button>
-        <button class="on-btn" data-variant="primary" data-size="sm" type="button" onclick="Oniya.toast('Submit listing opened')">+ Submit</button>
+        <button class="on-btn" data-size="sm" data-variant="primary" data-on-open="submit-dlg" type="button">+ Submit</button>
       </div>
-    </header>
+    </div>
+  </header>
+
+  <main class="ct-inner on-stack on-gap-6" style="padding-top:2.25rem;padding-bottom:3.5rem">
+    <section style="text-align:center;max-width:40rem;margin:0 auto" class="on-stack on-gap-4">
+      <h1 style="margin:0;font-size:clamp(1.85rem,4vw,2.6rem);letter-spacing:-0.03em">Discover lean SaaS &amp; developer tools</h1>
+      <input id="ct-search" class="on-input" style="padding:0.7rem 1rem" type="search" placeholder="Search tools, categories, or stack..." aria-label="Search listings" />
+    </section>
+
     <div class="on-between">
-      <div class="on-row">
-        <button class="on-chip" data-selected="true" type="button">All</button>
-        <button class="on-chip" type="button">SaaS</button>
-        <button class="on-chip" type="button">IoT</button>
-        <button class="on-chip" type="button">Agents</button>
+      <div class="on-row" id="ct-cats">
+        <button class="on-chip" data-selected="true" data-cat="All" type="button">All</button>
+        <button class="on-chip" data-cat="SaaS" type="button">SaaS</button>
+        <button class="on-chip" data-cat="Agents" type="button">Agents</button>
+        <button class="on-chip" data-cat="IoT" type="button">IoT</button>
+        <button class="on-chip" data-cat="DevTools" type="button">DevTools</button>
       </div>
-      <input class="on-input" style="max-width:16rem" type="search" placeholder="Search listings..." aria-label="Search listings" />
+      <select id="ct-sort" class="on-select" style="width:auto" aria-label="Sort listings">
+        <option value="popular">Sort: Popular</option>
+        <option value="low">Price: Low to High</option>
+        <option value="high">Price: High to Low</option>
+      </select>
     </div>
-    <div class="on-grid-3 on-gap-4">
-      <article class="on-card on-stack on-gap-2"><div class="on-between"><h2 class="on-card-title">InvoiceFlow</h2><span class="on-badge" data-variant="success">Live</span></div><p class="on-card-desc">Lightweight invoicing SaaS built with Go + Oniya.</p><div class="on-between"><span class="on-bold on-text-sm">$19/mo</span><button class="on-btn" data-size="sm" type="button">View</button></div></article>
-      <article class="on-card on-stack on-gap-2"><div class="on-between"><h2 class="on-card-title">PulsePi</h2><span class="on-badge" data-variant="accent">IoT</span></div><p class="on-card-desc">ESP32 &amp; Pi sensor dashboard with oniya-lite.css.</p><div class="on-between"><span class="on-bold on-text-sm">Free OSS</span><button class="on-btn" data-size="sm" type="button">View</button></div></article>
-      <article class="on-card on-stack on-gap-2"><div class="on-between"><h2 class="on-card-title">AgentDesk</h2><span class="on-badge">Beta</span></div><p class="on-card-desc">Multi-agent MCP workspace for AGY, Codex &amp; Claude.</p><div class="on-between"><span class="on-bold on-text-sm">$39/mo</span><button class="on-btn" data-size="sm" type="button">View</button></div></article>
-    </div>
+
+    <div id="ct-grid" class="on-grid-3 on-gap-4"></div>
   </main>
+
+  <dialog id="detail-dlg" class="on-dialog" aria-labelledby="d-title">
+    <div class="on-stack on-gap-4">
+      <div class="on-between"><h2 id="d-title" class="on-card-title" style="font-size:1.2rem"></h2><span id="d-cat" class="on-badge" data-variant="accent"></span></div>
+      <p id="d-desc" class="on-card-desc"></p>
+      <div class="on-between"><strong id="d-price"></strong><span id="d-stack" class="on-mono on-text-xs on-muted"></span></div>
+      <div class="on-row" style="justify-content:flex-end">
+        <button class="on-btn" data-on-close type="button">Close</button>
+        <button class="on-btn" data-variant="primary" data-on-close type="button" onclick="Oniya.toast('Visit URL opened')">Visit Website</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="submit-dlg" class="on-dialog" aria-labelledby="s-title">
+    <h2 id="s-title" class="on-card-title">Submit Listing</h2>
+    <form class="on-stack on-gap-4" style="margin-top:0.85rem" onsubmit="submitListing(event)">
+      <div class="on-field"><label class="on-label" for="l-name">Product name</label><input id="l-name" class="on-input" required placeholder="MetricPing" /></div>
+      <div class="on-field"><label class="on-label" for="l-desc">Summary</label><textarea id="l-desc" class="on-textarea" required placeholder="Short description..."></textarea></div>
+      <div class="on-grid-2 on-gap-2">
+        <div class="on-field"><label class="on-label" for="l-cat">Category</label><select id="l-cat" class="on-select"><option>SaaS</option><option>Agents</option><option>IoT</option><option>DevTools</option></select></div>
+        <div class="on-field"><label class="on-label" for="l-price">Price ($/mo)</label><input id="l-price" class="on-input" type="number" min="0" value="19" required /></div>
+      </div>
+      <div class="on-row" style="justify-content:flex-end">
+        <button class="on-btn" data-on-close type="button">Cancel</button>
+        <button class="on-btn" data-variant="primary" type="submit">Publish Listing</button>
+      </div>
+    </form>
+  </dialog>
+
   <script src="/oniya/oniya.js" defer></script>
+  <script>
+    const KEY = "oniya_tpl_listing_v2";
+    const INITIAL = {
+      saved: [],
+      items: [
+        { id: 1, name: "InvoiceFlow", cat: "SaaS", price: 19, votes: 142, stack: "Go + Oniya", desc: "Fast invoicing, recurring billing, and automated reminders for small teams." },
+        { id: 2, name: "AgentDesk", cat: "Agents", price: 39, votes: 210, stack: "MCP + TS", desc: "Collaborative multi-agent workspace supporting AGY, Codex, and Claude." },
+        { id: 3, name: "PulsePi", cat: "IoT", price: 0, votes: 98, stack: "ESP32 + Lite CSS", desc: "Tiny local dashboard for Raspberry Pi and ESP32 sensor fleets." },
+        { id: 4, name: "TraceKit", cat: "DevTools", price: 29, votes: 174, stack: "Rust + SQLite", desc: "Single-binary request tracing and latency profiler with minimal RAM." },
+        { id: 5, name: "MailSpark", cat: "SaaS", price: 15, votes: 89, stack: "Node + Postgres", desc: "Clean transactional email templates and deliverability analytics." },
+        { id: 6, name: "EdgeGate", cat: "DevTools", price: 0, votes: 156, stack: "Go Static", desc: "Zero-config reverse proxy and TLS helper for self-hosted SaaS." },
+      ],
+    };
+    let state = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || INITIAL; } catch { return INITIAL; } })();
+    let activeCat = "All";
+    let onlySaved = false;
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} }
+    function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+    function render() {
+      document.getElementById("saved-count").textContent = state.saved.length;
+      const q = document.getElementById("ct-search").value.toLowerCase();
+      const sort = document.getElementById("ct-sort").value;
+      let list = state.items.filter((x) => {
+        if (onlySaved && !state.saved.includes(x.id)) return false;
+        if (activeCat !== "All" && x.cat !== activeCat) return false;
+        return x.name.toLowerCase().includes(q) || x.desc.toLowerCase().includes(q) || x.stack.toLowerCase().includes(q);
+      });
+      if (sort === "popular") list.sort((a, b) => b.votes - a.votes);
+      if (sort === "low") list.sort((a, b) => a.price - b.price);
+      if (sort === "high") list.sort((a, b) => b.price - a.price);
+
+      document.getElementById("ct-grid").innerHTML = list.length ? list.map((x) => {
+        const isSaved = state.saved.includes(x.id);
+        return `<article class="on-card on-stack on-gap-4">
+          <div class="on-between"><h2 class="on-card-title">${esc(x.name)}</h2><span class="on-badge" data-variant="accent">${x.cat}</span></div>
+          <p class="on-card-desc">${esc(x.desc)}</p>
+          <div class="on-between"><span class="on-bold on-text-sm">${x.price === 0 ? "Free OSS" : `$${x.price}/mo`}</span><span class="on-mono on-text-xs on-muted">${esc(x.stack)}</span></div>
+          <div class="on-between">
+            <button class="on-chip" data-selected="${isSaved}" type="button" onclick="toggleSave(${x.id})">${isSaved ? "Saved ★" : "Save ☆"}</button>
+            <button class="on-btn" data-size="sm" type="button" onclick="openDetail(${x.id})">Details</button>
+          </div>
+        </article>`;
+      }).join("") : `<div class="on-empty on-col-span-full">No listings match your filter.</div>`;
+    }
+
+    function toggleSave(id) {
+      state.saved = state.saved.includes(id) ? state.saved.filter((x) => x !== id) : [...state.saved, id];
+      save(); render();
+    }
+    function openDetail(id) {
+      const x = state.items.find((i) => i.id === id);
+      if (!x) return;
+      document.getElementById("d-title").textContent = x.name;
+      document.getElementById("d-cat").textContent = x.cat;
+      document.getElementById("d-desc").textContent = x.desc;
+      document.getElementById("d-price").textContent = x.price === 0 ? "Free OSS" : `$${x.price}/mo`;
+      document.getElementById("d-stack").textContent = x.stack;
+      document.getElementById("detail-dlg").showModal();
+    }
+    function submitListing(e) {
+      e.preventDefault();
+      state.items.unshift({
+        id: Date.now(),
+        name: document.getElementById("l-name").value.trim(),
+        desc: document.getElementById("l-desc").value.trim(),
+        cat: document.getElementById("l-cat").value,
+        price: Number(document.getElementById("l-price").value) || 0,
+        votes: 1,
+        stack: "Oniya UI",
+      });
+      save(); render();
+      document.getElementById("l-name").value = "";
+      document.getElementById("l-desc").value = "";
+      document.getElementById("submit-dlg").close();
+      Oniya.toast("Listing published");
+    }
+
+    document.querySelectorAll("#ct-cats [data-cat]").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        activeCat = chip.dataset.cat; onlySaved = false;
+        document.querySelectorAll("#ct-cats [data-cat]").forEach((c) => c.dataset.selected = String(c === chip));
+        render();
+      });
+    });
+    document.getElementById("saved-btn").addEventListener("click", () => { onlySaved = !onlySaved; render(); Oniya.toast(onlySaved ? "Showing saved items" : "Showing all items"); });
+    document.getElementById("ct-search").addEventListener("input", render);
+    document.getElementById("ct-sort").addEventListener("change", render);
+    render();
+  </script>
 </body>
 </html>

@@ -3,40 +3,157 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{{NAME}} — CMS Starter (Oniya UI)</title>
+  <title>Draftwell — Editorial CMS</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/oniya/oniya.css" />
+  <style>
+    .cms-grid { display: grid; grid-template-columns: 260px 1fr 270px; min-height: calc(100dvh - 3.5rem); }
+    .cms-pane { border-right: 1px solid var(--on-border); padding: 1.15rem; overflow-y: auto; }
+    .cms-pane:last-child { border-right: 0; border-left: 1px solid var(--on-border); background: var(--on-surface); }
+    .cms-post-btn { width: 100%; text-align: left; padding: 0.7rem; border-radius: var(--on-radius-md); border: 1px solid transparent; background: transparent; color: var(--on-fg); cursor: pointer; font: inherit; }
+    .cms-post-btn:hover { background: var(--on-surface-muted); }
+    .cms-post-btn[data-active="true"] { background: var(--on-surface); border-color: var(--on-border); box-shadow: var(--on-shadow-sm); }
+    .cms-preview { line-height: 1.7; }
+    .cms-preview h1, .cms-preview h2, .cms-preview h3 { margin: 0.75rem 0 0.35rem; letter-spacing: -0.02em; }
+    .cms-preview code { background: var(--on-surface-muted); padding: 0.1rem 0.35rem; border-radius: 4px; font-size: 0.85em; }
+    @media (max-width: 980px) { .cms-grid { grid-template-columns: 1fr; } .cms-pane { border-right: 0; border-left: 0; border-bottom: 1px solid var(--on-border); } }
+  </style>
 </head>
-<body class="on-bg-base">
-  <main class="on-main on-stack on-gap-6">
-    <header class="on-between">
-      <div>
-        <nav class="on-breadcrumb" aria-label="Breadcrumb"><a href="#">Posts</a><span>/</span><span aria-current="page">Editor</span></nav>
-        <h1 style="margin:0.25rem 0 0">{{NAME}} CMS</h1>
-      </div>
-      <div class="on-row">
-        <button class="on-btn" data-size="sm" data-on-theme-toggle type="button">Theme</button>
-        <button class="on-btn" data-size="sm" type="button" onclick="Oniya.toast('Draft saved')">Save Draft</button>
-        <button class="on-btn" data-variant="primary" data-size="sm" type="button" onclick="Oniya.toast('Published!')">Publish</button>
-      </div>
-    </header>
-    <div class="on-grid-12 on-gap-4">
-      <section class="on-col-span-8 on-card on-stack on-gap-4">
-        <div class="on-field"><label class="on-label" for="title">Post Title</label><input id="title" class="on-input" type="text" value="Hello from {{NAME}}" /></div>
-        <div class="on-field"><label class="on-label" for="content">Content (Markdown)</label><textarea id="content" class="on-textarea" style="min-height:18rem"># Welcome to {{NAME}}
-
-Write, preview, and publish content with zero-JS Oniya UI.</textarea></div>
-      </section>
-      <aside class="on-col-span-4 on-card on-stack on-gap-4">
-        <h2 class="on-card-title">Publish Settings</h2>
-        <div class="on-field"><label class="on-label" for="slug">Slug</label><input id="slug" class="on-input on-mono" type="text" value="hello-from-oniya" /></div>
-        <div class="on-field"><label class="on-label" for="cat">Category</label><select id="cat" class="on-select"><option>Engineering</option><option>Product</option><option>Updates</option></select></div>
-        <label class="on-between" style="cursor:pointer"><span class="on-text-sm">Featured</span><input type="checkbox" role="switch" class="on-switch" checked /></label>
-      </aside>
+<body>
+  <header style="height:3.5rem;border-bottom:1px solid var(--on-border);background:var(--on-surface);padding:0 1.25rem;display:flex;align-items:center;justify-content:space-between;gap:1rem">
+    <div class="on-row">
+      <strong>Draftwell</strong>
+      <span class="on-badge" id="status-badge" data-variant="accent">Draft</span>
+      <span class="on-text-xs on-muted" id="word-count">0 words</span>
     </div>
-  </main>
+    <div class="on-row">
+      <button class="on-btn" data-size="sm" data-on-theme-toggle type="button">Theme</button>
+      <button class="on-btn" data-size="sm" type="button" id="preview-toggle">Preview</button>
+      <button class="on-btn" data-variant="primary" data-size="sm" type="button" id="publish-btn">Publish</button>
+    </div>
+  </header>
+
+  <div class="cms-grid">
+    <aside class="cms-pane on-stack on-gap-2" style="background:var(--on-bg)">
+      <div class="on-between"><span class="on-text-xs on-bold on-muted" style="text-transform:uppercase">Documents</span><button class="on-btn" data-size="sm" type="button" onclick="createPost()">+ New</button></div>
+      <div id="post-list" class="on-stack on-gap-1"></div>
+    </aside>
+
+    <main class="cms-pane on-stack on-gap-4" style="background:var(--on-surface)">
+      <input id="post-title" class="on-input" style="font-size:1.35rem;font-weight:700;border:0;box-shadow:none;padding:0.25rem 0" placeholder="Untitled document" aria-label="Post title" />
+      <hr class="on-sep" />
+      <textarea id="post-body" class="on-textarea" style="min-height:24rem;border:0;box-shadow:none;padding:0;resize:none;font-family:var(--on-font-mono);font-size:0.875rem;line-height:1.7" aria-label="Markdown content"></textarea>
+      <article id="post-preview" class="cms-preview" hidden></article>
+    </main>
+
+    <aside class="cms-pane on-stack on-gap-4">
+      <h2 class="on-card-title">Inspector</h2>
+      <div class="on-field"><label class="on-label" for="post-slug">URL Slug</label><input id="post-slug" class="on-input on-mono" /></div>
+      <div class="on-field"><label class="on-label" for="post-cat">Category</label><select id="post-cat" class="on-select"><option>Engineering</option><option>Product</option><option>Changelog</option><option>Guides</option></select></div>
+      <div class="on-stack on-gap-2">
+        <span class="on-label">Tags</span>
+        <div class="on-row" id="tag-chips">
+          <button class="on-chip" data-tag="UI" type="button">UI</button>
+          <button class="on-chip" data-tag="MCP" type="button">MCP</button>
+          <button class="on-chip" data-tag="SaaS" type="button">SaaS</button>
+          <button class="on-chip" data-tag="Go" type="button">Go</button>
+        </div>
+      </div>
+      <hr class="on-sep" />
+      <button class="on-btn" data-variant="danger" data-size="sm" type="button" onclick="deletePost()">Delete Document</button>
+    </aside>
+  </div>
+
   <script src="/oniya/oniya.js" defer></script>
+  <script>
+    const KEY = "oniya_tpl_cms_v1";
+    const DEFAULT_POSTS = [
+      { id: 1, title: "Introducing Oniya UI", slug: "introducing-oniya-ui", category: "Product", status: "Published", tags: ["UI", "MCP"], body: "# Introducing Oniya UI\n\nBuild **fast, low-RAM** interfaces for humans and AI agents.\n\n## Why it works\n- Zero-JS CSS core (~6 KB gzipped)\n- Built-in `oniya mcp` server\n- Works with React, Vue, Go, and Rust" },
+      { id: 2, title: "Release Notes v0.1.2", slug: "release-notes-0-1-2", category: "Changelog", status: "Draft", tags: ["SaaS"], body: "# v0.1.2 Highlights\n\nAdded **32 grouped components**, 6 OKLCH palettes, and runnable starter templates." },
+    ];
+    let posts = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || DEFAULT_POSTS; } catch { return DEFAULT_POSTS; } })();
+    let activeId = posts[0]?.id;
+    let previewMode = false;
+
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(posts)); } catch {} }
+    function cur() { return posts.find((p) => p.id === activeId); }
+    function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+    function renderMd(md) {
+      return esc(md)
+        .replace(/^### (.*)$/gm, "<h3>$1</h3>")
+        .replace(/^## (.*)$/gm, "<h2>$1</h2>")
+        .replace(/^# (.*)$/gm, "<h1>$1</h1>")
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/`([^`]+)`/g, "<code>$1</code>")
+        .replace(/^- (.*)$/gm, "<li>$1</li>")
+        .replace(/\n\n+/g, "<br><br>");
+    }
+
+    function renderList() {
+      document.getElementById("post-list").innerHTML = posts.map((p) => `
+        <button class="cms-post-btn" data-active="${p.id === activeId}" type="button" onclick="selectPost(${p.id})">
+          <div class="on-bold on-text-sm on-truncate">${esc(p.title || "Untitled")}</div>
+          <div class="on-between" style="margin-top:0.25rem"><span class="on-text-xs on-muted">${p.category}</span><span class="on-badge" data-variant="${p.status === "Published" ? "success" : "accent"}">${p.status}</span></div>
+        </button>`).join("");
+    }
+
+    function renderEditor() {
+      const p = cur();
+      if (!p) return;
+      document.getElementById("post-title").value = p.title;
+      document.getElementById("post-slug").value = p.slug;
+      document.getElementById("post-cat").value = p.category;
+      document.getElementById("post-body").value = p.body;
+      const badge = document.getElementById("status-badge");
+      badge.textContent = p.status;
+      badge.dataset.variant = p.status === "Published" ? "success" : "accent";
+      document.getElementById("publish-btn").textContent = p.status === "Published" ? "Unpublish" : "Publish";
+      document.querySelectorAll("#tag-chips [data-tag]").forEach((c) => { c.dataset.selected = String(p.tags.includes(c.dataset.tag)); });
+      const words = p.body.trim() ? p.body.trim().split(/\s+/).length : 0;
+      document.getElementById("word-count").textContent = `${words} words`;
+      document.getElementById("post-preview").innerHTML = renderMd(p.body);
+      document.getElementById("post-body").hidden = previewMode;
+      document.getElementById("post-preview").hidden = !previewMode;
+      document.getElementById("preview-toggle").textContent = previewMode ? "Edit" : "Preview";
+    }
+
+    function selectPost(id) { activeId = id; renderList(); renderEditor(); }
+    function createPost() {
+      const p = { id: Date.now(), title: "New Article", slug: "new-article-" + Math.floor(Math.random() * 999), category: "Guides", status: "Draft", tags: [], body: "# New Article\n\nStart writing here..." };
+      posts.unshift(p); activeId = p.id; previewMode = false; save(); renderList(); renderEditor(); Oniya.toast("Created draft");
+    }
+    function deletePost() {
+      if (posts.length <= 1) { Oniya.toast("Keep at least one document"); return; }
+      posts = posts.filter((p) => p.id !== activeId); activeId = posts[0].id; save(); renderList(); renderEditor(); Oniya.toast("Document deleted");
+    }
+
+    document.getElementById("post-title").addEventListener("input", (e) => { const p = cur(); if (p) { p.title = e.target.value; save(); renderList(); } });
+    document.getElementById("post-slug").addEventListener("input", (e) => { const p = cur(); if (p) { p.slug = e.target.value; save(); } });
+    document.getElementById("post-cat").addEventListener("change", (e) => { const p = cur(); if (p) { p.category = e.target.value; save(); renderList(); } });
+    document.getElementById("post-body").addEventListener("input", (e) => {
+      const p = cur(); if (!p) return; p.body = e.target.value; save();
+      const words = p.body.trim() ? p.body.trim().split(/\s+/).length : 0;
+      document.getElementById("word-count").textContent = `${words} words`;
+      document.getElementById("post-preview").innerHTML = renderMd(p.body);
+    });
+    document.getElementById("preview-toggle").addEventListener("click", () => { previewMode = !previewMode; renderEditor(); });
+    document.getElementById("publish-btn").addEventListener("click", () => {
+      const p = cur(); if (!p) return;
+      p.status = p.status === "Published" ? "Draft" : "Published";
+      save(); renderList(); renderEditor(); Oniya.toast(`Status: ${p.status}`);
+    });
+    document.querySelectorAll("#tag-chips [data-tag]").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const p = cur(); if (!p) return;
+        const t = chip.dataset.tag;
+        p.tags = p.tags.includes(t) ? p.tags.filter((x) => x !== t) : [...p.tags, t];
+        save(); renderEditor();
+      });
+    });
+
+    renderList(); renderEditor();
+  </script>
 </body>
 </html>

@@ -224,7 +224,7 @@
       "summary": "Circular user avatar supporting initials or image.",
       "variants": [],
       "a11y": ["Provide alt text for images or aria-label for initials."],
-      "example": "<div class=\"on-row\"><span class=\"on-avatar\" aria-label=\"Oniya Labs\">OL</span><span class=\"on-avatar\" aria-label=\"Nith\">NI</span></div>"
+      "example": "<div class=\"on-row\"><span class=\"on-avatar\" aria-label=\"Alex Rivera\">AR</span><span class=\"on-avatar\" aria-label=\"Maya Chen\">MC</span></div>"
     },
     {
       "name": "badge",

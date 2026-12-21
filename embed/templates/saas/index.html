@@ -3,58 +3,255 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{{NAME}} — SaaS Starter (Oniya UI)</title>
+  <title>PulseMetrics — SaaS Revenue App</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/oniya/oniya.css" />
+  <style>
+    .pm-shell { display: grid; grid-template-columns: 230px 1fr; min-height: 100dvh; }
+    .pm-side { position: sticky; top: 0; height: 100dvh; background: var(--on-surface); border-right: 1px solid var(--on-border); padding: 1.15rem; display: flex; flex-direction: column; gap: 1rem; }
+    .pm-brand { display: flex; align-items: center; gap: 0.6rem; font-weight: 700; letter-spacing: -0.02em; }
+    .pm-mark { width: 1.65rem; height: 1.65rem; border-radius: 0.5rem; display: grid; place-items: center; background: var(--on-accent); color: var(--on-accent-fg); font-size: 0.78rem; }
+    .pm-nav { display: flex; flex-direction: column; gap: 0.2rem; }
+    .pm-link { display: flex; align-items: center; justify-content: space-between; padding: 0.48rem 0.7rem; border: 0; border-radius: var(--on-radius-md); background: transparent; color: var(--on-fg-muted); font: inherit; font-size: 0.875rem; font-weight: 500; text-align: left; cursor: pointer; }
+    .pm-link:hover { background: var(--on-surface-muted); color: var(--on-fg); }
+    .pm-link[aria-current="page"] { background: var(--on-surface-muted); color: var(--on-fg); font-weight: 600; }
+    .pm-top { position: sticky; top: 0; z-index: 20; height: 3.5rem; padding: 0 1.5rem; border-bottom: 1px solid var(--on-border); background: color-mix(in oklch, var(--on-bg) 88%, transparent); backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .pm-body { padding: 1.5rem; max-width: 74rem; width: 100%; margin: 0 auto; }
+    .pm-chart { width: 100%; height: 220px; display: block; }
+    @media (max-width: 820px) { .pm-shell { grid-template-columns: 1fr; } .pm-side { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--on-border); } .pm-nav { flex-direction: row; flex-wrap: wrap; } }
+  </style>
 </head>
 <body>
-  <div class="on-shell">
-    <aside class="on-sidebar">
-      <nav aria-label="Main" class="on-stack on-gap-4">
-        <div class="on-row">
-          <span class="on-avatar" aria-label="{{NAME}}">ON</span>
-          <div><strong>{{NAME}}</strong><div class="on-text-xs on-muted">SaaS Template</div></div>
-        </div>
-        <div class="on-stack on-gap-1">
-          <a class="on-btn" data-variant="ghost" style="justify-content:flex-start" href="#overview">Overview</a>
-          <a class="on-btn" data-variant="ghost" style="justify-content:flex-start" href="#pricing">Pricing</a>
-          <a class="on-btn" data-variant="ghost" style="justify-content:flex-start" href="#customers">Customers</a>
-        </div>
-        <button class="on-btn" data-size="sm" data-on-theme-toggle type="button">Toggle Theme</button>
+  <div class="pm-shell">
+    <aside class="pm-side">
+      <div class="pm-brand"><span class="pm-mark">P</span><span>PulseMetrics</span></div>
+      <nav class="pm-nav" aria-label="Workspace">
+        <button class="pm-link" data-view="overview" aria-current="page" type="button">Overview</button>
+        <button class="pm-link" data-view="customers" type="button">Customers <span class="on-badge" id="cust-count">4</span></button>
+        <button class="pm-link" data-view="billing" type="button">Billing</button>
+        <button class="pm-link" data-view="settings" type="button">Settings</button>
       </nav>
+      <div class="on-card on-p-4 on-stack on-gap-2" style="margin-top:auto">
+        <div class="on-between"><span class="on-text-xs on-bold">Active Plan</span><span class="on-badge" data-variant="accent" id="side-plan">Pro</span></div>
+        <div class="on-text-xs on-muted" id="side-seats">7 / 10 team seats used</div>
+        <progress class="on-progress" value="70" max="100" aria-label="Seat usage">70%</progress>
+      </div>
     </aside>
-    <main class="on-main on-stack on-gap-6">
-      <header id="overview" class="on-between">
-        <div>
-          <h1 style="margin:0;letter-spacing:-0.03em">{{NAME}}</h1>
-          <p class="on-muted on-text-sm" style="margin:0.2rem 0 0">Ready-to-ship SaaS dashboard &amp; pricing starter.</p>
+
+    <div>
+      <header class="pm-top">
+        <strong id="view-title" class="on-text-sm">Overview</strong>
+        <div class="on-row">
+          <button class="on-btn" data-size="sm" data-on-theme-toggle type="button">Theme</button>
+          <button class="on-btn" data-size="sm" data-variant="primary" data-on-open="cust-dlg" type="button">+ New Customer</button>
         </div>
-        <button class="on-btn" data-variant="primary" type="button" onclick="Oniya.toast('Ready to customize!')">+ New Project</button>
       </header>
-      <section class="on-grid-4 on-gap-4">
-        <div class="on-stat"><span class="on-stat-label">MRR</span><span class="on-stat-value">$24,800</span><span class="on-badge" data-variant="success">+18%</span></div>
-        <div class="on-stat"><span class="on-stat-label">Active Teams</span><span class="on-stat-value">412</span><span class="on-badge" data-variant="accent">+34</span></div>
-        <div class="on-stat"><span class="on-stat-label">Conversion</span><span class="on-stat-value">4.8%</span><span class="on-badge" data-variant="success">+0.6%</span></div>
-        <div class="on-stat"><span class="on-stat-label">Churn</span><span class="on-stat-value">1.2%</span><span class="on-badge">Healthy</span></div>
-      </section>
-      <section id="pricing" class="on-grid-3 on-gap-4">
-        <article class="on-card on-stack"><div><h2 class="on-card-title">Starter</h2><p class="on-card-desc">Solo builders</p></div><div class="on-stat-value">$0<span class="on-muted on-text-sm">/mo</span></div><button class="on-btn on-w-full" type="button">Start Free</button></article>
-        <article class="on-card on-border-brand on-stack"><div class="on-between"><h2 class="on-card-title">Pro</h2><span class="on-badge" data-variant="accent">Popular</span></div><div class="on-stat-value">$29<span class="on-muted on-text-sm">/mo</span></div><button class="on-btn on-w-full" data-variant="primary" type="button">Upgrade</button></article>
-        <article class="on-card on-stack"><div><h2 class="on-card-title">Enterprise</h2><p class="on-card-desc">Scaling teams</p></div><div class="on-stat-value">Custom</div><button class="on-btn on-w-full" type="button">Contact</button></article>
-      </section>
-      <section id="customers" class="on-table-wrap">
-        <table class="on-table">
-          <thead><tr><th scope="col">Account</th><th scope="col">Plan</th><th scope="col">Status</th></tr></thead>
-          <tbody>
-            <tr><td class="on-bold">Acme Corp</td><td>Pro</td><td><span class="on-badge" data-variant="success">Active</span></td></tr>
-            <tr><td class="on-bold">Studio K</td><td>Starter</td><td><span class="on-badge" data-variant="accent">Trial</span></td></tr>
-          </tbody>
-        </table>
-      </section>
-    </main>
+
+      <main class="pm-body on-stack on-gap-6">
+        <!-- Overview -->
+        <section id="view-overview" class="on-stack on-gap-6">
+          <div class="on-between">
+            <div>
+              <h1 style="margin:0;font-size:1.65rem;letter-spacing:-0.03em">Revenue Overview</h1>
+              <p class="on-muted on-text-sm" style="margin:0.15rem 0 0">Live metrics persisted locally in your browser.</p>
+            </div>
+            <div class="on-tabs" role="tablist" aria-label="Date range">
+              <button class="on-tab" role="tab" aria-selected="false" data-range="7d" type="button">7D</button>
+              <button class="on-tab" role="tab" aria-selected="true" data-range="30d" type="button">30D</button>
+              <button class="on-tab" role="tab" aria-selected="false" data-range="90d" type="button">90D</button>
+            </div>
+          </div>
+
+          <div class="on-grid-4 on-gap-4" id="kpi-grid"></div>
+
+          <div class="on-grid-12 on-gap-4">
+            <article class="on-card on-col-span-8 on-stack on-gap-4">
+              <div class="on-between">
+                <div><h2 class="on-card-title">Recurring Revenue Trend</h2><p class="on-card-desc" id="chart-sub">Last 30 days (USD)</p></div>
+                <span class="on-badge" data-variant="success" id="chart-delta">+18.4%</span>
+              </div>
+              <svg id="rev-chart" class="pm-chart" viewBox="0 0 600 220" preserveAspectRatio="none" aria-label="Revenue trend chart"></svg>
+            </article>
+            <article class="on-card on-col-span-4 on-stack on-gap-4">
+              <h2 class="on-card-title">Top Accounts</h2>
+              <div id="top-accounts" class="on-stack on-gap-2"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Customers -->
+        <section id="view-customers" class="on-stack on-gap-4" hidden>
+          <div class="on-between">
+            <h1 style="margin:0;font-size:1.5rem">Customers</h1>
+            <input id="cust-search" class="on-input" style="max-width:16rem" type="search" placeholder="Search accounts..." aria-label="Search accounts" />
+          </div>
+          <div class="on-table-wrap">
+            <table class="on-table">
+              <thead><tr><th scope="col">Company</th><th scope="col">Plan</th><th scope="col">MRR</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
+              <tbody id="cust-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Billing -->
+        <section id="view-billing" class="on-stack on-gap-6" hidden>
+          <div>
+            <h1 style="margin:0;font-size:1.5rem">Billing &amp; Plans</h1>
+            <p class="on-muted on-text-sm" style="margin:0.15rem 0 0">Switch plans instantly—updates the sidebar and workspace state.</p>
+          </div>
+          <div class="on-grid-3 on-gap-4" id="plans-grid"></div>
+        </section>
+
+        <!-- Settings -->
+        <section id="view-settings" class="on-stack on-gap-4" hidden style="max-width:44rem">
+          <h1 style="margin:0;font-size:1.5rem">Workspace Settings</h1>
+          <div class="on-card on-stack on-gap-4">
+            <div class="on-field"><label class="on-label" for="org-name">Organization name</label><input id="org-name" class="on-input" value="PulseMetrics Inc." /></div>
+            <div class="on-field"><label class="on-label" for="org-region">Data region</label><select id="org-region" class="on-select"><option>us-west-2 (Oregon)</option><option>ap-southeast-1 (Singapore)</option><option>eu-central-1 (Frankfurt)</option></select></div>
+            <label class="on-between" style="cursor:pointer"><span class="on-text-sm">Weekly executive digest</span><input type="checkbox" role="switch" class="on-switch" checked /></label>
+            <div class="on-row" style="justify-content:flex-end"><button class="on-btn" data-variant="primary" type="button" onclick="Oniya.toast('Settings saved')">Save changes</button></div>
+          </div>
+        </section>
+      </main>
+    </div>
   </div>
+
+  <dialog id="cust-dlg" class="on-dialog" aria-labelledby="cust-dlg-title">
+    <h2 id="cust-dlg-title" class="on-card-title">Add Customer</h2>
+    <form class="on-stack on-gap-4" style="margin-top:0.85rem" onsubmit="addCustomer(event)">
+      <div class="on-field"><label class="on-label" for="c-name">Company name</label><input id="c-name" class="on-input" required placeholder="Northstar Labs" /></div>
+      <div class="on-grid-2 on-gap-2">
+        <div class="on-field"><label class="on-label" for="c-plan">Plan</label><select id="c-plan" class="on-select"><option>Starter</option><option selected>Pro</option><option>Enterprise</option></select></div>
+        <div class="on-field"><label class="on-label" for="c-mrr">MRR ($)</label><input id="c-mrr" class="on-input" type="number" min="0" required value="290" /></div>
+      </div>
+      <div class="on-row" style="justify-content:flex-end">
+        <button class="on-btn" data-on-close type="button">Cancel</button>
+        <button class="on-btn" data-variant="primary" type="submit">Add Customer</button>
+      </div>
+    </form>
+  </dialog>
+
   <script src="/oniya/oniya.js" defer></script>
+  <script>
+    const KEY = "oniya_tpl_saas_v1";
+    const RANGES = {
+      "7d":  { label: "Last 7 days (USD)", delta: "+4.2%",  points: [18, 20, 19, 22, 23, 24, 25], kpis: [["MRR", "$24,800", "+4.2%", "success"], ["New Trials", "48", "+12%", "accent"], ["Churn", "1.1%", "-0.2%", "success"], ["NRR", "114%", "Healthy", "success"]] },
+      "30d": { label: "Last 30 days (USD)", delta: "+18.4%", points: [14, 15, 16, 15, 18, 19, 21, 20, 22, 23, 24, 25], kpis: [["MRR", "$24,800", "+18.4%", "success"], ["Active Teams", "412", "+34 new", "accent"], ["Churn", "1.2%", "-0.4%", "success"], ["Avg. ARPU", "$60.20", "+$4.10", "success"]] },
+      "90d": { label: "Last 90 days (USD)", delta: "+41.8%", points: [10, 11, 12, 13, 14, 16, 17, 19, 20, 22, 23, 25], kpis: [["MRR", "$24,800", "+41.8%", "success"], ["Expansion", "$6,920", "+28%", "accent"], ["Churn", "1.4%", "Stable", ""], ["Annualized", "$297.6k", "+42%", "success"]] },
+    };
+    const DEFAULT_STATE = {
+      plan: "Pro",
+      customers: [
+        { id: 1, name: "Northwind Health", plan: "Enterprise", mrr: 1200, status: "Active" },
+        { id: 2, name: "Harbor Logistics", plan: "Pro", mrr: 490, status: "Active" },
+        { id: 3, name: "Cloudline Studio", plan: "Pro", mrr: 290, status: "Trial" },
+        { id: 4, name: "Redwood Retail", plan: "Starter", mrr: 99, status: "Active" },
+      ],
+    };
+    const PLANS = [
+      { name: "Starter", price: "$0", desc: "Solo builders and prototypes", feats: ["Up to 3 team seats", "Core analytics", "Community support"] },
+      { name: "Pro", price: "$29", desc: "Growing SaaS teams", feats: ["Up to 10 team seats", "Revenue cohorts", "Priority support"] },
+      { name: "Enterprise", price: "$149", desc: "Scale & compliance", feats: ["Unlimited seats", "SSO / SAML & audit logs", "Dedicated SLA"] },
+    ];
+
+    let state = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || DEFAULT_STATE; } catch { return DEFAULT_STATE; } })();
+    let activeRange = "30d";
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} }
+
+    function renderChart() {
+      const r = RANGES[activeRange];
+      document.getElementById("chart-sub").textContent = r.label;
+      document.getElementById("chart-delta").textContent = r.delta;
+      document.getElementById("kpi-grid").innerHTML = r.kpis.map(([l, v, d, variant]) =>
+        `<div class="on-stat"><span class="on-stat-label">${l}</span><span class="on-stat-value">${v}</span><span class="on-badge"${variant ? ` data-variant="${variant}"` : ""}>${d}</span></div>`
+      ).join("");
+      const max = Math.max(...r.points), min = Math.min(...r.points) - 2;
+      const coords = r.points.map((p, i) => [Math.round((i / (r.points.length - 1)) * 580) + 10, Math.round(195 - ((p - min) / (max - min)) * 165)]);
+      const line = coords.map(([x, y]) => `${x},${y}`).join(" ");
+      const area = `10,205 ${line} 590,205`;
+      document.getElementById("rev-chart").innerHTML = `
+        <line x1="10" y1="205" x2="590" y2="205" stroke="var(--on-border)" stroke-width="1" />
+        <line x1="10" y1="120" x2="590" y2="120" stroke="var(--on-border)" stroke-dasharray="4 4" stroke-width="1" />
+        <line x1="10" y1="35" x2="590" y2="35" stroke="var(--on-border)" stroke-dasharray="4 4" stroke-width="1" />
+        <polygon points="${area}" fill="var(--on-brand)" fill-opacity="0.14" />
+        <polyline points="${line}" fill="none" stroke="var(--on-brand)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+        ${coords.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.5" fill="var(--on-surface)" stroke="var(--on-brand)" stroke-width="2" />`).join("")}
+      `;
+    }
+
+    function renderCustomers() {
+      const q = (document.getElementById("cust-search")?.value || "").toLowerCase();
+      document.getElementById("cust-count").textContent = state.customers.length;
+      const list = state.customers.filter((c) => c.name.toLowerCase().includes(q) || c.plan.toLowerCase().includes(q));
+      document.getElementById("cust-tbody").innerHTML = list.length ? list.map((c) => `
+        <tr>
+          <td class="on-bold">${c.name}</td>
+          <td>${c.plan}</td>
+          <td class="on-mono">$${c.mrr.toLocaleString()}</td>
+          <td><span class="on-badge" data-variant="${c.status === "Active" ? "success" : "accent"}">${c.status}</span></td>
+          <td><button class="on-btn" data-size="sm" data-variant="ghost" type="button" onclick="removeCustomer(${c.id})">Remove</button></td>
+        </tr>`).join("") : `<tr><td colspan="5" class="on-muted" style="text-align:center">No matching customers</td></tr>`;
+
+      const top = [...state.customers].sort((a, b) => b.mrr - a.mrr).slice(0, 4);
+      document.getElementById("top-accounts").innerHTML = top.map((c) => `
+        <div class="on-between on-p-2 on-bg-muted on-rounded-md">
+          <span class="on-text-sm on-bold on-truncate">${c.name}</span>
+          <span class="on-mono on-text-xs">$${c.mrr}/mo</span>
+        </div>`).join("");
+    }
+
+    function renderPlans() {
+      document.getElementById("side-plan").textContent = state.plan;
+      document.getElementById("plans-grid").innerHTML = PLANS.map((p) => {
+        const cur = state.plan === p.name;
+        return `<article class="on-card on-stack on-gap-4 ${cur ? "on-border-brand" : ""}">
+          <div class="on-between"><h2 class="on-card-title">${p.name}</h2>${cur ? `<span class="on-badge" data-variant="accent">Current</span>` : ""}</div>
+          <div class="on-stat-value">${p.price}<span class="on-muted on-text-sm"> / mo</span></div>
+          <p class="on-card-desc">${p.desc}</p>
+          <ul class="on-text-sm on-muted" style="margin:0;padding-left:1.1rem">${p.feats.map((f) => `<li>${f}</li>`).join("")}</ul>
+          <button class="on-btn on-w-full" data-variant="${cur ? "ghost" : "primary"}" type="button" onclick="setPlan('${p.name}')">${cur ? "Selected" : "Switch to " + p.name}</button>
+        </article>`;
+      }).join("");
+    }
+
+    function setPlan(name) { state.plan = name; save(); renderPlans(); Oniya.toast(`Switched to ${name} plan`); }
+    function removeCustomer(id) { state.customers = state.customers.filter((c) => c.id !== id); save(); renderCustomers(); Oniya.toast("Customer removed"); }
+    function addCustomer(e) {
+      e.preventDefault();
+      const name = document.getElementById("c-name").value.trim();
+      const plan = document.getElementById("c-plan").value;
+      const mrr = Number(document.getElementById("c-mrr").value) || 0;
+      if (!name) return;
+      state.customers.unshift({ id: Date.now(), name, plan, mrr, status: "Active" });
+      save(); renderCustomers();
+      document.getElementById("c-name").value = "";
+      document.getElementById("cust-dlg").close();
+      Oniya.toast(`Added ${name}`);
+    }
+
+    document.querySelectorAll(".pm-link[data-view]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const v = btn.dataset.view;
+        document.querySelectorAll(".pm-link").forEach((b) => b.removeAttribute("aria-current"));
+        btn.setAttribute("aria-current", "page");
+        ["overview", "customers", "billing", "settings"].forEach((k) => {
+          document.getElementById(`view-${k}`).hidden = k !== v;
+        });
+        document.getElementById("view-title").textContent = btn.firstChild.textContent.trim();
+      });
+    });
+    document.querySelectorAll("[data-range]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeRange = btn.dataset.range;
+        document.querySelectorAll("[data-range]").forEach((b) => b.setAttribute("aria-selected", String(b === btn)));
+        renderChart();
+      });
+    });
+    document.getElementById("cust-search").addEventListener("input", renderCustomers);
+
+    renderChart(); renderCustomers(); renderPlans();
+  </script>
 </body>
 </html>
