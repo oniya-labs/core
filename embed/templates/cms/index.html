@@ -9,49 +9,66 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/oniya/oniya.css" />
   <style>
-    .cms-grid { display: grid; grid-template-columns: 260px 1fr 270px; min-height: calc(100dvh - 3.5rem); }
-    .cms-pane { border-right: 1px solid var(--on-border); padding: 1.15rem; overflow-y: auto; }
-    .cms-pane:last-child { border-right: 0; border-left: 1px solid var(--on-border); background: var(--on-surface); }
-    .cms-post-btn { width: 100%; text-align: left; padding: 0.7rem; border-radius: var(--on-radius-md); border: 1px solid transparent; background: transparent; color: var(--on-fg); cursor: pointer; font: inherit; }
-    .cms-post-btn:hover { background: var(--on-surface-muted); }
-    .cms-post-btn[data-active="true"] { background: var(--on-surface); border-color: var(--on-border); box-shadow: var(--on-shadow-sm); }
-    .cms-preview { line-height: 1.7; }
-    .cms-preview h1, .cms-preview h2, .cms-preview h3 { margin: 0.75rem 0 0.35rem; letter-spacing: -0.02em; }
-    .cms-preview code { background: var(--on-surface-muted); padding: 0.1rem 0.35rem; border-radius: 4px; font-size: 0.85em; }
-    @media (max-width: 980px) { .cms-grid { grid-template-columns: 1fr; } .cms-pane { border-right: 0; border-left: 0; border-bottom: 1px solid var(--on-border); } }
+    .dw-top { height: 3.5rem; border-bottom: 1px solid var(--on-border); background: var(--on-surface); padding: 0 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; position: sticky; top: 0; z-index: 30; }
+    .dw-shell { display: grid; grid-template-columns: 270px 1fr 270px; min-height: calc(100dvh - 3.5rem); }
+    .dw-side { border-right: 1px solid var(--on-border); background: var(--on-bg); padding: 1rem; display: flex; flex-direction: column; gap: 0.75rem; }
+    .dw-inspector { border-left: 1px solid var(--on-border); background: var(--on-surface); padding: 1.15rem; display: flex; flex-direction: column; gap: 1rem; }
+    .dw-editor { background: var(--on-surface); padding: 1.5rem 2rem; display: flex; flex-direction: column; gap: 0.85rem; }
+    .dw-toolbar { display: flex; flex-wrap: wrap; gap: 0.25rem; padding: 0.35rem; border: 1px solid var(--on-border); border-radius: var(--on-radius-md); background: var(--on-surface-muted); }
+    .dw-tool { padding: 0.28rem 0.55rem; border: 0; border-radius: 4px; background: transparent; color: var(--on-fg); font: inherit; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+    .dw-tool:hover { background: var(--on-surface); box-shadow: var(--on-shadow-sm); }
+    .dw-doc { width: 100%; text-align: left; padding: 0.7rem; border-radius: var(--on-radius-md); border: 1px solid transparent; background: transparent; color: var(--on-fg); cursor: pointer; font: inherit; }
+    .dw-doc:hover { background: var(--on-surface-muted); }
+    .dw-doc[data-active="true"] { background: var(--on-surface); border-color: var(--on-border); box-shadow: var(--on-shadow-sm); }
+    .dw-split { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; flex: 1; }
+    .dw-preview { padding: 0.75rem 1rem; border: 1px solid var(--on-border); border-radius: var(--on-radius-md); background: var(--on-bg); line-height: 1.7; font-size: 0.9rem; overflow-y: auto; }
+    .dw-preview h1, .dw-preview h2, .dw-preview h3 { margin: 0.6rem 0 0.3rem; letter-spacing: -0.02em; }
+    .dw-preview code { background: var(--on-surface-muted); padding: 0.1rem 0.35rem; border-radius: 4px; font-size: 0.85em; }
+    @media (max-width: 1040px) { .dw-shell { grid-template-columns: 1fr; } .dw-side, .dw-inspector { border: 0; border-bottom: 1px solid var(--on-border); } .dw-split { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
-  <header style="height:3.5rem;border-bottom:1px solid var(--on-border);background:var(--on-surface);padding:0 1.25rem;display:flex;align-items:center;justify-content:space-between;gap:1rem">
+  <header class="dw-top">
     <div class="on-row">
-      <strong>Draftwell</strong>
+      <strong>Draftwell CMS</strong>
       <span class="on-badge" id="status-badge" data-variant="accent">Draft</span>
-      <span class="on-text-xs on-muted" id="word-count">0 words</span>
+      <span class="on-text-xs on-muted" id="stats-meta">0 words · 1 min read</span>
     </div>
     <div class="on-row">
       <button class="on-btn" data-size="sm" data-on-theme-toggle type="button">Theme</button>
-      <button class="on-btn" data-size="sm" type="button" id="preview-toggle">Preview</button>
-      <button class="on-btn" data-variant="primary" data-size="sm" type="button" id="publish-btn">Publish</button>
+      <button class="on-btn" data-size="sm" type="button" id="view-toggle">Split Preview</button>
+      <button class="on-btn" data-variant="primary" data-size="sm" type="button" id="pub-btn">Publish</button>
     </div>
   </header>
 
-  <div class="cms-grid">
-    <aside class="cms-pane on-stack on-gap-2" style="background:var(--on-bg)">
-      <div class="on-between"><span class="on-text-xs on-bold on-muted" style="text-transform:uppercase">Documents</span><button class="on-btn" data-size="sm" type="button" onclick="createPost()">+ New</button></div>
-      <div id="post-list" class="on-stack on-gap-1"></div>
+  <div class="dw-shell">
+    <aside class="dw-side">
+      <div class="on-between"><span class="on-text-xs on-bold on-muted" style="text-transform:uppercase">Documents</span><button class="on-btn" data-size="sm" type="button" onclick="newDoc()">+ New</button></div>
+      <input id="doc-search" class="on-input" type="search" placeholder="Filter documents..." aria-label="Filter documents" />
+      <div id="doc-list" class="on-stack on-gap-1"></div>
     </aside>
 
-    <main class="cms-pane on-stack on-gap-4" style="background:var(--on-surface)">
-      <input id="post-title" class="on-input" style="font-size:1.35rem;font-weight:700;border:0;box-shadow:none;padding:0.25rem 0" placeholder="Untitled document" aria-label="Post title" />
-      <hr class="on-sep" />
-      <textarea id="post-body" class="on-textarea" style="min-height:24rem;border:0;box-shadow:none;padding:0;resize:none;font-family:var(--on-font-mono);font-size:0.875rem;line-height:1.7" aria-label="Markdown content"></textarea>
-      <article id="post-preview" class="cms-preview" hidden></article>
+    <main class="dw-editor">
+      <input id="doc-title" class="on-input" style="font-size:1.5rem;font-weight:700;border:0;box-shadow:none;padding:0.2rem 0" placeholder="Untitled document" aria-label="Document title" />
+      <div class="dw-toolbar" aria-label="Formatting toolbar">
+        <button class="dw-tool" type="button" onclick="insertMd('**', '**')">Bold</button>
+        <button class="dw-tool" type="button" onclick="insertMd('*', '*')">Italic</button>
+        <button class="dw-tool" type="button" onclick="insertMd('## ', '')">H2</button>
+        <button class="dw-tool" type="button" onclick="insertMd('- ', '')">List</button>
+        <button class="dw-tool" type="button" onclick="insertMd('`', '`')">Code</button>
+        <button class="dw-tool" type="button" onclick="insertMd('> ', '')">Quote</button>
+      </div>
+      <div id="editor-wrap" class="on-stack" style="flex:1">
+        <textarea id="doc-body" class="on-textarea" style="min-height:24rem;font-family:var(--on-font-mono);font-size:0.86rem;line-height:1.7;flex:1" aria-label="Markdown editor"></textarea>
+        <article id="doc-preview" class="dw-preview" hidden></article>
+      </div>
     </main>
 
-    <aside class="cms-pane on-stack on-gap-4">
-      <h2 class="on-card-title">Inspector</h2>
-      <div class="on-field"><label class="on-label" for="post-slug">URL Slug</label><input id="post-slug" class="on-input on-mono" /></div>
-      <div class="on-field"><label class="on-label" for="post-cat">Category</label><select id="post-cat" class="on-select"><option>Engineering</option><option>Product</option><option>Changelog</option><option>Guides</option></select></div>
+    <aside class="dw-inspector">
+      <h2 class="on-card-title">Publish Settings</h2>
+      <div class="on-field"><label class="on-label" for="doc-slug">URL Slug</label><input id="doc-slug" class="on-input on-mono" /></div>
+      <div class="on-field"><label class="on-label" for="doc-cat">Category</label><select id="doc-cat" class="on-select"><option>Engineering</option><option>Product</option><option>Changelog</option><option>Guides</option></select></div>
+      <div class="on-field"><label class="on-label" for="doc-excerpt">Excerpt</label><textarea id="doc-excerpt" class="on-textarea" style="min-height:4.5rem" placeholder="Short summary for SEO cards..."></textarea></div>
       <div class="on-stack on-gap-2">
         <span class="on-label">Tags</span>
         <div class="on-row" id="tag-chips">
@@ -62,97 +79,94 @@
         </div>
       </div>
       <hr class="on-sep" />
-      <button class="on-btn" data-variant="danger" data-size="sm" type="button" onclick="deletePost()">Delete Document</button>
+      <button class="on-btn" data-variant="danger" data-size="sm" type="button" onclick="delDoc()">Delete Document</button>
     </aside>
   </div>
 
   <script src="/oniya/oniya.js" defer></script>
   <script>
-    const KEY = "oniya_tpl_cms_v1";
-    const DEFAULT_POSTS = [
-      { id: 1, title: "Introducing Oniya UI", slug: "introducing-oniya-ui", category: "Product", status: "Published", tags: ["UI", "MCP"], body: "# Introducing Oniya UI\n\nBuild **fast, low-RAM** interfaces for humans and AI agents.\n\n## Why it works\n- Zero-JS CSS core (~6 KB gzipped)\n- Built-in `oniya mcp` server\n- Works with React, Vue, Go, and Rust" },
-      { id: 2, title: "Release Notes v0.1.2", slug: "release-notes-0-1-2", category: "Changelog", status: "Draft", tags: ["SaaS"], body: "# v0.1.2 Highlights\n\nAdded **32 grouped components**, 6 OKLCH palettes, and runnable starter templates." },
+    const KEY = "oniya_cms_v3";
+    const DEF = [
+      { id: 1, title: "Introducing Oniya UI", slug: "introducing-oniya-ui", category: "Product", status: "Published", excerpt: "Polyglot, low-RAM, agent-native UI for modern SaaS.", tags: ["UI", "MCP"], body: "# Introducing Oniya UI\n\nBuild **fast, low-RAM** interfaces for humans and AI agents.\n\n## Core Highlights\n- Zero-JS CSS core (~6 KB gzipped)\n- Built-in `oniya mcp` server\n- Works with React, Vue, Go, and Rust" },
+      { id: 2, title: "Release Notes v0.1.2", slug: "release-notes-0-1-2", category: "Changelog", status: "Draft", excerpt: "32 grouped components, 6 OKLCH palettes, and templates.", tags: ["SaaS"], body: "# v0.1.2 Highlights\n\nAdded **32 grouped components**, DM Sans typography, and full-page interactive starter apps." },
     ];
-    let posts = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || DEFAULT_POSTS; } catch { return DEFAULT_POSTS; } })();
-    let activeId = posts[0]?.id;
-    let previewMode = false;
-
-    function save() { try { localStorage.setItem(KEY, JSON.stringify(posts)); } catch {} }
-    function cur() { return posts.find((p) => p.id === activeId); }
-    function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
-    function renderMd(md) {
-      return esc(md)
-        .replace(/^### (.*)$/gm, "<h3>$1</h3>")
-        .replace(/^## (.*)$/gm, "<h2>$1</h2>")
-        .replace(/^# (.*)$/gm, "<h1>$1</h1>")
-        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-        .replace(/`([^`]+)`/g, "<code>$1</code>")
-        .replace(/^- (.*)$/gm, "<li>$1</li>")
+    let docs = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || DEF; } catch { return DEF; } })();
+    let activeId = docs[0]?.id;
+    let split = false;
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(docs)); } catch {} }
+    function cur() { return docs.find((d) => d.id === activeId); }
+    function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+    function md(src) {
+      return esc(src)
+        .replace(/^### (.*)$/gm, "<h3>$1</h3>").replace(/^## (.*)$/gm, "<h2>$1</h2>").replace(/^# (.*)$/gm, "<h1>$1</h1>")
+        .replace(/^&gt; (.*)$/gm, "<blockquote>$1</blockquote>")
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\*(.+?)\*/g, "<em>$1</em>")
+        .replace(/`([^`]+)`/g, "<code>$1</code>").replace(/^- (.*)$/gm, "<li>$1</li>")
         .replace(/\n\n+/g, "<br><br>");
     }
-
+    function insertMd(pre, post) {
+      const ta = document.getElementById("doc-body");
+      const s = ta.selectionStart, e = ta.selectionEnd;
+      const sel = ta.value.slice(s, e) || "text";
+      ta.value = ta.value.slice(0, s) + pre + sel + post + ta.value.slice(e);
+      ta.focus(); ta.dispatchEvent(new Event("input"));
+    }
     function renderList() {
-      document.getElementById("post-list").innerHTML = posts.map((p) => `
-        <button class="cms-post-btn" data-active="${p.id === activeId}" type="button" onclick="selectPost(${p.id})">
-          <div class="on-bold on-text-sm on-truncate">${esc(p.title || "Untitled")}</div>
-          <div class="on-between" style="margin-top:0.25rem"><span class="on-text-xs on-muted">${p.category}</span><span class="on-badge" data-variant="${p.status === "Published" ? "success" : "accent"}">${p.status}</span></div>
+      const q = document.getElementById("doc-search").value.toLowerCase();
+      document.getElementById("doc-list").innerHTML = docs.filter((d) => d.title.toLowerCase().includes(q)).map((d) => `
+        <button class="dw-doc" data-active="${d.id === activeId}" type="button" onclick="selectDoc(${d.id})">
+          <div class="on-bold on-text-sm on-truncate">${esc(d.title || "Untitled")}</div>
+          <div class="on-between" style="margin-top:0.25rem"><span class="on-text-xs on-muted">${d.category}</span><span class="on-badge" data-variant="${d.status === "Published" ? "success" : "accent"}">${d.status}</span></div>
         </button>`).join("");
     }
-
+    function renderMeta() {
+      const d = cur(); if (!d) return;
+      const words = d.body.trim() ? d.body.trim().split(/\s+/).length : 0;
+      document.getElementById("stats-meta").textContent = `${words} words · ${Math.max(1, Math.ceil(words / 200))} min read`;
+      document.getElementById("doc-preview").innerHTML = md(d.body);
+    }
     function renderEditor() {
-      const p = cur();
-      if (!p) return;
-      document.getElementById("post-title").value = p.title;
-      document.getElementById("post-slug").value = p.slug;
-      document.getElementById("post-cat").value = p.category;
-      document.getElementById("post-body").value = p.body;
-      const badge = document.getElementById("status-badge");
-      badge.textContent = p.status;
-      badge.dataset.variant = p.status === "Published" ? "success" : "accent";
-      document.getElementById("publish-btn").textContent = p.status === "Published" ? "Unpublish" : "Publish";
-      document.querySelectorAll("#tag-chips [data-tag]").forEach((c) => { c.dataset.selected = String(p.tags.includes(c.dataset.tag)); });
-      const words = p.body.trim() ? p.body.trim().split(/\s+/).length : 0;
-      document.getElementById("word-count").textContent = `${words} words`;
-      document.getElementById("post-preview").innerHTML = renderMd(p.body);
-      document.getElementById("post-body").hidden = previewMode;
-      document.getElementById("post-preview").hidden = !previewMode;
-      document.getElementById("preview-toggle").textContent = previewMode ? "Edit" : "Preview";
+      const d = cur(); if (!d) return;
+      document.getElementById("doc-title").value = d.title;
+      document.getElementById("doc-slug").value = d.slug;
+      document.getElementById("doc-cat").value = d.category;
+      document.getElementById("doc-excerpt").value = d.excerpt || "";
+      document.getElementById("doc-body").value = d.body;
+      const b = document.getElementById("status-badge");
+      b.textContent = d.status; b.dataset.variant = d.status === "Published" ? "success" : "accent";
+      document.getElementById("pub-btn").textContent = d.status === "Published" ? "Unpublish" : "Publish";
+      document.querySelectorAll("#tag-chips [data-tag]").forEach((c) => c.dataset.selected = String(d.tags.includes(c.dataset.tag)));
+      document.getElementById("editor-wrap").className = split ? "dw-split" : "on-stack";
+      document.getElementById("doc-preview").hidden = !split;
+      document.getElementById("view-toggle").textContent = split ? "Hide Preview" : "Split Preview";
+      renderMeta();
+    }
+    function selectDoc(id) { activeId = id; renderList(); renderEditor(); }
+    function newDoc() {
+      const d = { id: Date.now(), title: "Untitled Post", slug: "untitled-" + Math.floor(Math.random() * 999), category: "Guides", status: "Draft", excerpt: "", tags: [], body: "# Untitled Post\n\nStart writing..." };
+      docs.unshift(d); activeId = d.id; save(); renderList(); renderEditor(); Oniya.toast("Created document");
+    }
+    function delDoc() {
+      if (docs.length <= 1) { Oniya.toast("Keep at least one document"); return; }
+      docs = docs.filter((d) => d.id !== activeId); activeId = docs[0].id; save(); renderList(); renderEditor(); Oniya.toast("Document deleted");
     }
 
-    function selectPost(id) { activeId = id; renderList(); renderEditor(); }
-    function createPost() {
-      const p = { id: Date.now(), title: "New Article", slug: "new-article-" + Math.floor(Math.random() * 999), category: "Guides", status: "Draft", tags: [], body: "# New Article\n\nStart writing here..." };
-      posts.unshift(p); activeId = p.id; previewMode = false; save(); renderList(); renderEditor(); Oniya.toast("Created draft");
-    }
-    function deletePost() {
-      if (posts.length <= 1) { Oniya.toast("Keep at least one document"); return; }
-      posts = posts.filter((p) => p.id !== activeId); activeId = posts[0].id; save(); renderList(); renderEditor(); Oniya.toast("Document deleted");
-    }
-
-    document.getElementById("post-title").addEventListener("input", (e) => { const p = cur(); if (p) { p.title = e.target.value; save(); renderList(); } });
-    document.getElementById("post-slug").addEventListener("input", (e) => { const p = cur(); if (p) { p.slug = e.target.value; save(); } });
-    document.getElementById("post-cat").addEventListener("change", (e) => { const p = cur(); if (p) { p.category = e.target.value; save(); renderList(); } });
-    document.getElementById("post-body").addEventListener("input", (e) => {
-      const p = cur(); if (!p) return; p.body = e.target.value; save();
-      const words = p.body.trim() ? p.body.trim().split(/\s+/).length : 0;
-      document.getElementById("word-count").textContent = `${words} words`;
-      document.getElementById("post-preview").innerHTML = renderMd(p.body);
+    document.getElementById("doc-search").addEventListener("input", renderList);
+    document.getElementById("doc-title").addEventListener("input", (e) => { const d = cur(); if (d) { d.title = e.target.value; save(); renderList(); } });
+    document.getElementById("doc-slug").addEventListener("input", (e) => { const d = cur(); if (d) { d.slug = e.target.value; save(); } });
+    document.getElementById("doc-cat").addEventListener("change", (e) => { const d = cur(); if (d) { d.category = e.target.value; save(); renderList(); } });
+    document.getElementById("doc-excerpt").addEventListener("input", (e) => { const d = cur(); if (d) { d.excerpt = e.target.value; save(); } });
+    document.getElementById("doc-body").addEventListener("input", (e) => { const d = cur(); if (d) { d.body = e.target.value; save(); renderMeta(); } });
+    document.getElementById("view-toggle").addEventListener("click", () => { split = !split; renderEditor(); });
+    document.getElementById("pub-btn").addEventListener("click", () => {
+      const d = cur(); if (!d) return; d.status = d.status === "Published" ? "Draft" : "Published";
+      save(); renderList(); renderEditor(); Oniya.toast(`Status: ${d.status}`);
     });
-    document.getElementById("preview-toggle").addEventListener("click", () => { previewMode = !previewMode; renderEditor(); });
-    document.getElementById("publish-btn").addEventListener("click", () => {
-      const p = cur(); if (!p) return;
-      p.status = p.status === "Published" ? "Draft" : "Published";
-      save(); renderList(); renderEditor(); Oniya.toast(`Status: ${p.status}`);
-    });
-    document.querySelectorAll("#tag-chips [data-tag]").forEach((chip) => {
-      chip.addEventListener("click", () => {
-        const p = cur(); if (!p) return;
-        const t = chip.dataset.tag;
-        p.tags = p.tags.includes(t) ? p.tags.filter((x) => x !== t) : [...p.tags, t];
-        save(); renderEditor();
-      });
-    });
-
+    document.querySelectorAll("#tag-chips [data-tag]").forEach((c) => c.addEventListener("click", () => {
+      const d = cur(); if (!d) return; const t = c.dataset.tag;
+      d.tags = d.tags.includes(t) ? d.tags.filter((x) => x !== t) : [...d.tags, t];
+      save(); renderEditor();
+    }));
     renderList(); renderEditor();
   </script>
 </body>
