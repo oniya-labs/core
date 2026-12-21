@@ -95,7 +95,7 @@ const manifest = {
   name: "oniya-icons",
   count: ICONS.length,
   icons: ICONS.map(([name, category, body]) => {
-    const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'>${body}</svg>`;
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'>${body}</svg>`;
     lines.push(`.on-icon-${name} { --on-icon: url("data:image/svg+xml,${enc(svg)}"); }`);
     return { name, category, class: `on-icon-${name}`, body };
   }),
