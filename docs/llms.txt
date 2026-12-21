@@ -1,0 +1,54 @@
+# Oniya Core (v0.5.0) — LLM / Agent Reference
+
+> Polyglot, low-RAM, agent-native UI framework. Zero-JS core CSS, opt-in Mobile UI, 9 Signature Style Themes, zero-dep micro reactivity (`oniya-bind.js`), mobile-ready router (`oniya-router.js`), Markdown UI compiler (`.oniya.md`), Go CLI, and stdio MCP server.
+
+## CDN Assets (Drop-In)
+- Core CSS (52 components, ~9.7 KB gz): https://oniya-labs.github.io/core/assets/oniya.css
+- Mobile UI CSS (47+ components, ~3.9 KB gz): https://oniya-labs.github.io/core/assets/oniya-mobile.css
+- Signature Themes CSS (9 presets, ~2.0 KB gz): https://oniya-labs.github.io/core/assets/oniya-themes.css
+- Icons (300 Lite / 1,000 Full): https://oniya-labs.github.io/core/assets/oniya-icons-line.css
+- Core JS (theme/palette/preset/dialogs/tabs/toasts/PIN): https://oniya-labs.github.io/core/assets/oniya.js
+- Reactive Bind JS: https://oniya-labs.github.io/core/assets/oniya-bind.js
+- Router JS: https://oniya-labs.github.io/core/assets/oniya-router.js
+- Ultra-slim IoT CSS (~624 B gz): https://oniya-labs.github.io/core/assets/oniya-lite.css
+
+## Machine-Readable JSON Manifests
+- Core Components (52): https://oniya-labs.github.io/core/assets/manifest.json
+- Mobile Components (47+): https://oniya-labs.github.io/core/assets/mobile.json
+- Design Tokens (OKLCH): https://oniya-labs.github.io/core/assets/tokens.json
+- Icons (Lite): https://oniya-labs.github.io/core/assets/icons.json
+
+## Color Modes, Palettes & Signature Presets
+- Color Mode (`data-on-theme`): `light` | `dark` (persisted via `localStorage["on-theme"]`, call `Oniya.setTheme("dark"|"light"|null)`, `Oniya.getTheme()`).
+- Palettes (`data-on-palette`): `zinc` | `blue` | `emerald` | `violet` | `amber` | `rose` (or custom hex via JS).
+- Signature Presets (`data-on-preset`, requires `oniya-themes.css`): `minimal` | `classic` | `arcade` | `comic` | `cyberpunk` | `glass` | `pastel` | `terminal` | `nordic` (works on `<html>` or scoped containers; persisted via `Oniya.setPreset(name)`).
+
+## Important Variant Rules (checked by `oniya validate`)
+- `.on-btn`: `primary`, `ghost`, `danger` (sizes: `sm`, `lg`)
+- `.on-badge`: `accent`, `success`, `danger`
+- `.on-alert`: `success`, `danger` (NO `warning` or `accent` — omit `data-variant` for default!)
+- `.on-banner`: `info`, `success`, `warning`, `danger`
+- Always add `alt` on `<img>` and `scope="col"` on `<th>`.
+
+## Oniya Bind (`oniya-bind.js`) Directives
+- State & Lifecycle: `data-on-scope="{ ... }"`, `data-on-let="a = expr; b = expr2"`, `data-on-init="stmt"`, `data-on-persist="key"`, `data-on-watch="key:stmt"`, `data-on-fetch="/api/url"` (+ `data-on-fetch-target="items"`)
+- Control Flow: `data-on-show="expr"`, `data-on-hide="expr"`, `data-on-if="expr"`, `data-on-else-if="expr"`, `data-on-else`, `template[data-on-for="item in list"]`
+- DOM & Binding: `{{ expr }}`, `data-on-text="expr"`, `data-on-model="key"`, `data-on-bind:<attr>="expr"`, `data-on-class="cls:expr"`, `data-on-style="prop:expr"`
+- Events & Magics: `data-on-click`, `data-on-submit`, `data-on-change`, `data-on-input`, `data-on-keydown`, `data-on-keyup`, `data-on-ev="evt.mod:stmt"` (`.prevent`, `.stop`, `.enter`, `.escape`, `.once`), `data-on-ref="name"`, `$el`, `$refs`, `$dispatch(name, detail)`, `$toast(msg, opt)`, `$fetch(url, opt)`
+
+## Oniya Router (`oniya-router.js`)
+- Modes: `hash` (default, static-host safe) or `history`.
+- Transitions: `push`, `slide`, `fade`, `zoom`, `sheet`, `none`.
+- Override order: `OniyaRouter.go(path, { transition })` > `<a data-on-link data-on-transition="...">` > `<main data-on-view data-on-transition="...">` > `[router].transition` in `oniya.toml`.
+- Helpers: `OniyaRouter.register(path, handler)`, `OniyaRouter.back()`, `OniyaRouter.currentPath()`.
+
+## MCP Server (`npx @oniya-labs/ui mcp`)
+- Tools: `get_manifest`, `get_tokens`, `get_css`, `validate_ui`, `render_md`, `preview_ui`
+- Resources: `Oniya UI Live Preview`, `Oniya Component Manifest`, `Oniya Design Tokens`
+
+## Mobile UI Highlights (`oniya-mobile.css`)
+- iOS Action Sheet: `.on-m-actionsheet` > `.on-m-action-group` > `.on-m-action-btn`
+- Android Action Sheet: `.on-m-actionsheet[data-style="android"]` > `.on-m-action-group` > `.on-m-action-btn`
+- Backdrop scrim: `.on-m-backdrop` (z-index 60, `data-align="center"` for `.on-m-modal`)
+- Snackbar: `.on-m-snackbar` (z-index 65, `data-fixed` for viewport pinning)
+- PIN / OTP: `.on-m-pin[data-length="4|6|8"]` (auto-generates inputs if empty)
