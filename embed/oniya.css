@@ -889,10 +889,22 @@
   .on-spin { animation: on-spin 0.9s linear infinite; }
   .on-bounce { animation: on-bounce 1.2s ease-in-out infinite; }
 
+  /* Default component motion */
+  .on-dialog[open], .on-cmd[open] { animation: on-scale-in 0.18s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .on-dialog[open]::backdrop, .on-cmd[open]::backdrop { animation: on-fade-in 0.18s ease-out both; }
+  .on-menu[open] > .on-menu-panel { animation: on-slide-up 0.16s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .on-toast { animation: on-slide-up 0.22s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  [data-on-tabpanel]:not([hidden]) { animation: on-fade-in 0.2s ease-out both; }
+  .on-btn:active { transform: scale(0.97); }
+  .on-accordion-item[open] > .on-accordion-body { animation: on-fade-in 0.18s ease-out both; }
+
   @media (prefers-reduced-motion: reduce) {
-    .on-fade-in, .on-slide-up, .on-scale-in, .on-pulse, .on-spin, .on-bounce {
+    .on-fade-in, .on-slide-up, .on-scale-in, .on-pulse, .on-spin, .on-bounce,
+    .on-dialog[open], .on-cmd[open], .on-menu[open] > .on-menu-panel,
+    .on-toast, [data-on-tabpanel]:not([hidden]), .on-accordion-item[open] > .on-accordion-body {
       animation: none !important;
       transition: none !important;
     }
+    .on-btn:active { transform: none !important; }
   }
 }
