@@ -1,6 +1,6 @@
 # Oniya Core (`@oniya-labs/ui`)
 
-A **polyglot, low-RAM, agent-native UI framework** for SaaS—built with Tailwind v4 OKLCH tokens, **32 grouped zero-JS components**, **6 color themes**, a **production Markdown UI compiler (`.oniya.md`)**, **6 runnable full-page templates**, and a single-binary **Go** CLI & MCP server.
+A **polyglot, low-RAM, agent-native UI framework** for web apps, SaaS, docs, admin tools, and IoT—built with Tailwind v4 OKLCH tokens, **32 grouped zero-JS components**, **6 color themes**, a **production Markdown UI compiler (`.oniya.md`)**, **6 runnable full-page templates**, and a single-binary **Go** CLI & MCP server.
 
 Plug-and-play with **AGY, Codex, Claude**, and any MCP-compatible AI agent.
 
