@@ -88,7 +88,7 @@
     const KEY = "oniya_cms_v3";
     const DEF = [
       { id: 1, title: "Introducing Oniya UI", slug: "introducing-oniya-ui", category: "Product", status: "Published", excerpt: "Polyglot, low-RAM, agent-native UI for modern SaaS.", tags: ["UI", "MCP"], body: "# Introducing Oniya UI\n\nBuild **fast, low-RAM** interfaces for humans and AI agents.\n\n## Core Highlights\n- Zero-JS CSS core (~6 KB gzipped)\n- Built-in `oniya mcp` server\n- Works with React, Vue, Go, and Rust" },
-      { id: 2, title: "Release Notes v0.1.2", slug: "release-notes-0-1-2", category: "Changelog", status: "Draft", excerpt: "32 grouped components, 6 OKLCH palettes, and templates.", tags: ["SaaS"], body: "# v0.1.2 Highlights\n\nAdded **32 grouped components**, DM Sans typography, and full-page interactive starter apps." },
+      { id: 2, title: "Release Notes v0.2.3", slug: "release-notes-0-2-3", category: "Changelog", status: "Draft", excerpt: "37 components, 300 Lite / 1,000 Full icons, hex palettes & motion.", tags: ["Core"], body: "# v0.2.3 Highlights\n\nAdded **37 grouped components**, **300 Lite & 1,000 Full icons** (Single-Tone, Light/Slim, Duotone), custom hex palettes, `oniya pwa` / `tauri` / `capacitor` commands, and CSS motion utilities." },
     ];
     let docs = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || DEF; } catch { return DEF; } })();
     let activeId = docs[0]?.id;
