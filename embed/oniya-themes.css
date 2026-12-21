@@ -64,10 +64,6 @@
     --on-shadow-md: 4px 4px 0 oklch(0.16 0.02 280);
     --on-font-sans: var(--on-font-mono);
   }
-  [data-on-preset="arcade"] :is(.on-card, .on-btn, .on-input, .on-stat, .on-badge, .on-banner, .on-alert) {
-    border: 2px solid var(--on-border);
-    box-shadow: var(--on-shadow-sm);
-  }
 
   /* 4. Comic — playful pop-art ink borders & bold offset shadows */
   [data-on-preset="comic"] {
@@ -86,14 +82,6 @@
     --on-radius-lg: 1rem;
     --on-shadow-sm: 3px 3px 0 #111;
     --on-shadow-md: 6px 6px 0 #111;
-  }
-  [data-on-preset="comic"] :is(.on-card, .on-btn, .on-input, .on-stat, .on-badge, .on-banner) {
-    border: 2.5px solid #111;
-    box-shadow: var(--on-shadow-sm);
-  }
-  [data-on-preset="comic"] .on-btn:active {
-    transform: translate(2px, 2px);
-    box-shadow: 1px 1px 0 #111;
   }
 
   /* 5. Cyberpunk — dark-first high-contrast neon cyan/magenta with glow */
@@ -115,9 +103,6 @@
     --on-shadow-sm: 0 0 10px oklch(0.78 0.17 195 / 0.25);
     --on-shadow-md: 0 0 22px oklch(0.7 0.27 335 / 0.28);
   }
-  [data-on-preset="cyberpunk"] :is(.on-card, .on-btn[data-variant="primary"], .on-banner) {
-    box-shadow: var(--on-shadow-sm);
-  }
 
   /* 6. Glass — frosted translucent surfaces with soft ambient depth */
   [data-on-preset="glass"] {
@@ -136,6 +121,26 @@
     --on-radius-lg: 1.25rem;
     --on-shadow-sm: 0 4px 16px oklch(0.2 0.04 260 / 0.08);
     --on-shadow-md: 0 14px 36px oklch(0.2 0.05 260 / 0.12);
+  }
+}
+
+@layer oniya.components {
+  [data-on-preset="classic"] { font-family: var(--on-font-sans); }
+  [data-on-preset="arcade"] { font-family: var(--on-font-mono); }
+  [data-on-preset="arcade"] :is(.on-card, .on-btn, .on-input, .on-stat, .on-badge, .on-banner, .on-alert) {
+    border: 2px solid var(--on-border);
+    box-shadow: var(--on-shadow-sm);
+  }
+  [data-on-preset="comic"] :is(.on-card, .on-btn, .on-input, .on-stat, .on-badge, .on-banner) {
+    border: 2.5px solid #111;
+    box-shadow: var(--on-shadow-sm);
+  }
+  [data-on-preset="comic"] .on-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 #111;
+  }
+  [data-on-preset="cyberpunk"] :is(.on-card, .on-btn[data-variant="primary"], .on-banner) {
+    box-shadow: var(--on-shadow-sm);
   }
   [data-on-preset="glass"] :is(.on-card, .on-stat, .on-banner) {
     backdrop-filter: blur(14px);
