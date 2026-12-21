@@ -4,6 +4,12 @@
  */
 @layer oniya.components {
   /* 1. App Chrome & Navigation */
+  .on-m-screen, .on-m-scroll {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .on-m-screen::-webkit-scrollbar, .on-m-scroll::-webkit-scrollbar { display: none; }
   .on-m-screen {
     display: flex; flex-direction: column; min-height: 100dvh;
     background: var(--on-bg); color: var(--on-fg);

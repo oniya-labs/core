@@ -28,7 +28,8 @@
     .phone-notch::after {
       content: ""; width: 76px; height: 14px; border-radius: 999px; background: #18181b;
     }
-    .app-scroll { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+    .app-scroll { flex: 1; overflow-y: auto; display: flex; flex-direction: column; scrollbar-width: none; -ms-overflow-style: none; }
+    .app-scroll::-webkit-scrollbar { display: none; }
     .app-body { padding: 0.9rem; padding-bottom: 4.75rem; display: flex; flex-direction: column; gap: 0.85rem; }
     .on-appbar { position: sticky; top: 0; z-index: 30; }
     .on-m-back .on-m-dot { top: 7px; right: 7px; }
