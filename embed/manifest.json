@@ -76,6 +76,94 @@
       "example": "<dialog id=\"cmd\" class=\"on-cmd\" aria-label=\"Command palette\"><input class=\"on-cmd-input\" placeholder=\"Jump to...\" aria-label=\"Search commands\" /><div class=\"on-cmd-list\"><button class=\"on-cmd-item\" data-on-close>New Project <kbd class=\"on-kbd\">⌘N</kbd></button></div></dialog>"
     },
     {
+      "name": "thinking",
+      "group": "Agentic",
+      "class": "on-thinking",
+      "summary": "Animated 3-dot agent thinking indicator with optional expandable reasoning block.",
+      "parts": [
+        "on-thinking-dots",
+        "on-thought",
+        "on-thought-body"
+      ],
+      "variants": [],
+      "a11y": [
+        "Wrap live thinking status in role=\"status\" and aria-live=\"polite\"."
+      ],
+      "example": "<div class=\"on-stack on-gap-2\"><div class=\"on-thinking\" role=\"status\" aria-live=\"polite\"><span>Thinking</span><span class=\"on-thinking-dots\" aria-hidden=\"true\"><span></span><span></span><span></span></span></div><details class=\"on-thought\"><summary><span>Thought for 1.4s</span><i class=\"on-icon on-icon-chevron-down\" aria-hidden=\"true\"></i></summary><div class=\"on-thought-body\">Checked manifest schema, verified token contrast, and prepared minimal diff.</div></details></div>"
+    },
+    {
+      "name": "step-trace",
+      "group": "Agentic",
+      "class": "on-steps",
+      "summary": "Multi-step execution trace showing done, active, pending, and error states.",
+      "parts": [
+        "on-step",
+        "on-step-dot",
+        "on-step-meta"
+      ],
+      "variants": [],
+      "a11y": [
+        "Use semantic <ol> or <ul> with readable step status text."
+      ],
+      "example": "<ol class=\"on-steps\"><li class=\"on-step\" data-state=\"done\"><span class=\"on-step-dot\" aria-hidden=\"true\"></span><span>Read manifest.json</span><span class=\"on-step-meta\">12ms</span></li><li class=\"on-step\" data-state=\"active\"><span class=\"on-step-dot\" aria-hidden=\"true\"></span><span>Running validate_ui…</span><span class=\"on-step-meta\">running</span></li><li class=\"on-step\"><span class=\"on-step-dot\" aria-hidden=\"true\"></span><span>Apply patch</span><span class=\"on-step-meta\">queued</span></li></ol>"
+    },
+    {
+      "name": "approval-card",
+      "group": "Agentic",
+      "class": "on-approval",
+      "summary": "Human-in-the-loop permission card for confirming sensitive agent actions.",
+      "parts": [
+        "on-approval-actions"
+      ],
+      "variants": [],
+      "a11y": [
+        "State the exact command or file scope before Approve/Deny actions."
+      ],
+      "example": "<div class=\"on-approval\" role=\"region\" aria-label=\"Action approval\"><div class=\"on-between\"><strong>Run shell command?</strong><span class=\"on-badge\" data-variant=\"warning\">Approval</span></div><pre class=\"on-code on-text-xs\" style=\"margin:0\"><code>git tag v0.4.0 &amp;&amp; git push origin v0.4.0</code></pre><div class=\"on-approval-actions\"><button class=\"on-btn\" data-size=\"sm\" type=\"button\">Deny</button><button class=\"on-btn\" data-variant=\"primary\" data-size=\"sm\" type=\"button\"><i class=\"on-icon on-icon-check\" aria-hidden=\"true\"></i> Approve</button></div></div>"
+    },
+    {
+      "name": "citation",
+      "group": "Agentic",
+      "class": "on-citations",
+      "summary": "Compact pill citation links for grounded AI answers and sources.",
+      "parts": [
+        "on-cite"
+      ],
+      "variants": [],
+      "a11y": [
+        "Include meaningful source titles in each citation link."
+      ],
+      "example": "<div class=\"on-citations\"><a class=\"on-cite\" href=\"#\">[1] manifest.json</a><a class=\"on-cite\" href=\"#\">[2] oniya.css</a><a class=\"on-cite\" href=\"#\">[3] RECIPE_SPEC.md</a></div>"
+    },
+    {
+      "name": "token-meter",
+      "group": "Agentic",
+      "class": "on-meter",
+      "summary": "Context window and token budget readout bar with monospace counter.",
+      "parts": [
+        "on-meter-head"
+      ],
+      "variants": [],
+      "a11y": [
+        "Add aria-label on the inner <progress> element."
+      ],
+      "example": "<div class=\"on-meter\"><div class=\"on-meter-head\"><span>Context window</span><span class=\"on-mono\">24.8k / 128k tokens</span></div><progress class=\"on-progress\" value=\"19\" max=\"100\" aria-label=\"Context window usage\"></progress></div>"
+    },
+    {
+      "name": "suggestion-chips",
+      "group": "Agentic",
+      "class": "on-suggestions",
+      "summary": "Follow-up prompt chips displayed under assistant replies for one-tap continuation.",
+      "parts": [
+        "on-suggestion"
+      ],
+      "variants": [],
+      "a11y": [
+        "Use native <button type=\"button\"> for interactive suggestion chips."
+      ],
+      "example": "<div class=\"on-suggestions\"><button class=\"on-suggestion\" type=\"button\"><i class=\"on-icon on-icon-sparkles\" aria-hidden=\"true\"></i> Summarize diff</button><button class=\"on-suggestion\" type=\"button\"><i class=\"on-icon on-icon-check\" aria-hidden=\"true\"></i> Run tests</button><button class=\"on-suggestion\" type=\"button\"><i class=\"on-icon on-icon-code\" aria-hidden=\"true\"></i> Write unit test</button></div>"
+    },
+    {
       "name": "button",
       "group": "Forms",
       "class": "on-btn",
