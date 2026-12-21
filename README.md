@@ -61,7 +61,7 @@ oniya mcp                                               # Run built-in stdio MCP
 @import "@oniya-labs/ui/theme.css";
 ```
 
-### Events & Theming (`oniya.js` — 879 B gzipped)
+### Events & Theming (`oniya.js` — 1.0 KB gzipped)
 
 ```js
 Oniya.setTheme("dark");      // "light" | "dark" | null (system auto)
