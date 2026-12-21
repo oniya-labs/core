@@ -41,12 +41,32 @@ func AllowedClasses() (map[string]bool, error) {
 		return nil, err
 	}
 	allowed := map[string]bool{
-		// Layout & utility classes from oniya.css
+		// Layout, grid, spacing, sizing & typography utilities from oniya.css
 		"on-stack":        true,
 		"on-row":          true,
+		"on-between":      true,
+		"on-center":       true,
+		"on-wrap":         true,
 		"on-grid":         true,
+		"on-grid-2":       true,
+		"on-grid-3":       true,
+		"on-grid-4":       true,
+		"on-gap-1":        true,
+		"on-gap-2":        true,
+		"on-gap-4":        true,
+		"on-gap-6":        true,
+		"on-p-2":          true,
+		"on-p-4":          true,
+		"on-p-6":          true,
+		"on-w-full":       true,
 		"on-muted":        true,
 		"on-mono":         true,
+		"on-bold":         true,
+		"on-text-xs":      true,
+		"on-text-sm":      true,
+		"on-text-lg":      true,
+		"on-truncate":     true,
+		"on-sr-only":      true,
 		"on-toast":        true,
 		"on-toast-region": true,
 	}

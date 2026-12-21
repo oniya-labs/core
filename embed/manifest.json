@@ -1,97 +1,13 @@
 {
-  "schemaVersion": "1.0",
+  "schemaVersion": "1.1",
   "name": "oniya-ui",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "prefix": "on",
+  "palettes": ["zinc", "blue", "emerald", "violet", "amber", "rose"],
   "components": [
     {
-      "name": "shell",
-      "class": "on-shell",
-      "summary": "Responsive SaaS application shell with sidebar and main content area.",
-      "parts": ["on-sidebar", "on-main"],
-      "variants": [],
-      "a11y": ["Use <nav aria-label='Main'> inside .on-sidebar and <main> for .on-main."],
-      "example": "<div class=\"on-shell\"><aside class=\"on-sidebar\">...</aside><main class=\"on-main\">...</main></div>"
-    },
-    {
-      "name": "button",
-      "class": "on-btn",
-      "summary": "Interactive action button supporting semantic variants and sizes.",
-      "variants": ["primary", "ghost", "danger"],
-      "sizes": ["sm", "lg"],
-      "a11y": ["Always provide visible text or aria-label for icon-only buttons."],
-      "example": "<button class=\"on-btn\" data-variant=\"primary\">Save</button>"
-    },
-    {
-      "name": "card",
-      "class": "on-card",
-      "summary": "Surface container for grouping SaaS content, metrics, and forms.",
-      "parts": ["on-card-title", "on-card-desc"],
-      "variants": [],
-      "a11y": ["Use semantic heading levels inside .on-card-title."],
-      "example": "<section class=\"on-card\"><h2 class=\"on-card-title\">Usage</h2><p class=\"on-card-desc\">Active seats</p></section>"
-    },
-    {
-      "name": "badge",
-      "class": "on-badge",
-      "summary": "Compact status pill or label.",
-      "variants": ["accent", "success", "danger"],
-      "a11y": ["Never rely on color alone to convey status; include clear text."],
-      "example": "<span class=\"on-badge\" data-variant=\"success\">Healthy</span>"
-    },
-    {
-      "name": "field",
-      "class": "on-field",
-      "summary": "Form field wrapper pairing label and input.",
-      "parts": ["on-label", "on-input"],
-      "variants": [],
-      "a11y": ["Connect <label for> to the input id."],
-      "example": "<div class=\"on-field\"><label class=\"on-label\" for=\"email\">Email</label><input id=\"email\" class=\"on-input\" type=\"email\" /></div>"
-    },
-    {
-      "name": "alert",
-      "class": "on-alert",
-      "summary": "Inline feedback banner for informational, success, or error states.",
-      "variants": ["success", "danger"],
-      "a11y": ["Use role='alert' for urgent danger messages."],
-      "example": "<div class=\"on-alert\" data-variant=\"danger\" role=\"alert\">Payment failed.</div>"
-    },
-    {
-      "name": "table",
-      "class": "on-table",
-      "summary": "Responsive scrollable data table for SaaS records.",
-      "parts": ["on-table-wrap"],
-      "variants": [],
-      "a11y": ["Use <thead>, <th> with scope='col', and <tbody>."],
-      "example": "<div class=\"on-table-wrap\"><table class=\"on-table\"><thead><tr><th scope=\"col\">Name</th></tr></thead><tbody><tr><td>Oniya</td></tr></tbody></table></div>"
-    },
-    {
-      "name": "tabs",
-      "class": "on-tabs",
-      "summary": "Accessible tab switcher powered by native attributes and micro-JS.",
-      "parts": ["on-tab"],
-      "variants": [],
-      "a11y": ["Wrap tabs in role='tablist', buttons in role='tab' with aria-selected."],
-      "example": "<div class=\"on-tabs\" role=\"tablist\"><button class=\"on-tab\" role=\"tab\" aria-selected=\"true\">Overview</button></div>"
-    },
-    {
-      "name": "dialog",
-      "class": "on-dialog",
-      "summary": "Modal overlay using the native HTML <dialog> element.",
-      "variants": [],
-      "a11y": ["Pair with data-on-open / data-on-close and aria-labelledby."],
-      "example": "<dialog id=\"dlg\" class=\"on-dialog\"><p>Hello</p><button class=\"on-btn\" data-on-close>Close</button></dialog>"
-    },
-    {
-      "name": "empty",
-      "class": "on-empty",
-      "summary": "Empty-state container prompting the user's next action.",
-      "variants": [],
-      "a11y": ["Include a concise title and primary call-to-action."],
-      "example": "<div class=\"on-empty\"><p>No projects yet</p><button class=\"on-btn\" data-variant=\"primary\">Create project</button></div>"
-    },
-    {
       "name": "agent-message",
+      "group": "Agentic",
       "class": "on-msg",
       "summary": "Agentic chat message bubble for user and assistant turns.",
       "parts": ["on-msg-role", "on-msg-body"],
@@ -101,33 +17,199 @@
     },
     {
       "name": "tool-call",
+      "group": "Agentic",
       "class": "on-tool",
       "summary": "Zero-JS collapsible MCP tool call inspector using native <details>.",
       "parts": ["on-tool-summary", "on-tool-body"],
       "variants": [],
       "a11y": ["Use descriptive tool name text inside <summary>."],
-      "example": "<details class=\"on-tool\"><summary class=\"on-tool-summary\"><span>oniya.validate_ui</span><span class=\"on-badge\" data-variant=\"success\">OK</span></summary><pre class=\"on-tool-body\">{\"valid\":true,\"issues\":[]}</pre></details>"
+      "example": "<details class=\"on-tool\" open><summary class=\"on-tool-summary\"><span>oniya.validate_ui</span><span class=\"on-badge\" data-variant=\"success\">OK</span></summary><pre class=\"on-tool-body\">{\"valid\":true,\"issues\":[]}</pre></details>"
+    },
+    {
+      "name": "prompt-bar",
+      "group": "Agentic",
+      "class": "on-prompt",
+      "summary": "Agentic prompt composer card with textarea, metadata slot, and send button.",
+      "parts": ["on-prompt-input", "on-prompt-footer"],
+      "variants": [],
+      "a11y": ["Provide aria-label on the prompt textarea and submit button."],
+      "example": "<form class=\"on-prompt\" onsubmit=\"event.preventDefault()\"><textarea class=\"on-prompt-input\" placeholder=\"Ask your agent to build UI...\" aria-label=\"Prompt\"></textarea><div class=\"on-prompt-footer\"><span class=\"on-badge\">MCP Connected</span><button class=\"on-btn\" data-variant=\"primary\" data-size=\"sm\" type=\"submit\">Send</button></div></form>"
     },
     {
       "name": "command",
+      "group": "Agentic",
       "class": "on-cmd",
       "summary": "Command palette overlay using native HTML <dialog>.",
       "parts": ["on-cmd-input", "on-cmd-list", "on-cmd-item"],
       "variants": [],
       "a11y": ["Provide aria-label on the dialog and search input."],
-      "example": "<dialog id=\"cmd\" class=\"on-cmd\" aria-label=\"Command palette\"><input class=\"on-cmd-input\" placeholder=\"Jump to...\" aria-label=\"Search commands\" /><div class=\"on-cmd-list\"><button class=\"on-cmd-item\" data-on-close>New Project</button></div></dialog>"
+      "example": "<dialog id=\"cmd\" class=\"on-cmd\" aria-label=\"Command palette\"><input class=\"on-cmd-input\" placeholder=\"Jump to...\" aria-label=\"Search commands\" /><div class=\"on-cmd-list\"><button class=\"on-cmd-item\" data-on-close>New Project <kbd class=\"on-kbd\">⌘N</kbd></button></div></dialog>"
+    },
+    {
+      "name": "button",
+      "group": "Forms",
+      "class": "on-btn",
+      "summary": "Interactive action button supporting semantic variants and sizes.",
+      "variants": ["primary", "ghost", "danger"],
+      "sizes": ["sm", "lg"],
+      "a11y": ["Always provide visible text or aria-label for icon-only buttons."],
+      "example": "<div class=\"on-row\"><button class=\"on-btn\" data-variant=\"primary\">Primary</button><button class=\"on-btn\">Default</button><button class=\"on-btn\" data-variant=\"ghost\">Ghost</button><button class=\"on-btn\" data-variant=\"danger\">Danger</button></div>"
+    },
+    {
+      "name": "field",
+      "group": "Forms",
+      "class": "on-field",
+      "summary": "Form field wrapper pairing label and input.",
+      "parts": ["on-label", "on-input"],
+      "variants": [],
+      "a11y": ["Connect <label for> to the input id."],
+      "example": "<div class=\"on-field\"><label class=\"on-label\" for=\"email-demo\">Email</label><input id=\"email-demo\" class=\"on-input\" type=\"email\" placeholder=\"team@oniyalabs.com\" /></div>"
+    },
+    {
+      "name": "textarea",
+      "group": "Forms",
+      "class": "on-textarea",
+      "summary": "Styled multiline input for prompts, descriptions, and notes.",
+      "variants": [],
+      "a11y": ["Pair with a <label for> element."],
+      "example": "<div class=\"on-field\"><label class=\"on-label\" for=\"bio-demo\">Description</label><textarea id=\"bio-demo\" class=\"on-textarea\" placeholder=\"Tell us about your project...\"></textarea></div>"
+    },
+    {
+      "name": "select",
+      "group": "Forms",
+      "class": "on-select",
+      "summary": "Styled native <select> dropdown for forms and filters.",
+      "variants": [],
+      "a11y": ["Pair with a <label for> element."],
+      "example": "<div class=\"on-field\"><label class=\"on-label\" for=\"plan-demo\">Plan</label><select id=\"plan-demo\" class=\"on-select\"><option>Free</option><option>Pro</option><option>Enterprise</option></select></div>"
+    },
+    {
+      "name": "checkbox",
+      "group": "Forms",
+      "class": "on-check",
+      "summary": "Styled native checkbox control with accessible focus ring.",
+      "variants": [],
+      "a11y": ["Wrap inside a <label> or connect with for/id."],
+      "example": "<label class=\"on-row\"><input type=\"checkbox\" class=\"on-check\" checked /><span class=\"on-text-sm\">Enable email notifications</span></label>"
+    },
+    {
+      "name": "radio",
+      "group": "Forms",
+      "class": "on-radio",
+      "summary": "Styled native radio button control for mutually exclusive options.",
+      "variants": [],
+      "a11y": ["Group related radios with the same name inside a <fieldset>."],
+      "example": "<div class=\"on-row\"><label class=\"on-row\"><input type=\"radio\" name=\"tier\" class=\"on-radio\" checked /><span class=\"on-text-sm\">Monthly</span></label><label class=\"on-row\"><input type=\"radio\" name=\"tier\" class=\"on-radio\" /><span class=\"on-text-sm\">Annual</span></label></div>"
+    },
+    {
+      "name": "switch",
+      "group": "Forms",
+      "class": "on-switch",
+      "summary": "CSS-only accessible toggle switch.",
+      "variants": [],
+      "a11y": ["Use role='switch' and pair with a <label>."],
+      "example": "<label class=\"on-row\"><input type=\"checkbox\" role=\"switch\" class=\"on-switch\" checked /><span class=\"on-text-sm\">Enable MCP guard</span></label>"
+    },
+    {
+      "name": "chip",
+      "group": "Forms",
+      "class": "on-chip",
+      "summary": "Compact selectable filter pill for tags and categories.",
+      "variants": [],
+      "a11y": ["Use <button> with aria-pressed or data-selected state."],
+      "example": "<div class=\"on-row\"><button class=\"on-chip\" data-selected=\"true\" type=\"button\">All</button><button class=\"on-chip\" type=\"button\">Agentic</button><button class=\"on-chip\" type=\"button\">SaaS</button></div>"
+    },
+    {
+      "name": "shell",
+      "group": "Layout",
+      "class": "on-shell",
+      "summary": "Responsive SaaS application shell with sticky sidebar and main content area.",
+      "parts": ["on-sidebar", "on-main"],
+      "variants": [],
+      "a11y": ["Use <nav aria-label='Main'> inside .on-sidebar and <main> for .on-main."],
+      "example": "<div class=\"on-shell\"><aside class=\"on-sidebar\"><strong>Sidebar</strong></aside><main class=\"on-main\">Main content</main></div>"
+    },
+    {
+      "name": "card",
+      "group": "Layout",
+      "class": "on-card",
+      "summary": "Surface container for grouping SaaS content, metrics, and forms.",
+      "parts": ["on-card-title", "on-card-desc"],
+      "variants": [],
+      "a11y": ["Use semantic heading levels inside .on-card-title."],
+      "example": "<section class=\"on-card\"><h3 class=\"on-card-title\">Monthly Usage</h3><p class=\"on-card-desc\">Active team seats and API calls.</p></section>"
+    },
+    {
+      "name": "separator",
+      "group": "Layout",
+      "class": "on-sep",
+      "summary": "Subtle horizontal divider rule matching semantic border tokens.",
+      "variants": [],
+      "a11y": ["Use semantic <hr class='on-sep'> between distinct sections."],
+      "example": "<div><span class=\"on-text-sm\">Above divider</span><hr class=\"on-sep\" /><span class=\"on-text-sm on-muted\">Below divider</span></div>"
+    },
+    {
+      "name": "accordion",
+      "group": "Layout",
+      "class": "on-accordion",
+      "summary": "Zero-JS stacked collapsible sections using native <details>.",
+      "parts": ["on-accordion-item", "on-accordion-body"],
+      "variants": [],
+      "a11y": ["Use concise, descriptive <summary> headings."],
+      "example": "<div class=\"on-accordion\"><details class=\"on-accordion-item\" open><summary>How does MCP work?</summary><div class=\"on-accordion-body\">Run oniya mcp over stdio.</div></details><details class=\"on-accordion-item\"><summary>Does it need Node?</summary><div class=\"on-accordion-body\">No—core CSS & Go CLI have zero Node dependency.</div></details></div>"
+    },
+    {
+      "name": "tabs",
+      "group": "Navigation",
+      "class": "on-tabs",
+      "summary": "Segmented tab switcher powered by native attributes and micro-JS.",
+      "parts": ["on-tab"],
+      "variants": [],
+      "a11y": ["Wrap tabs in role='tablist', buttons in role='tab' with aria-selected."],
+      "example": "<div class=\"on-tabs\" role=\"tablist\"><button class=\"on-tab\" role=\"tab\" aria-selected=\"true\">Overview</button><button class=\"on-tab\" role=\"tab\" aria-selected=\"false\">Billing</button><button class=\"on-tab\" role=\"tab\" aria-selected=\"false\">Team</button></div>"
     },
     {
       "name": "dropdown",
+      "group": "Navigation",
       "class": "on-menu",
       "summary": "Zero-JS dropdown action menu using native <details>.",
       "parts": ["on-menu-panel", "on-menu-item"],
       "variants": [],
       "a11y": ["Style the <summary> trigger with .on-btn for clear affordance."],
-      "example": "<details class=\"on-menu\"><summary class=\"on-btn\">Actions</summary><div class=\"on-menu-panel\"><button class=\"on-menu-item\">Duplicate</button><button class=\"on-menu-item\">Archive</button></div></details>"
+      "example": "<details class=\"on-menu\"><summary class=\"on-btn\" data-size=\"sm\">Actions ▾</summary><div class=\"on-menu-panel\"><button class=\"on-menu-item\" type=\"button\">Duplicate</button><button class=\"on-menu-item\" type=\"button\">Archive</button></div></details>"
+    },
+    {
+      "name": "breadcrumb",
+      "group": "Navigation",
+      "class": "on-breadcrumb",
+      "summary": "Accessible navigation trail showing current location.",
+      "variants": [],
+      "a11y": ["Use <nav aria-label='Breadcrumb'> and aria-current='page' on the final item."],
+      "example": "<nav class=\"on-breadcrumb\" aria-label=\"Breadcrumb\"><a href=\"#\">Home</a><span>/</span><a href=\"#\">Projects</a><span>/</span><span aria-current=\"page\">Settings</span></nav>"
+    },
+    {
+      "name": "stepper",
+      "group": "Navigation",
+      "class": "on-steps",
+      "summary": "Horizontal progress stepper for onboarding and agent workflows.",
+      "parts": ["on-step", "on-step-dot"],
+      "variants": ["done", "active"],
+      "a11y": ["Use <ol class='on-steps'> to convey ordered sequence."],
+      "example": "<ol class=\"on-steps\"><li class=\"on-step\" data-status=\"done\"><span class=\"on-step-dot\">✓</span>Init</li><li class=\"on-step\" data-status=\"active\"><span class=\"on-step-dot\">2</span>Build UI</li><li class=\"on-step\"><span class=\"on-step-dot\">3</span>Ship</li></ol>"
+    },
+    {
+      "name": "table",
+      "group": "Data & Display",
+      "class": "on-table",
+      "summary": "Responsive scrollable data table for SaaS records.",
+      "parts": ["on-table-wrap"],
+      "variants": [],
+      "a11y": ["Use <thead>, <th> with scope='col', and <tbody>."],
+      "example": "<div class=\"on-table-wrap\"><table class=\"on-table\"><thead><tr><th scope=\"col\">Service</th><th scope=\"col\">Status</th></tr></thead><tbody><tr><td>web</td><td><span class=\"on-badge\" data-variant=\"success\">Live</span></td></tr></tbody></table></div>"
     },
     {
       "name": "stat",
+      "group": "Data & Display",
       "class": "on-stat",
       "summary": "KPI metric card for SaaS dashboards.",
       "parts": ["on-stat-label", "on-stat-value"],
@@ -137,22 +219,80 @@
     },
     {
       "name": "avatar",
+      "group": "Data & Display",
       "class": "on-avatar",
       "summary": "Circular user avatar supporting initials or image.",
       "variants": [],
       "a11y": ["Provide alt text for images or aria-label for initials."],
-      "example": "<span class=\"on-avatar\" aria-label=\"Oniya Labs\">OL</span>"
+      "example": "<div class=\"on-row\"><span class=\"on-avatar\" aria-label=\"Oniya Labs\">OL</span><span class=\"on-avatar\" aria-label=\"Nith\">NI</span></div>"
     },
     {
-      "name": "switch",
-      "class": "on-switch",
-      "summary": "CSS-only accessible toggle switch.",
+      "name": "badge",
+      "group": "Data & Display",
+      "class": "on-badge",
+      "summary": "Compact status pill or label.",
+      "variants": ["accent", "success", "danger"],
+      "a11y": ["Never rely on color alone to convey status; include clear text."],
+      "example": "<div class=\"on-row\"><span class=\"on-badge\">Neutral</span><span class=\"on-badge\" data-variant=\"accent\">Accent</span><span class=\"on-badge\" data-variant=\"success\">Healthy</span><span class=\"on-badge\" data-variant=\"danger\">Failed</span></div>"
+    },
+    {
+      "name": "kbd",
+      "group": "Data & Display",
+      "class": "on-kbd",
+      "summary": "Keyboard shortcut keycap badge.",
       "variants": [],
-      "a11y": ["Use role='switch' and pair with a <label>."],
-      "example": "<label class=\"on-row\"><input type=\"checkbox\" role=\"switch\" class=\"on-switch\" checked /><span>Enable MCP guard</span></label>"
+      "a11y": ["Pair with descriptive action labels."],
+      "example": "<div class=\"on-row\"><span class=\"on-text-sm\">Search</span><kbd class=\"on-kbd\">⌘</kbd><kbd class=\"on-kbd\">K</kbd></div>"
+    },
+    {
+      "name": "code-block",
+      "group": "Data & Display",
+      "class": "on-code",
+      "summary": "Scrollable monospace code block matching theme tokens.",
+      "variants": [],
+      "a11y": ["Wrap code inside <pre class='on-code'><code>...</code></pre>."],
+      "example": "<pre class=\"on-code\"><code>npx @oniya-labs/ui init --ui html --backend go</code></pre>"
+    },
+    {
+      "name": "alert",
+      "group": "Feedback",
+      "class": "on-alert",
+      "summary": "Inline feedback banner for informational, success, or error states.",
+      "variants": ["success", "danger"],
+      "a11y": ["Use role='alert' for urgent danger messages."],
+      "example": "<div class=\"on-alert\" data-variant=\"success\">All checks passed via Oniya MCP.</div>"
+    },
+    {
+      "name": "callout",
+      "group": "Feedback",
+      "class": "on-callout",
+      "summary": "Accent-bordered callout box for docs tips, warnings, and highlights.",
+      "parts": ["on-callout-title"],
+      "variants": ["success", "warning", "danger"],
+      "a11y": ["Use semantic titles to convey purpose."],
+      "example": "<div class=\"on-callout\"><span class=\"on-callout-title\">Tip</span><span>Switch color themes with data-on-palette=\"emerald\" on &lt;html&gt;.</span></div>"
+    },
+    {
+      "name": "dialog",
+      "group": "Feedback",
+      "class": "on-dialog",
+      "summary": "Modal overlay using the native HTML <dialog> element.",
+      "variants": [],
+      "a11y": ["Pair with data-on-open / data-on-close and aria-labelledby."],
+      "example": "<dialog id=\"dlg\" class=\"on-dialog\"><h3 class=\"on-card-title\">Hello from Oniya</h3><p class=\"on-card-desc\">Native modal dialog.</p><div class=\"on-row\" style=\"margin-top:1rem\"><button class=\"on-btn\" data-variant=\"primary\" data-on-close>Close</button></div></dialog>"
+    },
+    {
+      "name": "empty",
+      "group": "Feedback",
+      "class": "on-empty",
+      "summary": "Empty-state container prompting the user's next action.",
+      "variants": [],
+      "a11y": ["Include a concise title and primary call-to-action."],
+      "example": "<div class=\"on-empty\"><p style=\"margin:0 0 0.75rem\">No projects yet</p><button class=\"on-btn\" data-variant=\"primary\">Create project</button></div>"
     },
     {
       "name": "progress",
+      "group": "Feedback",
       "class": "on-progress",
       "summary": "Native HTML <progress> bar styled with OKLCH tokens.",
       "variants": [],
@@ -160,54 +300,13 @@
       "example": "<progress class=\"on-progress\" value=\"68\" max=\"100\" aria-label=\"Upload progress\">68%</progress>"
     },
     {
-      "name": "textarea",
-      "class": "on-textarea",
-      "summary": "Styled multiline input for prompts, descriptions, and notes.",
-      "variants": [],
-      "a11y": ["Pair with a <label for> element."],
-      "example": "<div class=\"on-field\"><label class=\"on-label\" for=\"bio\">Bio</label><textarea id=\"bio\" class=\"on-textarea\" placeholder=\"Tell us about your team...\"></textarea></div>"
-    },
-    {
-      "name": "select",
-      "class": "on-select",
-      "summary": "Styled native <select> dropdown for forms and filters.",
-      "variants": [],
-      "a11y": ["Pair with a <label for> element."],
-      "example": "<div class=\"on-field\"><label class=\"on-label\" for=\"plan\">Plan</label><select id=\"plan\" class=\"on-select\"><option>Free</option><option>Pro</option></select></div>"
-    },
-    {
       "name": "skeleton",
+      "group": "Feedback",
       "class": "on-skeleton",
       "summary": "Pure-CSS shimmering loading placeholder respecting reduced motion.",
       "variants": [],
       "a11y": ["Add aria-busy='true' on the loading container."],
-      "example": "<div class=\"on-stack\" aria-busy=\"true\"><span class=\"on-skeleton\" style=\"width:60%\"></span><span class=\"on-skeleton\" style=\"width:90%\"></span></div>"
-    },
-    {
-      "name": "breadcrumb",
-      "class": "on-breadcrumb",
-      "summary": "Accessible navigation trail showing current location.",
-      "variants": [],
-      "a11y": ["Use <nav aria-label='Breadcrumb'> and aria-current='page' on the final item."],
-      "example": "<nav class=\"on-breadcrumb\" aria-label=\"Breadcrumb\"><a href=\"#\">Home</a><span>/</span><span aria-current=\"page\">Settings</span></nav>"
-    },
-    {
-      "name": "accordion",
-      "class": "on-accordion",
-      "summary": "Zero-JS stacked collapsible sections using native <details>.",
-      "parts": ["on-accordion-item", "on-accordion-body"],
-      "variants": [],
-      "a11y": ["Use concise, descriptive <summary> headings."],
-      "example": "<div class=\"on-accordion\"><details class=\"on-accordion-item\"><summary>How does MCP work?</summary><div class=\"on-accordion-body\">Run oniya mcp over stdio.</div></details></div>"
-    },
-    {
-      "name": "prompt-bar",
-      "class": "on-prompt",
-      "summary": "Agentic prompt composer card with textarea, metadata slot, and send button.",
-      "parts": ["on-prompt-input", "on-prompt-footer"],
-      "variants": [],
-      "a11y": ["Provide aria-label on the prompt textarea and submit button."],
-      "example": "<form class=\"on-prompt\"><textarea class=\"on-prompt-input\" placeholder=\"Ask your agent to build UI...\" aria-label=\"Prompt\"></textarea><div class=\"on-prompt-footer\"><span class=\"on-badge\">MCP Connected</span><button class=\"on-btn\" data-variant=\"primary\" data-size=\"sm\" type=\"submit\">Send</button></div></form>"
+      "example": "<div class=\"on-stack\" aria-busy=\"true\"><span class=\"on-skeleton\" style=\"width:55%\"></span><span class=\"on-skeleton\" style=\"width:90%\"></span></div>"
     }
   ],
   "patterns": [

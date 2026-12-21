@@ -30,6 +30,13 @@
         document.documentElement.removeAttribute("data-on-theme");
       }
     },
+    setPalette(palette) {
+      if (!palette || palette === "zinc") {
+        document.documentElement.removeAttribute("data-on-palette");
+      } else {
+        document.documentElement.setAttribute("data-on-palette", palette);
+      }
+    },
   };
 
   document.addEventListener("click", (e) => {
