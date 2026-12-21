@@ -85,6 +85,7 @@ func AllowedClasses() (map[string]bool, error) {
 		"on-btn-full": true, "on-heading": true, "on-subheading": true, "on-text": true, "on-caption": true,
 		"on-text-base": true, "on-text-xl": true, "on-text-2xl": true,
 		"on-relative": true, "on-absolute": true, "on-overflow-hidden": true, "on-overflow-auto": true,
+		"on-scroll": true, "on-scroll-none": true,
 		"on-muted": true, "on-mono": true, "on-bold": true,
 		"on-text-xs": true, "on-text-sm": true, "on-text-lg": true,
 		"on-truncate": true, "on-sr-only": true,

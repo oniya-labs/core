@@ -9,7 +9,7 @@
 
 @layer oniya.tokens {
   :root {
-    color-scheme: light dark;
+    color-scheme: light;
     --on-bg: oklch(0.99 0.002 260);
     --on-surface: oklch(1 0 0);
     --on-surface-muted: oklch(0.965 0.004 260);
@@ -41,6 +41,7 @@
 
   @media (prefers-color-scheme: dark) {
     :root:not([data-on-theme="light"]) {
+      color-scheme: dark;
       --on-bg: oklch(0.115 0.008 260);
       --on-surface: oklch(0.155 0.009 260);
       --on-surface-muted: oklch(0.205 0.011 260);
@@ -59,7 +60,9 @@
     }
   }
 
+  :root[data-on-theme="light"] { color-scheme: light; }
   :root[data-on-theme="dark"] {
+    color-scheme: dark;
     --on-bg: oklch(0.115 0.008 260);
     --on-surface: oklch(0.155 0.009 260);
     --on-surface-muted: oklch(0.205 0.011 260);
@@ -100,6 +103,13 @@
   }
   code, pre { font-family: var(--on-font-mono); }
   a { color: inherit; text-decoration: none; }
+  /* Subtle token-themed scrollbars across the whole site */
+  * { scrollbar-width: thin; scrollbar-color: color-mix(in oklch, var(--on-fg-muted) 35%, transparent) transparent; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: color-mix(in oklch, var(--on-fg-muted) 28%, transparent); border-radius: 9999px; border: 2px solid transparent; background-clip: content-box; }
+  ::-webkit-scrollbar-thumb:hover { background: color-mix(in oklch, var(--on-fg-muted) 50%, transparent); background-clip: content-box; }
+  ::-webkit-scrollbar-corner { background: transparent; }
 }
 
 @layer oniya.components {
@@ -980,6 +990,9 @@
   .on-absolute { position: absolute; }
   .on-overflow-hidden { overflow: hidden; }
   .on-overflow-auto { overflow: auto; }
+  .on-scroll { overflow: auto; overscroll-behavior: contain; }
+  .on-scroll-none { scrollbar-width: none; -ms-overflow-style: none; }
+  .on-scroll-none::-webkit-scrollbar { display: none; }
   .on-muted { color: var(--on-fg-muted); }
   .on-mono { font-family: var(--on-font-mono); }
   .on-bold { font-weight: 600; }
