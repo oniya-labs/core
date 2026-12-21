@@ -28,7 +28,7 @@ jobs:
       - name: Stage Oniya assets and dedicated template pages
         run: |
           mkdir -p docs/assets
-          cp embed/oniya.css embed/oniya-lite.css embed/oniya-widget.css embed/oniya-icons.css embed/theme.css embed/oniya.js embed/oniya-embed.js embed/favicon.svg embed/logo.svg embed/manifest.json embed/tokens.json embed/icons.json docs/assets/
+          cp embed/oniya.css embed/oniya-lite.css embed/oniya-widget.css embed/oniya-icons.css embed/oniya-icons-line.css embed/theme.css embed/oniya.js embed/oniya-embed.js embed/favicon.svg embed/logo.svg embed/manifest.json embed/tokens.json embed/icons.json docs/assets/
           for tpl in saas admin cms kanban todo listing; do
             mkdir -p "docs/templates/${tpl}"
             sed -e 's|/oniya/|../../assets/|g' -e "s|{{NAME}}|Oniya ${tpl^}|g" \
