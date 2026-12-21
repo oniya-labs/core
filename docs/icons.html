@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
   <link rel="stylesheet" href="./assets/oniya.css" />
-  <link id="icon-sheet" rel="stylesheet" href="./assets/oniya-icons.css" />
+  <link id="icon-sheet" rel="stylesheet" href="./assets/oniya-icons-line.css" />
   <style>
     .site-header { position: sticky; top: 0; z-index: 50; border-bottom: 1px solid var(--on-border); background: color-mix(in oklch, var(--on-bg) 85%, transparent); backdrop-filter: blur(12px); }
     .header-inner { max-width: 80rem; margin: 0 auto; padding: 0 1.25rem; height: 3.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
@@ -73,11 +73,11 @@
       <header class="on-header">
         <div>
           <h1 class="on-header-title">Oniya Icons</h1>
-          <p class="on-header-desc"><span id="icon-count">208</span> minimal 24&times;24 CSS SVG mask icons—<strong>Duotone (8.3 KB gz)</strong> &amp; <strong>Single-Tone (7.7 KB gz)</strong>, zero font files, zero JS, inherits <code>currentColor</code>.</p>
+          <p class="on-header-desc"><span id="icon-count">208</span> minimal 24&times;24 CSS SVG mask icons—<strong>Single-Tone (7.7 KB gz, default)</strong> &amp; <strong>Duotone (8.3 KB gz)</strong>, zero font files, zero JS, inherits <code>currentColor</code>.</p>
         </div>
         <div class="on-header-actions">
-          <button class="on-chip" data-selected="true" type="button" id="style-duotone" onclick="setStyle('duotone')">Duotone</button>
-          <button class="on-chip" type="button" id="style-line" onclick="setStyle('line')">Single-Tone</button>
+          <button class="on-chip" data-selected="true" type="button" id="style-line" onclick="setStyle('line')">Single-Tone</button>
+          <button class="on-chip" type="button" id="style-duotone" onclick="setStyle('duotone')">Duotone</button>
           <button class="on-btn" data-size="sm" type="button" id="copy-cdn" onclick="copyCdn()">Copy CDN link</button>
         </div>
       </header>
@@ -85,13 +85,27 @@
 
     <section class="on-card on-stack on-gap-2">
       <h2 class="on-card-title">Usage</h2>
-      <pre class="on-code" style="margin:0"><code id="usage-code">&lt;link rel="stylesheet" href="https://oniya-labs.github.io/core/assets/oniya-icons.css" /&gt;
+      <pre class="on-code" style="margin:0"><code id="usage-code">&lt;link rel="stylesheet" href="https://oniya-labs.github.io/core/assets/oniya-icons-line.css" /&gt;
 
-&lt;!-- Inherits text color and font-size (or override --on-icon-size) --&gt;
+&lt;!-- Inherits text color and font-size (or use on-text-*/custom hex) --&gt;
 &lt;button class="on-btn" data-variant="primary"&gt;
   &lt;i class="on-icon on-icon-plus" aria-hidden="true"&gt;&lt;/i&gt; New project
-&lt;/button&gt;</code></pre>
+&lt;/button&gt;
+&lt;i class="on-icon on-icon-zap" style="color:#f97316;--on-icon-size:1.5rem" aria-hidden="true"&gt;&lt;/i&gt;</code></pre>
     </section>
+
+    <div class="on-between">
+      <div class="on-row" id="color-bar">
+        <span class="on-text-xs on-muted">Color:</span>
+        <button class="on-chip" data-selected="true" type="button" onclick="setColor('', this)">Default</button>
+        <button class="on-chip" type="button" onclick="setColor('#3b82f6', this)"><span style="display:inline-block;width:10px;height:10px;border-radius:99px;background:#3b82f6"></span> Blue</button>
+        <button class="on-chip" type="button" onclick="setColor('#f97316', this)"><span style="display:inline-block;width:10px;height:10px;border-radius:99px;background:#f97316"></span> Orange</button>
+        <button class="on-chip" type="button" onclick="setColor('#10b981', this)"><span style="display:inline-block;width:10px;height:10px;border-radius:99px;background:#10b981"></span> Emerald</button>
+        <button class="on-chip" type="button" onclick="setColor('#8b5cf6', this)"><span style="display:inline-block;width:10px;height:10px;border-radius:99px;background:#8b5cf6"></span> Violet</button>
+        <button class="on-chip" type="button" onclick="setColor('#f43f5e', this)"><span style="display:inline-block;width:10px;height:10px;border-radius:99px;background:#f43f5e"></span> Rose</button>
+        <input id="color-picker" type="color" value="#3b82f6" aria-label="Custom icon color" style="width:2rem;height:1.75rem;padding:0;border:1px solid var(--on-border);border-radius:var(--on-radius-sm);background:none;cursor:pointer" oninput="setColor(this.value, null)" />
+      </div>
+    </div>
 
     <div class="on-between">
       <div class="on-row" id="cat-filters">
@@ -119,7 +133,15 @@
   <script>
     let allIcons = [];
     let activeCat = "All";
-    let activeStyle = "duotone";
+    let activeStyle = "line";
+    let activeColor = "";
+
+    function setColor(hex, btn) {
+      activeColor = hex;
+      document.querySelectorAll("#color-bar .on-chip").forEach((c) => { c.dataset.selected = String(c === btn); });
+      document.getElementById("grid").style.color = hex || "";
+      render();
+    }
 
     function setStyle(style) {
       activeStyle = style;
@@ -159,9 +181,10 @@
         return;
       }
       grid.innerHTML = filtered.map((ic) => {
-        const snippet = `<i class="on-icon ${ic.class}" aria-hidden="true"></i>`;
+        const colorAttr = activeColor ? ` style="color:${activeColor}"` : "";
+        const snippet = `<i class="on-icon ${ic.class}"${colorAttr} aria-hidden="true"></i>`;
         return `<button class="icon-tile" type="button" title="Copy HTML snippet" data-snippet='${snippet}'>
-          <i class="on-icon ${ic.class}" aria-hidden="true"></i>
+          <i class="on-icon ${ic.class}"${colorAttr} aria-hidden="true"></i>
           <span class="icon-name">${ic.name}</span>
         </button>`;
       }).join("");
