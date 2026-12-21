@@ -254,8 +254,37 @@ You received this email because you signed up at example.com.</code></pre>
           </div>
         </div>
         <div class="on-callout">
-          <span class="on-callout-title">Sending in Production</span>
-          <span class="on-text-xs on-muted">Compile your <code>welcome.oniya.md</code> with <code>npx @oniya-labs/ui render -o welcome.html welcome.oniya.md</code> and inline CSS for Gmail / Outlook / Apple Mail (using tools like Juice or Premailer). Native table-safe <code>--email</code> mode is planned for a future release.</span>
+          <span class="on-callout-title">Why not <code>&lt;script&gt;</code> inside email?</span>
+          <span class="on-text-xs on-muted">Gmail, Outlook, and Apple Mail <strong>strip all <code>&lt;script&gt;</code> tags</strong> for security — so the drop-in widget won't execute inside an inbox. Instead, pass your <code>.oniya.md</code> through <code>@oniya-labs/ui</code> (or <code>oniya render</code>) on your server right before sending with Resend, Nodemailer, or Postmark.</span>
+        </div>
+        <div class="on-stack on-gap-2">
+          <div class="on-between">
+            <span class="on-text-xs on-muted on-bold">Send with Resend + <code>@oniya-labs/ui</code> (<code>.oniya.md</code>)</span>
+            <button class="on-btn" data-size="sm" type="button" onclick="copyEl('email-resend-src')">Copy JS</button>
+          </div>
+          <pre class="on-code" style="margin:0"><code id="email-resend-src">import { Resend } from "resend";
+import { renderMarkdown } from "@oniya-labs/ui";
+
+const resend = new Resend(process.env.RESEND_API_KEY);
+
+const { html } = renderMarkdown(`
+---
+title: Welcome to Acme
+palette: "#0ea5e9"
+---
+# Welcome aboard, Jordan!
+
+Thanks for joining **Acme**. Your workspace is ready.
+
+:::button label="Open Dashboard" variant="primary" href="https://example.com/app"
+`);
+
+await resend.emails.send({
+  from: "team@acme.com",
+  to: "jordan@example.com",
+  subject: "Welcome aboard, Jordan!",
+  html,
+});</code></pre>
         </div>
         <div class="on-stack on-gap-2">
           <div class="on-between">
