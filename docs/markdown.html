@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Markdown UI Playground — Oniya UI</title>
+  <meta name="description" content="Write compact .oniya.md Markdown UI and preview zero-JS Oniya HTML in real time." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./assets/oniya.css" />
+  <style>
+    .site-header { position: sticky; top: 0; z-index: 50; border-bottom: 1px solid var(--on-border); background: color-mix(in oklch, var(--on-bg) 85%, transparent); backdrop-filter: blur(12px); }
+    .header-inner { max-width: 82rem; margin: 0 auto; padding: 0 1.25rem; height: 3.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .brand { display: inline-flex; align-items: center; gap: 0.55rem; font-weight: 600; letter-spacing: -0.02em; }
+    .brand-mark { width: 1.5rem; height: 1.5rem; border-radius: 0.45rem; display: inline-grid; place-items: center; background: var(--on-accent); color: var(--on-accent-fg); font-size: 0.7rem; font-weight: 700; }
+    .nav-links { display: flex; align-items: center; gap: 0.25rem; }
+    .nav-links a { padding: 0.35rem 0.65rem; border-radius: var(--on-radius-sm); font-size: 0.875rem; color: var(--on-fg-muted); }
+    .nav-links a:hover, .nav-links a[aria-current="page"] { color: var(--on-fg); background: var(--on-surface-muted); }
+    @media (max-width: 720px) { .nav-links { display: none; } }
+    .pg-wrap { max-width: 82rem; margin: 0 auto; padding: 1.75rem 1.25rem 3.5rem; }
+    .pg-split { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: stretch; }
+    @media (max-width: 860px) { .pg-split { grid-template-columns: 1fr; } }
+    .pg-pane { display: flex; flex-direction: column; min-height: 28rem; padding: 0; overflow: hidden; }
+    .pg-bar { display: flex; align-items: center; justify-content: space-between; padding: 0.65rem 1rem; background: var(--on-surface-muted); border-bottom: 1px solid var(--on-border); font-size: 0.78rem; }
+    .pg-ta { flex: 1; width: 100%; border: 0; background: var(--on-surface); color: var(--on-fg); padding: 1rem; font-family: var(--on-font-mono); font-size: 0.83rem; line-height: 1.65; resize: vertical; min-height: 25rem; }
+    .pg-ta:focus { outline: none; }
+    .pg-preview { flex: 1; padding: 1.25rem; background: var(--on-bg); overflow-y: auto; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./index.html"><span class="brand-mark" aria-hidden="true">O</span><span>Oniya</span><span class="on-badge">v0.1.4</span></a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="./index.html">Home</a>
+        <a href="./components.html">Components</a>
+        <a href="./examples.html">Examples</a>
+        <a href="./templates.html">Templates</a>
+        <a href="./markdown.html" aria-current="page">Markdown UI</a>
+      </nav>
+      <div class="on-row">
+        <button class="on-btn" data-size="sm" data-on-theme-toggle type="button">Theme</button>
+        <a class="on-btn" data-variant="primary" data-size="sm" href="https://github.com/oniya-labs/core">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="pg-wrap on-stack on-gap-6">
+    <div class="on-between">
+      <div>
+        <nav class="on-breadcrumb" aria-label="Breadcrumb" style="margin-bottom:0.45rem"><a href="./index.html">Home</a><span>/</span><span aria-current="page">Markdown UI</span></nav>
+        <h1 style="margin:0 0 0.25rem;font-size:1.85rem;letter-spacing:-0.03em">Markdown UI Playground</h1>
+        <p class="on-muted on-text-sm" style="margin:0">Edit compact <code>.oniya.md</code> on the left—compiles live into zero-JS Oniya HTML. Same syntax as <code>oniya render</code> and MCP <code>render_md</code>.</p>
+      </div>
+      <div class="on-row">
+        <button class="on-btn" data-size="sm" type="button" onclick="copyHtml()">Copy HTML</button>
+        <button class="on-btn" data-variant="primary" data-size="sm" type="button" onclick="copyCli()">Copy CLI</button>
+      </div>
+    </div>
+
+    <div class="pg-split">
+      <section class="on-card pg-pane">
+        <div class="pg-bar">
+          <span class="on-mono on-bold">dashboard.oniya.md</span>
+          <span class="on-badge">Edit live</span>
+        </div>
+        <textarea id="md-src" class="pg-ta" aria-label="Oniya Markdown UI editor">---
+title: Revenue Overview
+palette: emerald
+---
+
+# Revenue Overview
+
+Built from **compact Markdown**—compiled directly to zero-JS Oniya HTML.
+
+:::grid-2
+:::stat label="MRR" value="$24,800" badge="+18%" variant="success"
+:::stat label="Active Teams" value="412" badge="+34 new" variant="accent"
+:::
+
+:::callout title="Agent Tip" variant="success"
+AI agents (AGY, Codex, Claude) use **3–5x fewer tokens** and emit guaranteed-valid `on-*` classes.
+:::
+
+:::card title="Quick Start" desc="Compile locally with the single Go binary."
+- Run `oniya render -o out.html dashboard.oniya.md`
+- Or call `render_md` inside `oniya mcp`
+:::
+
+:::button label="Explore Templates" variant="primary" href="./templates.html"</textarea>
+      </section>
+
+      <section class="on-card pg-pane">
+        <div class="pg-bar">
+          <span class="on-mono on-bold">Live Preview</span>
+          <span class="on-badge" data-variant="success">Valid Oniya HTML</span>
+        </div>
+        <div id="md-out" class="pg-preview on-stack on-gap-4"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="./assets/oniya.js" defer></script>
+  <script>
+    function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+    function inline(s) {
+      return esc(s)
+        .replace(/`([^`]+)`/g, '<code class="on-mono">$1</code>')
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+        .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
+    }
+    function parseAttrs(s) {
+      const out = {};
+      s.replace(/([a-zA-Z0-9_-]+)="([^"]*)"/g, (_, k, v) => { out[k] = v; });
+      return out;
+    }
+    function compile(src) {
+      let body = src.replace(/\r\n/g, "\n");
+      if (body.startsWith("---\n")) {
+        const end = body.indexOf("\n---", 4);
+        if (end !== -1) {
+          const meta = body.slice(4, end);
+          body = body.slice(end + 4).replace(/^\n/, "");
+          const pal = meta.match(/^palette:\s*(\w+)/m)?.[1];
+          if (pal && window.Oniya?.setPalette) Oniya.setPalette(pal.toLowerCase());
+        }
+      }
+      const lines = body.split("\n");
+      const out = [];
+      const stack = [];
+      let inList = false;
+      const closeList = () => { if (inList) { out.push("</ul>"); inList = false; } };
+      for (const raw of lines) {
+        const line = raw.trim();
+        if (!line) { closeList(); continue; }
+        if (line === ":::") { closeList(); if (stack.length) out.push(stack.pop()); continue; }
+        if (line.startsWith(":::")) {
+          closeList();
+          const rest = line.slice(3).trim();
+          const sp = rest.indexOf(" ");
+          const name = (sp === -1 ? rest : rest.slice(0, sp)).toLowerCase();
+          const attrs = parseAttrs(sp === -1 ? "" : rest.slice(sp + 1));
+          const v = attrs.variant ? ` data-variant="${esc(attrs.variant)}"` : "";
+          if (["grid", "grid-2", "grid-3", "grid-4"].includes(name)) {
+            out.push(`<div class="on-${name} on-gap-4">`); stack.push("</div>");
+          } else if (name === "card") {
+            out.push(`<section class="on-card on-stack on-gap-2">${attrs.title ? `<h2 class="on-card-title">${esc(attrs.title)}</h2>` : ""}${attrs.desc ? `<p class="on-card-desc">${esc(attrs.desc)}</p>` : ""}`);
+            stack.push("</section>");
+          } else if (name === "callout") {
+            out.push(`<div class="on-callout"${v}>${attrs.title ? `<span class="on-callout-title">${esc(attrs.title)}</span>` : ""}`);
+            stack.push("</div>");
+          } else if (name === "alert") {
+            out.push(`<div class="on-alert"${v}>${inline(attrs.text || "")}</div>`);
+          } else if (name === "stat") {
+            out.push(`<div class="on-stat"><span class="on-stat-label">${esc(attrs.label || "")}</span><span class="on-stat-value">${esc(attrs.value || "")}</span>${attrs.badge ? `<span class="on-badge"${v}>${esc(attrs.badge)}</span>` : ""}</div>`);
+          } else if (name === "badge") {
+            out.push(`<span class="on-badge"${v}>${esc(attrs.label || "")}</span>`);
+          } else if (name === "button") {
+            out.push(attrs.href ? `<a class="on-btn"${v} href="${esc(attrs.href)}" style="width:fit-content">${esc(attrs.label || "Button")}</a>` : `<button class="on-btn"${v} type="button" style="width:fit-content">${esc(attrs.label || "Button")}</button>`);
+          } else if (name === "sep") {
+            out.push('<hr class="on-sep" />');
+          }
+          continue;
+        }
+        if (line.startsWith("### ")) { closeList(); out.push(`<h3>${inline(line.slice(4))}</h3>`); continue; }
+        if (line.startsWith("## ")) { closeList(); out.push(`<h2>${inline(line.slice(3))}</h2>`); continue; }
+        if (line.startsWith("# ")) { closeList(); out.push(`<h1 style="margin:0;letter-spacing:-0.03em">${inline(line.slice(2))}</h1>`); continue; }
+        if (line.startsWith("- ")) {
+          if (!inList) { out.push('<ul class="on-stack on-gap-1" style="margin:0;padding-left:1.25rem">'); inList = true; }
+          out.push(`<li>${inline(line.slice(2))}</li>`); continue;
+        }
+        closeList();
+        out.push(`<p class="on-text-sm" style="margin:0">${inline(line)}</p>`);
+      }
+      closeList();
+      while (stack.length) out.push(stack.pop());
+      return out.join("\n");
+    }
+
+    const srcEl = document.getElementById("md-src");
+    const outEl = document.getElementById("md-out");
+    function update() { outEl.innerHTML = compile(srcEl.value); }
+    function copyHtml() { navigator.clipboard?.writeText(outEl.innerHTML); window.Oniya?.toast("Copied compiled HTML"); }
+    function copyCli() { navigator.clipboard?.writeText("npx @oniya-labs/ui render -o out.html dashboard.oniya.md"); window.Oniya?.toast("Copied CLI command"); }
+    srcEl.addEventListener("input", update);
+    window.addEventListener("load", update);
+    update();
+  </script>
+</body>
+</html>

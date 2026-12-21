@@ -66,13 +66,14 @@
       <a class="brand" href="./index.html">
         <span class="brand-mark" aria-hidden="true">O</span>
         <span>Oniya</span>
-        <span class="on-badge">v0.1.3</span>
+        <span class="on-badge">v0.1.4</span>
       </a>
       <nav class="nav-links" aria-label="Primary">
         <a href="./index.html">Home</a>
         <a href="./components.html" aria-current="page">Components</a>
         <a href="./examples.html">Examples</a>
         <a href="./templates.html">Templates</a>
+        <a href="./markdown.html">Markdown UI</a>
       </nav>
       <div class="on-row">
         <button class="on-btn" data-size="sm" data-on-theme-toggle type="button">Theme</button>
@@ -286,6 +287,42 @@
 .on-border  .on-border-brand/success/warning/danger
 .on-rounded-sm/md/lg/full  .on-gap-1/2/4/6  .on-p-2/4/6</code></pre>
         </article>
+      </section>
+
+      <section class="on-stack on-gap-4" id="dark-mode">
+        <div class="group-heading" style="margin-bottom:0">
+          <span>Dark Mode &amp; Color Themes</span>
+          <span class="on-badge on-mono">data-on-theme</span>
+        </div>
+        <div class="on-grid-2 on-gap-4">
+          <article class="on-card on-stack on-gap-4">
+            <div>
+              <h3 class="on-card-title">How Dark Mode Works</h3>
+              <p class="on-card-desc">Every Oniya component uses semantic OKLCH variables, so dark mode works automatically with zero extra CSS per component.</p>
+            </div>
+            <div class="on-row">
+              <button class="on-btn" data-size="sm" type="button" onclick="Oniya.setTheme('light')">Light</button>
+              <button class="on-btn" data-size="sm" type="button" onclick="Oniya.setTheme('dark')">Dark</button>
+              <button class="on-btn" data-size="sm" data-variant="ghost" type="button" onclick="Oniya.setTheme(null)">System Auto</button>
+            </div>
+            <div class="on-callout">
+              <span class="on-callout-title">3 ways to control theme</span>
+              <span class="on-text-xs on-muted">1. Automatic via <code>prefers-color-scheme</code> · 2. HTML attribute <code>data-on-theme="dark"</code> · 3. Button with <code>data-on-theme-toggle</code></span>
+            </div>
+          </article>
+          <article class="on-card on-stack on-gap-4">
+            <h3 class="on-card-title">Toggle + Persist Example</h3>
+            <pre class="on-code"><code>&lt;!-- Zero-JS toggle button --&gt;
+&lt;button class="on-btn" data-on-theme-toggle&gt;Theme&lt;/button&gt;
+
+&lt;!-- Or control via JS + localStorage --&gt;
+&lt;script&gt;
+  Oniya.setTheme("dark");       // "light" | "dark" | null
+  Oniya.setPalette("emerald");  // zinc | blue | emerald | violet | amber | rose
+  localStorage.setItem("theme", "dark");
+&lt;/script&gt;</code></pre>
+          </article>
+        </div>
       </section>
 
       <section class="on-stack on-gap-4" id="events">
