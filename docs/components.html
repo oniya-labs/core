@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Components — Oniya UI</title>
   <meta name="description" content="Interactive catalog of all 32 grouped Oniya Labs UI components with live previews, color themes, utilities, HTML snippets, and MCP metadata." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./assets/oniya.css" />
   <style>
     .site-header {
@@ -118,28 +121,61 @@
         </div>
       </div>
 
-      <section class="on-card on-stack" id="utilities">
-        <div class="on-between">
-          <div>
-            <h2 class="on-card-title" style="font-size:1.1rem">Layout, Grid &amp; Spacing Utilities</h2>
-            <p class="on-card-desc">Zero-JS helper classes ready to pair with any component or backend template.</p>
-          </div>
+      <section class="on-stack on-gap-6" id="utilities">
+        <div class="group-heading" style="margin-bottom:0">
+          <span>Dedicated Grid, Color &amp; Responsive Utilities</span>
           <span class="on-badge on-mono">@layer oniya.utilities</span>
         </div>
-        <div class="on-grid-3">
-          <div class="on-card on-p-4">
-            <strong class="on-text-sm">Grid &amp; Flex</strong>
-            <p class="on-muted on-text-xs on-mono" style="margin:0.4rem 0 0">.on-grid · .on-grid-2 · .on-grid-3 · .on-grid-4 · .on-stack · .on-row · .on-between · .on-center · .on-wrap</p>
+
+        <article class="on-card on-stack">
+          <div>
+            <h3 class="on-card-title">Responsive Grid &amp; Column Spans</h3>
+            <p class="on-card-desc">12-column &amp; fixed grids with mobile-first <code>sm</code> (640px), <code>md</code> (768px), and <code>lg</code> (1024px) breakpoints.</p>
           </div>
-          <div class="on-card on-p-4">
-            <strong class="on-text-sm">Spacing</strong>
-            <p class="on-muted on-text-xs on-mono" style="margin:0.4rem 0 0">.on-gap-1 · .on-gap-2 · .on-gap-4 · .on-gap-6 · .on-p-2 · .on-p-4 · .on-p-6</p>
+          <div class="on-grid-4 on-gap-2">
+            <div class="on-bg-muted on-border on-rounded-md on-p-2 on-center on-mono on-text-xs">1</div>
+            <div class="on-bg-muted on-border on-rounded-md on-p-2 on-center on-mono on-text-xs">2</div>
+            <div class="on-bg-muted on-border on-rounded-md on-p-2 on-center on-mono on-text-xs">3</div>
+            <div class="on-bg-muted on-border on-rounded-md on-p-2 on-center on-mono on-text-xs">4</div>
           </div>
-          <div class="on-card on-p-4">
-            <strong class="on-text-sm">Sizing &amp; Type</strong>
-            <p class="on-muted on-text-xs on-mono" style="margin:0.4rem 0 0">.on-w-full · .on-text-xs · .on-text-sm · .on-text-lg · .on-bold · .on-mono · .on-muted · .on-truncate · .on-sr-only</p>
+          <div class="on-grid-12 on-gap-2">
+            <div class="on-col-span-4 on-bg-brand on-rounded-md on-p-2 on-center on-mono on-text-xs">.on-col-span-4</div>
+            <div class="on-col-span-8 on-bg-accent on-rounded-md on-p-2 on-center on-mono on-text-xs" style="grid-column:span 8 / span 8">.on-grid-12 (8 cols)</div>
           </div>
-        </div>
+          <pre class="on-code"><code>.on-grid-1/2/3/4/12  .on-col-span-2/3/4/6/full
+.on-sm-grid-2/3  .on-sm-row  .on-sm-show  .on-sm-hide   (>= 640px)
+.on-md-grid-2/3/4  .on-md-row  .on-md-show  .on-md-hide (>= 768px)
+.on-lg-grid-3/4  .on-lg-row  .on-lg-show  .on-lg-hide   (>= 1024px)</code></pre>
+        </article>
+
+        <article class="on-card on-stack">
+          <div>
+            <h3 class="on-card-title">Semantic Color, Border &amp; Radius Utilities</h3>
+            <p class="on-card-desc">Automatically adapt to light/dark mode and the active <code>data-on-palette</code> swatch.</p>
+          </div>
+          <div class="on-grid-4 on-gap-2">
+            <div class="on-bg-base on-border on-rounded-md on-p-2 on-mono on-text-xs">.on-bg-base</div>
+            <div class="on-bg-surface on-border on-rounded-md on-p-2 on-mono on-text-xs">.on-bg-surface</div>
+            <div class="on-bg-muted on-border on-rounded-md on-p-2 on-mono on-text-xs">.on-bg-muted</div>
+            <div class="on-bg-accent on-rounded-md on-p-2 on-mono on-text-xs">.on-bg-accent</div>
+            <div class="on-bg-brand on-rounded-md on-p-2 on-mono on-text-xs">.on-bg-brand</div>
+            <div class="on-bg-success on-border-success on-rounded-md on-p-2 on-mono on-text-xs">.on-bg-success</div>
+            <div class="on-bg-warning on-border-warning on-rounded-md on-p-2 on-mono on-text-xs">.on-bg-warning</div>
+            <div class="on-bg-danger on-border-danger on-rounded-md on-p-2 on-mono on-text-xs">.on-bg-danger</div>
+          </div>
+          <div class="on-row">
+            <span class="on-text-fg on-text-sm">.on-text-fg</span>
+            <span class="on-text-muted on-text-sm">.on-text-muted</span>
+            <span class="on-text-brand on-text-sm on-bold">.on-text-brand</span>
+            <span class="on-text-success on-text-sm on-bold">.on-text-success</span>
+            <span class="on-text-warning on-text-sm on-bold">.on-text-warning</span>
+            <span class="on-text-danger on-text-sm on-bold">.on-text-danger</span>
+          </div>
+          <pre class="on-code"><code>.on-text-fg/muted/accent/brand/success/warning/danger
+.on-bg-base/surface/muted/accent/brand/success/warning/danger
+.on-border  .on-border-brand/success/warning/danger
+.on-rounded-sm/md/lg/full  .on-gap-1/2/4/6  .on-p-2/4/6</code></pre>
+        </article>
       </section>
     </main>
   </div>

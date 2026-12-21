@@ -41,34 +41,30 @@ func AllowedClasses() (map[string]bool, error) {
 		return nil, err
 	}
 	allowed := map[string]bool{
-		// Layout, grid, spacing, sizing & typography utilities from oniya.css
-		"on-stack":        true,
-		"on-row":          true,
-		"on-between":      true,
-		"on-center":       true,
-		"on-wrap":         true,
-		"on-grid":         true,
-		"on-grid-2":       true,
-		"on-grid-3":       true,
-		"on-grid-4":       true,
-		"on-gap-1":        true,
-		"on-gap-2":        true,
-		"on-gap-4":        true,
-		"on-gap-6":        true,
-		"on-p-2":          true,
-		"on-p-4":          true,
-		"on-p-6":          true,
-		"on-w-full":       true,
-		"on-muted":        true,
-		"on-mono":         true,
-		"on-bold":         true,
-		"on-text-xs":      true,
-		"on-text-sm":      true,
-		"on-text-lg":      true,
-		"on-truncate":     true,
-		"on-sr-only":      true,
-		"on-toast":        true,
-		"on-toast-region": true,
+		// Layout, flex & spacing
+		"on-stack": true, "on-row": true, "on-between": true, "on-center": true, "on-wrap": true,
+		"on-gap-1": true, "on-gap-2": true, "on-gap-4": true, "on-gap-6": true,
+		"on-p-2": true, "on-p-4": true, "on-p-6": true,
+		// Dedicated Grid & Spans
+		"on-grid": true, "on-grid-1": true, "on-grid-2": true, "on-grid-3": true, "on-grid-4": true, "on-grid-12": true,
+		"on-col-span-2": true, "on-col-span-3": true, "on-col-span-4": true, "on-col-span-6": true, "on-col-span-8": true, "on-col-span-full": true,
+		// Responsive breakpoints
+		"on-hide":      true,
+		"on-sm-grid-2": true, "on-sm-grid-3": true, "on-sm-row": true, "on-sm-show": true, "on-sm-hide": true,
+		"on-md-grid-2": true, "on-md-grid-3": true, "on-md-grid-4": true, "on-md-row": true, "on-md-show": true, "on-md-hide": true,
+		"on-lg-grid-3": true, "on-lg-grid-4": true, "on-lg-row": true, "on-lg-show": true, "on-lg-hide": true,
+		// Colors (text, bg, border, radius)
+		"on-text-fg": true, "on-text-muted": true, "on-text-accent": true, "on-text-brand": true,
+		"on-text-success": true, "on-text-warning": true, "on-text-danger": true,
+		"on-bg-base": true, "on-bg-surface": true, "on-bg-muted": true, "on-bg-accent": true,
+		"on-bg-brand": true, "on-bg-success": true, "on-bg-warning": true, "on-bg-danger": true,
+		"on-border": true, "on-border-brand": true, "on-border-success": true, "on-border-warning": true, "on-border-danger": true,
+		"on-rounded-sm": true, "on-rounded-md": true, "on-rounded-lg": true, "on-rounded-full": true,
+		// Sizing, typography & toast
+		"on-w-full": true, "on-muted": true, "on-mono": true, "on-bold": true,
+		"on-text-xs": true, "on-text-sm": true, "on-text-lg": true,
+		"on-truncate": true, "on-sr-only": true,
+		"on-toast": true, "on-toast-region": true,
 	}
 	for _, c := range m.Components {
 		allowed[c.Class] = true

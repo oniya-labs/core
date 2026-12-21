@@ -54,7 +54,7 @@
   --on-space-6: 1.5rem;
   --on-space-8: 2rem;
 
-  --on-font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --on-font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --on-font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
 
