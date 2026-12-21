@@ -41,7 +41,7 @@
   };
 
   function compile(src) {
-    let body = String(src || "").replace(/\r\n/g, "\n");
+    let body = String(src || "").replace(/\r\n/g, "\n").trimStart();
     let palette = "";
     let theme = "";
     if (body.startsWith("---\n")) {
