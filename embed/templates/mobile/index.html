@@ -11,173 +11,212 @@
   <link rel="stylesheet" href="/oniya/oniya-mobile.css" />
   <link rel="stylesheet" href="/oniya/oniya-icons-line.css" />
   <style>
-    body { margin: 0; background: var(--on-surface-muted); }
-    .app-shell {
-      max-width: 28rem; min-height: 100dvh; margin: 0 auto;
-      background: var(--on-bg); border-left: 1px solid var(--on-border); border-right: 1px solid var(--on-border);
-      display: flex; flex-direction: column; padding-bottom: calc(4.75rem + env(safe-area-inset-bottom));
+    body {
+      margin: 0; min-height: 100dvh; background: var(--on-surface-muted);
+      display: grid; place-items: center; padding: 1.5rem 1rem;
     }
-    .app-body { padding: 0.9rem; display: flex; flex-direction: column; gap: 0.9rem; }
-    .on-tabbar { max-width: 28rem; margin: 0 auto; border-left: 1px solid var(--on-border); border-right: 1px solid var(--on-border); }
-    .on-fab { right: max(1rem, calc(50% - 13rem)); }
+    .phone-frame {
+      position: relative; width: 390px; max-width: 100%; height: 760px; max-height: calc(100dvh - 3rem);
+      background: var(--on-bg); border: 8px solid #18181b; border-radius: 2.5rem;
+      box-shadow: 0 24px 60px rgb(0 0 0 / 0.18), 0 0 0 1px rgb(255 255 255 / 0.08);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .phone-notch {
+      position: relative; z-index: 50; height: 22px; flex-shrink: 0;
+      background: var(--on-surface); display: grid; place-items: center;
+    }
+    .phone-notch::after {
+      content: ""; width: 76px; height: 14px; border-radius: 999px; background: #18181b;
+    }
+    .app-scroll { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+    .app-body { padding: 0.9rem; padding-bottom: 4.75rem; display: flex; flex-direction: column; gap: 0.85rem; }
+    .on-appbar { position: sticky; top: 0; z-index: 30; }
+    .on-m-back .on-m-dot { top: 7px; right: 7px; }
+    .on-tabbar { position: relative; left: auto; right: auto; bottom: auto; flex-shrink: 0; padding-bottom: 0.55rem; }
+    .on-fab { position: absolute; right: 1rem; bottom: 5.1rem; z-index: 35; }
     @media (max-width: 480px) {
-      .app-shell, .on-tabbar { border: 0; max-width: 100%; }
-      .on-fab { right: 1rem; }
+      body { display: block; padding: 0; background: var(--on-bg); }
+      .phone-frame { width: 100%; height: 100dvh; max-height: none; border: 0; border-radius: 0; box-shadow: none; }
+      .phone-notch { display: none; }
+      .on-tabbar { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
+      .on-fab { bottom: calc(5rem + env(safe-area-inset-bottom)); }
     }
   </style>
 </head>
 <body>
-  <div class="app-shell">
-    <header class="on-appbar">
-      <button class="on-m-back" type="button" data-on-theme-toggle aria-label="Toggle theme">
-        <i class="on-icon on-icon-sun" aria-hidden="true"></i>
-      </button>
-      <h1 class="on-appbar-title" id="app-title">{{NAME}}</h1>
-      <button class="on-m-back on-m-dot-wrap" type="button" aria-label="Notifications" onclick="Oniya.toast('2 unread alerts')">
-        <i class="on-icon on-icon-bell" aria-hidden="true"></i>
-        <span class="on-m-dot"></span>
-      </button>
-    </header>
+  <div class="phone-frame">
+    <div class="phone-notch" aria-hidden="true"></div>
 
-    <!-- View 1: Home -->
-    <main id="view-home" class="app-body">
-      <label class="on-m-search">
-        <i class="on-icon on-icon-search on-muted" aria-hidden="true"></i>
-        <input id="home-search" type="search" placeholder="Search updates..." aria-label="Search updates" />
-      </label>
+    <div class="app-scroll">
+      <header class="on-appbar">
+        <button class="on-m-back" type="button" data-on-theme-toggle aria-label="Toggle theme">
+          <i class="on-icon on-icon-sun" aria-hidden="true"></i>
+        </button>
+        <h1 class="on-appbar-title" id="app-title">{{NAME}}</h1>
+        <button class="on-m-back on-m-dot-wrap" type="button" aria-label="Notifications" onclick="Oniya.toast('2 unread alerts')">
+          <i class="on-icon on-icon-bell" aria-hidden="true"></i>
+          <span class="on-m-dot"></span>
+        </button>
+      </header>
 
-      <div class="on-m-chipbar">
-        <button class="on-chip" data-selected="true" type="button">All</button>
-        <button class="on-chip" type="button">Tasks</button>
-        <button class="on-chip" type="button">Messages</button>
-        <button class="on-chip" type="button">Deploy</button>
-        <button class="on-chip" type="button">Saved</button>
-      </div>
+      <!-- View 1: Home -->
+      <main id="view-home" class="app-body">
+        <label class="on-m-search">
+          <i class="on-icon on-icon-search on-muted" aria-hidden="true"></i>
+          <input id="home-search" type="search" placeholder="Search updates..." aria-label="Search updates" />
+        </label>
 
-      <div class="on-m-segmented" role="group" aria-label="Filter status">
-        <button type="button" aria-pressed="true">Today</button>
-        <button type="button" aria-pressed="false">Week</button>
-        <button type="button" aria-pressed="false">All</button>
-      </div>
+        <div class="on-m-chipbar" id="home-chips">
+          <button class="on-chip" data-selected="true" data-cat="all" type="button">All</button>
+          <button class="on-chip" data-cat="tasks" type="button">Tasks</button>
+          <button class="on-chip" data-cat="messages" type="button">Messages</button>
+          <button class="on-chip" data-cat="deploy" type="button">Deploy</button>
+        </div>
 
-      <div class="on-m-grid-tiles">
-        <a class="on-m-grid-tile" href="#" onclick="event.preventDefault();Oniya.toast('Quick Deploy started')">
-          <i class="on-icon on-icon-zap on-text-accent" style="--on-icon-size:1.3rem" aria-hidden="true"></i>
-          <strong class="on-text-sm">Quick Deploy</strong>
-          <span class="on-text-xs on-muted">3 live services</span>
-        </a>
-        <a class="on-m-grid-tile" href="#" onclick="event.preventDefault();Oniya.toast('Files opened')">
-          <i class="on-icon on-icon-folder on-text-accent" style="--on-icon-size:1.3rem" aria-hidden="true"></i>
-          <strong class="on-text-sm">Files</strong>
-          <span class="on-text-xs on-muted">24 items</span>
-        </a>
-      </div>
+        <div class="on-m-segmented" id="home-range" role="group" aria-label="Filter timeframe">
+          <button type="button" data-range="today" aria-pressed="true">Today</button>
+          <button type="button" data-range="week" aria-pressed="false">Week</button>
+          <button type="button" data-range="all" aria-pressed="false">All</button>
+        </div>
 
-      <div id="swipe-demo" class="on-m-swipe">
-        <div class="on-m-swipe-content">
-          <div class="on-between">
-            <span class="on-text-sm on-bold">Swipe left to archive</span>
-            <span class="on-text-xs on-muted">2m ago</span>
+        <div class="on-m-grid-tiles">
+          <a class="on-m-grid-tile" href="#" onclick="event.preventDefault();Oniya.toast('Quick Deploy started')">
+            <i class="on-icon on-icon-zap on-text-accent" style="--on-icon-size:1.3rem" aria-hidden="true"></i>
+            <strong class="on-text-sm">Quick Deploy</strong>
+            <span class="on-text-xs on-muted">3 live services</span>
+          </a>
+          <a class="on-m-grid-tile" href="#" onclick="event.preventDefault();Oniya.toast('Files opened')">
+            <i class="on-icon on-icon-folder on-text-accent" style="--on-icon-size:1.3rem" aria-hidden="true"></i>
+            <strong class="on-text-sm">Files</strong>
+            <span class="on-text-xs on-muted">24 items</span>
+          </a>
+        </div>
+
+        <div id="feed-list" class="on-stack on-gap-2">
+          <div id="swipe-demo" class="on-m-swipe" data-cat="tasks" data-range="today">
+            <div class="on-m-swipe-content">
+              <div class="on-between">
+                <span class="on-text-sm on-bold">Swipe left to archive</span>
+                <span class="on-text-xs on-muted">2m ago</span>
+              </div>
+              <span class="on-text-xs on-muted">Pure CSS scroll-snap gesture row — zero JS required.</span>
+            </div>
+            <div class="on-m-swipe-actions">
+              <button type="button" onclick="document.getElementById('swipe-demo').remove();Oniya.toast('Archived item')">Archive</button>
+            </div>
           </div>
-          <span class="on-text-xs on-muted">Pure CSS scroll-snap gesture row — zero JS required.</span>
-        </div>
-        <div class="on-m-swipe-actions">
-          <button type="button" onclick="document.getElementById('swipe-demo').remove();Oniya.toast('Archived item')">Archive</button>
-        </div>
-      </div>
 
-      <article class="on-m-feed">
-        <div class="on-between">
-          <span class="on-row">
-            <span class="on-avatar" style="width:2rem;height:2rem;font-size:0.7rem">MC</span>
-            <strong class="on-text-sm">Maya Chen</strong>
-          </span>
-          <span class="on-text-xs on-muted">5m</span>
-        </div>
-        <p class="on-text-sm" style="margin:0">Wrapped the mobile build with <code>oniya pwa</code> and <code>oniya capacitor</code> — runs smoothly on iOS &amp; Android.</p>
-        <div class="on-row on-text-xs on-muted">
-          <i class="on-icon on-icon-heart" aria-hidden="true"></i><span>24</span>
-          <i class="on-icon on-icon-message" aria-hidden="true"></i><span>6</span>
-        </div>
-      </article>
-    </main>
+          <article class="on-m-feed" data-cat="messages" data-range="today">
+            <div class="on-between">
+              <span class="on-row">
+                <span class="on-avatar" style="width:2rem;height:2rem;font-size:0.7rem">MC</span>
+                <strong class="on-text-sm">Maya Chen</strong>
+              </span>
+              <span class="on-text-xs on-muted">5m</span>
+            </div>
+            <p class="on-text-sm" style="margin:0">Wrapped the mobile build with <code>oniya pwa</code> and <code>oniya capacitor</code> — runs smoothly on iOS &amp; Android.</p>
+            <div class="on-row on-text-xs on-muted">
+              <i class="on-icon on-icon-heart" aria-hidden="true"></i><span>24</span>
+              <i class="on-icon on-icon-message" aria-hidden="true"></i><span>6</span>
+            </div>
+          </article>
 
-    <!-- View 2: Activity -->
-    <main id="view-activity" class="app-body" hidden>
-      <div class="on-m-media">
-        <div class="on-m-thumb"><i class="on-icon on-icon-rocket" style="--on-icon-size:1.3rem" aria-hidden="true"></i></div>
-        <div class="on-m-tile-body">
-          <span class="on-m-tile-title">Release v0.3.0</span>
-          <span class="on-m-tile-sub">Mobile UI pack + PWA ready</span>
+          <article class="on-m-feed" data-cat="deploy" data-range="week">
+            <div class="on-between">
+              <span class="on-row">
+                <i class="on-icon on-icon-rocket on-text-success" aria-hidden="true"></i>
+                <strong class="on-text-sm">Release v0.3.0 Live</strong>
+              </span>
+              <span class="on-text-xs on-muted">2d</span>
+            </div>
+            <p class="on-text-sm" style="margin:0">32 mobile components, 300 Lite / 1,000 Full icons, and static Go binaries published.</p>
+          </article>
+
+          <div id="feed-empty" class="on-m-empty" hidden>
+            <i class="on-icon on-icon-search on-muted" style="--on-icon-size:1.75rem" aria-hidden="true"></i>
+            <strong class="on-text-sm">No matching updates</strong>
+            <span class="on-text-xs on-muted">Try another tab or timeframe.</span>
+          </div>
         </div>
-        <span class="on-badge" data-variant="success">Live</span>
-      </div>
-      <div class="on-m-media">
-        <div class="on-m-thumb"><i class="on-icon on-icon-shield" style="--on-icon-size:1.3rem" aria-hidden="true"></i></div>
-        <div class="on-m-tile-body">
-          <span class="on-m-tile-title">Security Check</span>
-          <span class="on-m-tile-sub">0 issues across all pages</span>
+      </main>
+
+      <!-- View 2: Activity -->
+      <main id="view-activity" class="app-body" hidden>
+        <div class="on-m-media">
+          <div class="on-m-thumb"><i class="on-icon on-icon-rocket" style="--on-icon-size:1.3rem" aria-hidden="true"></i></div>
+          <div class="on-m-tile-body">
+            <span class="on-m-tile-title">Release v0.3.0</span>
+            <span class="on-m-tile-sub">Mobile UI pack + PWA ready</span>
+          </div>
+          <span class="on-badge" data-variant="success">Live</span>
         </div>
-        <span class="on-badge">OK</span>
-      </div>
-      <div class="on-m-empty">
-        <i class="on-icon on-icon-inbox on-muted" style="--on-icon-size:2rem" aria-hidden="true"></i>
-        <strong>All caught up</strong>
-        <span class="on-text-xs on-muted">No pending alerts in your queue.</span>
-      </div>
-    </main>
+        <div class="on-m-media">
+          <div class="on-m-thumb"><i class="on-icon on-icon-shield" style="--on-icon-size:1.3rem" aria-hidden="true"></i></div>
+          <div class="on-m-tile-body">
+            <span class="on-m-tile-title">Security Check</span>
+            <span class="on-m-tile-sub">0 issues across all pages</span>
+          </div>
+          <span class="on-badge">OK</span>
+        </div>
+        <div class="on-m-empty">
+          <i class="on-icon on-icon-inbox on-muted" style="--on-icon-size:2rem" aria-hidden="true"></i>
+          <strong>All caught up</strong>
+          <span class="on-text-xs on-muted">No pending alerts in your queue.</span>
+        </div>
+      </main>
 
-    <!-- View 3: Profile -->
-    <main id="view-profile" class="app-body" hidden>
-      <div class="on-m-profile">
-        <span class="on-avatar" style="width:3.75rem;height:3.75rem;font-size:1.2rem">JL</span>
-        <strong style="font-size:1.05rem">Jordan Lee</strong>
-        <span class="on-text-xs on-muted">@jordan · Pro Plan</span>
-      </div>
+      <!-- View 3: Profile -->
+      <main id="view-profile" class="app-body" hidden>
+        <div class="on-m-profile">
+          <span class="on-avatar" style="width:3.75rem;height:3.75rem;font-size:1.2rem">JL</span>
+          <strong style="font-size:1.05rem">Jordan Lee</strong>
+          <span class="on-text-xs on-muted">@jordan · Pro Plan</span>
+        </div>
 
-      <div class="on-m-metrics">
-        <div class="on-m-metric"><strong>42</strong><span>Projects</span></div>
-        <div class="on-m-metric"><strong>1.8k</strong><span>Users</span></div>
-        <div class="on-m-metric"><strong>99.9%</strong><span>Uptime</span></div>
-      </div>
+        <div class="on-m-metrics">
+          <div class="on-m-metric"><strong>42</strong><span>Projects</span></div>
+          <div class="on-m-metric"><strong>1.8k</strong><span>Users</span></div>
+          <div class="on-m-metric"><strong>99.9%</strong><span>Uptime</span></div>
+        </div>
 
-      <div class="on-list">
-        <button class="on-list-item" type="button" onclick="Oniya.toast('Profile settings')">
-          <span class="on-row"><i class="on-icon on-icon-user" aria-hidden="true"></i><span>Account</span></span>
-          <i class="on-icon on-icon-chevron-right on-muted" aria-hidden="true"></i>
-        </button>
-        <button class="on-list-item" type="button" onclick="Oniya.toast('Notification preferences')">
-          <span class="on-row"><i class="on-icon on-icon-bell" aria-hidden="true"></i><span>Notifications</span></span>
-          <i class="on-icon on-icon-chevron-right on-muted" aria-hidden="true"></i>
-        </button>
-        <button class="on-list-item" type="button" onclick="Oniya.toast('Privacy & Security')">
-          <span class="on-row"><i class="on-icon on-icon-lock" aria-hidden="true"></i><span>Security</span></span>
-          <i class="on-icon on-icon-chevron-right on-muted" aria-hidden="true"></i>
-        </button>
-      </div>
-    </main>
+        <div class="on-list">
+          <button class="on-list-item" type="button" onclick="Oniya.toast('Profile settings')">
+            <span class="on-row"><i class="on-icon on-icon-user" aria-hidden="true"></i><span>Account</span></span>
+            <i class="on-icon on-icon-chevron-right on-muted" aria-hidden="true"></i>
+          </button>
+          <button class="on-list-item" type="button" onclick="Oniya.toast('Notification preferences')">
+            <span class="on-row"><i class="on-icon on-icon-bell" aria-hidden="true"></i><span>Notifications</span></span>
+            <i class="on-icon on-icon-chevron-right on-muted" aria-hidden="true"></i>
+          </button>
+          <button class="on-list-item" type="button" onclick="Oniya.toast('Privacy & Security')">
+            <span class="on-row"><i class="on-icon on-icon-lock" aria-hidden="true"></i><span>Security</span></span>
+            <i class="on-icon on-icon-chevron-right on-muted" aria-hidden="true"></i>
+          </button>
+        </div>
+      </main>
+    </div>
+
+    <!-- Floating Action Button (pinned inside phone frame) -->
+    <button class="on-fab" type="button" data-on-open="new-sheet" aria-label="Create new item">
+      <i class="on-icon on-icon-plus" aria-hidden="true"></i>
+    </button>
+
+    <!-- Bottom Tab Bar -->
+    <nav class="on-tabbar" aria-label="Mobile navigation">
+      <button class="on-tabbar-item" type="button" aria-current="page" data-view="home">
+        <i class="on-icon on-icon-home" aria-hidden="true"></i>
+        <span>Home</span>
+      </button>
+      <button class="on-tabbar-item" type="button" data-view="activity">
+        <i class="on-icon on-icon-activity" aria-hidden="true"></i>
+        <span>Activity</span>
+      </button>
+      <button class="on-tabbar-item" type="button" data-view="profile">
+        <i class="on-icon on-icon-user" aria-hidden="true"></i>
+        <span>Profile</span>
+      </button>
+    </nav>
   </div>
-
-  <!-- Floating Action Button -->
-  <button class="on-fab" type="button" data-on-open="new-sheet" aria-label="Create new item">
-    <i class="on-icon on-icon-plus" aria-hidden="true"></i>
-  </button>
-
-  <!-- Fixed Bottom Tab Bar -->
-  <nav class="on-tabbar" aria-label="Mobile navigation">
-    <button class="on-tabbar-item" type="button" aria-current="page" data-view="home">
-      <i class="on-icon on-icon-home" aria-hidden="true"></i>
-      <span>Home</span>
-    </button>
-    <button class="on-tabbar-item" type="button" data-view="activity">
-      <i class="on-icon on-icon-activity" aria-hidden="true"></i>
-      <span>Activity</span>
-    </button>
-    <button class="on-tabbar-item" type="button" data-view="profile">
-      <i class="on-icon on-icon-user" aria-hidden="true"></i>
-      <span>Profile</span>
-    </button>
-  </nav>
 
   <!-- Bottom Sheet Modal -->
   <dialog id="new-sheet" class="on-sheet" aria-labelledby="sheet-title">
@@ -206,6 +245,39 @@
   <script src="/oniya/oniya.js" defer></script>
   <script>
     const titles = { home: "{{NAME}}", activity: "Activity", profile: "Profile" };
+    let activeCat = "all";
+    let activeRange = "today";
+
+    function filterFeed() {
+      const q = document.getElementById("home-search").value.trim().toLowerCase();
+      let shown = 0;
+      document.querySelectorAll("#feed-list [data-cat]").forEach((el) => {
+        const matchCat = activeCat === "all" || el.dataset.cat === activeCat;
+        const matchRange = activeRange === "all" || activeRange === "week" || el.dataset.range === "today";
+        const matchQ = !q || el.textContent.toLowerCase().includes(q);
+        const visible = matchCat && matchRange && matchQ;
+        el.hidden = !visible;
+        if (visible) shown++;
+      });
+      document.getElementById("feed-empty").hidden = shown > 0;
+    }
+
+    document.querySelectorAll("#home-chips .on-chip").forEach((c) => {
+      c.addEventListener("click", () => {
+        activeCat = c.dataset.cat;
+        filterFeed();
+      });
+    });
+
+    document.querySelectorAll("#home-range button").forEach((b) => {
+      b.addEventListener("click", () => {
+        activeRange = b.dataset.range;
+        filterFeed();
+      });
+    });
+
+    document.getElementById("home-search").addEventListener("input", filterFeed);
+
     document.querySelectorAll(".on-tabbar-item[data-view]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const v = btn.dataset.view;
@@ -217,6 +289,8 @@
         document.getElementById("app-title").textContent = titles[v] || "{{NAME}}";
       });
     });
+
+    filterFeed();
   </script>
 </body>
 </html>
