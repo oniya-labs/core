@@ -356,15 +356,27 @@ const enc = (svg) =>
     .replace(/#/g, "%23")
     .replace(/\s+/g, " ");
 
+const SCALE_LINE = new Set([
+  "x", "plus", "minus", "check",
+  "arrow-left", "arrow-right", "arrow-up", "arrow-down",
+  "arrow-up-right", "arrow-down-left", "arrow-left-right", "arrow-up-down",
+  "chevron-down", "chevron-up", "chevron-left", "chevron-right",
+  "chevrons-left", "chevrons-right",
+  "dollar", "percent",
+]);
+
 // Convert a duotone body into a clean single-tone outline body
-function toLineBody(body) {
-  return body
-    // Remove pure translucent backing shapes (no stroke)
+// Compact centered glyphs (arrows, chevrons, x, plus, minus, check) are scaled up
+// to match the optical 18×18 box of the rest of the icon set with identical stroke weight.
+function toLineBody(body, name) {
+  const stripped = body
     .replace(/<(path|rect|circle|ellipse)\b[^>]*fill-opacity="[^"]*"[^>]*stroke="none"\s*\/>/g, "")
-    // Strip fill-opacity from stroked shapes so they render pure outline
     .replace(/\s*fill="black"\s*fill-opacity="[^"]*"/g, "")
-    // Ensure tiny solid dot accents stay visible as small solid dots (stroke="none")
     .trim();
+  if (SCALE_LINE.has(name)) {
+    return `<g transform="translate(12 12) scale(1.42) translate(-12 -12)" stroke-width="1.1">${stripped}</g>`;
+  }
+  return stripped;
 }
 
 const baseCSS = (comment) => [
@@ -398,7 +410,7 @@ const manifest = {
   styles: ["duotone", "line"],
   icons: ICONS.map(([name, category, body]) => {
     const duoSvg = `<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.55' stroke-linecap='round' stroke-linejoin='round'>${body}</svg>`;
-    const lineSvg = `<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.55' stroke-linecap='round' stroke-linejoin='round'>${toLineBody(body)}</svg>`;
+    const lineSvg = `<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.55' stroke-linecap='round' stroke-linejoin='round'>${toLineBody(body, name)}</svg>`;
     duotoneLines.push(`.on-icon-${name} { --on-icon: url("data:image/svg+xml,${enc(duoSvg)}"); }`);
     singleLines.push(`.on-icon-${name} { --on-icon: url("data:image/svg+xml,${enc(lineSvg)}"); }`);
     return { name, category, class: `on-icon-${name}`, body };
