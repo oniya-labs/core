@@ -162,7 +162,8 @@
         <button class="on-btn" data-size="sm" type="button" onclick="copyText('npx @oniya-labs/ui init')">Copy</button>
       </div>
       <div class="on-row" style="justify-content:center">
-        <a class="on-btn" data-variant="primary" data-size="lg" href="./components.html">Browse 32 Components</a>
+        <a class="on-btn" data-variant="primary" data-size="lg" href="./components.html">Browse 36 Components</a>
+        <a class="on-btn" data-size="lg" href="./icons.html">208 Icons</a>
         <a class="on-btn" data-size="lg" href="https://www.npmjs.com/package/@oniya-labs/ui">View on npm</a>
       </div>
     </section>
@@ -170,30 +171,30 @@
     <section class="metrics" aria-label="Key metrics">
       <div class="on-stat">
         <span class="on-stat-label">Full CSS (gzipped)</span>
-        <span class="on-stat-value">6.0 KB</span>
+        <span class="on-stat-value">6.4 KB</span>
         <span class="on-badge" data-variant="success">oniya.css</span>
+      </div>
+      <div class="on-stat">
+        <span class="on-stat-label">Components</span>
+        <span class="on-stat-value">36</span>
+        <span class="on-badge">Agentic + Layout</span>
+      </div>
+      <div class="on-stat">
+        <span class="on-stat-label">Icons (2 styles)</span>
+        <span class="on-stat-value">208</span>
+        <span class="on-badge" data-variant="accent">Line &amp; Duotone</span>
       </div>
       <div class="on-stat">
         <span class="on-stat-label">IoT Lite (gzipped)</span>
         <span class="on-stat-value">632 B</span>
-        <span class="on-badge" data-variant="accent">ESP32 / Termux</span>
-      </div>
-      <div class="on-stat">
-        <span class="on-stat-label">Components</span>
-        <span class="on-stat-value">32</span>
-        <span class="on-badge">Agentic + SaaS</span>
-      </div>
-      <div class="on-stat">
-        <span class="on-stat-label">Static Binaries</span>
-        <span class="on-stat-value">7</span>
-        <span class="on-badge">Go Single Binary</span>
+        <span class="on-badge">ESP32 / Termux</span>
       </div>
     </section>
 
     <section id="showcase" class="section">
       <div class="section-head">
         <h2>Live Component Preview</h2>
-        <p>Every element below is rendered directly with Oniya's own zero-JS stylesheet and 879 B micro-helper.</p>
+        <p>Every element below is rendered directly with Oniya's own zero-JS stylesheet and 1.4 KB micro-helper.</p>
       </div>
 
       <div class="bento-2">
@@ -282,11 +283,13 @@
               </thead>
               <tbody>
                 <tr><td class="on-mono">oniya.css</td><td>Full web &amp; agentic UI core (36 components)</td><td>6.4 KB</td></tr>
+                <tr><td class="on-mono">oniya-icons-line.css</td><td>208 single-tone outline icons (default)</td><td>7.7 KB</td></tr>
+                <tr><td class="on-mono">oniya-icons.css</td><td>208 alpha-duotone geometric icons</td><td>8.3 KB</td></tr>
                 <tr><td class="on-mono">oniya-widget.css</td><td>Host-safe scoped embed CSS</td><td>1.7 KB</td></tr>
                 <tr><td class="on-mono">oniya-lite.css</td><td>Termux, Raspberry Pi, ESP32 flash UI</td><td>632 B</td></tr>
                 <tr><td class="on-mono">theme.css</td><td>Tailwind v4 <code>@theme</code> preset</td><td>824 B</td></tr>
-                <tr><td class="on-mono">oniya.js</td><td>Dialog, tabs, toast, theme &amp; <code>Oniya.on()</code></td><td>1.0 KB</td></tr>
-                <tr><td class="on-mono">oniya-embed.js</td><td>Copy-paste <code>.oniya.md</code> embed runtime</td><td>2.7 KB</td></tr>
+                <tr><td class="on-mono">oniya.js</td><td>Dialog, tabs, toast, <code>Cmd+K</code> &amp; <code>Oniya.on()</code></td><td>1.4 KB</td></tr>
+                <tr><td class="on-mono">oniya-embed.js</td><td>Drop-in <code>.oniya.md</code> embed + hex palettes</td><td>3.1 KB</td></tr>
               </tbody>
             </table>
           </div>
@@ -384,11 +387,12 @@
             <p class="on-card-desc">Auto-downloads the checksummed Go binary for your OS &amp; arch.</p>
           </div>
           <div class="code-wrap">
-            <pre class="code"><code>npx @oniya-labs/ui init
-npx @oniya-labs/ui add --list
-npx @oniya-labs/ui add tool-call
-npx @oniya-labs/ui validate .</code></pre>
-            <button class="on-btn copy-btn" data-size="sm" type="button" onclick="copyText('npx @oniya-labs/ui init')">Copy</button>
+            <pre class="code"><code>npx @oniya-labs/ui init --ui md
+npx @oniya-labs/ui render -o dist/index.html page.oniya.md
+npx @oniya-labs/ui pwa --dir dist --name "My App"
+npx @oniya-labs/ui tauri --dir dist       # or: capacitor
+npx @oniya-labs/ui validate dist</code></pre>
+            <button class="on-btn copy-btn" data-size="sm" type="button" onclick="copyText('npx @oniya-labs/ui init --ui md')">Copy</button>
           </div>
         </article>
         <article class="on-card on-stack">
@@ -431,7 +435,8 @@ npx @oniya-labs/ui validate .</code></pre>
               <tr><td class="on-mono">get_manifest</td><td>All 36 grouped components, themes &amp; a11y rules.</td></tr>
               <tr><td class="on-mono">get_tokens</td><td>Light/dark OKLCH design tokens.</td></tr>
               <tr><td class="on-mono">get_css</td><td><code>full</code>, <code>lite</code>, or <code>theme</code> CSS.</td></tr>
-              <tr><td class="on-mono">validate_ui</td><td>Catches unknown <code>on-*</code> classes.</td></tr>
+              <tr><td class="on-mono">validate_ui</td><td>Checks classes, variants &amp; a11y rules.</td></tr>
+              <tr><td class="on-mono">render_md</td><td>Compiles <code>.oniya.md</code> with <code>safeURL</code> checks.</td></tr>
             </tbody>
           </table>
         </div>
@@ -445,16 +450,16 @@ npx @oniya-labs/ui validate .</code></pre>
       </div>
       <div class="bento-3">
         <article class="on-card">
-          <h3 class="on-card-title">UI Recipes</h3>
-          <p class="on-card-desc">HTML/HTMX, React, Vue, Svelte, and Laravel Blade.</p>
+          <h3 class="on-card-title">UI &amp; Markdown</h3>
+          <p class="on-card-desc">HTML, <code>.oniya.md</code> (hex palettes), React, Vue, Svelte &amp; Laravel Blade.</p>
         </article>
         <article class="on-card">
-          <h3 class="on-card-title">Backend Recipes</h3>
-          <p class="on-card-desc">Go, Rust, Node.js, Bun, and Python behind <code>oniya dev</code>.</p>
+          <h3 class="on-card-title">Web, PWA &amp; Mobile</h3>
+          <p class="on-card-desc">MPA, SPA, <code>oniya pwa</code>, <code>oniya tauri</code> &amp; <code>oniya capacitor</code> wrappers.</p>
         </article>
         <article class="on-card">
           <h3 class="on-card-title">Edge &amp; IoT</h3>
-          <p class="on-card-desc">Static binaries for Linux ARMv7/ARM64, Termux, plus 632 B CSS.</p>
+          <p class="on-card-desc">7 static Go binaries (ARMv7/ARM64/Termux) plus 632 B CSS.</p>
         </article>
       </div>
     </section>
