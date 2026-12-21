@@ -446,43 +446,63 @@ off();</code></pre>
             </div>
           </article>
         </div>
-        <div class="on-card on-stack on-gap-4" id="layout-utils">
-          <div>
-            <h3 class="on-card-title">Display, Sizing, Float, Alignment &amp; Text Utilities</h3>
-            <p class="on-card-desc">Lightweight single-purpose utility classes inside <code>oniya.css</code> — zero Tailwind build required.</p>
+        <section class="on-stack on-gap-4" id="sizing">
+          <div class="group-heading" style="margin-bottom:0">
+            <span>Sizing, Spacing &amp; Position</span>
+            <span class="on-badge on-mono">@layer oniya.utilities</span>
           </div>
-          <div class="on-table-wrap">
-            <table class="on-table">
-              <thead><tr><th scope="col">Category</th><th scope="col">Classes</th></tr></thead>
-              <tbody>
-                <tr><td class="on-bold">Display</td><td class="on-mono">on-block · on-inline · on-inline-block · on-flex · on-inline-flex · on-hide</td></tr>
-                <tr><td class="on-bold">Sizing</td><td class="on-mono">on-w-full · on-h-full · on-min-h-screen · on-flex-1</td></tr>
-                <tr><td class="on-bold">Flex Align</td><td class="on-mono">on-flex-center · on-items-start/center/end · on-justify-start/center/end/between</td></tr>
-                <tr><td class="on-bold">Float</td><td class="on-mono">on-float-left · on-float-right · on-clearfix</td></tr>
-                <tr><td class="on-bold">Text Align</td><td class="on-mono">on-text-left · on-text-center · on-text-right · on-text-justify</td></tr>
-                <tr><td class="on-bold">Buttons</td><td class="on-mono">on-btn-full (or on-btn on-w-full)</td></tr>
-                <tr><td class="on-bold">Typography</td><td class="on-mono">on-heading · on-subheading · on-text · on-label · on-caption</td></tr>
-                <tr><td class="on-bold">Text Sizes</td><td class="on-mono">on-text-xs · on-text-sm · on-text-base · on-text-lg · on-text-xl · on-text-2xl</td></tr>
-                <tr><td class="on-bold">Position &amp; Overflow</td><td class="on-mono">on-relative · on-absolute · on-overflow-hidden · on-overflow-auto</td></tr>
-              </tbody>
-            </table>
+          <div class="on-card on-stack on-gap-4" id="layout-utils">
+            <div>
+              <h3 class="on-card-title">Display, Sizing, Spacing, Position &amp; Scroll Utilities</h3>
+              <p class="on-card-desc">Lightweight single-purpose utility classes inside <code>oniya.css</code> — zero Tailwind build required.</p>
+            </div>
+            <div class="on-table-wrap">
+              <table class="on-table">
+                <thead><tr><th scope="col">Category</th><th scope="col">Classes</th></tr></thead>
+                <tbody>
+                  <tr><td class="on-bold">Width &amp; Height</td><td class="on-mono">on-w-full · on-w-half · on-w-auto · on-max-w-full · on-h-full · on-h-auto · on-h-screen · on-min-h-screen</td></tr>
+                  <tr><td class="on-bold">Padding</td><td class="on-mono">on-p-0 · on-p-1 · on-p-2 · on-p-3 · on-p-4 · on-p-6 · on-px-2/4 · on-py-2/4</td></tr>
+                  <tr><td class="on-bold">Margin</td><td class="on-mono">on-m-0 · on-mx-auto · on-mt-2 · on-mt-4 · on-mb-2 · on-mb-4</td></tr>
+                  <tr><td class="on-bold">Position &amp; Offsets</td><td class="on-mono">on-relative · on-absolute · on-fixed · on-sticky · on-inset-0 · on-top-0 · on-right-0 · on-bottom-0 · on-left-0</td></tr>
+                  <tr><td class="on-bold">Display &amp; Flex</td><td class="on-mono">on-block · on-inline · on-inline-block · on-flex · on-inline-flex · on-flex-1 · on-hide · on-flex-center · on-items-start/center/end · on-justify-start/center/end/between</td></tr>
+                  <tr><td class="on-bold">Float</td><td class="on-mono">on-float-left · on-float-right · on-clearfix</td></tr>
+                  <tr><td class="on-bold">Overflow &amp; Scroll</td><td class="on-mono">on-overflow-hidden · on-overflow-auto · on-scroll · on-scroll-none</td></tr>
+                </tbody>
+              </table>
+            </div>
           </div>
-        </div>
+        </section>
 
-        <div class="on-card on-stack on-gap-4" id="typography-preview">
-          <div>
-            <h3 class="on-card-title">Typography &amp; Full-Width Button Preview</h3>
-            <p class="on-card-desc">Semantic type scale paired with DM Sans and full-width actions.</p>
+        <section class="on-stack on-gap-4" id="typography-preview">
+          <div class="group-heading" style="margin-bottom:0">
+            <span>Typography</span>
+            <span class="on-badge on-mono">DM Sans</span>
           </div>
-          <div class="on-stack on-gap-2">
-            <h4 class="on-heading">Heading (.on-heading · 1.5rem)</h4>
-            <p class="on-subheading">Subheading (.on-subheading · 1.125rem)</p>
-            <p class="on-text">Body text (.on-text · 0.9375rem) — crisp readability for apps, docs, and dashboards.</p>
-            <span class="on-label">Label (.on-label)</span>
-            <p class="on-caption">Caption (.on-caption · 0.75rem muted) — timestamps, hints, and footnotes.</p>
+          <div class="on-card on-stack on-gap-4">
+            <div>
+              <h3 class="on-card-title">Type Scale, Alignment &amp; Text Utilities</h3>
+              <p class="on-card-desc">Semantic type scale paired with DM Sans and full-width actions.</p>
+            </div>
+            <div class="on-stack on-gap-2">
+              <h4 class="on-heading">Heading (.on-heading · 1.5rem)</h4>
+              <p class="on-subheading">Subheading (.on-subheading · 1.125rem)</p>
+              <p class="on-text">Body text (.on-text · 0.9375rem) — crisp readability for apps, docs, and dashboards.</p>
+              <span class="on-label">Label (.on-label)</span>
+              <p class="on-caption">Caption (.on-caption · 0.75rem muted) — timestamps, hints, and footnotes.</p>
+            </div>
+            <div class="on-table-wrap">
+              <table class="on-table">
+                <thead><tr><th scope="col">Category</th><th scope="col">Classes</th></tr></thead>
+                <tbody>
+                  <tr><td class="on-bold">Scale</td><td class="on-mono">on-heading · on-subheading · on-text · on-label · on-caption</td></tr>
+                  <tr><td class="on-bold">Sizes</td><td class="on-mono">on-text-xs · on-text-sm · on-text-base · on-text-lg · on-text-xl · on-text-2xl</td></tr>
+                  <tr><td class="on-bold">Align &amp; Style</td><td class="on-mono">on-text-left/center/right/justify · on-bold · on-mono · on-muted · on-truncate</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <button class="on-btn on-btn-full" data-variant="primary" type="button" onclick="Oniya.toast('Full-width button clicked', { variant: 'accent' })">Full-Width Primary Button (.on-btn-full)</button>
           </div>
-          <button class="on-btn on-btn-full" data-variant="primary" type="button" onclick="Oniya.toast('Full-width button clicked', { variant: 'accent' })">Full-Width Primary Button (.on-btn-full)</button>
-        </div>
+        </section>
       </section>
 
       <section class="on-stack on-gap-6" id="motion">
@@ -601,7 +621,7 @@ off();</code></pre>
             <div class="side-group-title">${g}</div>
             ${items.map((c) => `<a class="side-link" href="#comp-${c.name}"><span>${c.name}</span><span class="on-mono on-text-xs">.${c.class}</span></a>`).join("")}
           </div>
-        `).join("") + `<div><div class="side-group-title">Utilities</div><a class="side-link" href="#utilities"><span>Grid &amp; Spacing</span></a><a class="side-link" href="#motion"><span>Motion</span></a></div>`;
+        `).join("") + `<div><div class="side-group-title">Utilities</div><a class="side-link" href="#utilities"><span>Grid &amp; Spacing</span></a><a class="side-link" href="#sizing"><span>Sizing &amp; Position</span></a><a class="side-link" href="#typography-preview"><span>Typography</span></a><a class="side-link" href="#motion"><span>Motion</span></a></div>`;
 
       const catEl = document.getElementById("catalog");
       if (filtered.length === 0) {

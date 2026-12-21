@@ -1,7 +1,8 @@
 /*
- * Oniya Bind v0.4.4 — Zero-dependency opt-in micro reactivity & directives.
- * Supports data-on-scope, data-on-show, data-on-hide, data-on-if, data-on-text,
- * data-on-model, data-on-class, data-on-click, data-on-for, and {{ expr }} interpolation.
+ * Oniya Bind v0.4.5 — Zero-dependency opt-in micro reactivity & directives.
+ * Supports data-on-scope, data-on-let, data-on-show, data-on-hide, data-on-if,
+ * data-on-else-if, data-on-else, data-on-text, data-on-model, data-on-class,
+ * data-on-click, data-on-for, and {{ expr }} interpolation.
  */
 (() => {
   const scopes = new WeakMap();
@@ -47,13 +48,33 @@
     if (scopes.has(root)) return scopes.get(root);
     let scheduled = false;
     const textBindings = collectMustache(root);
-    const ifAnchors = [];
-
+    const ifChains = [];
+    const seenBranch = new WeakSet();
     root.querySelectorAll("[data-on-if]").forEach((el) => {
-      const anchor = document.createComment("on-if");
-      el.parentNode.insertBefore(anchor, el);
-      ifAnchors.push({ anchor, el, expr: el.getAttribute("data-on-if"), mounted: true });
+      if (seenBranch.has(el)) return;
+      const chain = [];
+      let cur = el;
+      while (cur) {
+        const isIf = cur === el;
+        const isElseIf = !isIf && cur.hasAttribute("data-on-else-if");
+        const isElse = !isIf && cur.hasAttribute("data-on-else");
+        if (!isIf && !isElseIf && !isElse) break;
+        const anchor = document.createComment(isIf ? "on-if" : isElseIf ? "on-else-if" : "on-else");
+        cur.parentNode.insertBefore(anchor, cur);
+        const expr = isIf
+          ? cur.getAttribute("data-on-if")
+          : isElseIf
+            ? cur.getAttribute("data-on-else-if")
+            : null;
+        chain.push({ anchor, el: cur, expr, isElse, mounted: true });
+        seenBranch.add(cur);
+        if (isElse) break;
+        cur = cur.nextElementSibling;
+      }
+      ifChains.push(chain);
     });
+
+    const letEls = [...root.querySelectorAll("[data-on-let]")];
 
     const forAnchors = [];
     root.querySelectorAll("template[data-on-for]").forEach((tpl) => {
@@ -66,6 +87,16 @@
     const render = () => {
       scheduled = false;
 
+      // data-on-let="a = expr; b = expr2" (derived variables assigned cleanly to scope state)
+      for (const el of letEls) {
+        const raw = el.getAttribute("data-on-let") || "";
+        raw.split(";").forEach((part) => {
+          const m = part.trim().match(/^([a-zA-Z_$][\w$]*)\s*=\s*([\s\S]+)$/);
+          if (!m) return;
+          initial[m[1]] = evalExpr(m[2], initial);
+        });
+      }
+
       // {{ expr }} text interpolation
       for (const b of textBindings) {
         b.node.nodeValue = b.tpl.replace(/\{\{\s*([^}]+?)\s*\}\}/g, (_, ex) => {
@@ -74,15 +105,19 @@
         });
       }
 
-      // data-on-if
-      for (const item of ifAnchors) {
-        const show = Boolean(evalExpr(item.expr, state));
-        if (show && !item.mounted) {
-          item.anchor.parentNode.insertBefore(item.el, item.anchor.nextSibling);
-          item.mounted = true;
-        } else if (!show && item.mounted) {
-          item.el.remove();
-          item.mounted = false;
+      // data-on-if / data-on-else-if / data-on-else chains
+      for (const chain of ifChains) {
+        let matched = false;
+        for (const item of chain) {
+          const show = !matched && (item.isElse || Boolean(evalExpr(item.expr, state)));
+          if (show) matched = true;
+          if (show && !item.mounted) {
+            item.anchor.parentNode.insertBefore(item.el, item.anchor.nextSibling);
+            item.mounted = true;
+          } else if (!show && item.mounted) {
+            item.el.remove();
+            item.mounted = false;
+          }
         }
       }
 

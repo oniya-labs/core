@@ -131,6 +131,17 @@
           <strong><code>data-on-hide="open"</code>:</strong> Shown because <code>open</code> is <code>false</code>.
         </div>
 
+        <div data-on-let="total = count * 10; tier = count >= 5 ? 'Pro' : count >= 3 ? 'Plus' : 'Starter'"></div>
+        <div class="on-alert" data-variant="success" data-on-if="count >= 5">
+          <strong><code>data-on-if</code>:</strong> Tier <strong>{{ tier }}</strong> — Score: <strong>{{ total }}</strong>
+        </div>
+        <div class="on-alert" data-variant="warning" data-on-else-if="count >= 3">
+          <strong><code>data-on-else-if</code>:</strong> Tier <strong>{{ tier }}</strong> — Score: <strong>{{ total }}</strong>
+        </div>
+        <div class="on-alert" data-on-else>
+          <strong><code>data-on-else</code>:</strong> Tier <strong>{{ tier }}</strong> — Click count to 3+ (score: <strong>{{ total }}</strong>)
+        </div>
+
         <div class="on-field">
           <label class="on-label" for="bind-name">Two-way binding (<code>data-on-model="name"</code>)</label>
           <input id="bind-name" class="on-input" type="text" data-on-model="name" />
@@ -156,7 +167,10 @@
 
   &lt;div class="on-alert" data-on-show="open"&gt;Hello, {{ name }}!&lt;/div&gt;
   &lt;div class="on-alert" data-on-hide="open"&gt;Hidden state&lt;/div&gt;
-  &lt;p data-on-if="count &gt;= 3"&gt;You clicked 3+ times!&lt;/p&gt;
+  &lt;div data-on-let="total = count * 10"&gt;&lt;/div&gt;
+  &lt;p data-on-if="count &gt;= 5"&gt;Pro ({{ total }})&lt;/p&gt;
+  &lt;p data-on-else-if="count &gt;= 3"&gt;Plus ({{ total }})&lt;/p&gt;
+  &lt;p data-on-else&gt;Starter ({{ total }})&lt;/p&gt;
 
   &lt;input class="on-input" data-on-model="name" /&gt;
 &lt;/div&gt;
@@ -174,9 +188,12 @@
           </thead>
           <tbody>
             <tr><td class="on-mono">data-on-scope="{ ... }"</td><td>Creates a reactive Proxy state scope for everything inside the element.</td></tr>
+            <tr><td class="on-mono">data-on-let="a = expr; b = expr2"</td><td>Declares derived/computed variables in the scope, recomputed before every render (no global leak or Proxy loop).</td></tr>
             <tr><td class="on-mono">data-on-show="expr"</td><td>Shows element when truthy (sets native <code>hidden</code> when falsy).</td></tr>
             <tr><td class="on-mono">data-on-hide="expr"</td><td>Inverse of <code>data-on-show</code> — hides element when truthy.</td></tr>
             <tr><td class="on-mono">data-on-if="expr"</td><td>Adds or removes the element from the DOM cleanly (like <code>v-if</code>).</td></tr>
+            <tr><td class="on-mono">data-on-else-if="expr"</td><td>Sibling branch immediately after <code>data-on-if</code> or another <code>data-on-else-if</code>.</td></tr>
+            <tr><td class="on-mono">data-on-else</td><td>Fallback sibling branch rendered when preceding <code>if</code>/<code>else-if</code> branches are false.</td></tr>
             <tr><td class="on-mono">data-on-text="expr"</td><td>Sets <code>textContent</code> safely (XSS-free).</td></tr>
             <tr><td class="on-mono">{{ expr }}</td><td>Live text node interpolation inside any <code>data-on-scope</code>.</td></tr>
             <tr><td class="on-mono">data-on-model="key"</td><td>Two-way binding for inputs, textareas, selects, and checkboxes.</td></tr>

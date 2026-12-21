@@ -75,7 +75,11 @@ func AllowedClasses() (map[string]bool, error) {
 		"on-border": true, "on-border-brand": true, "on-border-success": true, "on-border-warning": true, "on-border-danger": true,
 		"on-rounded-sm": true, "on-rounded-md": true, "on-rounded-lg": true, "on-rounded-full": true,
 		// Sizing, display, flex align, float, text align, position & typography
-		"on-w-full": true, "on-h-full": true, "on-min-h-screen": true,
+		"on-w-full": true, "on-w-half": true, "on-w-auto": true, "on-max-w-full": true,
+		"on-h-full": true, "on-h-auto": true, "on-h-screen": true, "on-min-h-screen": true,
+		"on-p-0": true, "on-p-1": true, "on-p-3": true, "on-px-2": true, "on-px-4": true, "on-py-2": true, "on-py-4": true,
+		"on-m-0": true, "on-mx-auto": true, "on-mt-2": true, "on-mt-4": true, "on-mb-2": true, "on-mb-4": true,
+		"on-fixed": true, "on-sticky": true, "on-inset-0": true, "on-top-0": true, "on-right-0": true, "on-bottom-0": true, "on-left-0": true,
 		"on-block": true, "on-inline": true, "on-inline-block": true,
 		"on-flex": true, "on-inline-flex": true, "on-flex-1": true, "on-flex-center": true,
 		"on-items-start": true, "on-items-center": true, "on-items-end": true,
