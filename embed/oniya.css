@@ -151,6 +151,9 @@
   .on-btn[data-variant="ghost"] { background: transparent; border-color: transparent; box-shadow: none; }
   .on-btn[data-variant="ghost"]:hover { background: var(--on-surface-muted); }
   .on-btn[data-variant="danger"] { background: var(--on-danger); border-color: var(--on-danger); color: #fff; }
+  .on-btn[data-variant="primary"] .on-badge, .on-btn[data-variant="danger"] .on-badge {
+    background: rgb(255 255 255 / 0.22); color: #fff; border-color: transparent;
+  }
   .on-btn[data-size="sm"] { padding: 0.35rem 0.7rem; font-size: 0.8125rem; }
   .on-btn[data-size="lg"] { padding: 0.7rem 1.35rem; font-size: 0.9375rem; }
   .on-btn-icon { width: 2.25rem; height: 2.25rem; padding: 0; gap: 0; flex-shrink: 0; }
