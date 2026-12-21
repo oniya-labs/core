@@ -79,6 +79,7 @@ async function main() {
       "/mobile.html",
       "/spec.html",
       "/start.html",
+      "/config.html",
       "/deploy.html",
       "/guides.html",
       "/forms.html",
