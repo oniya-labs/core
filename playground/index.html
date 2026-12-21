@@ -81,14 +81,70 @@
       </section>
 
       <section id="form" class="on-card on-stack">
-        <h2 class="on-card-title">Form Field</h2>
+        <h2 class="on-card-title">Form Field &amp; Controls</h2>
         <div class="on-field">
           <label class="on-label" for="email">Workspace email</label>
           <input id="email" class="on-input" type="email" placeholder="team@oniyalabs.com" />
         </div>
+        <div class="on-row">
+          <label class="on-row"><input type="checkbox" role="switch" class="on-switch" checked /><span>Enable MCP guard</span></label>
+          <details class="on-menu">
+            <summary class="on-btn" data-size="sm">Actions</summary>
+            <div class="on-menu-panel">
+              <button class="on-menu-item" type="button" onclick="Oniya.toast('Copied snippet')">Copy snippet</button>
+              <button class="on-menu-item" type="button" data-on-open="demo-cmd">Open Command</button>
+            </div>
+          </details>
+          <span class="on-avatar" aria-label="Oniya Labs">OL</span>
+        </div>
+        <progress class="on-progress" value="72" max="100" aria-label="Setup progress">72%</progress>
+      </section>
+
+      <section id="stats" class="on-grid">
+        <div class="on-stat">
+          <span class="on-stat-label">Active Workspaces</span>
+          <span class="on-stat-value">1,284</span>
+          <span class="on-badge" data-variant="success">+18% MoM</span>
+        </div>
+        <div class="on-stat">
+          <span class="on-stat-label">CSS Core (gzip)</span>
+          <span class="on-stat-value">~3 KB</span>
+          <span class="on-badge" data-variant="accent">Zero JS</span>
+        </div>
+      </section>
+
+      <section id="agentic" class="on-card on-stack">
+        <div class="on-row">
+          <h2 class="on-card-title" style="margin:0">Agentic UI Components</h2>
+          <button class="on-btn" data-size="sm" data-on-open="demo-cmd">Command Palette</button>
+        </div>
+        <article class="on-msg" data-role="user">
+          <span class="on-msg-role">User</span>
+          <div class="on-msg-body">Create a billing status card using Oniya tokens.</div>
+        </article>
+        <article class="on-msg" data-role="assistant">
+          <span class="on-msg-role">Assistant</span>
+          <div class="on-msg-body">Validated against manifest.json with zero unknown classes.</div>
+        </article>
+        <details class="on-tool" open>
+          <summary class="on-tool-summary">
+            <span>oniya.validate_ui</span>
+            <span class="on-badge" data-variant="success">OK</span>
+          </summary>
+          <pre class="on-tool-body">{"valid":true,"issues":[]}</pre>
+        </details>
       </section>
     </main>
   </div>
+
+  <dialog id="demo-cmd" class="on-cmd" aria-label="Command palette">
+    <input class="on-cmd-input" placeholder="Search Oniya components..." aria-label="Search commands" />
+    <div class="on-cmd-list">
+      <button class="on-cmd-item" type="button" data-on-close>Add button <span class="on-muted on-mono">on-btn</span></button>
+      <button class="on-cmd-item" type="button" data-on-close>Add tool-call <span class="on-muted on-mono">on-tool</span></button>
+      <button class="on-cmd-item" type="button" data-on-close>Add stat <span class="on-muted on-mono">on-stat</span></button>
+    </div>
+  </dialog>
 
   <dialog id="demo-dlg" class="on-dialog" aria-labelledby="demo-dlg-title">
     <h2 id="demo-dlg-title" class="on-card-title">Agent-Native Dialog</h2>

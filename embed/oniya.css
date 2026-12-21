@@ -223,6 +223,198 @@
     border-radius: var(--on-radius-lg);
     color: var(--on-fg-muted);
   }
+
+  /* Agentic: Message Bubble */
+  .on-msg {
+    display: flex;
+    flex-direction: column;
+    gap: var(--on-space-1);
+    padding: var(--on-space-3) var(--on-space-4);
+    border-radius: var(--on-radius-lg);
+    border: 1px solid var(--on-border);
+    background: var(--on-surface);
+    max-width: 44rem;
+  }
+  .on-msg[data-role="user"] {
+    background: color-mix(in oklch, var(--on-accent) 10%, var(--on-surface));
+    border-color: color-mix(in oklch, var(--on-accent) 28%, var(--on-border));
+    margin-left: auto;
+  }
+  .on-msg-role { font-size: 0.75rem; font-weight: 600; color: var(--on-fg-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .on-msg-body { font-size: 0.9375rem; }
+
+  /* Agentic: Collapsible MCP Tool Call (<details>) */
+  .on-tool {
+    border: 1px solid var(--on-border);
+    border-radius: var(--on-radius-md);
+    background: var(--on-surface);
+    overflow: hidden;
+    font-size: 0.875rem;
+  }
+  .on-tool-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--on-space-2);
+    padding: var(--on-space-2) var(--on-space-3);
+    background: var(--on-surface-muted);
+    cursor: pointer;
+    font-family: var(--on-font-mono);
+    font-size: 0.8125rem;
+    list-style: none;
+  }
+  .on-tool-summary::-webkit-details-marker { display: none; }
+  .on-tool-body {
+    margin: 0;
+    padding: var(--on-space-3);
+    border-top: 1px solid var(--on-border);
+    overflow-x: auto;
+    font-family: var(--on-font-mono);
+    font-size: 0.8125rem;
+  }
+
+  /* Agentic: Command Palette (<dialog>) */
+  .on-cmd {
+    padding: 0;
+    border: 1px solid var(--on-border);
+    border-radius: var(--on-radius-lg);
+    background: var(--on-surface);
+    color: var(--on-fg);
+    max-width: 34rem;
+    width: calc(100% - 2rem);
+    overflow: hidden;
+  }
+  .on-cmd::backdrop { background: rgb(0 0 0 / 0.45); }
+  .on-cmd-input {
+    width: 100%;
+    padding: var(--on-space-3) var(--on-space-4);
+    border: 0;
+    border-bottom: 1px solid var(--on-border);
+    background: transparent;
+    color: var(--on-fg);
+    font: inherit;
+    font-size: 0.9375rem;
+  }
+  .on-cmd-input:focus { outline: none; }
+  .on-cmd-list { display: flex; flex-direction: column; padding: var(--on-space-2); max-height: 18rem; overflow-y: auto; }
+  .on-cmd-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--on-space-2) var(--on-space-3);
+    border: 0;
+    border-radius: var(--on-radius-md);
+    background: transparent;
+    color: var(--on-fg);
+    font: inherit;
+    font-size: 0.875rem;
+    text-align: left;
+    cursor: pointer;
+  }
+  .on-cmd-item:hover, .on-cmd-item:focus-visible { background: var(--on-surface-muted); outline: none; }
+
+  /* SaaS: Dropdown Menu (<details>) */
+  .on-menu { position: relative; display: inline-block; }
+  .on-menu > summary { list-style: none; }
+  .on-menu > summary::-webkit-details-marker { display: none; }
+  .on-menu-panel {
+    position: absolute;
+    left: 0;
+    top: calc(100% + var(--on-space-1));
+    min-width: 11rem;
+    padding: var(--on-space-1);
+    border: 1px solid var(--on-border);
+    border-radius: var(--on-radius-md);
+    background: var(--on-surface);
+    display: flex;
+    flex-direction: column;
+    z-index: 30;
+  }
+  .on-menu-item {
+    display: block;
+    width: 100%;
+    padding: var(--on-space-2) var(--on-space-3);
+    border: 0;
+    border-radius: var(--on-radius-sm);
+    background: transparent;
+    color: var(--on-fg);
+    font: inherit;
+    font-size: 0.875rem;
+    text-align: left;
+    cursor: pointer;
+  }
+  .on-menu-item:hover { background: var(--on-surface-muted); text-decoration: none; }
+
+  /* SaaS: KPI Stat Card */
+  .on-stat {
+    background: var(--on-surface);
+    border: 1px solid var(--on-border);
+    border-radius: var(--on-radius-lg);
+    padding: var(--on-space-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--on-space-1);
+  }
+  .on-stat-label { font-size: 0.8125rem; color: var(--on-fg-muted); }
+  .on-stat-value { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; }
+
+  /* SaaS: Avatar */
+  .on-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--on-radius-full);
+    background: color-mix(in oklch, var(--on-accent) 16%, var(--on-surface));
+    color: var(--on-accent);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .on-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+  /* SaaS: CSS-only Switch */
+  .on-switch {
+    appearance: none;
+    position: relative;
+    width: 2.4rem;
+    height: 1.35rem;
+    border-radius: var(--on-radius-full);
+    background: var(--on-border);
+    cursor: pointer;
+    transition: background 120ms ease;
+    vertical-align: middle;
+  }
+  .on-switch::before {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: calc(1.35rem - 4px);
+    height: calc(1.35rem - 4px);
+    border-radius: var(--on-radius-full);
+    background: var(--on-surface);
+    transition: transform 120ms ease;
+  }
+  .on-switch:checked { background: var(--on-accent); }
+  .on-switch:checked::before { transform: translateX(1.05rem); }
+  .on-switch:focus-visible { outline: 2px solid var(--on-accent); outline-offset: 2px; }
+
+  /* SaaS: Native Progress Bar */
+  .on-progress {
+    width: 100%;
+    height: 0.5rem;
+    border: 0;
+    border-radius: var(--on-radius-full);
+    overflow: hidden;
+    background: var(--on-surface-muted);
+    appearance: none;
+  }
+  .on-progress::-webkit-progress-bar { background: var(--on-surface-muted); border-radius: var(--on-radius-full); }
+  .on-progress::-webkit-progress-value { background: var(--on-accent); border-radius: var(--on-radius-full); }
+  .on-progress::-moz-progress-bar { background: var(--on-accent); border-radius: var(--on-radius-full); }
 }
 
 @layer oniya.utilities {

@@ -89,6 +89,75 @@
       "variants": [],
       "a11y": ["Include a concise title and primary call-to-action."],
       "example": "<div class=\"on-empty\"><p>No projects yet</p><button class=\"on-btn\" data-variant=\"primary\">Create project</button></div>"
+    },
+    {
+      "name": "agent-message",
+      "class": "on-msg",
+      "summary": "Agentic chat message bubble for user and assistant turns.",
+      "parts": ["on-msg-role", "on-msg-body"],
+      "variants": ["user"],
+      "a11y": ["Label each turn with a clear role heading (User, Assistant, Agent)."],
+      "example": "<article class=\"on-msg\" data-role=\"assistant\"><span class=\"on-msg-role\">Assistant</span><div class=\"on-msg-body\">Ready to build your SaaS dashboard.</div></article>"
+    },
+    {
+      "name": "tool-call",
+      "class": "on-tool",
+      "summary": "Zero-JS collapsible MCP tool call inspector using native <details>.",
+      "parts": ["on-tool-summary", "on-tool-body"],
+      "variants": [],
+      "a11y": ["Use descriptive tool name text inside <summary>."],
+      "example": "<details class=\"on-tool\"><summary class=\"on-tool-summary\"><span>oniya.validate_ui</span><span class=\"on-badge\" data-variant=\"success\">OK</span></summary><pre class=\"on-tool-body\">{\"valid\":true,\"issues\":[]}</pre></details>"
+    },
+    {
+      "name": "command",
+      "class": "on-cmd",
+      "summary": "Command palette overlay using native HTML <dialog>.",
+      "parts": ["on-cmd-input", "on-cmd-list", "on-cmd-item"],
+      "variants": [],
+      "a11y": ["Provide aria-label on the dialog and search input."],
+      "example": "<dialog id=\"cmd\" class=\"on-cmd\" aria-label=\"Command palette\"><input class=\"on-cmd-input\" placeholder=\"Jump to...\" aria-label=\"Search commands\" /><div class=\"on-cmd-list\"><button class=\"on-cmd-item\" data-on-close>New Project</button></div></dialog>"
+    },
+    {
+      "name": "dropdown",
+      "class": "on-menu",
+      "summary": "Zero-JS dropdown action menu using native <details>.",
+      "parts": ["on-menu-panel", "on-menu-item"],
+      "variants": [],
+      "a11y": ["Style the <summary> trigger with .on-btn for clear affordance."],
+      "example": "<details class=\"on-menu\"><summary class=\"on-btn\">Actions</summary><div class=\"on-menu-panel\"><button class=\"on-menu-item\">Duplicate</button><button class=\"on-menu-item\">Archive</button></div></details>"
+    },
+    {
+      "name": "stat",
+      "class": "on-stat",
+      "summary": "KPI metric card for SaaS dashboards.",
+      "parts": ["on-stat-label", "on-stat-value"],
+      "variants": [],
+      "a11y": ["Pair metric values with clear text labels and units."],
+      "example": "<div class=\"on-stat\"><span class=\"on-stat-label\">MRR</span><span class=\"on-stat-value\">$12,480</span><span class=\"on-badge\" data-variant=\"success\">+14%</span></div>"
+    },
+    {
+      "name": "avatar",
+      "class": "on-avatar",
+      "summary": "Circular user avatar supporting initials or image.",
+      "variants": [],
+      "a11y": ["Provide alt text for images or aria-label for initials."],
+      "example": "<span class=\"on-avatar\" aria-label=\"Oniya Labs\">OL</span>"
+    },
+    {
+      "name": "switch",
+      "class": "on-switch",
+      "summary": "CSS-only accessible toggle switch.",
+      "variants": [],
+      "a11y": ["Use role='switch' and pair with a <label>."],
+      "example": "<label class=\"on-row\"><input type=\"checkbox\" role=\"switch\" class=\"on-switch\" checked /><span>Enable MCP guard</span></label>"
+    },
+    {
+      "name": "progress",
+      "class": "on-progress",
+      "summary": "Native HTML <progress> bar styled with OKLCH tokens.",
+      "variants": [],
+      "a11y": ["Include aria-label or an associated <label>."],
+      "example": "<progress class=\"on-progress\" value=\"68\" max=\"100\" aria-label=\"Upload progress\">68%</progress>"
     }
   ],
   "patterns": [

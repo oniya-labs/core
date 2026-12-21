@@ -3,7 +3,7 @@ package validate
 import "testing"
 
 func TestCheckContent(t *testing.T) {
-	ok := `<button class="on-btn" data-variant="primary">Save</button><div class="on-stack"></div>`
+	ok := `<button class="on-btn" data-variant="primary">Save</button><div class="on-stack"></div><details class="on-tool"><summary class="on-tool-summary">tool</summary><pre class="on-tool-body">{}</pre></details><div class="on-stat"><span class="on-stat-label">MRR</span><span class="on-stat-value">$1k</span></div><input type="checkbox" role="switch" class="on-switch" />`
 	issues, err := CheckContent("ok.html", ok)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
