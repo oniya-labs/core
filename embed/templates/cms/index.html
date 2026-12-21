@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/oniya/oniya.css" />
+  <link rel="stylesheet" href="/oniya/oniya-icons-line.css" />
   <style>
     .dw-top { height: 3.5rem; border-bottom: 1px solid var(--on-border); background: var(--on-surface); padding: 0 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; position: sticky; top: 0; z-index: 30; }
     .dw-shell { display: grid; grid-template-columns: 270px 1fr 270px; min-height: calc(100dvh - 3.5rem); }
@@ -35,7 +36,7 @@
       <span class="on-text-xs on-muted" id="stats-meta">0 words · 1 min read</span>
     </div>
     <div class="on-row">
-      <button class="on-btn" data-size="sm" data-on-theme-toggle type="button">Theme</button>
+      <button class="on-btn" data-size="sm" data-on-theme-toggle type="button"><i class="on-icon on-icon-sun" aria-hidden="true"></i> Theme</button>
       <button class="on-btn" data-size="sm" type="button" id="view-toggle">Split Preview</button>
       <button class="on-btn" data-variant="primary" data-size="sm" type="button" id="pub-btn">Publish</button>
     </div>
@@ -43,7 +44,7 @@
 
   <div class="dw-shell">
     <aside class="dw-side">
-      <div class="on-between"><span class="on-text-xs on-bold on-muted" style="text-transform:uppercase">Documents</span><button class="on-btn" data-size="sm" type="button" onclick="newDoc()">+ New</button></div>
+      <div class="on-between"><span class="on-text-xs on-bold on-muted" style="text-transform:uppercase">Documents</span><button class="on-btn" data-size="sm" type="button" onclick="newDoc()"><i class="on-icon on-icon-plus" aria-hidden="true"></i> New</button></div>
       <input id="doc-search" class="on-input" type="search" placeholder="Filter documents..." aria-label="Filter documents" />
       <div id="doc-list" class="on-stack on-gap-1"></div>
     </aside>

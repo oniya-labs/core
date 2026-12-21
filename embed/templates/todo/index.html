@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/oniya/oniya.css" />
+  <link rel="stylesheet" href="/oniya/oniya-icons-line.css" />
   <style>
     .td-shell { display: grid; grid-template-columns: 230px 1fr; min-height: 100dvh; }
     .td-side { background: var(--on-surface); border-right: 1px solid var(--on-border); padding: 1.15rem; display: flex; flex-direction: column; gap: 0.75rem; }
@@ -20,7 +21,7 @@
 <body>
   <div class="td-shell">
     <aside class="td-side">
-      <div class="on-between"><strong>Daymark</strong><button class="on-btn" data-size="sm" data-on-theme-toggle type="button">Theme</button></div>
+      <div class="on-between"><strong>Daymark</strong><button class="on-btn" data-size="sm" data-on-theme-toggle type="button"><i class="on-icon on-icon-sun" aria-hidden="true"></i> Theme</button></div>
       <nav class="on-stack on-gap-1" aria-label="Views">
         <button class="td-nav" data-filter="all" aria-current="page" type="button">All Tasks <span class="on-badge" id="cnt-all">0</span></button>
         <button class="td-nav" data-filter="active" type="button">Active <span class="on-badge" data-variant="accent" id="cnt-active">0</span></button>
