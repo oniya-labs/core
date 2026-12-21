@@ -100,15 +100,15 @@ async function main() {
     }
 
     // Verify theme & palette scoping on home page
-    await page.goto(`${baseUrl}/`, { waitUntil: "domcontentloaded" });
+    await page.goto(`${baseUrl}/`, { waitUntil: "load" });
     await page.evaluate(() => {
       window.Oniya?.setTheme("dark");
       window.Oniya?.setPalette("emerald");
     });
-    const theme = await page.getAttribute("html", "data-theme");
-    const pal = await page.getAttribute("html", "data-palette");
-    assert.equal(theme, "dark", "Expected data-theme=dark");
-    assert.equal(pal, "emerald", "Expected data-palette=emerald");
+    const theme = await page.getAttribute("html", "data-on-theme");
+    const pal = await page.getAttribute("html", "data-on-palette");
+    assert.equal(theme, "dark", "Expected data-on-theme=dark");
+    assert.equal(pal, "emerald", "Expected data-on-palette=emerald");
 
     for (const tpl of templates) {
       await page.goto(`${baseUrl}/templates/${tpl}/`, { waitUntil: "domcontentloaded" });

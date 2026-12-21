@@ -7,20 +7,20 @@ import { hexPaletteStyle, renderMarkdown } from "./index.mjs";
 
 export function oniyaTheme(node, opts = {}) {
   function apply(next = {}) {
-    if (next.theme) node.setAttribute("data-theme", next.theme);
-    else node.removeAttribute("data-theme");
+    if (next.theme) node.setAttribute("data-on-theme", next.theme);
+    else node.removeAttribute("data-on-theme");
 
     const hex = hexPaletteStyle(next.palette);
     if (hex) {
-      node.removeAttribute("data-palette");
+      node.removeAttribute("data-on-palette");
       for (const pair of hex.split(";").filter(Boolean)) {
         const [k, v] = pair.split(":");
         node.style.setProperty(k, v);
       }
     } else if (next.palette) {
-      node.setAttribute("data-palette", next.palette);
+      node.setAttribute("data-on-palette", next.palette);
     } else {
-      node.removeAttribute("data-palette");
+      node.removeAttribute("data-on-palette");
     }
   }
   apply(opts);
@@ -32,7 +32,7 @@ export function oniyaMarkdown(node, opts = {}) {
     const res = renderMarkdown(next.source || "", { data: next.data });
     node.classList.add("on-stack", "on-gap-4");
     node.innerHTML = res.html;
-    if (next.theme || res.theme) node.setAttribute("data-theme", next.theme || res.theme);
+    if (next.theme || res.theme) node.setAttribute("data-on-theme", next.theme || res.theme);
     const p = next.palette || res.palette;
     const hex = hexPaletteStyle(p);
     if (hex) {
@@ -41,7 +41,7 @@ export function oniyaMarkdown(node, opts = {}) {
         node.style.setProperty(k, v);
       }
     } else if (p) {
-      node.setAttribute("data-palette", p);
+      node.setAttribute("data-on-palette", p);
     }
   }
   apply(opts);

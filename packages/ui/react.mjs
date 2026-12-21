@@ -72,8 +72,8 @@ export function createOniyaReact(React) {
     const style = hex ? Object.fromEntries(hex.split(";").filter(Boolean).map((kv) => kv.split(":"))) : undefined;
     return h("div", {
       className: cx("on-stack on-gap-4", className),
-      "data-theme": theme || res.theme || undefined,
-      "data-palette": !hex && p ? p : undefined,
+      "data-on-theme": theme || res.theme || undefined,
+      "data-on-palette": !hex && p ? p : undefined,
       style: style ? { ...style, ...(rest.style || {}) } : rest.style,
       dangerouslySetInnerHTML: { __html: res.html },
     });

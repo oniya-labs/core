@@ -106,8 +106,8 @@ export function createOniyaVue(h) {
         return h("div", {
           ...attrs,
           class: ["on-stack on-gap-4", attrs.class],
-          "data-theme": props.theme || res.theme || undefined,
-          "data-palette": !hex && p ? p : undefined,
+          "data-on-theme": props.theme || res.theme || undefined,
+          "data-on-palette": !hex && p ? p : undefined,
           style: hex || attrs.style,
           innerHTML: res.html,
         });
