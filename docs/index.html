@@ -156,6 +156,7 @@
           <summary>Docs <i class="on-icon on-icon-chevron-down" aria-hidden="true"></i></summary>
           <div class="on-menu-panel">
             <a class="on-menu-item" href="./start.html">Get Started</a>
+            <a class="on-menu-item" href="./spec.html">Full Spec</a>
             <a class="on-menu-item" href="./deploy.html">Deploy</a>
             <a class="on-menu-item" href="./guides.html">Apps &amp; Mobile</a>
           </div>
@@ -178,6 +179,7 @@
             <a class="on-menu-item" href="./mobile.html">Mobile UI (46)</a>
             <div class="mobile-nav-label">Docs</div>
             <a class="on-menu-item" href="./start.html">Get Started</a>
+            <a class="on-menu-item" href="./spec.html">Full Spec</a>
             <a class="on-menu-item" href="./deploy.html">Deploy</a>
             <a class="on-menu-item" href="./guides.html">Apps &amp; Mobile</a>
             <a class="on-menu-item" href="https://github.com/oniya-labs/core">GitHub</a>
@@ -232,31 +234,31 @@
     <section id="showcase" class="section">
       <div class="section-head">
         <h2>Live Component Preview</h2>
-        <p>Every element below is rendered directly with Oniya's own zero-JS stylesheet and 1.4 KB micro-helper.</p>
+        <p>Every element below is rendered directly with Oniya's own zero-JS stylesheet and 1.9 KB micro-helper.</p>
       </div>
 
       <div class="bento-2">
-        <article class="on-card on-stack">
+        <article class="on-card on-stack on-slide-up">
           <div>
             <h3 class="on-card-title">Buttons &amp; Status Badges</h3>
             <p class="on-card-desc">Crisp monochrome defaults with accessible semantic states.</p>
           </div>
           <div class="on-row">
-            <button class="on-btn" data-variant="primary" type="button" onclick="Oniya.toast('Saved with Oniya')">Primary</button>
-            <button class="on-btn" type="button">Outline</button>
+            <button class="on-btn" data-variant="primary" type="button" onclick="Oniya.toast('Saved with Oniya', { variant: 'success' })">Primary</button>
+            <button class="on-btn" type="button" onclick="Oniya.toast('Outline clicked')">Outline</button>
             <button class="on-btn" data-variant="ghost" type="button">Ghost</button>
-            <button class="on-btn" data-variant="danger" type="button">Danger</button>
+            <button class="on-btn" data-variant="danger" type="button" onclick="Oniya.toast('Action failed', { variant: 'danger' })">Danger</button>
           </div>
           <div class="divider"></div>
           <div class="on-row">
             <span class="on-badge">Default</span>
             <span class="on-badge" data-variant="accent">Beta</span>
-            <span class="on-badge" data-variant="success">Operational</span>
+            <span class="on-badge on-pulse" data-variant="success">Operational</span>
             <span class="on-badge" data-variant="danger">Failed</span>
           </div>
         </article>
 
-        <article class="on-card on-stack">
+        <article class="on-card on-stack on-slide-up" style="animation-delay:60ms">
           <div>
             <h3 class="on-card-title">Native Controls</h3>
             <p class="on-card-desc">Built on native &lt;details&gt;, &lt;dialog&gt;, &lt;progress&gt;, and role="switch".</p>
@@ -267,7 +269,7 @@
               <span style="font-size:0.875rem;font-weight:500">Enable MCP guardrails</span>
             </label>
             <details class="on-menu">
-              <summary class="on-btn" data-size="sm">Actions ▾</summary>
+              <summary class="on-btn" data-size="sm">Actions <i class="on-icon on-icon-chevron-down" aria-hidden="true"></i></summary>
               <div class="on-menu-panel">
                 <button class="on-menu-item" type="button" data-on-open="docs-cmd">Command palette</button>
                 <button class="on-menu-item" type="button" data-on-open="docs-dlg">Open dialog</button>
@@ -285,7 +287,7 @@
         </article>
       </div>
 
-      <div class="on-card on-stack" style="margin-top:1rem">
+      <div class="on-card on-stack on-slide-up" style="margin-top:1rem;animation-delay:120ms">
         <div class="on-row" style="justify-content:space-between">
           <div class="on-tabs" role="tablist">
             <button class="on-tab" role="tab" aria-selected="true" data-on-group="preview" data-on-panel="p-form" type="button">Form</button>
