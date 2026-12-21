@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{{NAME}} — Mobile App</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/oniya/oniya.css" />
+  <link rel="stylesheet" href="/oniya/oniya-mobile.css" />
+  <link rel="stylesheet" href="/oniya/oniya-icons-line.css" />
+  <style>
+    body { margin: 0; background: var(--on-surface-muted); }
+    .app-shell {
+      max-width: 28rem; min-height: 100dvh; margin: 0 auto;
+      background: var(--on-bg); border-left: 1px solid var(--on-border); border-right: 1px solid var(--on-border);
+      display: flex; flex-direction: column; padding-bottom: calc(4.75rem + env(safe-area-inset-bottom));
+    }
+    .app-body { padding: 0.9rem; display: flex; flex-direction: column; gap: 0.9rem; }
+    .on-tabbar { max-width: 28rem; margin: 0 auto; border-left: 1px solid var(--on-border); border-right: 1px solid var(--on-border); }
+    .on-fab { right: max(1rem, calc(50% - 13rem)); }
+    @media (max-width: 480px) {
+      .app-shell, .on-tabbar { border: 0; max-width: 100%; }
+      .on-fab { right: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="on-appbar">
+      <button class="on-m-back" type="button" data-on-theme-toggle aria-label="Toggle theme">
+        <i class="on-icon on-icon-sun" aria-hidden="true"></i>
+      </button>
+      <h1 class="on-appbar-title" id="app-title">{{NAME}}</h1>
+      <button class="on-m-back on-m-dot-wrap" type="button" aria-label="Notifications" onclick="Oniya.toast('2 unread alerts')">
+        <i class="on-icon on-icon-bell" aria-hidden="true"></i>
+        <span class="on-m-dot"></span>
+      </button>
+    </header>
+
+    <!-- View 1: Home -->
+    <main id="view-home" class="app-body">
+      <label class="on-m-search">
+        <i class="on-icon on-icon-search on-muted" aria-hidden="true"></i>
+        <input id="home-search" type="search" placeholder="Search updates..." aria-label="Search updates" />
+      </label>
+
+      <div class="on-m-chipbar">
+        <button class="on-chip" data-selected="true" type="button">All</button>
+        <button class="on-chip" type="button">Tasks</button>
+        <button class="on-chip" type="button">Messages</button>
+        <button class="on-chip" type="button">Deploy</button>
+        <button class="on-chip" type="button">Saved</button>
+      </div>
+
+      <div class="on-m-segmented" role="group" aria-label="Filter status">
+        <button type="button" aria-pressed="true">Today</button>
+        <button type="button" aria-pressed="false">Week</button>
+        <button type="button" aria-pressed="false">All</button>
+      </div>
+
+      <div class="on-m-grid-tiles">
+        <a class="on-m-grid-tile" href="#" onclick="event.preventDefault();Oniya.toast('Quick Deploy started')">
+          <i class="on-icon on-icon-zap on-text-accent" style="--on-icon-size:1.3rem" aria-hidden="true"></i>
+          <strong class="on-text-sm">Quick Deploy</strong>
+          <span class="on-text-xs on-muted">3 live services</span>
+        </a>
+        <a class="on-m-grid-tile" href="#" onclick="event.preventDefault();Oniya.toast('Files opened')">
+          <i class="on-icon on-icon-folder on-text-accent" style="--on-icon-size:1.3rem" aria-hidden="true"></i>
+          <strong class="on-text-sm">Files</strong>
+          <span class="on-text-xs on-muted">24 items</span>
+        </a>
+      </div>
+
+      <div id="swipe-demo" class="on-m-swipe">
+        <div class="on-m-swipe-content">
+          <div class="on-between">
+            <span class="on-text-sm on-bold">Swipe left to archive</span>
+            <span class="on-text-xs on-muted">2m ago</span>
+          </div>
+          <span class="on-text-xs on-muted">Pure CSS scroll-snap gesture row — zero JS required.</span>
+        </div>
+        <div class="on-m-swipe-actions">
+          <button type="button" onclick="document.getElementById('swipe-demo').remove();Oniya.toast('Archived item')">Archive</button>
+        </div>
+      </div>
+
+      <article class="on-m-feed">
+        <div class="on-between">
+          <span class="on-row">
+            <span class="on-avatar" style="width:2rem;height:2rem;font-size:0.7rem">MC</span>
+            <strong class="on-text-sm">Maya Chen</strong>
+          </span>
+          <span class="on-text-xs on-muted">5m</span>
+        </div>
+        <p class="on-text-sm" style="margin:0">Wrapped the mobile build with <code>oniya pwa</code> and <code>oniya capacitor</code> — runs smoothly on iOS &amp; Android.</p>
+        <div class="on-row on-text-xs on-muted">
+          <i class="on-icon on-icon-heart" aria-hidden="true"></i><span>24</span>
+          <i class="on-icon on-icon-message" aria-hidden="true"></i><span>6</span>
+        </div>
+      </article>
+    </main>
+
+    <!-- View 2: Activity -->
+    <main id="view-activity" class="app-body" hidden>
+      <div class="on-m-media">
+        <div class="on-m-thumb"><i class="on-icon on-icon-rocket" style="--on-icon-size:1.3rem" aria-hidden="true"></i></div>
+        <div class="on-m-tile-body">
+          <span class="on-m-tile-title">Release v0.3.0</span>
+          <span class="on-m-tile-sub">Mobile UI pack + PWA ready</span>
+        </div>
+        <span class="on-badge" data-variant="success">Live</span>
+      </div>
+      <div class="on-m-media">
+        <div class="on-m-thumb"><i class="on-icon on-icon-shield" style="--on-icon-size:1.3rem" aria-hidden="true"></i></div>
+        <div class="on-m-tile-body">
+          <span class="on-m-tile-title">Security Check</span>
+          <span class="on-m-tile-sub">0 issues across all pages</span>
+        </div>
+        <span class="on-badge">OK</span>
+      </div>
+      <div class="on-m-empty">
+        <i class="on-icon on-icon-inbox on-muted" style="--on-icon-size:2rem" aria-hidden="true"></i>
+        <strong>All caught up</strong>
+        <span class="on-text-xs on-muted">No pending alerts in your queue.</span>
+      </div>
+    </main>
+
+    <!-- View 3: Profile -->
+    <main id="view-profile" class="app-body" hidden>
+      <div class="on-m-profile">
+        <span class="on-avatar" style="width:3.75rem;height:3.75rem;font-size:1.2rem">JL</span>
+        <strong style="font-size:1.05rem">Jordan Lee</strong>
+        <span class="on-text-xs on-muted">@jordan · Pro Plan</span>
+      </div>
+
+      <div class="on-m-metrics">
+        <div class="on-m-metric"><strong>42</strong><span>Projects</span></div>
+        <div class="on-m-metric"><strong>1.8k</strong><span>Users</span></div>
+        <div class="on-m-metric"><strong>99.9%</strong><span>Uptime</span></div>
+      </div>
+
+      <div class="on-list">
+        <button class="on-list-item" type="button" onclick="Oniya.toast('Profile settings')">
+          <span class="on-row"><i class="on-icon on-icon-user" aria-hidden="true"></i><span>Account</span></span>
+          <i class="on-icon on-icon-chevron-right on-muted" aria-hidden="true"></i>
+        </button>
+        <button class="on-list-item" type="button" onclick="Oniya.toast('Notification preferences')">
+          <span class="on-row"><i class="on-icon on-icon-bell" aria-hidden="true"></i><span>Notifications</span></span>
+          <i class="on-icon on-icon-chevron-right on-muted" aria-hidden="true"></i>
+        </button>
+        <button class="on-list-item" type="button" onclick="Oniya.toast('Privacy & Security')">
+          <span class="on-row"><i class="on-icon on-icon-lock" aria-hidden="true"></i><span>Security</span></span>
+          <i class="on-icon on-icon-chevron-right on-muted" aria-hidden="true"></i>
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Floating Action Button -->
+  <button class="on-fab" type="button" data-on-open="new-sheet" aria-label="Create new item">
+    <i class="on-icon on-icon-plus" aria-hidden="true"></i>
+  </button>
+
+  <!-- Fixed Bottom Tab Bar -->
+  <nav class="on-tabbar" aria-label="Mobile navigation">
+    <button class="on-tabbar-item" type="button" aria-current="page" data-view="home">
+      <i class="on-icon on-icon-home" aria-hidden="true"></i>
+      <span>Home</span>
+    </button>
+    <button class="on-tabbar-item" type="button" data-view="activity">
+      <i class="on-icon on-icon-activity" aria-hidden="true"></i>
+      <span>Activity</span>
+    </button>
+    <button class="on-tabbar-item" type="button" data-view="profile">
+      <i class="on-icon on-icon-user" aria-hidden="true"></i>
+      <span>Profile</span>
+    </button>
+  </nav>
+
+  <!-- Bottom Sheet Modal -->
+  <dialog id="new-sheet" class="on-sheet" aria-labelledby="sheet-title">
+    <div class="on-sheet-handle"></div>
+    <form class="on-stack on-gap-4" method="dialog" onsubmit="Oniya.toast('Item created!')">
+      <strong id="sheet-title" style="font-size:1.05rem">New Quick Note</strong>
+      <div class="on-field">
+        <label class="on-label" for="note-title">Title</label>
+        <input id="note-title" class="on-input" placeholder="Release checklist..." required />
+      </div>
+      <div class="on-between">
+        <span class="on-text-sm">Priority level</span>
+        <div class="on-m-stepper">
+          <button type="button" aria-label="Decrease">−</button>
+          <output>2</output>
+          <button type="button" aria-label="Increase">+</button>
+        </div>
+      </div>
+      <div class="on-row" style="justify-content:flex-end">
+        <button class="on-btn" type="button" data-on-close>Cancel</button>
+        <button class="on-btn" data-variant="primary" type="submit">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/oniya/oniya.js" defer></script>
+  <script>
+    const titles = { home: "{{NAME}}", activity: "Activity", profile: "Profile" };
+    document.querySelectorAll(".on-tabbar-item[data-view]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const v = btn.dataset.view;
+        document.querySelectorAll(".on-tabbar-item[data-view]").forEach((b) => {
+          if (b === btn) b.setAttribute("aria-current", "page");
+          else b.removeAttribute("aria-current");
+        });
+        document.querySelectorAll("main[id^='view-']").forEach((m) => { m.hidden = m.id !== "view-" + v; });
+        document.getElementById("app-title").textContent = titles[v] || "{{NAME}}";
+      });
+    });
+  </script>
+</body>
+</html>
