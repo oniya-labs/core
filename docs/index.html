@@ -242,26 +242,27 @@
     </section>
 
     <section id="showcase" class="section">
-      <div class="on-between on-wrap on-gap-4" style="align-items:flex-end">
-        <div class="section-head" style="margin:0">
-          <h2>Live Component Preview</h2>
-          <p>Every element below is rendered directly with Oniya's own zero-JS stylesheet and micro-helper.</p>
-        </div>
+      <div class="section-head">
+        <h2>Live Component Preview</h2>
+        <p>Every element below is rendered directly with Oniya's own zero-JS stylesheet and micro-helper.</p>
+      </div>
+      <div class="on-card on-p-2 on-between on-wrap on-gap-2" style="margin-bottom:0.5rem">
         <div class="on-row on-gap-2 on-wrap">
-          <select id="home-preset-select" class="on-select" style="width:auto;min-width:10.5rem" aria-label="Try signature theme" onchange="Oniya.setPreset(this.value)">
-            <option value="default">Theme: Default</option>
-            <option value="minimal">Theme: Minimal</option>
-            <option value="classic">Theme: Classic</option>
-            <option value="arcade">Theme: Arcade</option>
-            <option value="comic">Theme: Comic</option>
-            <option value="cyberpunk">Theme: Cyberpunk</option>
-            <option value="glass">Theme: Glass</option>
-            <option value="pastel">Theme: Pastel</option>
-            <option value="terminal">Theme: Terminal</option>
-            <option value="nordic">Theme: Nordic</option>
+          <span class="on-text-xs on-muted on-bold" style="padding-left:0.4rem">Try Preset</span>
+          <select id="home-preset-select" class="on-select" style="width:auto;min-width:9.5rem;height:2rem;padding:0 1.85rem 0 0.65rem;font-size:0.8125rem" aria-label="Try signature theme" onchange="Oniya.setPreset(this.value)">
+            <option value="default">Default</option>
+            <option value="minimal">Minimal</option>
+            <option value="classic">Classic</option>
+            <option value="arcade">Arcade</option>
+            <option value="comic">Comic</option>
+            <option value="cyberpunk">Cyberpunk</option>
+            <option value="glass">Glass</option>
+            <option value="pastel">Pastel</option>
+            <option value="terminal">Terminal</option>
+            <option value="nordic">Nordic</option>
           </select>
-          <a class="on-btn" data-size="sm" href="./theme.html">Explore Themes &rarr;</a>
         </div>
+        <a class="on-btn" data-variant="primary" data-size="sm" href="./theme.html">Explore 9 Themes &rarr;</a>
       </div>
 
       <div class="bento-2">
