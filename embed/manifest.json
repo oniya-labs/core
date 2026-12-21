@@ -507,6 +507,16 @@
       "example": "<progress class=\"on-progress\" value=\"68\" max=\"100\" aria-label=\"Upload progress\">68%</progress>"
     },
     {
+      "name": "toast",
+      "group": "Feedback",
+      "class": "on-toast",
+      "parts": ["on-toast-region"],
+      "summary": "Animated pop-up toast notifications via Oniya.toast(message, { variant, ms }).",
+      "variants": ["accent", "success", "danger"],
+      "a11y": ["Rendered inside a role='status' aria-live='polite' container."],
+      "example": "<div class=\"on-row\"><button class=\"on-btn\" data-size=\"sm\" type=\"button\" onclick=\"Oniya.toast('Saved changes')\">Default</button><button class=\"on-btn\" data-size=\"sm\" type=\"button\" onclick=\"Oniya.toast('Update available',{variant:'accent'})\">Accent</button><button class=\"on-btn\" data-size=\"sm\" type=\"button\" onclick=\"Oniya.toast('Deployed!',{variant:'success'})\">Success</button><button class=\"on-btn\" data-variant=\"danger\" data-size=\"sm\" type=\"button\" onclick=\"Oniya.toast('Action failed',{variant:'danger'})\">Danger</button></div>"
+    },
+    {
       "name": "skeleton",
       "group": "Feedback",
       "class": "on-skeleton",

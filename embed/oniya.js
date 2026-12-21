@@ -30,9 +30,11 @@
   };
 
   window.Oniya = {
-    toast(message, ms = 3000) {
+    toast(message, opt = 3000) {
+      const ms = typeof opt === "number" ? opt : (opt && opt.ms) || 3000;
       const item = document.createElement("div");
       item.className = "on-toast";
+      if (opt && opt.variant) item.dataset.variant = opt.variant;
       item.textContent = message;
       getRegion().appendChild(item);
       setTimeout(() => item.remove(), ms);

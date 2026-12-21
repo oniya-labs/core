@@ -1,7 +1,7 @@
 {
   "name": "oniya-mobile",
   "version": "0.3.0",
-  "count": 44,
+  "count": 45,
   "components": [
     {
       "name": "appbar",
@@ -359,6 +359,13 @@
       "class": "on-m-check",
       "summary": "Touch-friendly full-width checkbox option row.",
       "example": "<label class=\"on-m-check\"><input type=\"checkbox\" checked /><span class=\"on-text-sm\">Enable biometric unlock</span></label>"
+    },
+    {
+      "name": "toast",
+      "group": "Loading & Feedback",
+      "class": "on-toast",
+      "summary": "Pop-up mobile toast notification with semantic variants via Oniya.toast().",
+      "example": "<div class=\"on-row\"><button class=\"on-btn\" data-size=\"sm\" type=\"button\" onclick=\"Oniya.toast('Saved!')\">Default</button><button class=\"on-btn\" data-size=\"sm\" type=\"button\" onclick=\"Oniya.toast('Synced offline',{variant:'success'})\">Success</button><button class=\"on-btn\" data-variant=\"danger\" data-size=\"sm\" type=\"button\" onclick=\"Oniya.toast('No connection',{variant:'danger'})\">Error</button></div>"
     }
   ]
 }
