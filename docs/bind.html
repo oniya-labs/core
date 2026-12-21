@@ -106,9 +106,42 @@
         <span aria-hidden="true">/</span>
         <span>Bind (Reactive)</span>
       </nav>
-      <h1 class="on-heading" style="margin-top:0.5rem;font-size:2rem">Oniya Bind <span class="on-badge" data-variant="success">Opt-in · Zero Deps</span></h1>
-      <p class="on-muted on-text" style="margin-top:0.35rem;max-width:44rem">Lightweight reactive directives (<code>oniya-bind.js</code>) inspired by Vue &amp; Alpine — <code>data-on-show</code>, <code>data-on-hide</code>, <code>data-on-if</code>, <code>data-on-model</code>, <code>data-on-for</code>, and <code>{{ expr }}</code> interpolation with zero build step.</p>
+      <h1 class="on-heading" style="margin-top:0.5rem;font-size:2rem">Oniya Bind <span class="on-badge" data-variant="success">v0.5.0 · ~4.5 KB gz</span></h1>
+      <p class="on-muted on-text" style="margin-top:0.35rem;max-width:46rem">Lightweight, zero-dependency reactive directives inspired by Vue &amp; Alpine. Add <code>data-on-scope</code>, <code>data-on-if/else-if/else</code>, <code>data-on-let</code>, <code>data-on-model</code>, <code>data-on-bind:*</code>, <code>data-on-ev</code>, <code>data-on-persist</code>, <code>data-on-fetch</code>, and <code>{{ expr }}</code> to plain HTML with zero build step.</p>
     </div>
+
+    <section class="on-card on-stack on-gap-4" id="install">
+      <div class="on-between on-wrap on-gap-2">
+        <h2 class="on-card-title">Installation</h2>
+        <span class="on-badge">Zero Dependencies</span>
+      </div>
+      <div class="on-grid on-md-grid-3 on-gap-4">
+        <div class="on-stack on-gap-2">
+          <div class="on-between">
+            <span class="on-label">1. CDN (Recommended)</span>
+            <button class="on-btn" data-size="sm" type="button" onclick="copyEl('bind-cdn')">Copy</button>
+          </div>
+          <pre class="on-code on-text-xs on-m-0"><code id="bind-cdn">&lt;script src="https://oniya-labs.github.io/core/assets/oniya-bind.js?v=0.5.0" defer&gt;&lt;/script&gt;</code></pre>
+        </div>
+        <div class="on-stack on-gap-2">
+          <div class="on-between">
+            <span class="on-label">2. npm / Bundler</span>
+            <button class="on-btn" data-size="sm" type="button" onclick="copyEl('bind-npm')">Copy</button>
+          </div>
+          <pre class="on-code on-text-xs on-m-0"><code id="bind-npm">npm i @oniya-labs/ui
+// import "@oniya-labs/ui/oniya-bind.js";</code></pre>
+        </div>
+        <div class="on-stack on-gap-2">
+          <div class="on-between">
+            <span class="on-label">3. Programmatic Mount</span>
+            <button class="on-btn" data-size="sm" type="button" onclick="copyEl('bind-api')">Copy</button>
+          </div>
+          <pre class="on-code on-text-xs on-m-0"><code id="bind-api">OniyaBind.init();
+OniyaBind.mount(el, { count: 0 });
+OniyaBind.get(el).count++;</code></pre>
+        </div>
+      </div>
+    </section>
 
     <section class="on-grid on-md-grid-2 on-gap-4">
       <article class="on-card on-stack on-gap-4" data-on-scope="{ open: true, count: 1, name: 'Oniya', items: ['data-on-show', 'data-on-hide', 'data-on-if', 'data-on-model'] }">
@@ -176,6 +209,92 @@
 &lt;/div&gt;
 
 &lt;script src="https://oniya-labs.github.io/core/assets/oniya-bind.js" defer&gt;&lt;/script&gt;</code></pre>
+      </article>
+    </section>
+
+    <section class="on-grid on-md-grid-2 on-gap-4">
+      <article class="on-card on-stack on-gap-4" data-on-scope="{ draft: '', tasks: ['Try data-on-if', 'Add data-on-persist'] }" data-on-persist="oniya-bind-demo-tasks">
+        <div class="on-between">
+          <h2 class="on-card-title">Interactive Task List</h2>
+          <span class="on-badge" data-variant="success">persist + for + $refs</span>
+        </div>
+        <div class="on-input-group">
+          <input class="on-input" type="text" placeholder="Add task &amp; press Enter..." aria-label="New task" data-on-ref="taskInput" data-on-model="draft" data-on-ev="keydown.enter:if(draft.trim()){tasks=[...tasks,draft.trim()];draft='';$toast('Task added',{variant:'success'})}" />
+          <button class="on-btn" data-variant="primary" type="button" data-on-bind:disabled="!draft.trim()" data-on-click="tasks=[...tasks,draft.trim()];draft='';$refs.taskInput?.focus();$toast('Task added',{variant:'success'})">Add</button>
+        </div>
+        <div class="on-stack on-gap-2">
+          <template data-on-for="task in tasks">
+            <div class="on-between on-bg-muted on-rounded-md on-px-4 on-py-2">
+              <span class="on-text-sm">{{ $index + 1 }}. {{ task }}</span>
+              <button class="on-btn" data-variant="ghost" data-size="sm" type="button" data-on-click="tasks=tasks.filter((_,i)=>i!==$index)">Remove</button>
+            </div>
+          </template>
+        </div>
+        <div class="on-between on-text-xs on-muted">
+          <span>Saved automatically in <code>localStorage</code></span>
+          <span>{{ tasks.length }} item(s)</span>
+        </div>
+      </article>
+
+      <article class="on-card on-stack on-gap-4" data-on-scope="{ pct: 65, locked: false }">
+        <div class="on-between">
+          <h2 class="on-card-title">Dynamic Attributes &amp; Styles</h2>
+          <span class="on-badge" data-variant="accent">bind + style + class</span>
+        </div>
+        <div class="on-field">
+          <div class="on-between">
+            <label class="on-label" for="bind-pct">Progress</label>
+            <span class="on-mono on-text-xs">{{ pct }}%</span>
+          </div>
+          <input id="bind-pct" type="range" min="0" max="100" data-on-model="pct" />
+        </div>
+        <div class="on-bg-muted on-rounded-full on-overflow-hidden" style="height:0.65rem">
+          <div class="on-h-full on-rounded-full" data-on-style="width: pct + '%'; background: Number(pct) >= 80 ? 'var(--on-success)' : Number(pct) >= 40 ? 'var(--on-brand)' : 'var(--on-warning)'"></div>
+        </div>
+        <label class="on-row on-gap-2 on-text-sm">
+          <input type="checkbox" data-on-model="locked" />
+          <span>Disable action button (<code>data-on-bind:disabled="locked"</code>)</span>
+        </label>
+        <div class="on-row on-gap-2">
+          <button class="on-btn" data-variant="primary" data-size="sm" type="button" data-on-bind:disabled="locked" data-on-click="$toast('Progress is ' + pct + '%')">Save ({{ pct }}%)</button>
+          <button class="on-btn" data-size="sm" type="button" data-on-click="pct = 100; locked = false">Complete</button>
+        </div>
+      </article>
+    </section>
+
+    <section class="on-grid on-md-grid-2 on-gap-4">
+      <article class="on-card on-stack on-gap-4">
+        <div class="on-between">
+          <h2 class="on-card-title">Async API Loader (<code>data-on-fetch</code>)</h2>
+          <button class="on-btn" data-size="sm" type="button" onclick="copyEl('bind-fetch-code')">Copy</button>
+        </div>
+        <pre class="on-code on-text-xs on-m-0"><code id="bind-fetch-code">&lt;div data-on-scope="{ items: [], loading: false, error: '' }"
+     data-on-fetch="/api/users"
+     data-on-fetch-target="items"&gt;
+  &lt;div data-on-if="loading" class="on-skeleton" style="height:2rem"&gt;&lt;/div&gt;
+  &lt;div data-on-else-if="error" class="on-alert" data-variant="danger"&gt;{{ error }}&lt;/div&gt;
+  &lt;ul data-on-else&gt;
+    &lt;template data-on-for="user in items"&gt;
+      &lt;li&gt;{{ user.name }}&lt;/li&gt;
+    &lt;/template&gt;
+  &lt;/ul&gt;
+&lt;/div&gt;</code></pre>
+      </article>
+
+      <article class="on-card on-stack on-gap-4">
+        <div class="on-between">
+          <h2 class="on-card-title">Form Submit &amp; Watch</h2>
+          <button class="on-btn" data-size="sm" type="button" onclick="copyEl('bind-form-code')">Copy</button>
+        </div>
+        <pre class="on-code on-text-xs on-m-0"><code id="bind-form-code">&lt;form data-on-scope="{ email: '', saved: false }"
+      data-on-watch="email: saved = false"
+      data-on-submit="saved = true; $toast('Subscribed: ' + email)"&gt;
+  &lt;div class="on-input-group"&gt;
+    &lt;input class="on-input" type="email" required data-on-model="email" placeholder="you@site.com" /&gt;
+    &lt;button class="on-btn" data-variant="primary" type="submit"&gt;Join&lt;/button&gt;
+  &lt;/div&gt;
+  &lt;p data-on-show="saved" class="on-text-success on-text-xs"&gt;Saved!&lt;/p&gt;
+&lt;/form&gt;</code></pre>
       </article>
     </section>
 
