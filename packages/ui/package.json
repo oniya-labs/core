@@ -1,6 +1,6 @@
 {
   "name": "@oniya-labs/ui",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "Polyglot, low-RAM, agent-native UI kit & Tailwind v4 preset from Oniya Labs.",
   "license": "MIT",
   "repository": {
@@ -13,8 +13,10 @@
   "exports": {
     "./oniya.css": "./oniya.css",
     "./oniya-lite.css": "./oniya-lite.css",
+    "./oniya-widget.css": "./oniya-widget.css",
     "./theme.css": "./theme.css",
     "./oniya.js": "./oniya.js",
+    "./oniya-embed.js": "./oniya-embed.js",
     "./manifest.json": "./manifest.json",
     "./tokens.json": "./tokens.json"
   },
@@ -22,8 +24,10 @@
     "bin",
     "oniya.css",
     "oniya-lite.css",
+    "oniya-widget.css",
     "theme.css",
     "oniya.js",
+    "oniya-embed.js",
     "manifest.json",
     "tokens.json"
   ]

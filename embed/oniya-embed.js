@@ -157,7 +157,7 @@
   function mount(target, mdText) {
     const res = compile(mdText);
     const wrap = document.createElement("div");
-    wrap.className = "on-stack on-gap-4";
+    wrap.className = "oniya-scope on-stack on-gap-4";
     if (res.palette && res.palette !== "zinc") wrap.setAttribute("data-on-palette", res.palette);
     if (res.theme === "light" || res.theme === "dark") wrap.setAttribute("data-on-theme", res.theme);
     wrap.innerHTML = res.html;

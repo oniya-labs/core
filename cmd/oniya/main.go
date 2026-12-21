@@ -12,9 +12,10 @@ import (
 	"github.com/oniya-labs/core/internal/mock"
 	"github.com/oniya-labs/core/internal/render"
 	"github.com/oniya-labs/core/internal/validate"
+	"github.com/oniya-labs/core/internal/watch"
 )
 
-const version = "0.1.5"
+const version = "0.1.6"
 
 func main() {
 	if len(os.Args) < 2 {
@@ -35,6 +36,8 @@ func main() {
 		err = dev.Run(args)
 	case "render":
 		err = render.Run(args)
+	case "watch":
+		err = watch.Run(args)
 	case "mock":
 		err = mock.Run(args)
 	case "mcp":
@@ -70,6 +73,7 @@ Commands:
   add        List or emit Oniya component snippets (use --list or --out <file>)
   dev        Start unified polyglot dev server & reverse proxy from oniya.toml
   render     Compile a Markdown UI file (.oniya.md) into standalone Oniya HTML
+  watch      Watch pages/*.oniya.md and auto-compile to HTML on save
   mock       Start zero-config mock REST/form API server (/api/<resource>)
   mcp        Run the built-in stdio MCP server (AGY, Codex, Claude, etc.)
   validate   Validate HTML/template files against Oniya manifest & tokens
