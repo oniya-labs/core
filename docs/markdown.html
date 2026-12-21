@@ -117,6 +117,28 @@ AI agents (AGY, Codex, Claude) use **3–5x fewer tokens** and emit guaranteed-v
         <p class="on-muted on-text-sm" style="margin:0">Everything supported by <code>oniya render</code>, <code>oniya init --ui md</code>, and the MCP <code>render_md</code> tool.</p>
       </div>
 
+      <article class="on-card on-stack on-gap-4" id="quick-start">
+        <div class="on-between">
+          <div>
+            <h3 class="on-card-title">Quick Start with CLI</h3>
+            <p class="on-card-desc">Scaffold, watch, and validate a <code>.oniya.md</code> page in under a minute—zero bundler required.</p>
+          </div>
+          <button class="on-btn" data-size="sm" type="button" onclick="copyEl('quickstart-code')">Copy commands</button>
+        </div>
+        <pre class="on-code" style="margin:0"><code id="quickstart-code"># 1. Scaffold a new Markdown UI project (no global install needed)
+npx @oniya-labs/ui init --name my-app --ui md --backend none
+cd my-app
+
+# 2. Render once or auto-rebuild on save
+npx @oniya-labs/ui render -o index.html page.oniya.md
+npx @oniya-labs/ui watch -o dist .
+
+# 3. Validate output &amp; run a local dev server (optional mock API)
+npx @oniya-labs/ui validate index.html
+npx @oniya-labs/ui mock --port 8081 &amp;
+npx @oniya-labs/ui dev</code></pre>
+      </article>
+
       <article class="on-card on-stack on-gap-4">
         <div><h3 class="on-card-title">1. Frontmatter Options</h3><p class="on-card-desc">Place YAML-style key/value pairs between <code>---</code> at the top of the file.</p></div>
         <div class="on-table-wrap">
