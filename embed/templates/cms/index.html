@@ -89,7 +89,7 @@
     const KEY = "oniya_cms_v3";
     const DEF = [
       { id: 1, title: "Introducing Oniya UI", slug: "introducing-oniya-ui", category: "Product", status: "Published", excerpt: "Polyglot, low-RAM, agent-native UI for modern SaaS.", tags: ["UI", "MCP"], body: "# Introducing Oniya UI\n\nBuild **fast, low-RAM** interfaces for humans and AI agents.\n\n## Core Highlights\n- Zero-JS CSS core (~6 KB gzipped)\n- Built-in `oniya mcp` server\n- Works with React, Vue, Go, and Rust" },
-      { id: 2, title: "Release Notes v0.4.1", slug: "release-notes-0-4-1", category: "Changelog", status: "Draft", excerpt: "38 core + 46 mobile components, typography, utilities & email compiler.", tags: ["Core"], body: "# v0.4.1 Highlights\n\nShipped **38 core web components**, **46 Mobile UI components**, **300 Lite / 1,000 Full icons**, typography & layout utilities, `.on-btn-full`, `--email` / `--data` compiler, and `FROM scratch` Docker image." },
+      { id: 2, title: "Release Notes v0.4.2", slug: "release-notes-0-4-2", category: "Changelog", status: "Draft", excerpt: "38 core + 46 mobile components, typography, utilities & email compiler.", tags: ["Core"], body: "# v0.4.2 Highlights\n\nShipped **38 core web components**, **46 Mobile UI components**, **300 Lite / 1,000 Full icons**, typography & layout utilities, `.on-btn-full`, `--email` / `--data` compiler, and `FROM scratch` Docker image." },
     ];
     let docs = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || DEF; } catch { return DEF; } })();
     let activeId = docs[0]?.id;
