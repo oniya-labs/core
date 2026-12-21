@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
   <link rel="stylesheet" href="./assets/oniya.css" />
+  <link rel="stylesheet" href="./assets/oniya-themes.css" />
   <link rel="stylesheet" href="./assets/oniya-mobile.css" />
   <link rel="stylesheet" href="./assets/oniya-icons-line.css" />
   <style>
@@ -38,7 +39,7 @@
       .header-gh { display: none; }
     }
   </style>
-  <script>try{var t=localStorage.getItem("on-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-on-theme",t)}catch(e){}</script>
+  <script>try{var t=localStorage.getItem("on-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-on-theme",t);var p=localStorage.getItem("on-preset");if(p&&p!=="default")document.documentElement.setAttribute("data-on-preset",p)}catch(e){}</script>
 </head>
 <body>
   <header class="site-header">

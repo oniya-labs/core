@@ -39,7 +39,7 @@
       .header-gh { display: none; }
     }
   </style>
-  <script>try{var t=localStorage.getItem("on-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-on-theme",t)}catch(e){}</script>
+  <script>try{var t=localStorage.getItem("on-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-on-theme",t);var p=localStorage.getItem("on-preset");if(p&&p!=="default")document.documentElement.setAttribute("data-on-preset",p)}catch(e){}</script>
 </head>
 <body>
   <header class="site-header">
