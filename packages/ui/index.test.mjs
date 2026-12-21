@@ -4,6 +4,9 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { hexPaletteStyle, palettes, renderMarkdown, safeURL, validateMarkup } from "./index.mjs";
+import { createOniyaReact, cx } from "./react.mjs";
+import { createOniyaVue } from "./vue.mjs";
+import { oniyaBtnClass } from "./svelte.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "embed", "manifest.json"), "utf8"));
@@ -63,4 +66,19 @@ test("renderMarkdown substitutes nested {{var}} data", () => {
     data: { user: { name: "Jordan" }, plan: "Pro" },
   });
   assert.ok(res.html.includes("Hello Jordan (Pro)"));
+});
+
+test("framework adapters generate valid Oniya classes", () => {
+  assert.equal(cx("on-btn", false, "on-btn-full"), "on-btn on-btn-full");
+  const fakeReact = { createElement: (type, props, ...children) => ({ type, props, children }) };
+  const R = createOniyaReact(fakeReact);
+  const btn = R.Button({ variant: "primary", full: true, children: "Save" });
+  assert.equal(btn.props.className, "on-btn on-btn-full");
+  assert.equal(btn.props["data-variant"], "primary");
+
+  const V = createOniyaVue((type, props, children) => ({ type, props, children }));
+  assert.equal(V.OnButton.name, "OnButton");
+  assert.equal(V.OnStat.name, "OnStat");
+
+  assert.equal(oniyaBtnClass({ full: true }), "on-btn on-btn-full");
 });

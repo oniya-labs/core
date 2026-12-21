@@ -33,4 +33,33 @@ func TestInitializeAndToolsList(t *testing.T) {
 	if callResp.Error != nil {
 		t.Fatalf("tools/call error: %+v", callResp.Error)
 	}
+
+	resList := handle(rpcRequest{
+		JSONRPC: "2.0",
+		ID:      json.RawMessage(`4`),
+		Method:  "resources/list",
+	}, "0.4.0")
+	if resList.Error != nil {
+		t.Fatalf("resources/list error: %+v", resList.Error)
+	}
+
+	resRead := handle(rpcRequest{
+		JSONRPC: "2.0",
+		ID:      json.RawMessage(`5`),
+		Method:  "resources/read",
+		Params:  json.RawMessage(`{"uri":"ui://oniya/preview/default"}`),
+	}, "0.4.0")
+	if resRead.Error != nil {
+		t.Fatalf("resources/read error: %+v", resRead.Error)
+	}
+
+	previewResp := handle(rpcRequest{
+		JSONRPC: "2.0",
+		ID:      json.RawMessage(`6`),
+		Method:  "tools/call",
+		Params:  json.RawMessage(`{"name":"preview_ui","arguments":{"markdown":"# Hi\n:::badge label=\"OK\" variant=\"success\"\n"}}`),
+	}, "0.4.0")
+	if previewResp.Error != nil {
+		t.Fatalf("preview_ui error: %+v", previewResp.Error)
+	}
 }

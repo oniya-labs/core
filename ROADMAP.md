@@ -22,17 +22,24 @@ This roadmap defines the engineering bar for taking **`@oniya-labs/ui`** and **`
 - [x] Always-on CI workflow (`.github/workflows/ci.yml`) with automated gzipped asset size budget gate
 - [ ] Custom domain setup (`oniyalabs.com` / `docs.oniyalabs.com`) for GitHub Pages
 
-## v0.3.0 — Real-Browser E2E & Framework Adapters
-- [ ] Playwright CI suite verifying all 6 templates, live docs, dark mode, palette scoping, and `oniya-embed.js`
-- [ ] First-class generated TypeScript types & thin wrapper packages for React, Vue, and Svelte
-- [ ] Expanded SaaS & app blocks (pricing toggle, auth screens, filter bars, pagination, empty/error states)
-- [ ] `oniya init` interactive TTY picker + CI smoke tests across Linux, macOS, Windows, and ARM64
+## v0.3.x — Mobile UI, Icons, Email, Docker & Spec ✅
+- [x] Dedicated Mobile UI pack (`oniya-mobile.css`, `46` components, `mobile` runnable template)
+- [x] Oniya Icons (`300` Lite embedded + `1,000` Full CDN; Single-Tone, Light/Slim, Duotone)
+- [x] Built-in component motion, progress sheen, and typography/display/layout utilities
+- [x] `.oniya.md` compiler upgrades: `:::icon`, `:::image`, `:::box`, Mobile directives, `--email` & `--data`
+- [x] `oniya pwa`, `oniya tauri`, `oniya capacitor` commands & `FROM scratch` Docker image
+- [x] Live searchable Full Spec page (`docs/spec.html`) & unified 4-item navbar with mobile menu
 
-## v0.4.0 — Ecosystem & Dogfooding (SaaS #1)
+## v0.4.0 — E2E, Types, Adapters, MCP Preview & Recipes (In Progress)
+- [x] Adjusted CI gzipped budget headroom (`oniya.css` 10 KB, `oniya-mobile.css` 5 KB, `oniya.js` 3 KB)
+- [x] Playwright CI suite verifying all 7 templates, live docs, dark mode, palette scoping, and `oniya-embed.js`
+- [x] First-class TypeScript types (`.d.ts`) & thin zero-dep adapters for React, Vue, and Svelte
+- [x] Expanded app blocks (pricing toggle, auth screen, filter bar, pagination, empty & error states)
+- [x] `oniya init` interactive numbered picker + `mobile` template support
+- [x] Plugin/recipe spec (`RECIPE_SPEC.md`) for community UI & backend recipes
+- [x] MCP Apps (`mcp-ui`) live preview resource support inside `oniya mcp`
+- [ ] Theme builder UI (export custom OKLCH CSS tokens & Tailwind v4 `@theme` presets) — deferred
 - [ ] Ship Oniya Labs' first real open-source SaaS product built entirely on `@oniya-labs/ui` + `.oniya.md`
-- [ ] Theme builder UI (export custom OKLCH CSS tokens & Tailwind v4 `@theme` presets)
-- [ ] Plugin/recipe spec allowing community UI & backend recipes
-- [ ] MCP Apps (`mcp-ui`) live preview resource support inside `oniya mcp`
 
 ## v1.0.0 — Stable API & LTS Contract
 - [ ] Frozen class/token naming contract (`--on-*`, `.on-*`, `data-on-*`) with SemVer guarantees

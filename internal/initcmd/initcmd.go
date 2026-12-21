@@ -16,7 +16,7 @@ func Run(args []string) error {
 	fs := flag.NewFlagSet("init", flag.ContinueOnError)
 	name := fs.String("name", "", "Project name and target directory")
 	ui := fs.String("ui", "", "UI recipe: html | md | react | vue | svelte | blade")
-	template := fs.String("template", "", "Ready-built runnable template: saas | admin | cms | kanban | todo | listing")
+	template := fs.String("template", "", "Ready-built runnable template: mobile | saas | admin | cms | kanban | todo | listing")
 	backend := fs.String("backend", "", "Backend recipe: none | go | rust | node | bun | python")
 	lite := fs.Bool("lite", false, "Use oniya-lite.css note for IoT/Termux projects")
 	if err := fs.Parse(args); err != nil {
@@ -28,13 +28,13 @@ func Run(args []string) error {
 		*name = prompt(reader, "Project name", "my-oniya-app")
 	}
 	if *ui == "" && *template == "" {
-		*ui = prompt(reader, "UI recipe (html, md, react, vue, svelte, blade)", "html")
+		*ui = promptChoice(reader, "UI recipe", []string{"html", "md", "react", "vue", "svelte", "blade"}, "html")
 	}
 	if *ui == "" {
 		*ui = "html"
 	}
 	if *backend == "" {
-		*backend = prompt(reader, "Backend recipe (none, go, rust, node, bun, python)", "none")
+		*backend = promptChoice(reader, "Backend recipe", []string{"none", "go", "rust", "node", "bun", "python"}, "none")
 	}
 
 	*ui = strings.ToLower(strings.TrimSpace(*ui))
@@ -57,6 +57,11 @@ func Run(args []string) error {
 		}
 		if err := os.WriteFile(filepath.Join(oniyaDir, f), data, 0o644); err != nil {
 			return err
+		}
+	}
+	if *template == "mobile" {
+		if data, err := embedassets.FS.ReadFile("oniya-mobile.css"); err == nil {
+			_ = os.WriteFile(filepath.Join(oniyaDir, "oniya-mobile.css"), data, 0o644)
 		}
 	}
 
@@ -111,10 +116,10 @@ func writeAppTemplate(project, tpl string) error {
 		return err
 	}
 	switch tpl {
-	case "saas", "admin", "cms", "kanban", "todo", "listing":
+	case "mobile", "saas", "admin", "cms", "kanban", "todo", "listing":
 		return writeTemplate("templates/"+tpl+"/index.html", filepath.Join(dir, "index.html"), project)
 	default:
-		return fmt.Errorf("unknown template %q (supported: saas, admin, cms, kanban, todo, listing)", tpl)
+		return fmt.Errorf("unknown template %q (supported: mobile, saas, admin, cms, kanban, todo, listing)", tpl)
 	}
 }
 
@@ -230,6 +235,30 @@ func prompt(r *bufio.Reader, label, def string) string {
 	val := strings.TrimSpace(line)
 	if val == "" {
 		return def
+	}
+	return val
+}
+
+func promptChoice(r *bufio.Reader, label string, options []string, def string) string {
+	fmt.Printf("? %s:\n", label)
+	for i, opt := range options {
+		mark := " "
+		if opt == def {
+			mark = "*"
+		}
+		fmt.Printf("  %s %d) %s\n", mark, i+1, opt)
+	}
+	fmt.Printf("  Select number or name (%s): ", def)
+	line, err := r.ReadString('\n')
+	if err != nil {
+		return def
+	}
+	val := strings.TrimSpace(line)
+	if val == "" {
+		return def
+	}
+	if n := 0; func() bool { _, e := fmt.Sscanf(val, "%d", &n); return e == nil }() && n >= 1 && n <= len(options) {
+		return options[n-1]
 	}
 	return val
 }

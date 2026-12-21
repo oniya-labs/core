@@ -16,9 +16,22 @@
       "types": "./index.d.ts",
       "import": "./index.mjs"
     },
+    "./react": {
+      "types": "./react.d.ts",
+      "import": "./react.mjs"
+    },
+    "./vue": {
+      "types": "./vue.d.ts",
+      "import": "./vue.mjs"
+    },
+    "./svelte": {
+      "types": "./svelte.d.ts",
+      "import": "./svelte.mjs"
+    },
     "./oniya.css": "./oniya.css",
     "./oniya-lite.css": "./oniya-lite.css",
     "./oniya-widget.css": "./oniya-widget.css",
+    "./oniya-mobile.css": "./oniya-mobile.css",
     "./theme.css": "./theme.css",
     "./oniya.js": "./oniya.js",
     "./oniya-embed.js": "./oniya-embed.js",
@@ -28,10 +41,17 @@
   "files": [
     "index.mjs",
     "index.d.ts",
+    "react.mjs",
+    "react.d.ts",
+    "vue.mjs",
+    "vue.d.ts",
+    "svelte.mjs",
+    "svelte.d.ts",
     "bin",
     "oniya.css",
     "oniya-lite.css",
     "oniya-widget.css",
+    "oniya-mobile.css",
     "theme.css",
     "oniya.js",
     "oniya-embed.js",

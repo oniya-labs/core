@@ -1,0 +1,53 @@
+// @oniya-labs/ui/svelte — Zero-dependency Svelte actions & class helpers for Oniya UI.
+// Usage:
+//   <div use:oniyaTheme={{ theme: "dark", palette: "#0ea5e9" }}>...</div>
+//   <div use:oniyaMarkdown={{ source, data }}></div>
+
+import { hexPaletteStyle, renderMarkdown } from "./index.mjs";
+
+export function oniyaTheme(node, opts = {}) {
+  function apply(next = {}) {
+    if (next.theme) node.setAttribute("data-theme", next.theme);
+    else node.removeAttribute("data-theme");
+
+    const hex = hexPaletteStyle(next.palette);
+    if (hex) {
+      node.removeAttribute("data-palette");
+      for (const pair of hex.split(";").filter(Boolean)) {
+        const [k, v] = pair.split(":");
+        node.style.setProperty(k, v);
+      }
+    } else if (next.palette) {
+      node.setAttribute("data-palette", next.palette);
+    } else {
+      node.removeAttribute("data-palette");
+    }
+  }
+  apply(opts);
+  return { update: apply };
+}
+
+export function oniyaMarkdown(node, opts = {}) {
+  function apply(next = {}) {
+    const res = renderMarkdown(next.source || "", { data: next.data });
+    node.classList.add("on-stack", "on-gap-4");
+    node.innerHTML = res.html;
+    if (next.theme || res.theme) node.setAttribute("data-theme", next.theme || res.theme);
+    const p = next.palette || res.palette;
+    const hex = hexPaletteStyle(p);
+    if (hex) {
+      for (const pair of hex.split(";").filter(Boolean)) {
+        const [k, v] = pair.split(":");
+        node.style.setProperty(k, v);
+      }
+    } else if (p) {
+      node.setAttribute("data-palette", p);
+    }
+  }
+  apply(opts);
+  return { update: apply };
+}
+
+export function oniyaBtnClass({ full, className } = {}) {
+  return ["on-btn", full && "on-btn-full", className].filter(Boolean).join(" ");
+}

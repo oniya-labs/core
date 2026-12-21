@@ -509,10 +509,103 @@ export function StatusCard({ onRefresh }: { onRefresh: () =&gt; void }) {
         <span class="on-muted on-text-sm"><code>npx @oniya-labs/ui init --name my-app --ui react --backend go</code> (UIs: <code>html</code>, <code>react</code>, <code>vue</code>, <code>svelte</code>, <code>blade</code> · Backends: <code>go</code>, <code>rust</code>, <code>node</code>, <code>bun</code>, <code>python</code>)</span>
       </div>
     </section>
+
+    <section id="blocks" class="on-stack on-gap-6" style="margin-top:3.5rem">
+      <div class="on-between on-wrap on-gap-2">
+        <div class="on-stack on-gap-1">
+          <h2 class="on-heading">App Blocks</h2>
+          <p class="on-muted on-text-sm" style="margin:0">Drop-in SaaS blocks built strictly with core Oniya classes: pricing toggle, auth screen, filter bar, pagination, empty &amp; error states.</p>
+        </div>
+        <button class="on-btn" data-size="sm" type="button" onclick="copyExample('ex-blocks')">Copy HTML</button>
+      </div>
+
+      <div id="ex-blocks" class="on-grid on-md-grid-2 on-gap-4">
+        <article class="on-card on-stack on-gap-4">
+          <div class="on-between">
+            <h3 class="on-card-title">Pricing Toggle</h3>
+            <label class="on-row on-gap-2 on-text-xs" style="cursor:pointer">
+              <span>Yearly</span>
+              <input id="billing-toggle" type="checkbox" role="switch" class="on-switch" checked onchange="toggleBilling(this.checked)" />
+            </label>
+          </div>
+          <div class="on-grid on-grid-2 on-gap-2">
+            <div class="on-card on-stack on-gap-1">
+              <span class="on-caption">Starter</span>
+              <strong class="on-text-2xl on-mono">$0</strong>
+              <span class="on-muted on-text-xs">Core CSS &amp; CLI</span>
+            </div>
+            <div class="on-card on-stack on-gap-1">
+              <div class="on-between"><span class="on-caption">Pro</span><span class="on-badge" data-variant="success">-20%</span></div>
+              <strong id="pro-price" class="on-text-2xl on-mono">$12</strong>
+              <span class="on-muted on-text-xs">Per seat / month</span>
+            </div>
+          </div>
+          <button class="on-btn on-btn-full" data-variant="primary" type="button">Start Free</button>
+        </article>
+
+        <form class="on-card on-stack on-gap-4" onsubmit="event.preventDefault();window.Oniya?.toast('Signed in (demo)');">
+          <div class="on-stack on-gap-1">
+            <h3 class="on-card-title">Sign In</h3>
+            <p class="on-card-desc">Continue to your Oniya workspace.</p>
+          </div>
+          <div class="on-field">
+            <label class="on-label" for="auth-email">Email</label>
+            <input id="auth-email" class="on-input" type="email" placeholder="you@company.com" required />
+          </div>
+          <div class="on-field">
+            <label class="on-label" for="auth-pass">Password</label>
+            <input id="auth-pass" class="on-input" type="password" placeholder="••••••••" required />
+          </div>
+          <button class="on-btn on-btn-full" data-variant="primary" type="submit">Sign In</button>
+        </form>
+
+        <article class="on-card on-stack on-gap-4">
+          <h3 class="on-card-title">Filter Bar &amp; Pagination</h3>
+          <div class="on-row on-wrap on-gap-2">
+            <input class="on-input on-flex-1" type="search" placeholder="Filter records..." style="min-width:10rem" />
+            <select class="on-select" aria-label="Status filter">
+              <option>All statuses</option>
+              <option>Active</option>
+              <option>Archived</option>
+            </select>
+            <button class="on-btn" type="button">Reset</button>
+          </div>
+          <nav class="on-between" aria-label="Pagination">
+            <span class="on-muted on-text-xs">Page 2 of 8</span>
+            <div class="on-row on-gap-1">
+              <button class="on-btn" data-size="sm" type="button">Prev</button>
+              <button class="on-btn" data-size="sm" type="button">1</button>
+              <button class="on-btn" data-size="sm" data-variant="primary" type="button">2</button>
+              <button class="on-btn" data-size="sm" type="button">3</button>
+              <button class="on-btn" data-size="sm" type="button">Next</button>
+            </div>
+          </nav>
+        </article>
+
+        <div class="on-stack on-gap-4">
+          <article class="on-card on-stack on-gap-2 on-center on-text-center">
+            <span class="on-icon on-icon-inbox" aria-hidden="true"></span>
+            <h3 class="on-card-title">No results found</h3>
+            <p class="on-muted on-text-sm" style="margin:0">Try clearing your filters or creating a new record.</p>
+            <button class="on-btn" data-size="sm" data-variant="primary" type="button">Create item</button>
+          </article>
+          <div class="on-alert" data-variant="danger" role="alert">
+            <div class="on-between on-wrap on-gap-2">
+              <span class="on-text-sm"><strong>Request failed:</strong> Could not sync workspace data.</span>
+              <button class="on-btn" data-size="sm" type="button">Retry</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <script src="./assets/oniya.js" defer></script>
   <script>
+    function toggleBilling(yearly) {
+      const el = document.getElementById("pro-price");
+      if (el) el.textContent = yearly ? "$12" : "$15";
+    }
     function copyExample(id) {
       const el = document.getElementById(id);
       if (!el) return;

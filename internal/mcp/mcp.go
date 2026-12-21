@@ -76,8 +76,58 @@ func handle(req rpcRequest, version string) rpcResponse {
 			ID:      req.ID,
 			Result: map[string]any{
 				"protocolVersion": "2024-11-05",
-				"capabilities":    map[string]any{"tools": map[string]any{}},
-				"serverInfo":      map[string]any{"name": "oniya-mcp", "version": version},
+				"capabilities": map[string]any{
+					"tools":     map[string]any{},
+					"resources": map[string]any{},
+				},
+				"serverInfo": map[string]any{"name": "oniya-mcp", "version": version},
+			},
+		}
+	case "resources/list":
+		return rpcResponse{
+			JSONRPC: "2.0",
+			ID:      req.ID,
+			Result: map[string]any{
+				"resources": []map[string]any{
+					{
+						"uri":         "ui://oniya/preview/default",
+						"name":        "Oniya UI Live Preview",
+						"description": "Default mcp-ui HTML live preview rendered with embedded Oniya CSS.",
+						"mimeType":    "text/html",
+					},
+					{
+						"uri":         "oniya://manifest",
+						"name":        "Oniya Component Manifest",
+						"description": "Machine-readable core component manifest JSON.",
+						"mimeType":    "application/json",
+					},
+					{
+						"uri":         "oniya://tokens",
+						"name":        "Oniya Design Tokens",
+						"description": "OKLCH semantic design tokens JSON.",
+						"mimeType":    "application/json",
+					},
+				},
+			},
+		}
+	case "resources/read":
+		var p struct {
+			URI string `json:"uri"`
+		}
+		if err := json.Unmarshal(req.Params, &p); err != nil {
+			return rpcResponse{JSONRPC: "2.0", ID: req.ID, Error: &rpcError{Code: -32602, Message: "invalid params"}}
+		}
+		mime, text, err := readResource(p.URI)
+		if err != nil {
+			return rpcResponse{JSONRPC: "2.0", ID: req.ID, Error: &rpcError{Code: -32002, Message: err.Error()}}
+		}
+		return rpcResponse{
+			JSONRPC: "2.0",
+			ID:      req.ID,
+			Result: map[string]any{
+				"contents": []map[string]any{
+					{"uri": p.URI, "mimeType": mime, "text": text},
+				},
 			},
 		}
 	case "tools/list":
@@ -124,6 +174,15 @@ func handle(req rpcRequest, version string) rpcResponse {
 							"properties": map[string]any{"markdown": map[string]any{"type": "string"}},
 						},
 					},
+					{
+						"name":        "preview_ui",
+						"description": "Return an mcp-ui HTML resource preview compiled from .oniya.md markdown.",
+						"inputSchema": map[string]any{
+							"type":       "object",
+							"required":   []string{"markdown"},
+							"properties": map[string]any{"markdown": map[string]any{"type": "string"}},
+						},
+					},
 				},
 			},
 		}
@@ -131,6 +190,26 @@ func handle(req rpcRequest, version string) rpcResponse {
 		var p toolCallParams
 		if err := json.Unmarshal(req.Params, &p); err != nil {
 			return rpcResponse{JSONRPC: "2.0", ID: req.ID, Error: &rpcError{Code: -32602, Message: "invalid params"}}
+		}
+		if p.Name == "preview_ui" {
+			md, _ := p.Arguments["markdown"].(string)
+			html := render.RenderMarkdown(md)
+			return rpcResponse{
+				JSONRPC: "2.0",
+				ID:      req.ID,
+				Result: map[string]any{
+					"content": []map[string]any{
+						{
+							"type": "resource",
+							"resource": map[string]any{
+								"uri":      "ui://oniya/preview",
+								"mimeType": "text/html",
+								"text":     html,
+							},
+						},
+					},
+				},
+			}
 		}
 		text, err := callTool(p)
 		if err != nil {
@@ -194,5 +273,21 @@ func callTool(p toolCallParams) (string, error) {
 		return render.RenderMarkdown(md), nil
 	default:
 		return "", fmt.Errorf("unknown tool: %s", p.Name)
+	}
+}
+
+func readResource(uri string) (string, string, error) {
+	switch uri {
+	case "ui://oniya/preview/default":
+		html := render.RenderMarkdown("---\ntitle: Oniya MCP Preview\npalette: blue\n---\n# Live MCP Preview\n:::alert text=\"Rendered via mcp-ui resource\" variant=\"success\"\n:::stat label=\"Status\" value=\"Ready\" badge=\"OK\" variant=\"success\"\n")
+		return "text/html", html, nil
+	case "oniya://manifest":
+		b, err := embedassets.FS.ReadFile("manifest.json")
+		return "application/json", string(b), err
+	case "oniya://tokens":
+		b, err := embedassets.FS.ReadFile("tokens.json")
+		return "application/json", string(b), err
+	default:
+		return "", "", fmt.Errorf("unknown resource: %s", uri)
 	}
 }
