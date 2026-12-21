@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Icons — Oniya UI</title>
-  <meta name="description" content="300 minimal CSS SVG mask icons (Lite pack) in Single-Tone and Duotone styles (zero font files, MIT license) for Oniya UI." />
+  <meta name="description" content="300 Lite & 1,000 Full minimal CSS SVG mask icons in Single-Tone, Light (Slim), and Duotone styles (zero font files, MIT + ISC)." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&display=swap" rel="stylesheet" />
@@ -73,12 +73,12 @@
       <nav class="on-breadcrumb" aria-label="Breadcrumb" style="margin-bottom:0.5rem"><a href="./index.html">Home</a><span>/</span><span aria-current="page">Icons</span></nav>
       <header class="on-header">
         <div>
-          <h1 class="on-header-title">Oniya Icons <span class="on-badge" data-variant="accent">Lite Pack</span></h1>
-          <p class="on-header-desc"><span id="icon-count">300</span> minimal 24&times;24 CSS SVG mask icons—<strong>Single-Tone (11.1 KB gz, default)</strong> &amp; <strong>Duotone (11.8 KB gz)</strong>, zero font files, zero JS, inherits <code>currentColor</code>. Full 1,000-icon pack coming next.</p>
+          <h1 class="on-header-title">Oniya Icons <span id="pack-badge" class="on-badge" data-variant="accent">Lite · 300</span></h1>
+          <p class="on-header-desc"><span id="icon-count">300</span> minimal 24&times;24 CSS SVG mask icons—<strong>Single-Tone</strong> (default), <strong>Light (Slim)</strong>, &amp; <strong>Duotone</strong>. Zero font files, zero JS, inherits <code>currentColor</code>.</p>
         </div>
         <div class="on-header-actions">
-          <button class="on-chip" data-selected="true" type="button" id="style-line" onclick="setStyle('line')">Single-Tone</button>
-          <button class="on-chip" type="button" id="style-duotone" onclick="setStyle('duotone')">Duotone</button>
+          <button class="on-chip" data-selected="true" type="button" id="pack-lite" onclick="setPack('lite')">Lite (300)</button>
+          <button class="on-chip" type="button" id="pack-full" onclick="setPack('full')">Full (1,000)</button>
           <button class="on-btn" data-size="sm" type="button" id="copy-cdn" onclick="copyCdn()">Copy CDN link</button>
         </div>
       </header>
@@ -110,6 +110,12 @@ palette: "#0ea5e9"
     </section>
 
     <div class="on-between">
+      <div class="on-row" id="style-bar">
+        <span class="on-text-xs on-muted">Style:</span>
+        <button class="on-chip" data-selected="true" type="button" id="style-line" onclick="setStyle('line')">Single-Tone</button>
+        <button class="on-chip" type="button" id="style-light" onclick="setStyle('light')">Light (Slim)</button>
+        <button class="on-chip" type="button" id="style-duotone" onclick="setStyle('duotone')">Duotone</button>
+      </div>
       <div class="on-row" id="color-bar">
         <span class="on-text-xs on-muted">Color:</span>
         <button class="on-chip" data-selected="true" type="button" onclick="setColor('', this)">Default</button>
@@ -147,8 +153,42 @@ palette: "#0ea5e9"
   <script>
     let allIcons = [];
     let activeCat = "All";
+    let activePack = "lite";
     let activeStyle = "line";
     let activeColor = "";
+
+    function sheetFile() {
+      if (activePack === "full") {
+        if (activeStyle === "light") return "oniya-icons-full-light.css";
+        if (activeStyle === "duotone") return "oniya-icons-full-duotone.css";
+        return "oniya-icons-full.css";
+      }
+      if (activeStyle === "light") return "oniya-icons-light.css";
+      if (activeStyle === "duotone") return "oniya-icons.css";
+      return "oniya-icons-line.css";
+    }
+
+    function updateSheetAndSnippet() {
+      const file = sheetFile();
+      document.getElementById("icon-sheet").href = "./assets/" + file;
+      document.getElementById("usage-code").textContent =
+`<link rel="stylesheet" href="https://oniya-labs.github.io/core/assets/${file}" />
+
+<button class="on-btn" data-variant="primary">
+  <i class="on-icon on-icon-plus" aria-hidden="true"></i> New project
+</button>
+<i class="on-icon on-icon-zap" style="color:#f97316;--on-icon-size:1.5rem" aria-hidden="true"></i>`;
+    }
+
+    function setPack(pack) {
+      activePack = pack;
+      activeCat = "All";
+      document.getElementById("pack-lite").dataset.selected = String(pack === "lite");
+      document.getElementById("pack-full").dataset.selected = String(pack === "full");
+      document.getElementById("pack-badge").textContent = pack === "full" ? "Full · 1,000" : "Lite · 300";
+      updateSheetAndSnippet();
+      loadIcons(pack === "full" ? "./assets/icons-full.json" : "./assets/icons.json");
+    }
 
     function setColor(hex, btn) {
       activeColor = hex;
@@ -159,22 +199,14 @@ palette: "#0ea5e9"
 
     function setStyle(style) {
       activeStyle = style;
-      const file = style === "line" ? "oniya-icons-line.css" : "oniya-icons.css";
-      document.getElementById("icon-sheet").href = "./assets/" + file;
-      document.getElementById("style-duotone").dataset.selected = String(style === "duotone");
       document.getElementById("style-line").dataset.selected = String(style === "line");
-      document.getElementById("usage-code").textContent =
-`<link rel="stylesheet" href="https://oniya-labs.github.io/core/assets/${file}" />
-
-<!-- Inherits text color and font-size (or override --on-icon-size) -->
-<button class="on-btn" data-variant="primary">
-  <i class="on-icon on-icon-plus" aria-hidden="true"></i> New project
-</button>`;
+      document.getElementById("style-light").dataset.selected = String(style === "light");
+      document.getElementById("style-duotone").dataset.selected = String(style === "duotone");
+      updateSheetAndSnippet();
     }
 
     function copyCdn() {
-      const file = activeStyle === "line" ? "oniya-icons-line.css" : "oniya-icons.css";
-      copyText(`<link rel="stylesheet" href="https://oniya-labs.github.io/core/assets/${file}" />`);
+      copyText(`<link rel="stylesheet" href="https://oniya-labs.github.io/core/assets/${sheetFile()}" />`);
     }
 
     function copyText(txt) {
@@ -207,33 +239,38 @@ palette: "#0ea5e9"
       });
     }
 
-    fetch("./assets/icons.json")
-      .then((r) => r.json())
-      .then((data) => {
-        allIcons = data.icons || [];
-        document.getElementById("icon-count").textContent = String(allIcons.length);
-        const cats = [...new Set(allIcons.map((i) => i.category))];
-        const bar = document.getElementById("cat-filters");
-        cats.forEach((cat) => {
-          const b = document.createElement("button");
-          b.className = "on-chip";
-          b.type = "button";
-          b.dataset.cat = cat;
-          b.textContent = cat;
-          bar.appendChild(b);
-        });
-        bar.querySelectorAll(".on-chip").forEach((chip) => {
-          chip.addEventListener("click", () => {
-            activeCat = chip.dataset.cat;
-            bar.querySelectorAll(".on-chip").forEach((c) => { c.dataset.selected = String(c === chip); });
-            render();
+    function loadIcons(url) {
+      fetch(url)
+        .then((r) => r.json())
+        .then((data) => {
+          allIcons = data.icons || [];
+          document.getElementById("icon-count").textContent = String(allIcons.length);
+          const cats = [...new Set(allIcons.map((i) => i.category))];
+          const bar = document.getElementById("cat-filters");
+          bar.innerHTML = `<button class="on-chip" data-selected="true" type="button" data-cat="All">All</button>`;
+          cats.forEach((cat) => {
+            const b = document.createElement("button");
+            b.className = "on-chip";
+            b.type = "button";
+            b.dataset.cat = cat;
+            b.textContent = cat;
+            bar.appendChild(b);
           });
+          bar.querySelectorAll(".on-chip").forEach((chip) => {
+            chip.addEventListener("click", () => {
+              activeCat = chip.dataset.cat;
+              bar.querySelectorAll(".on-chip").forEach((c) => { c.dataset.selected = String(c === chip); });
+              render();
+            });
+          });
+          render();
+        })
+        .catch(() => {
+          document.getElementById("grid").innerHTML = `<div class="on-alert" data-variant="danger">Failed to load ${url}</div>`;
         });
-        render();
-      })
-      .catch(() => {
-        document.getElementById("grid").innerHTML = `<div class="on-alert" data-variant="danger">Failed to load ./assets/icons.json</div>`;
-      });
+    }
+
+    loadIcons("./assets/icons.json");
 
     document.getElementById("search").addEventListener("input", render);
   </script>

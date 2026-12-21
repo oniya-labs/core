@@ -51,5 +51,6 @@ jobs:
           check embed/oniya-widget.css 3072
           check embed/oniya-icons.css 14336
           check embed/oniya-icons-line.css 14336
+          check embed/oniya-icons-light.css 14336
           check embed/oniya.js 2048
           check embed/oniya-embed.js 4096

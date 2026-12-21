@@ -407,17 +407,71 @@ const singleLines = baseCSS(`/* Oniya Icons (Single-Tone) — ${ICONS.length} cl
 const manifest = {
   name: "oniya-icons",
   count: ICONS.length,
-  styles: ["duotone", "line"],
-  icons: ICONS.map(([name, category, body]) => {
-    const duoSvg = `<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.55' stroke-linecap='round' stroke-linejoin='round'>${body}</svg>`;
-    const lineSvg = `<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.55' stroke-linecap='round' stroke-linejoin='round'>${toLineBody(body, name)}</svg>`;
-    duotoneLines.push(`.on-icon-${name} { --on-icon: url("data:image/svg+xml,${enc(duoSvg)}"); }`);
-    singleLines.push(`.on-icon-${name} { --on-icon: url("data:image/svg+xml,${enc(lineSvg)}"); }`);
-    return { name, category, class: `on-icon-${name}`, body };
-  }),
+  styles: ["line", "light", "duotone"],
+  icons: ICONS.map(([name, category, body]) => ({ name, category, class: `on-icon-${name}` })),
 };
 
-fs.writeFileSync(path.join(root, "embed", "oniya-icons.css"), duotoneLines.join("\n") + "\n");
-fs.writeFileSync(path.join(root, "embed", "oniya-icons-line.css"), singleLines.join("\n") + "\n");
+const liteLine = baseCSS(`/* Oniya Icons Lite (Single-Tone) — ${ICONS.length} icons, stroke 1.55 (MIT, zero font files) */`);
+const liteLight = baseCSS(`/* Oniya Icons Lite (Light) — ${ICONS.length} slim icons, stroke 1.1 (MIT, zero font files) */`);
+const liteDuo = baseCSS(`/* Oniya Icons Lite (Duotone) — ${ICONS.length} alpha-duotone icons, stroke 1.55 (MIT, zero font files) */`);
+
+for (const [name, , body] of ICONS) {
+  const lineBody = toLineBody(body, name);
+  const duoSvg = `<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.55' stroke-linecap='round' stroke-linejoin='round'>${body}</svg>`;
+  const lineSvg = `<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.55' stroke-linecap='round' stroke-linejoin='round'>${lineBody}</svg>`;
+  const lightSvg = `<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round'>${lineBody}</svg>`;
+  liteDuo.push(`.on-icon-${name} { --on-icon: url("data:image/svg+xml,${enc(duoSvg)}"); }`);
+  liteLine.push(`.on-icon-${name} { --on-icon: url("data:image/svg+xml,${enc(lineSvg)}"); }`);
+  liteLight.push(`.on-icon-${name} { --on-icon: url("data:image/svg+xml,${enc(lightSvg)}"); }`);
+}
+
+fs.writeFileSync(path.join(root, "embed", "oniya-icons.css"), liteDuo.join("\n") + "\n");
+fs.writeFileSync(path.join(root, "embed", "oniya-icons-line.css"), liteLine.join("\n") + "\n");
+fs.writeFileSync(path.join(root, "embed", "oniya-icons-light.css"), liteLight.join("\n") + "\n");
 fs.writeFileSync(path.join(root, "embed", "icons.json"), JSON.stringify(manifest, null, 2) + "\n");
-console.log(`Generated ${ICONS.length} icons -> embed/oniya-icons.css, embed/oniya-icons-line.css & embed/icons.json`);
+
+// Build optional 1,000-icon Full pack (300 Lite + 700 curated ISC extra icons)
+const extraPath = path.join(root, "scripts", "extra-icons.json");
+if (fs.existsSync(extraPath)) {
+  const extra = JSON.parse(fs.readFileSync(extraPath, "utf8"));
+  const FULL = [...ICONS, ...extra];
+
+  // Add subtle duotone tint to first closed shape of extra icons
+  const addDuoTint = (body) =>
+    body.replace(
+      /<(circle|rect|ellipse|polygon)\b([^>]*?)\/>/,
+      (m, tag, attrs) => (attrs.includes("fill=") ? m : `<${tag}${attrs} fill="black" fill-opacity=".14"/>`)
+    );
+
+  const fullLine = baseCSS(`/* Oniya Icons Full (Single-Tone) — ${FULL.length} icons, stroke 1.55 (MIT + ISC, see ICONS_LICENSE.txt) */`);
+  const fullLight = baseCSS(`/* Oniya Icons Full (Light) — ${FULL.length} slim icons, stroke 1.1 (MIT + ISC, see ICONS_LICENSE.txt) */`);
+  const fullDuo = baseCSS(`/* Oniya Icons Full (Duotone) — ${FULL.length} alpha-duotone icons, stroke 1.55 (MIT + ISC, see ICONS_LICENSE.txt) */`);
+
+  for (let i = 0; i < FULL.length; i++) {
+    const [name, , body] = FULL[i];
+    const isLite = i < ICONS.length;
+    const lineBody = isLite ? toLineBody(body, name) : body;
+    const duoBody = isLite ? body : addDuoTint(body);
+    const lineSvg = `<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.55' stroke-linecap='round' stroke-linejoin='round'>${lineBody}</svg>`;
+    const lightSvg = `<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round'>${lineBody}</svg>`;
+    const duoSvg = `<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.55' stroke-linecap='round' stroke-linejoin='round'>${duoBody}</svg>`;
+    fullLine.push(`.on-icon-${name} { --on-icon: url("data:image/svg+xml,${enc(lineSvg)}"); }`);
+    fullLight.push(`.on-icon-${name} { --on-icon: url("data:image/svg+xml,${enc(lightSvg)}"); }`);
+    fullDuo.push(`.on-icon-${name} { --on-icon: url("data:image/svg+xml,${enc(duoSvg)}"); }`);
+  }
+
+  const fullManifest = {
+    name: "oniya-icons-full",
+    count: FULL.length,
+    styles: ["line", "light", "duotone"],
+    icons: FULL.map(([name, category]) => ({ name, category, class: `on-icon-${name}` })),
+  };
+
+  fs.writeFileSync(path.join(root, "embed", "oniya-icons-full.css"), fullLine.join("\n") + "\n");
+  fs.writeFileSync(path.join(root, "embed", "oniya-icons-full-light.css"), fullLight.join("\n") + "\n");
+  fs.writeFileSync(path.join(root, "embed", "oniya-icons-full-duotone.css"), fullDuo.join("\n") + "\n");
+  fs.writeFileSync(path.join(root, "embed", "icons-full.json"), JSON.stringify(fullManifest) + "\n");
+  console.log(`Generated ${ICONS.length} Lite icons & ${FULL.length} Full icons (line, light, duotone)`);
+} else {
+  console.log(`Generated ${ICONS.length} Lite icons (line, light, duotone)`);
+}
