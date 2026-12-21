@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Deploy — Oniya UI</title>
+  <meta name="description" content="Copy-paste deployment guides for Oniya UI: GitHub Pages, Cloudflare Pages, Netlify, Vercel, Docker Go binary, Fly.io, VPS, and IoT/Termux." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <link rel="stylesheet" href="./assets/oniya.css" />
+  <style>
+    .site-header { position: sticky; top: 0; z-index: 50; border-bottom: 1px solid var(--on-border); background: color-mix(in oklch, var(--on-bg) 85%, transparent); backdrop-filter: blur(12px); }
+    .header-inner { max-width: 82rem; margin: 0 auto; padding: 0 1.25rem; height: 3.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .brand { display: inline-flex; align-items: center; gap: 0.55rem; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; }
+    .nav-links { display: flex; align-items: center; gap: 0.25rem; }
+    .nav-links a { padding: 0.35rem 0.65rem; border-radius: var(--on-radius-sm); font-size: 0.875rem; color: var(--on-fg-muted); white-space: nowrap; }
+    .nav-links a:hover, .nav-links a[aria-current="page"] { color: var(--on-fg); background: var(--on-surface-muted); }
+    @media (max-width: 780px) { .nav-links { display: none; } }
+    .page-wrap { max-width: 72rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./index.html"><img src="./assets/favicon.svg" alt="" width="24" height="24" style="border-radius:6px" /><span>Oniya</span><span class="on-badge">v0.2.1</span></a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="./index.html">Home</a>
+        <a href="./components.html">Components</a>
+        <a href="./examples.html">Examples</a>
+        <a href="./templates.html">Templates</a>
+        <a href="./markdown.html">Markdown UI</a>
+        <a href="./forms.html">Forms</a>
+        <a href="./deploy.html" aria-current="page">Deploy</a>
+      </nav>
+      <div class="on-row">
+        <button class="on-btn" data-size="sm" data-on-theme-toggle type="button">Theme</button>
+        <a class="on-btn" data-variant="primary" data-size="sm" href="https://github.com/oniya-labs/core">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-wrap on-stack on-gap-6">
+    <div>
+      <nav class="on-breadcrumb" aria-label="Breadcrumb" style="margin-bottom:0.5rem"><a href="./index.html">Home</a><span>/</span><span aria-current="page">Deploy</span></nav>
+      <header class="on-header">
+        <div>
+          <h1 class="on-header-title">Deploy Anywhere</h1>
+          <p class="on-header-desc">Ship zero-JS static sites, <code>.oniya.md</code> pages, polyglot apps, or single-binary Go servers—no heavy runtime required.</p>
+        </div>
+        <div class="on-header-actions">
+          <a class="on-btn" data-size="sm" href="#static">Static Hosts</a>
+          <a class="on-btn" data-size="sm" href="#docker">Docker &amp; Go</a>
+          <a class="on-btn" data-size="sm" href="#iot">IoT / Termux</a>
+        </div>
+      </header>
+    </div>
+
+    <!-- Deployment Target Overview -->
+    <section class="on-grid-4 on-gap-4" aria-label="Deployment targets">
+      <div class="on-card on-stack on-gap-2">
+        <span class="on-badge" data-variant="success">Zero runtime</span>
+        <h2 class="on-card-title">Static / Edge CDN</h2>
+        <p class="on-card-desc">GitHub Pages, Cloudflare Pages, Netlify, Vercel.</p>
+      </div>
+      <div class="on-card on-stack on-gap-2">
+        <span class="on-badge" data-variant="accent">~8 MB image</span>
+        <h2 class="on-card-title">Docker / Fly / VPS</h2>
+        <p class="on-card-desc">Single static Go binary with embedded UI &amp; proxy.</p>
+      </div>
+      <div class="on-card on-stack on-gap-2">
+        <span class="on-badge">Drop-in CDN</span>
+        <h2 class="on-card-title">Existing Web Apps</h2>
+        <p class="on-card-desc">WordPress, Shopify, Laravel, Django, Rails, React, Vue.</p>
+      </div>
+      <div class="on-card on-stack on-gap-2">
+        <span class="on-badge">632 B gz</span>
+        <h2 class="on-card-title">Termux / IoT</h2>
+        <p class="on-card-desc">Raspberry Pi, ESP32, Chromebook, low-RAM servers.</p>
+      </div>
+    </section>
+
+    <!-- 1. Static Hosts -->
+    <section class="on-card on-stack on-gap-4" id="static">
+      <div class="on-between">
+        <div>
+          <h2 class="on-card-title">1. Static Hosts (GitHub Pages, Cloudflare Pages, Netlify, Vercel)</h2>
+          <p class="on-card-desc">Compile <code>.oniya.md</code> to plain HTML and deploy the <code>dist/</code> folder.</p>
+        </div>
+        <button class="on-btn" data-size="sm" type="button" onclick="copyEl('cmd-static')">Copy</button>
+      </div>
+      <pre class="on-code" style="margin:0"><code id="cmd-static"># Build static HTML + copy assets
+npx @oniya-labs/ui render -o dist/index.html page.oniya.md
+npx @oniya-labs/ui validate dist/index.html
+
+# Deploy to Cloudflare Pages / Netlify / Vercel
+npx wrangler pages deploy dist
+# or: npx netlify-cli deploy --prod --dir=dist
+# or: npx vercel --prod dist</code></pre>
+      <div class="on-grid-2 on-gap-4">
+        <div class="on-stack on-gap-2">
+          <h3 class="on-text-sm on-bold" style="margin:0">GitHub Actions (Pages)</h3>
+          <pre class="on-code" style="margin:0"><code>- run: npx @oniya-labs/ui render -o dist/index.html page.oniya.md
+- uses: actions/upload-pages-artifact@v3
+  with: { path: dist }
+- uses: actions/deploy-pages@v4</code></pre>
+        </div>
+        <div class="on-stack on-gap-2">
+          <h3 class="on-text-sm on-bold" style="margin:0">Build Command (Any Host)</h3>
+          <div class="on-table-wrap">
+            <table class="on-table">
+              <thead><tr><th scope="col">Setting</th><th scope="col">Value</th></tr></thead>
+              <tbody>
+                <tr><td>Build command</td><td class="on-mono">npx @oniya-labs/ui render -o dist/index.html page.oniya.md</td></tr>
+                <tr><td>Output directory</td><td class="on-mono">dist</td></tr>
+                <tr><td>Node version</td><td class="on-mono">20+ (or Go binary)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Docker & Single-Binary Go -->
+    <section class="on-card on-stack on-gap-4" id="docker">
+      <div class="on-between">
+        <div>
+          <h2 class="on-card-title">2. Docker, Fly.io, Railway &amp; VPS (Go Binary)</h2>
+          <p class="on-card-desc">Package your app + Oniya CLI into a tiny static container using a multi-stage Dockerfile.</p>
+        </div>
+        <button class="on-btn" data-size="sm" type="button" onclick="copyEl('cmd-docker')">Copy</button>
+      </div>
+      <pre class="on-code" style="margin:0"><code id="cmd-docker"># Dockerfile — minimal static binary image
+FROM golang:1.22-alpine AS build
+WORKDIR /app
+COPY . .
+RUN CGO_ENABLED=0 go build -ldflags="-s -w" -o /server ./cmd/server
+
+FROM scratch
+COPY --from=build /server /server
+COPY --from=build /app/web /web
+EXPOSE 8080
+ENTRYPOINT ["/server"]</code></pre>
+      <div class="on-grid-2 on-gap-4">
+        <div class="on-stack on-gap-2">
+          <h3 class="on-text-sm on-bold" style="margin:0">Fly.io / Railway</h3>
+          <pre class="on-code" style="margin:0"><code># Fly.io (auto-detects Dockerfile)
+fly launch --no-deploy
+fly deploy
+
+# Railway
+railway up</code></pre>
+        </div>
+        <div class="on-stack on-gap-2">
+          <h3 class="on-text-sm on-bold" style="margin:0">VPS + Caddy (Auto HTTPS)</h3>
+          <pre class="on-code" style="margin:0"><code># /etc/caddy/Caddyfile
+app.example.com {
+  reverse_proxy 127.0.0.1:8080
+  encode zstd gzip
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Embed in Existing Apps -->
+    <section class="on-card on-stack on-gap-4" id="embed">
+      <div class="on-between">
+        <div>
+          <h2 class="on-card-title">3. Drop-In CDN for Existing Apps</h2>
+          <p class="on-card-desc">Use <code>oniya-widget.css</code> + <code>oniya-embed.js</code> inside WordPress, Shopify, Laravel, Django, or static HTML with zero CSS resets.</p>
+        </div>
+        <button class="on-btn" data-size="sm" type="button" onclick="copyEl('cmd-embed')">Copy</button>
+      </div>
+      <pre class="on-code" style="margin:0"><code id="cmd-embed">&lt;link rel="stylesheet" href="https://oniya-labs.github.io/core/assets/oniya-widget.css" /&gt;
+&lt;script src="https://oniya-labs.github.io/core/assets/oniya-embed.js" defer&gt;&lt;/script&gt;
+
+&lt;script type="text/oniya-md"&gt;
+---
+palette: "#0ea5e9"
+---
+:::grid-2
+:::stat label="Users" value="1,284" badge="+18%" variant="success"
+:::stat label="Uptime" value="99.98%" badge="Live"
+:::
+&lt;/script&gt;</code></pre>
+    </section>
+
+    <!-- 4. Termux / IoT -->
+    <section class="on-card on-stack on-gap-4" id="iot">
+      <div class="on-between">
+        <div>
+          <h2 class="on-card-title">4. Termux, Raspberry Pi &amp; ESP32 (Lite Mode)</h2>
+          <p class="on-card-desc">Use <code>oniya-lite.css</code> (<strong>632 B gzipped</strong>) or set <code>lite: true</code> in <code>.oniya.md</code> frontmatter for ultra-low-RAM devices.</p>
+        </div>
+        <button class="on-btn" data-size="sm" type="button" onclick="copyEl('cmd-iot')">Copy</button>
+      </div>
+      <pre class="on-code" style="margin:0"><code id="cmd-iot"># Check device architecture &amp; runtimes
+oniya doctor
+
+# Render a lite dashboard for ESP32 / Termux
+cat &gt; status.oniya.md &lt;&lt;'EOF'
+---
+title: Sensor Node
+lite: true
+---
+# Node 01
+:::stat label="Temp" value="24.6°C" variant="success"
+EOF
+oniya render -o status.html status.oniya.md</code></pre>
+    </section>
+
+    <!-- Pre-Deploy Checklist -->
+    <section class="on-card on-stack on-gap-4" id="checklist">
+      <h2 class="on-card-title">Pre-Deploy Checklist</h2>
+      <div class="on-table-wrap">
+        <table class="on-table">
+          <thead><tr><th scope="col">Check</th><th scope="col">Command</th><th scope="col">Why</th></tr></thead>
+          <tbody>
+            <tr><td>Markup &amp; a11y</td><td class="on-mono">oniya validate dist</td><td>Catches unknown <code>on-*</code> classes, invalid variants, missing <code>alt</code> / <code>scope</code>.</td></tr>
+            <tr><td>Contrast audit</td><td class="on-mono">node scripts/check-contrast.mjs</td><td>Confirms WCAG AA (&ge; 4.5:1) across light, dark &amp; preset palettes.</td></tr>
+            <tr><td>Asset size</td><td class="on-mono">gzip -c oniya.css | wc -c</td><td>Keeps core CSS under ~6.5 KB gzipped for fast mobile &amp; edge loads.</td></tr>
+            <tr><td>Compression</td><td>Enable <code>gzip</code> / <code>zstd</code></td><td>Delivers full UI core in a single tiny round-trip.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="on-footer">
+    <div class="on-footer-inner">
+      <span>© 2026 Oniya Labs · MIT License</span>
+      <nav class="on-footer-links" aria-label="Footer">
+        <a href="./components.html">Components</a>
+        <a href="./templates.html">Templates</a>
+        <a href="./markdown.html">Markdown UI</a>
+        <a href="https://github.com/oniya-labs/core">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="./assets/oniya.js" defer></script>
+  <script>
+    function copyEl(id) {
+      const text = document.getElementById(id)?.textContent || "";
+      navigator.clipboard?.writeText(text);
+      window.Oniya?.toast("Copied to clipboard");
+    }
+  </script>
+</body>
+</html>
