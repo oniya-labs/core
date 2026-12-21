@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	embedassets "github.com/oniya-labs/core/embed"
+	"github.com/oniya-labs/core/internal/render"
 	"github.com/oniya-labs/core/internal/validate"
 )
 
@@ -114,6 +115,15 @@ func handle(req rpcRequest, version string) rpcResponse {
 							"properties": map[string]any{"markup": map[string]any{"type": "string"}},
 						},
 					},
+					{
+						"name":        "render_md",
+						"description": "Compile compact Oniya Markdown UI (.oniya.md) into standalone zero-JS Oniya HTML.",
+						"inputSchema": map[string]any{
+							"type":       "object",
+							"required":   []string{"markdown"},
+							"properties": map[string]any{"markdown": map[string]any{"type": "string"}},
+						},
+					},
 				},
 			},
 		}
@@ -179,6 +189,9 @@ func callTool(p toolCallParams) (string, error) {
 		}
 		b, err := json.Marshal(map[string]any{"valid": false, "issues": issues})
 		return string(b), err
+	case "render_md":
+		md, _ := p.Arguments["markdown"].(string)
+		return render.RenderMarkdown(md), nil
 	default:
 		return "", fmt.Errorf("unknown tool: %s", p.Name)
 	}

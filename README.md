@@ -61,6 +61,9 @@ cd my-saas && ../bin/oniya dev
 # Validate HTML/JSX/Vue/Svelte/Blade templates against manifest.json
 ../bin/oniya validate .
 
+# Compile a compact Markdown UI file (.oniya.md) to standalone HTML
+../bin/oniya render examples/dashboard.oniya.md -o web/dashboard.html
+
 # Run the built-in stdio MCP server (used by .mcp.json)
 ../bin/oniya mcp
 ```
