@@ -121,7 +121,7 @@
       <h2 class="on-subheading">Backends &amp; Server Templates (with SSE Agent Streaming)</h2>
       <div class="on-grid on-md-grid-2 on-gap-4">
         <article class="on-card on-stack on-gap-2">
-          <div class="on-between"><strong>Go (<code>net/http</code> + SSE)</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('pg-go')">Copy</button></div>
+          <div class="on-between"><strong>Go (<code>net/http</code> + SSE)</strong><div class="on-row on-gap-2"><a class="on-btn" data-variant="ghost" data-size="sm" href="./stacks/go.html">Full Guide &rarr;</a><button class="on-btn" data-size="sm" type="button" onclick="copyEl('pg-go')">Copy</button></div></div>
           <pre class="on-code on-text-xs on-m-0"><code id="pg-go">http.HandleFunc("/api/agent/stream", func(w http.ResponseWriter, r *http.Request) {
   w.Header().Set("Content-Type", "text/event-stream")
   w.Header().Set("Cache-Control", "no-cache")
@@ -133,7 +133,7 @@
         </article>
 
         <article class="on-card on-stack on-gap-2">
-          <div class="on-between"><strong>Python (FastAPI + SSE)</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('pg-py')">Copy</button></div>
+          <div class="on-between"><strong>Python (FastAPI + SSE)</strong><div class="on-row on-gap-2"><a class="on-btn" data-variant="ghost" data-size="sm" href="./stacks/python.html">Full Guide &rarr;</a><button class="on-btn" data-size="sm" type="button" onclick="copyEl('pg-py')">Copy</button></div></div>
           <pre class="on-code on-text-xs on-m-0"><code id="pg-py">from fastapi.responses import StreamingResponse
 
 @app.get("/api/agent/stream")
@@ -146,7 +146,7 @@ async def stream():
         </article>
 
         <article class="on-card on-stack on-gap-2">
-          <div class="on-between"><strong>Rust (Axum)</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('pg-rs')">Copy</button></div>
+          <div class="on-between"><strong>Rust (Axum)</strong><div class="on-row on-gap-2"><a class="on-btn" data-variant="ghost" data-size="sm" href="./stacks/rust.html">Full Guide &rarr;</a><button class="on-btn" data-size="sm" type="button" onclick="copyEl('pg-rs')">Copy</button></div></div>
           <pre class="on-code on-text-xs on-m-0"><code id="pg-rs">async fn stream() -&gt; Sse&lt;impl Stream&lt;Item = Result&lt;Event, Infallible&gt;&gt;&gt; {
     let items = vec![
         Ok(Event::default().event("thinking").data(r#"{"label":"Planning"}"#)),
@@ -158,7 +158,7 @@ async def stream():
         </article>
 
         <article class="on-card on-stack on-gap-2">
-          <div class="on-between"><strong>Node.js (ESM HTTP + SSE)</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('pg-node')">Copy</button></div>
+          <div class="on-between"><strong>Node.js (ESM HTTP + SSE)</strong><div class="on-row on-gap-2"><a class="on-btn" data-variant="ghost" data-size="sm" href="./stacks/node.html">Full Guide &rarr;</a><button class="on-btn" data-size="sm" type="button" onclick="copyEl('pg-node')">Copy</button></div></div>
           <pre class="on-code on-text-xs on-m-0"><code id="pg-node">if (req.url === "/api/agent/stream") {
   res.writeHead(200, { "Content-Type": "text/event-stream" });
   res.write('event: token\ndata: Hello from Node!\n\n');
@@ -168,7 +168,7 @@ async def stream():
         </article>
 
         <article class="on-card on-stack on-gap-2">
-          <div class="on-between"><strong>Laravel Blade (PHP)</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('pg-php')">Copy</button></div>
+          <div class="on-between"><strong>Laravel Blade (PHP)</strong><div class="on-row on-gap-2"><a class="on-btn" data-variant="ghost" data-size="sm" href="./stacks/blade.html">Full Guide &rarr;</a><button class="on-btn" data-size="sm" type="button" onclick="copyEl('pg-php')">Copy</button></div></div>
           <pre class="on-code on-text-xs on-m-0"><code id="pg-php">&lt;html lang="en" data-on-preset="nordic"&gt;
 &lt;link rel="stylesheet" href="https://oniya-labs.github.io/core/assets/oniya.css" /&gt;
 &lt;link rel="stylesheet" href="https://oniya-labs.github.io/core/assets/oniya-themes.css" /&gt;
@@ -179,7 +179,7 @@ async def stream():
         </article>
 
         <article class="on-card on-stack on-gap-2">
-          <div class="on-between"><strong>HTMX (Server Partials)</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('pg-htmx')">Copy</button></div>
+          <div class="on-between"><strong>HTMX (Server Partials)</strong><div class="on-row on-gap-2"><a class="on-btn" data-variant="ghost" data-size="sm" href="./stacks/htmx.html">Full Guide &rarr;</a><button class="on-btn" data-size="sm" type="button" onclick="copyEl('pg-htmx')">Copy</button></div></div>
           <pre class="on-code on-text-xs on-m-0"><code id="pg-htmx">&lt;div class="on-card on-stack on-gap-2"&gt;
   &lt;button class="on-btn" data-variant="primary"
           hx-get="/partials/stats" hx-target="#stats"&gt;
@@ -195,7 +195,7 @@ async def stream():
       <h2 class="on-subheading">Frontend Adapters (Zero-Dep)</h2>
       <div class="on-grid on-md-grid-2 on-gap-4">
         <article class="on-card on-stack on-gap-2">
-          <div class="on-between"><strong>Plain HTML + <code>oniya-bind.js</code></strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('pg-html')">Copy</button></div>
+          <div class="on-between"><strong>Plain HTML + <code>oniya-bind.js</code></strong><div class="on-row on-gap-2"><a class="on-btn" data-variant="ghost" data-size="sm" href="./stacks/html.html">Full Guide &rarr;</a><button class="on-btn" data-size="sm" type="button" onclick="copyEl('pg-html')">Copy</button></div></div>
           <pre class="on-code on-text-xs on-m-0"><code id="pg-html">&lt;div class="on-card" data-on-scope="{ count: 0 }"&gt;
   &lt;button class="on-btn" data-variant="primary" data-on-click="count++"&gt;
     Clicked {{ count }} times
@@ -204,7 +204,7 @@ async def stream():
         </article>
 
         <article class="on-card on-stack on-gap-2">
-          <div class="on-between"><strong>React (<code>@oniya-labs/ui/react</code>)</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('pg-react')">Copy</button></div>
+          <div class="on-between"><strong>React (<code>@oniya-labs/ui/react</code>)</strong><div class="on-row on-gap-2"><a class="on-btn" data-variant="ghost" data-size="sm" href="./stacks/react.html">Full Guide &rarr;</a><button class="on-btn" data-size="sm" type="button" onclick="copyEl('pg-react')">Copy</button></div></div>
           <pre class="on-code on-text-xs on-m-0"><code id="pg-react">import React from "react";
 import { createOniyaReact } from "@oniya-labs/ui/react";
 const { Card, Button, Banner, DiffView } = createOniyaReact(React);
@@ -217,14 +217,14 @@ export default () =&gt; (
         </article>
 
         <article class="on-card on-stack on-gap-2">
-          <div class="on-between"><strong>Vue 3 (<code>@oniya-labs/ui/vue</code>)</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('pg-vue')">Copy</button></div>
+          <div class="on-between"><strong>Vue 3 (<code>@oniya-labs/ui/vue</code>)</strong><div class="on-row on-gap-2"><a class="on-btn" data-variant="ghost" data-size="sm" href="./stacks/vue.html">Full Guide &rarr;</a><button class="on-btn" data-size="sm" type="button" onclick="copyEl('pg-vue')">Copy</button></div></div>
           <pre class="on-code on-text-xs on-m-0"><code id="pg-vue">import { h } from "vue";
 import { createOniyaVue } from "@oniya-labs/ui/vue";
 export const { OnCard, OnButton, OnBanner, OnPagination } = createOniyaVue(h);</code></pre>
         </article>
 
         <article class="on-card on-stack on-gap-2">
-          <div class="on-between"><strong>Svelte (<code>@oniya-labs/ui/svelte</code>)</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('pg-svelte')">Copy</button></div>
+          <div class="on-between"><strong>Svelte (<code>@oniya-labs/ui/svelte</code>)</strong><div class="on-row on-gap-2"><a class="on-btn" data-variant="ghost" data-size="sm" href="./stacks/svelte.html">Full Guide &rarr;</a><button class="on-btn" data-size="sm" type="button" onclick="copyEl('pg-svelte')">Copy</button></div></div>
           <pre class="on-code on-text-xs on-m-0"><code id="pg-svelte">&lt;script&gt;
   import { oniyaTheme, oniyaDropzone, oniyaBtnClass } from "@oniya-labs/ui/svelte";
 &lt;/script&gt;

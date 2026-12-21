@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en" data-on-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Plain HTML + Bind Integration — Oniya UI</title>
+  <meta name="description" content="Single-file reactive web app with zero bundler — just Oniya CSS, signature themes, and oniya-bind.js." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+  <link rel="stylesheet" href="../assets/oniya.css" />
+  <link rel="stylesheet" href="../assets/oniya-themes.css" />
+  <link rel="stylesheet" href="../assets/oniya-icons-line.css" />
+  <style>
+    .site-header { position: sticky; top: 0; z-index: 50; border-bottom: 1px solid var(--on-border); background: color-mix(in oklch, var(--on-bg) 85%, transparent); backdrop-filter: blur(12px); }
+    .header-inner { max-width: 80rem; margin: 0 auto; padding: 0 1.25rem; height: 3.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .brand { display: inline-flex; align-items: center; gap: 0.55rem; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; }
+    .nav-links { display: flex; align-items: center; gap: 0.25rem; }
+    .nav-links a { padding: 0.35rem 0.65rem; border-radius: var(--on-radius-sm); font-size: 0.875rem; color: var(--on-fg-muted); white-space: nowrap; }
+    .nav-links a:hover, .nav-links a[aria-current="page"] { color: var(--on-fg); background: var(--on-surface-muted); }
+    .page-wrap { max-width: 68rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+  </style>
+  <script>try{var t=localStorage.getItem("on-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-on-theme",t);var p=localStorage.getItem("on-preset");if(p&&p!=="default")document.documentElement.setAttribute("data-on-preset",p)}catch(e){}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="24" height="24" style="border-radius:6px" /><span>Oniya</span><span class="on-badge">v0.5.2</span></a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="../components.html">Components</a>
+        <a href="../polyglot.html" aria-current="page">Polyglot</a>
+        <a href="../theme.html">Themes</a>
+        <a href="../ai.html">AI &amp; MCP</a>
+      </nav>
+      <div class="on-row">
+        <button class="on-btn" data-size="sm" data-on-theme-toggle type="button">Theme</button>
+        <a class="on-btn" data-variant="primary" data-size="sm" href="https://github.com/oniya-labs/core">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-wrap on-stack on-gap-6">
+    <div>
+      <nav class="on-breadcrumb" aria-label="Breadcrumb">
+        <a href="../index.html">Home</a><span aria-hidden="true">/</span>
+        <a href="../polyglot.html">Polyglot</a><span aria-hidden="true">/</span>
+        <span>Plain HTML + Bind</span>
+      </nav>
+      <h1 class="on-heading" style="margin-top:0.5rem;font-size:2rem">Plain HTML + Bind <span class="on-badge" data-variant="accent">Zero Build</span></h1>
+      <p class="on-muted on-text" style="margin-top:0.35rem;max-width:46rem">Single-file reactive web app with zero bundler — just Oniya CSS, signature themes, and oniya-bind.js.</p>
+    </div>
+
+    <div class="on-grid on-md-grid-2 on-gap-4">
+      <section class="on-card on-stack on-gap-2">
+        <div class="on-between"><strong>1. Quick Start</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('st-init')">Copy</button></div>
+        <pre class="on-code on-text-xs on-m-0"><code id="st-init">npx @oniya-labs/ui init --name my-html-app --ui html --backend none</code></pre>
+        <span class="on-label on-mt-2">Run &amp; Validate</span>
+        <pre class="on-code on-text-xs on-m-0"><code>npx @oniya-labs/ui dev
+oniya validate .</code></pre>
+      </section>
+      <section class="on-card on-stack on-gap-2">
+        <strong>2. Project Structure</strong>
+        <pre class="on-code on-text-xs on-m-0"><code>my-html-app/
+├── index.html
+└── oniya/</code></pre>
+      </section>
+    </div>
+
+    <section class="on-card on-stack on-gap-2">
+      <div class="on-between">
+        <strong>3. Full Starter — <code>index.html</code></strong>
+        <button class="on-btn" data-size="sm" type="button" onclick="copyEl('st-code')">Copy</button>
+      </div>
+      <pre class="on-code on-text-xs on-m-0"><code id="st-code">&lt;!doctype html&gt;
+&lt;html lang="en" data-on-theme="light" data-on-preset="comic"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8" /&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1" /&gt;
+  &lt;link rel="stylesheet" href="https://oniya-labs.github.io/core/assets/oniya.css" /&gt;
+  &lt;link rel="stylesheet" href="https://oniya-labs.github.io/core/assets/oniya-themes.css" /&gt;
+&lt;/head&gt;
+&lt;body class="on-p-6"&gt;
+  &lt;main class="on-card on-stack on-gap-4" style="max-width:34rem;margin:0 auto"
+        data-on-scope="{ draft: '', items: ['Ship v0.5.2'] }"
+        data-on-persist="oniya-html-demo"&gt;
+    &lt;h1 class="on-card-title"&gt;Tasks ({{ items.length }})&lt;/h1&gt;
+    &lt;div class="on-input-group"&gt;
+      &lt;input class="on-input" data-on-model="draft" placeholder="New task..."
+             data-on-ev="keydown.enter: if(draft.trim()){ items=[...items, draft.trim()]; draft='' }" /&gt;
+      &lt;button class="on-btn" data-variant="primary"
+              data-on-bind:disabled="!draft.trim()"
+              data-on-click="items=[...items, draft.trim()]; draft=''"&gt;Add&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;template data-on-for="item in items"&gt;
+      &lt;div class="on-between on-bg-muted on-rounded-md on-px-4 on-py-2"&gt;
+        &lt;span&gt;{{ $index + 1 }}. {{ item }}&lt;/span&gt;
+        &lt;button class="on-btn" data-variant="ghost" data-size="sm"
+                data-on-click="items = items.filter((_, i) =&gt; i !== $index)"&gt;Done&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/template&gt;
+  &lt;/main&gt;
+  &lt;script src="https://oniya-labs.github.io/core/assets/oniya.js" defer&gt;&lt;/script&gt;
+  &lt;script src="https://oniya-labs.github.io/core/assets/oniya-bind.js" defer&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+    </section>
+
+    <div class="on-between on-wrap on-gap-2">
+      <a class="on-btn" data-size="sm" href="./htmx.html">&larr; HTMX</a>
+      <a class="on-btn" data-variant="ghost" data-size="sm" href="../polyglot.html">All 10 Stacks</a>
+      <a class="on-btn" data-size="sm" href="./react.html">React &rarr;</a>
+    </div>
+  </main>
+
+  <footer class="on-footer">
+    <div class="on-footer-inner">
+      <span>© 2026 Oniya Labs · MIT License</span>
+      <nav class="on-footer-links" aria-label="Footer">
+        <a href="../components.html">Components</a>
+        <a href="../mobile.html">Mobile UI</a>
+        <a href="../theme.html">Themes</a>
+        <a href="../ai.html">AI &amp; MCP</a>
+        <a href="../llms.txt">llms.txt</a>
+        <a href="https://github.com/oniya-labs/core">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="../assets/oniya.js" defer></script>
+  <script>
+    function copyEl(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      navigator.clipboard?.writeText(el.textContent.trim());
+      window.Oniya?.toast("Copied to clipboard", { variant: "success" });
+    }
+  </script>
+</body>
+</html>
