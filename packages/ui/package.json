@@ -5,10 +5,10 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/oniya-labs/core"
+    "url": "git+https://github.com/oniya-labs/core.git"
   },
   "bin": {
-    "oniya": "./bin/oniya.mjs"
+    "oniya": "bin/oniya.mjs"
   },
   "exports": {
     "./oniya.css": "./oniya.css",
