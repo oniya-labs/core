@@ -961,6 +961,15 @@
   .on-text-left { text-align: left; }
   .on-text-center { text-align: center; }
   .on-text-right { text-align: right; }
+  .on-text-justify { text-align: justify; }
+  .on-btn-full { width: 100%; justify-content: center; }
+  .on-heading { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.2; margin: 0; }
+  .on-subheading { font-size: 1.125rem; font-weight: 600; letter-spacing: -0.015em; line-height: 1.3; margin: 0; }
+  .on-text { font-size: 0.9375rem; line-height: 1.6; margin: 0; }
+  .on-caption { font-size: 0.75rem; line-height: 1.4; color: var(--on-fg-muted); margin: 0; }
+  .on-text-base { font-size: 1rem; }
+  .on-text-xl { font-size: 1.25rem; }
+  .on-text-2xl { font-size: 1.5rem; }
   .on-relative { position: relative; }
   .on-absolute { position: absolute; }
   .on-overflow-hidden { overflow: hidden; }

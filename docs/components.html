@@ -452,11 +452,29 @@ off();</code></pre>
                 <tr><td class="on-bold">Sizing</td><td class="on-mono">on-w-full · on-h-full · on-min-h-screen · on-flex-1</td></tr>
                 <tr><td class="on-bold">Flex Align</td><td class="on-mono">on-flex-center · on-items-start/center/end · on-justify-start/center/end/between</td></tr>
                 <tr><td class="on-bold">Float</td><td class="on-mono">on-float-left · on-float-right · on-clearfix</td></tr>
-                <tr><td class="on-bold">Text Align</td><td class="on-mono">on-text-left · on-text-center · on-text-right</td></tr>
+                <tr><td class="on-bold">Text Align</td><td class="on-mono">on-text-left · on-text-center · on-text-right · on-text-justify</td></tr>
+                <tr><td class="on-bold">Buttons</td><td class="on-mono">on-btn-full (or on-btn on-w-full)</td></tr>
+                <tr><td class="on-bold">Typography</td><td class="on-mono">on-heading · on-subheading · on-text · on-label · on-caption</td></tr>
+                <tr><td class="on-bold">Text Sizes</td><td class="on-mono">on-text-xs · on-text-sm · on-text-base · on-text-lg · on-text-xl · on-text-2xl</td></tr>
                 <tr><td class="on-bold">Position &amp; Overflow</td><td class="on-mono">on-relative · on-absolute · on-overflow-hidden · on-overflow-auto</td></tr>
               </tbody>
             </table>
           </div>
+        </div>
+
+        <div class="on-card on-stack on-gap-4" id="typography-preview">
+          <div>
+            <h3 class="on-card-title">Typography &amp; Full-Width Button Preview</h3>
+            <p class="on-card-desc">Semantic type scale paired with DM Sans and full-width actions.</p>
+          </div>
+          <div class="on-stack on-gap-2">
+            <h4 class="on-heading">Heading (.on-heading · 1.5rem)</h4>
+            <p class="on-subheading">Subheading (.on-subheading · 1.125rem)</p>
+            <p class="on-text">Body text (.on-text · 0.9375rem) — crisp readability for apps, docs, and dashboards.</p>
+            <span class="on-label">Label (.on-label)</span>
+            <p class="on-caption">Caption (.on-caption · 0.75rem muted) — timestamps, hints, and footnotes.</p>
+          </div>
+          <button class="on-btn on-btn-full" data-variant="primary" type="button" onclick="Oniya.toast('Full-width button clicked', { variant: 'accent' })">Full-Width Primary Button (.on-btn-full)</button>
         </div>
       </section>
 
