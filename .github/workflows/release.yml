@@ -56,7 +56,7 @@ jobs:
 
       - name: Stage @oniya-labs/ui assets and sync version
         run: |
-          cp embed/oniya.css embed/oniya-lite.css embed/oniya-widget.css embed/oniya-mobile.css embed/oniya-themes.css embed/oniya-icons.css embed/oniya-icons-line.css embed/oniya-icons-light.css embed/theme.css embed/oniya.js embed/oniya-embed.js embed/oniya-router.js embed/oniya-bind.js embed/oniya-stream.js embed/manifest.json embed/mobile.json embed/icons.json embed/tokens.json packages/ui/
+          cp embed/oniya.css embed/oniya-lite.css embed/oniya-widget.css embed/oniya-mobile.css embed/oniya-themes.css embed/oniya-icons.css embed/oniya-icons-line.css embed/oniya-icons-light.css embed/theme.css embed/oniya.js embed/oniya-embed.js embed/oniya-router.js embed/oniya-bind.js embed/oniya-stream.js embed/oniya-spec.js embed/manifest.json embed/mobile.json embed/icons.json embed/tokens.json packages/ui/
           VER="${GITHUB_REF_NAME#v}"
           node -e "const fs=require('fs'),p='packages/ui/package.json',j=JSON.parse(fs.readFileSync(p,'utf8'));j.version='${VER}';fs.writeFileSync(p,JSON.stringify(j,null,2)+'\n');"
 

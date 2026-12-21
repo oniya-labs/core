@@ -9,7 +9,7 @@ This project uses **Oniya UI v0.5.2** (`@oniya-labs/ui`) — a polyglot, low-RAM
 - Tokens (OKLCH): `oniya/tokens.json`
 
 ## Rules for AGY, Codex, Claude, Cursor & MCP Agents
-1. Use the `oniya` MCP server (`oniya mcp`: `get_manifest`, `get_tokens`, `get_css`, `validate_ui`, `render_md`, `preview_ui`) before inventing classes or tokens.
+1. Use the `oniya` MCP server (`oniya mcp`: `get_manifest`, `get_tokens`, `get_css`, `validate_ui`, `fix_ui`, `render_md`, `preview_ui`) before inventing classes or tokens.
 2. Prefer zero-JS classes from `oniya/oniya.css` (and opt-in `oniya/oniya-mobile.css` for mobile screens).
 3. Opt-in runtime helpers:
    - `oniya/oniya-themes.css` — 9 signature presets via `data-on-preset="minimal|classic|arcade|comic|cyberpunk|glass|pastel|terminal|nordic"`

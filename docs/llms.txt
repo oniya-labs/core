@@ -11,6 +11,7 @@
 - Reactive Bind JS: https://oniya-labs.github.io/core/assets/oniya-bind.js
 - Router JS: https://oniya-labs.github.io/core/assets/oniya-router.js
 - Agent Stream JS (SSE): https://oniya-labs.github.io/core/assets/oniya-stream.js
+- Agent JSON-to-UI Spec JS: https://oniya-labs.github.io/core/assets/oniya-spec.js
 - Ultra-slim IoT CSS (~624 B gz): https://oniya-labs.github.io/core/assets/oniya-lite.css
 
 ## Machine-Readable JSON Manifests
@@ -48,7 +49,7 @@
 - Helpers: `OniyaRouter.register(path, handler)`, `OniyaRouter.back()`, `OniyaRouter.currentPath()`.
 
 ## MCP Server (`npx @oniya-labs/ui mcp`)
-- Tools: `get_manifest`, `get_tokens`, `get_css`, `validate_ui`, `render_md`, `preview_ui`
+- Tools: `get_manifest`, `get_tokens`, `get_css`, `validate_ui`, `fix_ui`, `render_md`, `preview_ui`
 - Resources: `Oniya UI Live Preview`, `Oniya Component Manifest`, `Oniya Design Tokens`
 
 ## Mobile UI Highlights (`oniya-mobile.css`)

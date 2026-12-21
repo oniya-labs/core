@@ -179,6 +179,7 @@ Reference: https://oniya-labs.github.io/core/llms.txt
             <tr><td class="on-mono">get_tokens</td><td>Tool</td><td>Returns semantic OKLCH light/dark design tokens.</td></tr>
             <tr><td class="on-mono">get_css</td><td>Tool</td><td>Returns embedded Oniya CSS (core, lite, mobile, or widget).</td></tr>
             <tr><td class="on-mono">validate_ui</td><td>Tool</td><td>Validates HTML/JSX markup for unknown <code>on-*</code> classes, invalid variants &amp; a11y rules.</td></tr>
+            <tr><td class="on-mono">fix_ui</td><td>Tool</td><td>Auto-repairs common mistakes (invalid <code>on-alert</code> variants, missing <code>th scope</code>, missing <code>img alt</code>) and re-validates.</td></tr>
             <tr><td class="on-mono">render_md</td><td>Tool</td><td>Compiles <code>.oniya.md</code> Markdown UI into standalone HTML (supports email mode).</td></tr>
             <tr><td class="on-mono">preview_ui</td><td>Tool</td><td>Generates live preview resources for MCP Apps-compatible hosts.</td></tr>
             <tr><td class="on-mono">Oniya UI Live Preview</td><td>Resource</td><td>Embedded live preview sandbox resource.</td></tr>
@@ -203,6 +204,29 @@ Reference: https://oniya-labs.github.io/core/llms.txt
   // Listen for human-in-the-loop decisions
   document.addEventListener("oniya:approve", (e) =&gt; console.log("Approved:", e.detail));
   document.addEventListener("oniya:reject",  (e) =&gt; console.log("Rejected:", e.detail));
+&lt;/script&gt;</code></pre>
+    </section>
+
+    <section class="on-card on-stack on-gap-4" id="json-spec">
+      <div class="on-between on-wrap on-gap-2">
+        <div>
+          <h2 class="on-card-title">5b. JSON-to-UI Renderer (<code>oniya-spec.js</code>)</h2>
+          <p class="on-card-desc">Let LLMs emit safe, structured JSON instead of raw HTML. Renders validated Oniya components with zero raw <code>innerHTML</code> injection.</p>
+        </div>
+        <button class="on-btn" data-size="sm" type="button" onclick="copyEl('spec-code')">Copy</button>
+      </div>
+      <pre class="on-code on-text-xs on-m-0"><code id="spec-code">&lt;div id="app"&gt;&lt;/div&gt;
+&lt;script src="https://oniya-labs.github.io/core/assets/oniya-spec.js" defer&gt;&lt;/script&gt;
+&lt;script type="application/json" data-on-spec-for="#app"&gt;
+{
+  "type": "card",
+  "title": "Deploy Status",
+  "preset": "nordic",
+  "children": [
+    { "type": "alert", "variant": "success", "text": "v0.5.2 is live!" },
+    { "type": "button", "variant": "primary", "text": "Celebrate", "toast": "Shipped!" }
+  ]
+}
 &lt;/script&gt;</code></pre>
     </section>
 

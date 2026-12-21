@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"regexp"
 	"strings"
 
 	embedassets "github.com/oniya-labs/core/embed"
@@ -166,6 +167,15 @@ func handle(req rpcRequest, version string) rpcResponse {
 						},
 					},
 					{
+						"name":        "fix_ui",
+						"description": "Auto-repair common Oniya HTML issues (invalid on-alert variants, missing th scope, missing img alt) and return fixed markup + remaining issues.",
+						"inputSchema": map[string]any{
+							"type":       "object",
+							"required":   []string{"markup"},
+							"properties": map[string]any{"markup": map[string]any{"type": "string"}},
+						},
+					},
+					{
 						"name":        "render_md",
 						"description": "Compile compact Oniya Markdown UI (.oniya.md) into standalone zero-JS Oniya HTML.",
 						"inputSchema": map[string]any{
@@ -268,12 +278,73 @@ func callTool(p toolCallParams) (string, error) {
 		}
 		b, err := json.Marshal(map[string]any{"valid": false, "issues": issues})
 		return string(b), err
+	case "fix_ui":
+		markup, _ := p.Arguments["markup"].(string)
+		fixed, changes := fixMarkup(markup)
+		remaining, err := validate.CheckContent("snippet", fixed)
+		if err != nil {
+			return "", err
+		}
+		b, err := json.Marshal(map[string]any{
+			"fixed":     fixed,
+			"changes":   changes,
+			"valid":     len(remaining) == 0,
+			"remaining": remaining,
+		})
+		return string(b), err
 	case "render_md":
 		md, _ := p.Arguments["markdown"].(string)
 		return render.RenderMarkdown(md), nil
 	default:
 		return "", fmt.Errorf("unknown tool: %s", p.Name)
 	}
+}
+
+func fixMarkup(markup string) (string, []string) {
+	changes := []string{}
+	out := markup
+
+	// 1. Remove invalid data-variant values on .on-alert (only success|danger allowed)
+	alertVarRe := regexp.MustCompile(`(<[a-z0-9-]+\b[^>]*\bon-alert\b[^>]*?)\s+data-variant="(?:warning|accent|info|primary)"`)
+	if alertVarRe.MatchString(out) {
+		out = alertVarRe.ReplaceAllString(out, "$1")
+		changes = append(changes, "Removed invalid data-variant from .on-alert (only success|danger allowed)")
+	}
+	alertVarRe2 := regexp.MustCompile(`(<[a-z0-9-]+\b[^>]*?)data-variant="(?:warning|accent|info|primary)"\s+([^>]*\bon-alert\b)`)
+	if alertVarRe2.MatchString(out) {
+		out = alertVarRe2.ReplaceAllString(out, "$1$2")
+		changes = append(changes, "Removed invalid data-variant from .on-alert (only success|danger allowed)")
+	}
+
+	// 2. Ensure <th ...> has scope="col"
+	thRe := regexp.MustCompile(`<th\b([^>]*)>`)
+	thFixed := false
+	out = thRe.ReplaceAllStringFunc(out, func(tag string) string {
+		if strings.Contains(tag, "scope=") {
+			return tag
+		}
+		thFixed = true
+		return `<th scope="col"` + tag[3:]
+	})
+	if thFixed {
+		changes = append(changes, `Added missing scope="col" to <th> element(s)`)
+	}
+
+	// 3. Ensure <img ...> has alt=""
+	imgRe := regexp.MustCompile(`<img\b([^>]*)>`)
+	imgFixed := false
+	out = imgRe.ReplaceAllStringFunc(out, func(tag string) string {
+		if strings.Contains(tag, "alt=") {
+			return tag
+		}
+		imgFixed = true
+		return `<img alt=""` + tag[4:]
+	})
+	if imgFixed {
+		changes = append(changes, `Added missing alt="" to <img> element(s)`)
+	}
+
+	return out, changes
 }
 
 func readResource(uri string) (string, string, error) {
