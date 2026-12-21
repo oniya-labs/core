@@ -27,6 +27,11 @@
     .pg-ta { flex: 1; width: 100%; border: 0; background: var(--on-surface); color: var(--on-fg); padding: 1rem; font-family: var(--on-font-mono); font-size: 0.83rem; line-height: 1.65; resize: vertical; min-height: 25rem; }
     .pg-ta:focus { outline: none; }
     .pg-preview { flex: 1; padding: 1.25rem; background: var(--on-bg); overflow-y: auto; }
+      .nav-links summary { list-style: none; padding: 0.35rem 0.65rem; border-radius: var(--on-radius-sm); font-size: 0.875rem; color: var(--on-fg-muted); cursor: pointer; white-space: nowrap; }
+    .nav-links summary::-webkit-details-marker { display: none; }
+    .nav-links summary:hover, .nav-links details[open] > summary, .nav-links summary[data-active="true"] { color: var(--on-fg); background: var(--on-surface-muted); }
+    .nav-links .on-menu-panel a { padding: 0.45rem 0.65rem; border-radius: var(--on-radius-sm); font-size: 0.85rem; color: var(--on-fg-muted); white-space: nowrap; }
+    .nav-links .on-menu-panel a:hover, .nav-links .on-menu-panel a[aria-current="page"] { color: var(--on-fg); background: var(--on-surface-muted); }
   </style>
 </head>
 <body>
@@ -34,14 +39,23 @@
     <div class="header-inner">
       <a class="brand" href="./index.html"><img src="./assets/favicon.svg" alt="" width="24" height="24" style="border-radius:6px" /><span>Oniya</span><span class="on-badge">v0.2.1</span></a>
       <nav class="nav-links" aria-label="Primary">
-        <a href="./index.html">Home</a>
         <a href="./components.html">Components</a>
-        <a href="./examples.html">Examples</a>
         <a href="./templates.html">Templates</a>
-        <a href="./markdown.html" aria-current="page">Markdown UI</a>
-        <a href="./forms.html">Forms</a>
-        <a href="./deploy.html">Deploy</a>
-        <a href="./guides.html">Guides</a>
+        <details class="on-menu">
+          <summary data-active="true">Build ▾</summary>
+          <div class="on-menu-panel">
+            <a class="on-menu-item" href="./examples.html">Examples</a>
+            <a class="on-menu-item" href="./markdown.html" aria-current="page">Markdown UI</a>
+            <a class="on-menu-item" href="./forms.html">Forms</a>
+          </div>
+        </details>
+        <details class="on-menu">
+          <summary>Docs ▾</summary>
+          <div class="on-menu-panel">
+            <a class="on-menu-item" href="./deploy.html">Deploy</a>
+            <a class="on-menu-item" href="./guides.html">Apps &amp; Mobile</a>
+          </div>
+        </details>
       </nav>
       <div class="on-row">
         <button class="on-btn" data-size="sm" data-on-theme-toggle type="button">Theme</button>
