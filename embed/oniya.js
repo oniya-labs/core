@@ -29,6 +29,35 @@
     }
   };
 
+  const THEME_KEY = "on-theme";
+  const readTheme = () => {
+    try {
+      const v = localStorage.getItem(THEME_KEY);
+      return v === "light" || v === "dark" ? v : null;
+    } catch {
+      return null;
+    }
+  };
+  const writeTheme = (theme) => {
+    try {
+      if (theme === "light" || theme === "dark") localStorage.setItem(THEME_KEY, theme);
+      else localStorage.removeItem(THEME_KEY);
+    } catch {
+      // ignore storage errors
+    }
+  };
+  const applyTheme = (theme) => {
+    if (theme === "light" || theme === "dark") {
+      document.documentElement.setAttribute("data-on-theme", theme);
+    } else {
+      document.documentElement.removeAttribute("data-on-theme");
+    }
+  };
+
+  // Restore saved theme immediately on load
+  const savedTheme = readTheme();
+  if (savedTheme) applyTheme(savedTheme);
+
   window.Oniya = {
     toast(message, opt = 3000) {
       const ms = typeof opt === "number" ? opt : (opt && opt.ms) || 3000;
@@ -39,12 +68,14 @@
       getRegion().appendChild(item);
       setTimeout(() => item.remove(), ms);
     },
+    getTheme() {
+      const attr = document.documentElement.getAttribute("data-on-theme");
+      if (attr === "light" || attr === "dark") return attr;
+      return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    },
     setTheme(theme) {
-      if (theme === "light" || theme === "dark") {
-        document.documentElement.setAttribute("data-on-theme", theme);
-      } else {
-        document.documentElement.removeAttribute("data-on-theme");
-      }
+      applyTheme(theme);
+      writeTheme(theme);
     },
     setPalette(palette) {
       if (!palette || palette === "zinc") {
@@ -130,7 +161,7 @@
 
     const themeBtn = e.target.closest("[data-on-theme-toggle]");
     if (themeBtn) {
-      const cur = document.documentElement.getAttribute("data-on-theme");
+      const cur = window.Oniya.getTheme();
       const next = cur === "dark" ? "light" : "dark";
       window.Oniya.setTheme(next);
     }

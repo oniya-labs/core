@@ -51,3 +51,41 @@ export function oniyaMarkdown(node, opts = {}) {
 export function oniyaBtnClass({ full, className } = {}) {
   return ["on-btn", full && "on-btn-full", className].filter(Boolean).join(" ");
 }
+
+export function oniyaCardClass({ className } = {}) {
+  return ["on-card", className].filter(Boolean).join(" ");
+}
+
+export function oniyaBadgeClass({ className } = {}) {
+  return ["on-badge", className].filter(Boolean).join(" ");
+}
+
+export function oniyaBannerClass({ className } = {}) {
+  return ["on-banner", className].filter(Boolean).join(" ");
+}
+
+export function oniyaDropzone(node, opts = {}) {
+  const onOver = (e) => {
+    e.preventDefault();
+    node.setAttribute("data-drag", "true");
+  };
+  const onLeave = () => node.removeAttribute("data-drag");
+  const onDrop = (e) => {
+    e.preventDefault();
+    node.removeAttribute("data-drag");
+    if (opts.onFiles && e.dataTransfer?.files) opts.onFiles(Array.from(e.dataTransfer.files));
+  };
+  node.addEventListener("dragover", onOver);
+  node.addEventListener("dragleave", onLeave);
+  node.addEventListener("drop", onDrop);
+  return {
+    update(next = {}) {
+      opts = next;
+    },
+    destroy() {
+      node.removeEventListener("dragover", onOver);
+      node.removeEventListener("dragleave", onLeave);
+      node.removeEventListener("drop", onDrop);
+    },
+  };
+}

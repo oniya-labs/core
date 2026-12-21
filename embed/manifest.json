@@ -618,6 +618,102 @@
         "Add aria-busy='true' on the loading container."
       ],
       "example": "<div class=\"on-stack\" aria-busy=\"true\"><span class=\"on-skeleton\" style=\"width:55%\"></span><span class=\"on-skeleton\" style=\"width:90%\"></span></div>"
+    },
+    {
+      "name": "pagination",
+      "group": "Navigation",
+      "class": "on-pagination",
+      "parts": ["on-page-btn", "on-page-meta"],
+      "summary": "Page navigation controls with active page state and optional summary text.",
+      "variants": [],
+      "a11y": [
+        "Wrap in <nav aria-label='Pagination'> and mark the active page with aria-current='page'."
+      ],
+      "example": "<nav class=\"on-pagination\" aria-label=\"Pagination\"><button class=\"on-page-btn\" type=\"button\" disabled>Prev</button><button class=\"on-page-btn\" type=\"button\" aria-current=\"page\">1</button><button class=\"on-page-btn\" type=\"button\">2</button><button class=\"on-page-btn\" type=\"button\">3</button><button class=\"on-page-btn\" type=\"button\">Next</button><span class=\"on-page-meta\">Page 1 of 3</span></nav>"
+    },
+    {
+      "name": "drawer",
+      "group": "Navigation",
+      "class": "on-drawer",
+      "parts": ["on-drawer-head", "on-drawer-body", "on-drawer-foot"],
+      "summary": "Side slide-over panel built on native HTML <dialog> with left/right placement.",
+      "variants": [],
+      "a11y": [
+        "Provide aria-label or aria-labelledby on the dialog and a close button inside the header."
+      ],
+      "example": "<dialog id=\"drawer-demo\" class=\"on-drawer\" aria-label=\"Details\"><div class=\"on-drawer-head\"><span>Details</span><button class=\"on-btn\" data-variant=\"ghost\" data-size=\"sm\" type=\"button\" data-on-close>Close</button></div><div class=\"on-drawer-body\"><p class=\"on-muted\">Slide-over content goes here.</p></div><div class=\"on-drawer-foot\"><button class=\"on-btn\" data-variant=\"primary\" data-size=\"sm\" type=\"button\" data-on-close>Done</button></div></dialog>"
+    },
+    {
+      "name": "input-group",
+      "group": "Forms",
+      "class": "on-input-group",
+      "parts": ["on-input-addon"],
+      "summary": "Input wrapper with joined prefix and/or suffix addons.",
+      "variants": [],
+      "a11y": [
+        "Associate a <label> with the inner input element."
+      ],
+      "example": "<div class=\"on-input-group\"><span class=\"on-input-addon\">https://</span><input class=\"on-input\" type=\"text\" placeholder=\"oniyalabs.com\" aria-label=\"Domain\" /><span class=\"on-input-addon\">.com</span></div>"
+    },
+    {
+      "name": "dropzone",
+      "group": "Forms",
+      "class": "on-dropzone",
+      "parts": ["on-dropzone-title", "on-dropzone-hint"],
+      "summary": "Dashed file upload zone with drag-over highlight state (data-drag='true').",
+      "variants": [],
+      "a11y": [
+        "Pair with an accessible <input type='file'> inside the label."
+      ],
+      "example": "<label class=\"on-dropzone\"><input type=\"file\" class=\"on-sr-only\" /><span class=\"on-dropzone-title\">Drop files here or click to upload</span><span class=\"on-dropzone-hint\">PNG, JPG, PDF up to 10 MB</span></label>"
+    },
+    {
+      "name": "timeline",
+      "group": "Data & Display",
+      "class": "on-timeline",
+      "parts": ["on-timeline-item", "on-timeline-dot", "on-timeline-time", "on-timeline-body"],
+      "summary": "Vertical activity, changelog, or audit-log timeline.",
+      "variants": [],
+      "a11y": [
+        "Use semantic <ol> or <ul> elements for ordered events."
+      ],
+      "example": "<ol class=\"on-timeline\"><li class=\"on-timeline-item\"><span class=\"on-timeline-dot\" aria-hidden=\"true\"></span><span class=\"on-timeline-time\">2 min ago</span><div class=\"on-timeline-body\">Deployed v0.4.4 to production</div></li><li class=\"on-timeline-item\"><span class=\"on-timeline-dot\" aria-hidden=\"true\"></span><span class=\"on-timeline-time\">1 hr ago</span><div class=\"on-timeline-body\">Merged PR #42</div></li></ol>"
+    },
+    {
+      "name": "banner",
+      "group": "Feedback",
+      "class": "on-banner",
+      "parts": ["on-banner-actions"],
+      "summary": "Inline or full-width announcement banner with semantic variants and action slot.",
+      "variants": ["info", "success", "warning", "danger"],
+      "a11y": [
+        "Use role='status' for informative banners or role='alert' for urgent warnings."
+      ],
+      "example": "<div class=\"on-banner\" data-variant=\"info\" role=\"status\"><span>Oniya v0.5 adds 8 new core components.</span><div class=\"on-banner-actions\"><a class=\"on-btn\" data-size=\"sm\" href=\"components.html\">View</a></div></div>"
+    },
+    {
+      "name": "diff-view",
+      "group": "Agentic",
+      "class": "on-diff",
+      "parts": ["on-diff-head", "on-diff-line", "on-diff-add", "on-diff-del"],
+      "summary": "Compact unified diff viewer for code edits and AI agent patch previews.",
+      "variants": [],
+      "a11y": [
+        "Keep +/- line prefixes visible so meaning does not rely on color alone."
+      ],
+      "example": "<div class=\"on-diff\"><div class=\"on-diff-head\">embed/tokens.json</div><span class=\"on-diff-line on-diff-del\">-  \"version\": \"0.1.0\",</span><span class=\"on-diff-line on-diff-add\">+  \"version\": \"0.4.4\",</span></div>"
+    },
+    {
+      "name": "tooltip",
+      "group": "Feedback",
+      "class": "on-tip",
+      "parts": [],
+      "summary": "Zero-JS hover and focus-visible tooltip rendered from the data-tip attribute.",
+      "variants": [],
+      "a11y": [
+        "Do not hide essential information inside tooltips alone; pair with visible labels or aria-label."
+      ],
+      "example": "<span class=\"on-tip\" data-tip=\"Copy snippet\"><button class=\"on-btn\" data-size=\"sm\" type=\"button\">Hover me</button></span>"
     }
   ],
   "patterns": [

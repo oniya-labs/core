@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { hexPaletteStyle, palettes, renderMarkdown, safeURL, validateMarkup } from "./index.mjs";
 import { createOniyaReact, cx } from "./react.mjs";
 import { createOniyaVue } from "./vue.mjs";
-import { oniyaBtnClass } from "./svelte.mjs";
+import { oniyaBtnClass, oniyaBadgeClass, oniyaBannerClass, oniyaCardClass } from "./svelte.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "embed", "manifest.json"), "utf8"));
@@ -81,4 +81,19 @@ test("framework adapters generate valid Oniya classes", () => {
   assert.equal(V.OnStat.name, "OnStat");
 
   assert.equal(oniyaBtnClass({ full: true }), "on-btn on-btn-full");
+  assert.equal(oniyaCardClass({ className: "custom" }), "on-card custom");
+  assert.equal(oniyaBadgeClass(), "on-badge");
+  assert.equal(oniyaBannerClass(), "on-banner");
+
+  const banner = R.Banner({ variant: "warning", children: "Check config" });
+  assert.equal(banner.props.className, "on-banner");
+  assert.equal(banner.props.role, "alert");
+  assert.equal(banner.props["data-variant"], "warning");
+
+  const diff = R.DiffView({ header: "a.json", lines: ["- old", "+ new"] });
+  assert.equal(diff.props.className, "on-diff");
+  assert.equal(V.OnPagination.name, "OnPagination");
+  assert.equal(V.OnDrawer.name, "OnDrawer");
+  assert.equal(V.OnTimeline.name, "OnTimeline");
+  assert.equal(V.OnDiffView.name, "OnDiffView");
 });

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-on-theme="light">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -77,6 +77,7 @@
       .header-gh { display: none; }
     }
   </style>
+  <script>try{var t=localStorage.getItem("on-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-on-theme",t)}catch(e){}</script>
 </head>
 <body>
   <header class="site-header">
@@ -382,14 +383,14 @@
           </article>
           <article class="on-card on-stack on-gap-4">
             <h3 class="on-card-title">Toggle + Persist Example</h3>
-            <pre class="on-code"><code>&lt;!-- Zero-JS toggle button --&gt;
+            <pre class="on-code"><code>&lt;!-- Zero-JS toggle button (persisted in localStorage["on-theme"]) --&gt;
 &lt;button class="on-btn" data-on-theme-toggle&gt;Theme&lt;/button&gt;
 
-&lt;!-- Or control via JS + localStorage --&gt;
+&lt;!-- Or control via JS (automatically persisted across pages) --&gt;
 &lt;script&gt;
-  Oniya.setTheme("dark");       // "light" | "dark" | null
+  Oniya.setTheme("dark");       // "light" | "dark" | null (system auto)
+  Oniya.getTheme();             // returns active "light" | "dark"
   Oniya.setPalette("emerald");  // zinc | blue | emerald | violet | amber | rose
-  localStorage.setItem("theme", "dark");
 &lt;/script&gt;</code></pre>
           </article>
         </div>

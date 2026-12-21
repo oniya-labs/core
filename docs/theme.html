@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en" data-on-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Theme Builder — OKLCH Tokens — Oniya UI</title>
+  <meta name="description" content="Interactive OKLCH theme builder for Oniya UI. Tune lightness, chroma, hue, and border radius, preview live components, and export CSS variables, Tailwind v4 @theme, or oniya.toml." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <link rel="stylesheet" href="./assets/oniya.css" />
+  <link rel="stylesheet" href="./assets/oniya-icons-line.css" />
+  <style>
+    .site-header { position: sticky; top: 0; z-index: 50; border-bottom: 1px solid var(--on-border); background: color-mix(in oklch, var(--on-bg) 85%, transparent); backdrop-filter: blur(12px); }
+    .header-inner { max-width: 80rem; margin: 0 auto; padding: 0 1.25rem; height: 3.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .brand { display: inline-flex; align-items: center; gap: 0.55rem; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; }
+    .nav-links { display: flex; align-items: center; gap: 0.25rem; }
+    .nav-links a { padding: 0.35rem 0.65rem; border-radius: var(--on-radius-sm); font-size: 0.875rem; color: var(--on-fg-muted); white-space: nowrap; }
+    .nav-links a:hover, .nav-links a[aria-current="page"] { color: var(--on-fg); background: var(--on-surface-muted); }
+    .nav-links summary { display: inline-flex; align-items: center; gap: 0.3rem; list-style: none; padding: 0.35rem 0.65rem; border-radius: var(--on-radius-sm); font-size: 0.875rem; color: var(--on-fg-muted); cursor: pointer; white-space: nowrap; }
+    .nav-links summary::-webkit-details-marker { display: none; }
+    .nav-links summary:hover, .nav-links details[open] > summary, .nav-links summary[data-active="true"] { color: var(--on-fg); background: var(--on-surface-muted); }
+    .nav-links summary .on-icon { transition: transform 0.15s ease; --on-icon-size: 0.85em; }
+    .nav-links details[open] > summary .on-icon { transform: rotate(180deg); }
+    .nav-links .on-menu-panel a { padding: 0.45rem 0.65rem; border-radius: var(--on-radius-sm); font-size: 0.85rem; color: var(--on-fg-muted); white-space: nowrap; }
+    .nav-links .on-menu-panel a:hover, .nav-links .on-menu-panel a[aria-current="page"] { color: var(--on-fg); background: var(--on-surface-muted); }
+    .page-wrap { max-width: 80rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    .mobile-nav { display: none; }
+    .mobile-nav .on-menu-panel { left: auto; right: 0; min-width: 13.5rem; max-height: 75dvh; overflow-y: auto; }
+    .mobile-nav-label { padding: 0.35rem 0.65rem 0.15rem; font-size: 0.68rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--on-fg-muted); }
+    .swatch { width: 1.75rem; height: 1.75rem; border-radius: var(--on-radius-full); border: 2px solid var(--on-border); cursor: pointer; padding: 0; }
+    .swatch[aria-pressed="true"] { border-color: var(--on-fg); transform: scale(1.08); }
+    .tb-range { width: 100%; accent-color: var(--on-brand); }
+    @media (max-width: 820px) {
+      .nav-links { display: none; }
+      .mobile-nav { display: inline-block; }
+      .header-gh { display: none; }
+    }
+  </style>
+  <script>try{var t=localStorage.getItem("on-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-on-theme",t)}catch(e){}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./index.html"><img src="./assets/favicon.svg" alt="" width="24" height="24" style="border-radius:6px" /><span>Oniya</span><span class="on-badge">v0.4.4</span></a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="./components.html">Components</a>
+        <a href="./templates.html">Templates</a>
+        <details class="on-menu">
+          <summary data-active="true">Build <i class="on-icon on-icon-chevron-down" aria-hidden="true"></i></summary>
+          <div class="on-menu-panel">
+            <a class="on-menu-item" href="./examples.html">Examples</a>
+            <a class="on-menu-item" href="./markdown.html">Markdown UI</a>
+            <a class="on-menu-item" href="./router.html">Router</a>
+            <a class="on-menu-item" href="./bind.html">Bind (Reactive)</a>
+            <a class="on-menu-item" href="./theme.html" aria-current="page">Theme Builder</a>
+            <a class="on-menu-item" href="./forms.html">Forms</a>
+            <a class="on-menu-item" href="./icons.html">Icons</a>
+            <a class="on-menu-item" href="./mobile.html">Mobile UI</a>
+          </div>
+        </details>
+        <details class="on-menu">
+          <summary>Docs <i class="on-icon on-icon-chevron-down" aria-hidden="true"></i></summary>
+          <div class="on-menu-panel">
+            <a class="on-menu-item" href="./start.html">Get Started</a>
+            <a class="on-menu-item" href="./config.html">oniya.toml</a>
+            <a class="on-menu-item" href="./spec.html">Full Spec</a>
+            <a class="on-menu-item" href="./deploy.html">Deploy</a>
+            <a class="on-menu-item" href="./guides.html">Apps &amp; Mobile</a>
+          </div>
+        </details>
+      </nav>
+      <div class="on-row">
+        <button class="on-btn" data-size="sm" data-on-theme-toggle type="button">Theme</button>
+        <a class="on-btn header-gh" data-variant="primary" data-size="sm" href="https://github.com/oniya-labs/core">GitHub</a>
+        <details class="on-menu mobile-nav">
+          <summary class="on-btn" data-size="sm" aria-label="Open menu"><i class="on-icon on-icon-menu" aria-hidden="true"></i></summary>
+          <div class="on-menu-panel">
+            <a class="on-menu-item" href="./index.html">Home</a>
+            <a class="on-menu-item" href="./components.html">Components (52)</a>
+            <a class="on-menu-item" href="./templates.html">Templates</a>
+            <div class="mobile-nav-label">Build</div>
+            <a class="on-menu-item" href="./examples.html">Examples</a>
+            <a class="on-menu-item" href="./markdown.html">Markdown UI</a>
+            <a class="on-menu-item" href="./router.html">Router</a>
+            <a class="on-menu-item" href="./bind.html">Bind (Reactive)</a>
+            <a class="on-menu-item" href="./theme.html" aria-current="page">Theme Builder</a>
+            <a class="on-menu-item" href="./forms.html">Forms</a>
+            <a class="on-menu-item" href="./icons.html">Icons (300 / 1,000)</a>
+            <a class="on-menu-item" href="./mobile.html">Mobile UI (47)</a>
+            <div class="mobile-nav-label">Docs</div>
+            <a class="on-menu-item" href="./start.html">Get Started</a>
+            <a class="on-menu-item" href="./config.html">oniya.toml</a>
+            <a class="on-menu-item" href="./spec.html">Full Spec</a>
+            <a class="on-menu-item" href="./deploy.html">Deploy</a>
+            <a class="on-menu-item" href="./guides.html">Apps &amp; Mobile</a>
+            <a class="on-menu-item" href="https://github.com/oniya-labs/core">GitHub</a>
+          </div>
+        </details>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-wrap on-stack on-gap-6">
+    <div>
+      <h1 class="on-heading">OKLCH Theme Builder</h1>
+      <p class="on-text on-muted">Tune accent lightness, chroma, hue, and corner radius. Preview live components and copy CSS variables, a Tailwind v4 <code>@theme</code> preset, or <code>oniya.toml</code> settings.</p>
+    </div>
+
+    <div class="on-grid on-grid-1 on-lg-grid-3 on-gap-6">
+      <section class="on-card on-stack on-gap-4">
+        <h2 class="on-card-title">Controls</h2>
+        <div class="on-stack on-gap-2">
+          <span class="on-label">Presets</span>
+          <div class="on-row on-wrap on-gap-2" id="presets"></div>
+        </div>
+        <div class="on-field">
+          <div class="on-between"><label class="on-label" for="tb-l">Lightness (L)</label><span class="on-mono on-text-xs on-muted" id="tb-l-val">0.55</span></div>
+          <input class="tb-range" id="tb-l" type="range" min="0.30" max="0.82" step="0.01" value="0.55" />
+        </div>
+        <div class="on-field">
+          <div class="on-between"><label class="on-label" for="tb-c">Chroma (C)</label><span class="on-mono on-text-xs on-muted" id="tb-c-val">0.19</span></div>
+          <input class="tb-range" id="tb-c" type="range" min="0" max="0.32" step="0.01" value="0.19" />
+        </div>
+        <div class="on-field">
+          <div class="on-between"><label class="on-label" for="tb-h">Hue (H)</label><span class="on-mono on-text-xs on-muted" id="tb-h-val">258</span></div>
+          <input class="tb-range" id="tb-h" type="range" min="0" max="360" step="1" value="258" />
+        </div>
+        <div class="on-field">
+          <label class="on-label" for="tb-radius">Corner Radius</label>
+          <select class="on-select" id="tb-radius">
+            <option value="0.25">Sharp (0.25rem)</option>
+            <option value="0.5" selected>Default (0.5rem)</option>
+            <option value="0.75">Soft (0.75rem)</option>
+            <option value="1.0">Rounded (1.0rem)</option>
+          </select>
+        </div>
+        <div class="on-field">
+          <label class="on-label" for="tb-mode">Accent Text</label>
+          <select class="on-select" id="tb-fg">
+            <option value="auto" selected>Auto (contrast-safe)</option>
+            <option value="oklch(0.99 0.005 260)">Light text</option>
+            <option value="oklch(0.14 0.015 260)">Dark text</option>
+          </select>
+        </div>
+        <div class="on-row on-gap-2">
+          <button class="on-btn" data-size="sm" id="tb-reset" type="button">Reset</button>
+          <button class="on-btn" data-variant="primary" data-size="sm" id="tb-copy" type="button">Copy CSS</button>
+        </div>
+      </section>
+
+      <section class="on-card on-col-span-2 on-stack on-gap-4" id="preview">
+        <div class="on-between on-wrap on-gap-2">
+          <h2 class="on-card-title">Live Preview</h2>
+          <span class="on-badge" id="tb-swatch-label">oklch(0.55 0.19 258)</span>
+        </div>
+        <div class="on-banner" data-variant="info" role="status">
+          <span>Custom OKLCH tokens cascade across every Oniya component.</span>
+          <div class="on-banner-actions">
+            <span class="on-tip" data-tip="Zero-JS tooltip"><button class="on-btn" data-variant="primary" data-size="sm" type="button">Apply</button></span>
+          </div>
+        </div>
+        <div class="on-grid on-grid-1 on-sm-grid-3 on-gap-4">
+          <div class="on-stat"><span class="on-stat-label">Active Users</span><span class="on-stat-value">12,480</span><span class="on-badge" data-variant="success">+14%</span></div>
+          <div class="on-stat"><span class="on-stat-label">Bundle (gz)</span><span class="on-stat-value">9.1 KB</span><span class="on-badge">CSS</span></div>
+          <div class="on-stat"><span class="on-stat-label">Components</span><span class="on-stat-value">52</span><span class="on-badge" data-variant="accent">Core</span></div>
+        </div>
+        <div class="on-row on-wrap on-gap-2">
+          <button class="on-btn" data-variant="primary" type="button">Primary</button>
+          <button class="on-btn" type="button">Secondary</button>
+          <button class="on-btn" data-variant="ghost" type="button">Ghost</button>
+          <button class="on-btn" data-variant="danger" type="button">Danger</button>
+        </div>
+        <div class="on-input-group">
+          <span class="on-input-addon">https://</span>
+          <input class="on-input" type="text" value="oniyalabs.com" aria-label="Domain preview" />
+          <button class="on-btn" data-variant="primary" type="button">Launch</button>
+        </div>
+        <nav class="on-pagination" aria-label="Pagination preview">
+          <button class="on-page-btn" type="button" disabled>Prev</button>
+          <button class="on-page-btn" type="button" aria-current="page">1</button>
+          <button class="on-page-btn" type="button">2</button>
+          <button class="on-page-btn" type="button">3</button>
+          <button class="on-page-btn" type="button">Next</button>
+          <span class="on-page-meta">Page 1 of 3</span>
+        </nav>
+        <div class="on-diff">
+          <div class="on-diff-head">theme.css</div>
+          <span class="on-diff-line on-diff-del">-  --on-brand: oklch(0.55 0.19 258);</span>
+          <span class="on-diff-line on-diff-add" id="tb-diff-line">+  --on-brand: oklch(0.55 0.19 258);</span>
+        </div>
+      </section>
+    </div>
+
+    <section class="on-card on-stack on-gap-4">
+      <div class="on-between on-wrap on-gap-2">
+        <h2 class="on-card-title">Export</h2>
+        <div class="on-row on-gap-2">
+          <button class="on-btn" data-size="sm" data-export="css" aria-pressed="true" type="button">CSS Variables</button>
+          <button class="on-btn" data-size="sm" data-export="tw" type="button">Tailwind v4 @theme</button>
+          <button class="on-btn" data-size="sm" data-export="toml" type="button">oniya.toml</button>
+        </div>
+      </div>
+      <pre class="on-code"><code id="tb-out"></code></pre>
+    </section>
+  </main>
+
+  <script src="./assets/oniya.js"></script>
+  <script>
+    (() => {
+      const PRESETS = [
+        { name: "blue", l: 0.55, c: 0.19, h: 258 },
+        { name: "zinc", l: 0.28, c: 0.01, h: 260 },
+        { name: "emerald", l: 0.56, c: 0.16, h: 155 },
+        { name: "violet", l: 0.55, c: 0.21, h: 292 },
+        { name: "amber", l: 0.68, c: 0.17, h: 72 },
+        { name: "rose", l: 0.57, c: 0.21, h: 12 },
+      ];
+      let format = "css";
+      const $ = (id) => document.getElementById(id);
+      const lEl = $("tb-l"), cEl = $("tb-c"), hEl = $("tb-h"), rEl = $("tb-radius"), fgEl = $("tb-fg");
+      const preview = $("preview"), out = $("tb-out"), swatchLabel = $("tb-swatch-label"), diffLine = $("tb-diff-line");
+      const presetsWrap = $("presets");
+
+      PRESETS.forEach((p) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "swatch";
+        b.title = p.name;
+        b.setAttribute("aria-label", `Preset ${p.name}`);
+        b.setAttribute("aria-pressed", p.name === "blue" ? "true" : "false");
+        b.style.background = `oklch(${p.l} ${p.c} ${p.h})`;
+        b.addEventListener("click", () => {
+          lEl.value = p.l; cEl.value = p.c; hEl.value = p.h;
+          presetsWrap.querySelectorAll(".swatch").forEach((s) => s.setAttribute("aria-pressed", s === b ? "true" : "false"));
+          render();
+        });
+        presetsWrap.appendChild(b);
+      });
+
+      function buildOutput() {
+        const l = Number(lEl.value).toFixed(2);
+        const c = Number(cEl.value).toFixed(2);
+        const h = Math.round(Number(hEl.value));
+        const r = Number(rEl.value);
+        const rSm = (r * 0.75).toFixed(3).replace(/\.?0+$/, "");
+        const rLg = (r * 1.5).toFixed(3).replace(/\.?0+$/, "");
+        const brand = `oklch(${l} ${c} ${h})`;
+        const hoverL = Math.max(0.2, Number(l) - 0.06).toFixed(2);
+        const hover = `oklch(${hoverL} ${c} ${h})`;
+        const fg = fgEl.value === "auto" ? (Number(l) > 0.66 ? "oklch(0.14 0.015 260)" : "oklch(0.99 0.005 260)") : fgEl.value;
+
+        $("tb-l-val").textContent = l;
+        $("tb-c-val").textContent = c;
+        $("tb-h-val").textContent = String(h);
+        swatchLabel.textContent = brand;
+        diffLine.textContent = `+  --on-brand: ${brand};`;
+
+        preview.style.setProperty("--on-brand", brand);
+        preview.style.setProperty("--on-accent", brand);
+        preview.style.setProperty("--on-accent-hover", hover);
+        preview.style.setProperty("--on-accent-fg", fg);
+        preview.style.setProperty("--on-radius-sm", `${rSm}rem`);
+        preview.style.setProperty("--on-radius-md", `${r}rem`);
+        preview.style.setProperty("--on-radius-lg", `${rLg}rem`);
+
+        if (format === "tw") {
+          return `@import "tailwindcss";\n@import "@oniya-labs/ui/theme.css";\n\n@theme {\n  --color-on-brand: ${brand};\n  --color-on-accent: ${brand};\n  --color-on-accent-hover: ${hover};\n  --color-on-accent-fg: ${fg};\n  --radius-on-sm: ${rSm}rem;\n  --radius-on-md: ${r}rem;\n  --radius-on-lg: ${rLg}rem;\n}`;
+        }
+        if (format === "toml") {
+          return `[theme]\naccent = "${brand}"\naccent_hover = "${hover}"\naccent_fg = "${fg}"\nradius_md = "${r}rem"`;
+        }
+        return `:root {\n  --on-brand: ${brand};\n  --on-accent: ${brand};\n  --on-accent-hover: ${hover};\n  --on-accent-fg: ${fg};\n  --on-radius-sm: ${rSm}rem;\n  --on-radius-md: ${r}rem;\n  --on-radius-lg: ${rLg}rem;\n}`;
+      }
+
+      function render() { out.textContent = buildOutput(); }
+      [lEl, cEl, hEl, rEl, fgEl].forEach((el) => el.addEventListener("input", render));
+      $("tb-reset").addEventListener("click", () => {
+        lEl.value = 0.55; cEl.value = 0.19; hEl.value = 258; rEl.value = "0.5"; fgEl.value = "auto";
+        render();
+      });
+      $("tb-copy").addEventListener("click", () => {
+        navigator.clipboard?.writeText(out.textContent);
+        if (window.Oniya) Oniya.toast("Copied theme tokens", { variant: "success" });
+      });
+      document.querySelectorAll("[data-export]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          format = btn.getAttribute("data-export");
+          document.querySelectorAll("[data-export]").forEach((b) => b.setAttribute("aria-pressed", b === btn ? "true" : "false"));
+          render();
+        });
+      });
+      render();
+    })();
+  </script>
+</body>
+</html>

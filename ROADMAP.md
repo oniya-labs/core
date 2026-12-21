@@ -30,15 +30,17 @@ This roadmap defines the engineering bar for taking **`@oniya-labs/ui`** and **`
 - [x] `oniya pwa`, `oniya tauri`, `oniya capacitor` commands & `FROM scratch` Docker image
 - [x] Live searchable Full Spec page (`docs/spec.html`) & unified 4-item navbar with mobile menu
 
-## v0.4.0 — E2E, Types, Adapters, MCP Preview & Recipes (In Progress)
+## v0.4.x — E2E, Types, Adapters, Router, Bind & Theme Builder (In Progress)
 - [x] Adjusted CI gzipped budget headroom (`oniya.css` 10 KB, `oniya-mobile.css` 5 KB, `oniya.js` 3 KB)
-- [x] Playwright CI suite verifying all 7 templates, live docs, dark mode, palette scoping, and `oniya-embed.js`
-- [x] First-class TypeScript types (`.d.ts`) & thin zero-dep adapters for React, Vue, and Svelte
-- [x] Expanded app blocks (pricing toggle, auth screen, filter bar, pagination, empty & error states)
+- [x] Playwright CI suite verifying templates, live docs, dark mode, palette scoping, and `oniya-embed.js`
+- [x] First-class TypeScript types (`.d.ts`) & expanded zero-dep adapters for React, Vue, and Svelte
+- [x] 52 core components (added `pagination`, `drawer`, `input-group`, `dropzone`, `timeline`, `banner`, `diff-view`, `tooltip`)
+- [x] 12 runnable templates (`admin`, `chat`, `cms`, `docs`, `ecommerce`, `kanban`, `landing`, `listing`, `mobile`, `router`, `saas`, `todo`)
+- [x] Opt-in client router (`oniya-router.js`), micro-reactivity (`oniya-bind.js`), and `[router]` in `oniya.toml`
 - [x] `oniya init` interactive numbered picker + `mobile` template support
 - [x] Plugin/recipe spec (`RECIPE_SPEC.md`) for community UI & backend recipes
 - [x] MCP Apps (`mcp-ui`) live preview resource support inside `oniya mcp`
-- [ ] Theme builder UI (export custom OKLCH CSS tokens & Tailwind v4 `@theme` presets) — deferred
+- [x] Interactive OKLCH Theme Builder (`docs/theme.html`) exporting CSS variables, Tailwind v4 `@theme`, and `oniya.toml`
 - [ ] Ship Oniya Labs' first real open-source SaaS product built entirely on `@oniya-labs/ui` + `.oniya.md`
 
 ## v1.0.0 — Stable API & LTS Contract
