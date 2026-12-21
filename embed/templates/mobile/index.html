@@ -68,10 +68,11 @@
           <i class="on-icon on-icon-chevron-left" aria-hidden="true"></i>
         </button>
         <h1 class="on-appbar-title" id="app-title">{{NAME}}</h1>
-        <button class="on-m-back on-m-dot-wrap" type="button" aria-label="Notifications" onclick="navigateTo('notifications', 'on-rt-push-in')">
+        <button class="on-m-back on-m-dot-wrap" id="app-bell-btn" type="button" aria-label="Notifications" onclick="navigateTo('notifications', 'on-rt-push-in')">
           <i class="on-icon on-icon-bell" aria-hidden="true"></i>
           <span class="on-m-dot" id="notif-dot"></span>
         </button>
+        <span id="app-bell-spacer" style="width:2.5rem;height:2.5rem;flex-shrink:0" aria-hidden="true" hidden></span>
       </header>
 
       <!-- View 1: Home -->
@@ -496,6 +497,8 @@
 
       document.getElementById("app-back-btn").hidden = !isSub;
       document.getElementById("app-theme-btn").hidden = isSub;
+      document.getElementById("app-bell-btn").hidden = isSub;
+      document.getElementById("app-bell-spacer").hidden = !isSub;
       document.querySelectorAll(".on-tabbar-item[data-view]").forEach((b) => {
         if (b.dataset.view === v) b.setAttribute("aria-current", "page");
         else b.removeAttribute("aria-current");
