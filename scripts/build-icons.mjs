@@ -412,14 +412,14 @@ const manifest = {
 };
 
 const liteLine = baseCSS(`/* Oniya Icons Lite (Single-Tone) — ${ICONS.length} icons, stroke 1.55 (MIT, zero font files) */`);
-const liteLight = baseCSS(`/* Oniya Icons Lite (Light) — ${ICONS.length} slim icons, stroke 1.1 (MIT, zero font files) */`);
+const liteLight = baseCSS(`/* Oniya Icons Lite (Light) — ${ICONS.length} slim icons, stroke 0.85 (MIT, zero font files) */`);
 const liteDuo = baseCSS(`/* Oniya Icons Lite (Duotone) — ${ICONS.length} alpha-duotone icons, stroke 1.55 (MIT, zero font files) */`);
 
 for (const [name, , body] of ICONS) {
   const lineBody = toLineBody(body, name);
   const duoSvg = `<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.55' stroke-linecap='round' stroke-linejoin='round'>${body}</svg>`;
   const lineSvg = `<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.55' stroke-linecap='round' stroke-linejoin='round'>${lineBody}</svg>`;
-  const lightSvg = `<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round'>${lineBody}</svg>`;
+  const lightSvg = `<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='0.85' stroke-linecap='round' stroke-linejoin='round'>${lineBody}</svg>`;
   liteDuo.push(`.on-icon-${name} { --on-icon: url("data:image/svg+xml,${enc(duoSvg)}"); }`);
   liteLine.push(`.on-icon-${name} { --on-icon: url("data:image/svg+xml,${enc(lineSvg)}"); }`);
   liteLight.push(`.on-icon-${name} { --on-icon: url("data:image/svg+xml,${enc(lightSvg)}"); }`);
@@ -444,7 +444,7 @@ if (fs.existsSync(extraPath)) {
     );
 
   const fullLine = baseCSS(`/* Oniya Icons Full (Single-Tone) — ${FULL.length} icons, stroke 1.55 (MIT + ISC, see ICONS_LICENSE.txt) */`);
-  const fullLight = baseCSS(`/* Oniya Icons Full (Light) — ${FULL.length} slim icons, stroke 1.1 (MIT + ISC, see ICONS_LICENSE.txt) */`);
+  const fullLight = baseCSS(`/* Oniya Icons Full (Light) — ${FULL.length} slim icons, stroke 0.85 (MIT + ISC, see ICONS_LICENSE.txt) */`);
   const fullDuo = baseCSS(`/* Oniya Icons Full (Duotone) — ${FULL.length} alpha-duotone icons, stroke 1.55 (MIT + ISC, see ICONS_LICENSE.txt) */`);
 
   for (let i = 0; i < FULL.length; i++) {
@@ -453,7 +453,7 @@ if (fs.existsSync(extraPath)) {
     const lineBody = isLite ? toLineBody(body, name) : body;
     const duoBody = isLite ? body : addDuoTint(body);
     const lineSvg = `<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.55' stroke-linecap='round' stroke-linejoin='round'>${lineBody}</svg>`;
-    const lightSvg = `<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round'>${lineBody}</svg>`;
+    const lightSvg = `<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='0.85' stroke-linecap='round' stroke-linejoin='round'>${lineBody}</svg>`;
     const duoSvg = `<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.55' stroke-linecap='round' stroke-linejoin='round'>${duoBody}</svg>`;
     fullLine.push(`.on-icon-${name} { --on-icon: url("data:image/svg+xml,${enc(lineSvg)}"); }`);
     fullLight.push(`.on-icon-${name} { --on-icon: url("data:image/svg+xml,${enc(lightSvg)}"); }`);
