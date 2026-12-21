@@ -2,27 +2,51 @@
 
 # Oniya Core (`@oniya-labs/ui`)
 
-A **polyglot, low-RAM, agent-native UI framework** for web apps, SaaS, docs, admin tools, and IoT—built with Tailwind v4 OKLCH tokens, **36 grouped zero-JS components**, **6 color themes + custom hex palettes**, a **production Markdown UI compiler (`.oniya.md`)**, **6 runnable full-page templates**, and a single-binary **Go** CLI & MCP server.
+A **polyglot, low-RAM, agent-native UI framework** for web apps, PWA, mobile, email, docs, and IoT — built with Tailwind v4 OKLCH tokens, **38 core web components**, **46 opt-in Mobile UI components**, **300 Lite / 1,000 Full icons** (Single-Tone, Light/Slim, Duotone), **6 color themes + custom hex palettes**, a **production Markdown UI compiler (`.oniya.md`)** with **`--email` & `--data`**, **7 runnable full-page templates**, and a single-binary **Go** CLI & MCP server.
 
 Plug-and-play with **AGY, Codex, Claude**, and any MCP-compatible AI agent.
 
-- **Docs & Live Demos:** https://oniya-labs.github.io/core/
-- **Components (32):** https://oniya-labs.github.io/core/components.html
-- **Templates (6 full-page apps):** https://oniya-labs.github.io/core/templates.html
-- **Markdown UI Playground:** https://oniya-labs.github.io/core/markdown.html
-- **npm:** https://www.npmjs.com/package/@oniya-labs/ui
+## Live Pages
+
+| Page | Link |
+| --- | --- |
+| Home | https://oniya-labs.github.io/core/ |
+| Get Started | https://oniya-labs.github.io/core/start.html |
+| Components (38) | https://oniya-labs.github.io/core/components.html |
+| Mobile UI (46) | https://oniya-labs.github.io/core/mobile.html |
+| Icons (300 Lite / 1,000 Full) | https://oniya-labs.github.io/core/icons.html |
+| Templates (7 full-page apps) | https://oniya-labs.github.io/core/templates.html |
+| Markdown UI + Email | https://oniya-labs.github.io/core/markdown.html |
+| Full Spec | https://oniya-labs.github.io/core/spec.html |
+| Deploy (Docker / Static / IoT) | https://oniya-labs.github.io/core/deploy.html |
+| Apps & Mobile (SPA/MPA/PWA/Tauri/Cap) | https://oniya-labs.github.io/core/guides.html |
+| npm Package | https://www.npmjs.com/package/@oniya-labs/ui |
 
 ---
 
 ## Highlights
 
-- **Tiny, zero-JS core CSS (`embed/oniya.css`)** — ~6.4 KB gzipped for all 36 grouped components, 6 OKLCH palettes (`zinc`, `blue`, `emerald`, `violet`, `amber`, `rose`) + custom hex codes, DM Sans typography, 12-column responsive grid, and color/spacing utilities.
+- **Tiny, zero-JS core CSS (`embed/oniya.css`)** — **`7.3 KB` gzipped** for all 38 core components, 6 OKLCH palettes + custom hex codes, DM Sans typography, 12-column responsive grid, motion utilities, and semantic toast popups.
+- **Dedicated Mobile UI (`embed/oniya-mobile.css`)** — **`3.3 KB` gzipped** for 46 opt-in mobile-app components (appbar, tabbar, bottom sheet, popup spinner, swipe row, PIN input, toggles, modals, press highlights & safe-area utilities).
+- **Oniya Icons (`oniya-icons-*.css`)** — **300 Lite (`11.2 KB` gz)** & **1,000 Full** CSS SVG mask icons in **Single-Tone (`1.55px`)**, **Light/Slim (`0.85px`)**, and **Duotone** — zero font files, zero JS.
 - **Ultra-slim IoT mode (`embed/oniya-lite.css`)** — **632 B gzipped** for Termux, Raspberry Pi, Chromebooks, and ESP32 web UIs.
-- **Tailwind v4 `@theme` preset (`embed/theme.css`)** — Drop directly into React, Vue, Svelte, or Laravel Vite builds.
-- **Production Markdown UI (`.oniya.md`)** — Write compact screens (with `layout: shell`, `:::nav`, `:::grid-2/3/4`, `:::stat`, `:::card`, `:::callout`, `:::form`, `:::input`, `:::textarea`, `:::switch`, `:::progress`, pipe tables, and strict URL sanitization). Compiles to zero-JS HTML via `oniya render` or MCP `render_md`.
-- **6 Runnable Templates (`--template`)** — `saas`, `admin`, `cms`, `kanban` (drag & drop), `todo`, `listing`.
-- **Polyglot Recipes (`--ui` / `--backend`)** — Mix `html`, `md`, `react`, `vue`, `svelte`, `blade` with `go`, `rust`, `node`, `bun`, or `python` behind `oniya dev`.
+- **Production Markdown UI (`.oniya.md`)** — `:::appbar`, `:::search`, `:::segmented`, `:::list`, `:::toggle`, `:::spinner`, `:::timeline`, `:::tabbar`, `:::tabs`, `:::accordion`, `:::modal`, `:::sheet`, `:::fab`, `:::icon`, `:::image`, `:::box`, `{{var}}` data substitution, and native **`--email`** table-safe inline HTML mode.
+- **7 Runnable Templates (`--template`)** — `mobile`, `saas`, `admin`, `cms`, `kanban` (drag & drop), `todo`, `listing`.
+- **One-Command Packaging** — `oniya pwa`, `oniya tauri`, and `oniya capacitor`.
 - **Single-Binary Go CLI & MCP** — Zero external Go dependencies, ~5–15 MB RAM, cross-compiled for 7 targets.
+
+## Docker
+
+```sh
+# Build minimal static Go binary image (~8 MB, FROM scratch)
+docker build -t oniya .
+
+# Run CLI commands
+docker run --rm -v "$PWD":/work oniya render --email -o welcome.html welcome.oniya.md
+
+# Or run dev server + mock API via Docker Compose
+docker compose up
+```
 
 ---
 

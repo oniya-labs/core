@@ -1,0 +1,14 @@
+services:
+  oniya-dev:
+    build: .
+    command: ["dev"]
+    ports:
+      - "8080:8080"
+    volumes:
+      - .:/work
+
+  oniya-mock:
+    build: .
+    command: ["mock", "--port", "8081"]
+    ports:
+      - "8081:8081"
