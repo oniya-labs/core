@@ -1,5 +1,5 @@
 /*
- * Oniya Signature Themes (opt-in) — v0.5.0
+ * Oniya Signature Themes (opt-in) — v0.5.1
  * Distinct visual personalities via data-on-preset="<name>" on <html> or any container.
  * Uses only existing --on-* tokens so every core + mobile component transforms automatically.
  * Presets: minimal | classic | arcade | comic | cyberpunk | glass | pastel | terminal | nordic
@@ -85,7 +85,8 @@
   }
 
   /* 5. Cyberpunk — dark-first high-contrast neon cyan/magenta with glow */
-  [data-on-preset="cyberpunk"] {
+  [data-on-preset="cyberpunk"],
+  :root[data-on-theme="light"][data-on-preset="cyberpunk"] {
     color-scheme: dark;
     --on-bg: oklch(0.11 0.03 295);
     --on-surface: oklch(0.15 0.04 295);
@@ -143,7 +144,8 @@
   }
 
   /* 8. Terminal — dark CRT phosphor green monospace */
-  [data-on-preset="terminal"] {
+  [data-on-preset="terminal"],
+  :root[data-on-theme="light"][data-on-preset="terminal"] {
     color-scheme: dark;
     --on-bg: oklch(0.09 0.015 150);
     --on-surface: oklch(0.12 0.02 150);

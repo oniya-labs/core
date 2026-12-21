@@ -1,6 +1,6 @@
 {
   "name": "@oniya-labs/ui",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "type": "module",
   "description": "Polyglot, low-RAM, agent-native UI kit & Tailwind v4 preset from Oniya Labs.",
   "license": "MIT",
