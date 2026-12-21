@@ -74,8 +74,16 @@ func AllowedClasses() (map[string]bool, error) {
 		"on-bg-brand": true, "on-bg-success": true, "on-bg-warning": true, "on-bg-danger": true,
 		"on-border": true, "on-border-brand": true, "on-border-success": true, "on-border-warning": true, "on-border-danger": true,
 		"on-rounded-sm": true, "on-rounded-md": true, "on-rounded-lg": true, "on-rounded-full": true,
-		// Sizing, typography & toast
-		"on-w-full": true, "on-muted": true, "on-mono": true, "on-bold": true,
+		// Sizing, display, flex align, float, text align, position & typography
+		"on-w-full": true, "on-h-full": true, "on-min-h-screen": true,
+		"on-block": true, "on-inline": true, "on-inline-block": true,
+		"on-flex": true, "on-inline-flex": true, "on-flex-1": true, "on-flex-center": true,
+		"on-items-start": true, "on-items-center": true, "on-items-end": true,
+		"on-justify-start": true, "on-justify-center": true, "on-justify-end": true, "on-justify-between": true,
+		"on-float-left": true, "on-float-right": true, "on-clearfix": true,
+		"on-text-left": true, "on-text-center": true, "on-text-right": true,
+		"on-relative": true, "on-absolute": true, "on-overflow-hidden": true, "on-overflow-auto": true,
+		"on-muted": true, "on-mono": true, "on-bold": true,
 		"on-text-xs": true, "on-text-sm": true, "on-text-lg": true,
 		"on-truncate": true, "on-sr-only": true,
 		"on-toast": true, "on-toast-region": true,

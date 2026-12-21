@@ -939,6 +939,32 @@
 
   /* Sizing & Typography */
   .on-w-full { width: 100%; }
+  .on-h-full { height: 100%; }
+  .on-min-h-screen { min-height: 100dvh; }
+  .on-block { display: block; }
+  .on-inline { display: inline; }
+  .on-inline-block { display: inline-block; }
+  .on-flex { display: flex; }
+  .on-inline-flex { display: inline-flex; }
+  .on-flex-1 { flex: 1 1 0%; min-width: 0; }
+  .on-flex-center { display: flex; align-items: center; justify-content: center; }
+  .on-items-start { align-items: flex-start; }
+  .on-items-center { align-items: center; }
+  .on-items-end { align-items: flex-end; }
+  .on-justify-start { justify-content: flex-start; }
+  .on-justify-center { justify-content: center; }
+  .on-justify-end { justify-content: flex-end; }
+  .on-justify-between { justify-content: space-between; }
+  .on-float-left { float: left; }
+  .on-float-right { float: right; }
+  .on-clearfix::after { content: ""; display: table; clear: both; }
+  .on-text-left { text-align: left; }
+  .on-text-center { text-align: center; }
+  .on-text-right { text-align: right; }
+  .on-relative { position: relative; }
+  .on-absolute { position: absolute; }
+  .on-overflow-hidden { overflow: hidden; }
+  .on-overflow-auto { overflow: auto; }
   .on-muted { color: var(--on-fg-muted); }
   .on-mono { font-family: var(--on-font-mono); }
   .on-bold { font-weight: 600; }
