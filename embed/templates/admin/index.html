@@ -3,61 +3,138 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Keystone — Admin Console</title>
+  <title>Keystone — Enterprise Admin Console</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/oniya/oniya.css" />
   <style>
-    .k-header { background: var(--on-surface); border-bottom: 1px solid var(--on-border); position: sticky; top: 0; z-index: 30; }
-    .k-wrap { max-width: 80rem; margin: 0 auto; padding: 0 1.25rem; }
-    .k-top { height: 3.4rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--on-border); }
-    .k-subnav { display: flex; align-items: center; gap: 0.25rem; overflow-x: auto; padding: 0.45rem 0; }
-    .k-navbtn { padding: 0.42rem 0.8rem; border: 0; border-radius: var(--on-radius-sm); background: transparent; color: var(--on-fg-muted); font: inherit; font-size: 0.85rem; font-weight: 500; cursor: pointer; white-space: nowrap; }
-    .k-navbtn:hover { background: var(--on-surface-muted); color: var(--on-fg); }
-    .k-navbtn[aria-current="page"] { background: var(--on-surface-muted); color: var(--on-fg); font-weight: 600; }
-    .k-main { max-width: 80rem; margin: 0 auto; padding: 1.5rem 1.25rem 3.5rem; }
+    .adm-header { background: var(--on-surface); border-bottom: 1px solid var(--on-border); position: sticky; top: 0; z-index: 30; }
+    .adm-wrap { max-width: 82rem; margin: 0 auto; padding: 0 1.25rem; }
+    .adm-top { height: 3.6rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--on-border); }
+    .adm-brand { display: flex; align-items: center; gap: 0.6rem; font-weight: 700; letter-spacing: -0.02em; }
+    .adm-mark { width: 1.75rem; height: 1.75rem; border-radius: 0.45rem; background: var(--on-accent); color: var(--on-accent-fg); display: grid; place-items: center; font-size: 0.78rem; font-weight: 700; }
+    .adm-nav { display: flex; align-items: center; gap: 0.2rem; overflow-x: auto; padding: 0.4rem 0; }
+    .adm-tab {
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      padding: 0.45rem 0.8rem; border: 0; border-bottom: 2px solid transparent; border-radius: 0;
+      background: transparent; color: var(--on-fg-muted); font: inherit; font-size: 0.85rem; font-weight: 500;
+      cursor: pointer; white-space: nowrap; transition: color 120ms ease, border-color 120ms ease;
+    }
+    .adm-tab svg { width: 0.95rem; height: 0.95rem; opacity: 0.8; }
+    .adm-tab:hover { color: var(--on-fg); }
+    .adm-tab[aria-current="page"] { color: var(--on-brand); border-bottom-color: var(--on-brand); font-weight: 600; }
+    .adm-tab[aria-current="page"] svg { opacity: 1; }
+    .adm-main { max-width: 82rem; margin: 0 auto; padding: 1.5rem 1.25rem 3.5rem; }
+    .icon-box { width: 2.1rem; height: 2.1rem; border-radius: var(--on-radius-md); display: grid; place-items: center; background: color-mix(in oklch, var(--on-brand) 12%, transparent); color: var(--on-brand); flex-shrink: 0; }
+    .icon-box svg { width: 1.05rem; height: 1.05rem; }
+    .icon-box[data-tone="success"] { background: color-mix(in oklch, var(--on-success) 12%, transparent); color: var(--on-success); }
+    .icon-box[data-tone="warning"] { background: color-mix(in oklch, var(--on-warning) 14%, transparent); color: var(--on-warning); }
+    .icon-box[data-tone="danger"] { background: color-mix(in oklch, var(--on-danger) 12%, transparent); color: var(--on-danger); }
+    .spark { width: 100%; height: 28px; display: block; }
+    .area-chart { width: 100%; height: 210px; display: block; }
+    .event-row { display: flex; gap: 0.65rem; align-items: flex-start; padding: 0.55rem 0; border-bottom: 1px solid var(--on-border); font-size: 0.82rem; }
+    .event-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .event-dot { width: 0.5rem; height: 0.5rem; border-radius: 9999px; background: var(--on-brand); margin-top: 0.4rem; flex-shrink: 0; }
+    .status-dot { width: 0.5rem; height: 0.5rem; border-radius: 9999px; display: inline-block; background: var(--on-success); }
+    .status-dot[data-state="warn"] { background: var(--on-warning); }
   </style>
 </head>
 <body>
-  <header class="k-header">
-    <div class="k-wrap k-top">
-      <div class="on-row">
-        <span class="on-badge" data-variant="accent">ADMIN</span>
-        <strong style="letter-spacing:-0.02em">Keystone Control Plane</strong>
+  <header class="adm-header">
+    <div class="adm-wrap adm-top">
+      <div class="adm-brand">
+        <span class="adm-mark">K</span>
+        <span>Keystone</span>
+        <span class="on-badge" data-variant="success"><span class="status-dot"></span> Healthy</span>
       </div>
       <div class="on-row">
+        <input id="global-q" class="on-input on-sm-show on-hide" style="width:15rem" type="search" placeholder="Search users or logs..." aria-label="Global search" />
         <button class="on-btn" data-size="sm" data-on-theme-toggle type="button">Theme</button>
         <button class="on-btn" data-size="sm" data-variant="primary" data-on-open="inv-dlg" type="button">+ Invite User</button>
+        <span class="on-avatar" style="width:2rem;height:2rem;font-size:0.7rem" aria-label="Admin">AR</span>
       </div>
     </div>
-    <nav class="k-wrap k-subnav" aria-label="Admin sections">
-      <button class="k-navbtn" data-tab="overview" aria-current="page" type="button">System Overview</button>
-      <button class="k-navbtn" data-tab="users" type="button">Users</button>
-      <button class="k-navbtn" data-tab="apikeys" type="button">API Keys</button>
-      <button class="k-navbtn" data-tab="roles" type="button">Roles &amp; RBAC</button>
-      <button class="k-navbtn" data-tab="audit" type="button">Audit Log <span class="on-badge" id="audit-count">0</span></button>
+    <nav class="adm-wrap adm-nav" aria-label="Admin sections">
+      <button class="adm-tab" data-tab="overview" aria-current="page" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>Overview
+      </button>
+      <button class="adm-tab" data-tab="users" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>Users
+        <span class="on-badge" id="nav-users-cnt">0</span>
+      </button>
+      <button class="adm-tab" data-tab="apikeys" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>API Keys
+      </button>
+      <button class="adm-tab" data-tab="roles" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Roles &amp; RBAC
+      </button>
+      <button class="adm-tab" data-tab="audit" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg>Audit Log
+        <span class="on-badge" id="audit-count">0</span>
+      </button>
     </nav>
   </header>
 
-  <main class="k-main on-stack on-gap-6">
+  <main class="adm-main on-stack on-gap-6">
     <!-- OVERVIEW -->
     <section id="tab-overview" class="on-stack on-gap-6">
-      <div class="on-grid-4 on-gap-4" id="sys-kpis"></div>
+      <div class="on-between">
+        <div>
+          <div class="on-text-xs on-muted" style="text-transform:uppercase;letter-spacing:0.06em">Control Plane</div>
+          <h1 style="margin:0.1rem 0 0;font-size:1.55rem;letter-spacing:-0.03em">System Overview</h1>
+        </div>
+        <div class="on-tabs" role="tablist" aria-label="Traffic window">
+          <button class="on-tab" role="tab" aria-selected="true" data-win="24h" type="button">24H</button>
+          <button class="on-tab" role="tab" aria-selected="false" data-win="7d" type="button">7D</button>
+          <button class="on-tab" role="tab" aria-selected="false" data-win="30d" type="button">30D</button>
+        </div>
+      </div>
+
+      <div class="on-grid-4 on-gap-4" id="kpi-cards"></div>
+
       <div class="on-grid-12 on-gap-4">
-        <article class="on-card on-col-span-6 on-stack on-gap-4">
-          <h2 class="on-card-title">Cluster Resource Usage</h2>
-          <div><div class="on-between on-text-xs"><span>CPU Utilization</span><span class="on-mono">38%</span></div><progress class="on-progress" value="38" max="100"></progress></div>
-          <div><div class="on-between on-text-xs"><span>Memory (RAM)</span><span class="on-mono">54%</span></div><progress class="on-progress" value="54" max="100"></progress></div>
-          <div><div class="on-between on-text-xs"><span>Storage Pool</span><span class="on-mono">67%</span></div><progress class="on-progress" value="67" max="100"></progress></div>
-        </article>
-        <article class="on-card on-col-span-6 on-stack on-gap-4">
-          <h2 class="on-card-title">Service Health</h2>
-          <div class="on-stack on-gap-2">
-            <div class="on-between on-p-2 on-bg-muted on-rounded-md"><span class="on-bold on-text-sm">Auth Gateway</span><span class="on-badge" data-variant="success">Operational · 12ms</span></div>
-            <div class="on-between on-p-2 on-bg-muted on-rounded-md"><span class="on-bold on-text-sm">Primary Postgres</span><span class="on-badge" data-variant="success">Operational · 8ms</span></div>
-            <div class="on-between on-p-2 on-bg-muted on-rounded-md"><span class="on-bold on-text-sm">Worker Queue</span><span class="on-badge" data-variant="accent">42 jobs pending</span></div>
+        <article class="on-card on-col-span-8 on-stack on-gap-4">
+          <div class="on-between">
+            <div><h2 class="on-card-title">API Traffic &amp; Throughput</h2><p class="on-card-desc" id="traffic-sub">Requests per hour (last 24h)</p></div>
+            <span class="on-badge" data-variant="success" id="traffic-delta">+12.6%</span>
           </div>
+          <svg id="traffic-chart" class="area-chart" viewBox="0 0 640 210" preserveAspectRatio="none" aria-label="API traffic chart"></svg>
+        </article>
+
+        <article class="on-card on-col-span-4 on-stack on-gap-4">
+          <div class="on-between"><h2 class="on-card-title">Infrastructure Health</h2><span class="on-badge" data-variant="success">3/3 Up</span></div>
+          <div class="on-stack on-gap-4">
+            <div><div class="on-between on-text-xs"><span>CPU Load</span><span class="on-mono on-bold">34%</span></div><progress class="on-progress" value="34" max="100"></progress></div>
+            <div><div class="on-between on-text-xs"><span>Memory (RAM)</span><span class="on-mono on-bold">51%</span></div><progress class="on-progress" value="51" max="100"></progress></div>
+            <div><div class="on-between on-text-xs"><span>Database Storage</span><span class="on-mono on-bold">64%</span></div><progress class="on-progress" value="64" max="100"></progress></div>
+          </div>
+          <hr class="on-sep" />
+          <div class="on-stack on-gap-2 on-text-sm">
+            <div class="on-between"><span class="on-row on-gap-2"><span class="status-dot"></span>Auth Gateway</span><span class="on-mono on-text-xs on-muted">11ms</span></div>
+            <div class="on-between"><span class="on-row on-gap-2"><span class="status-dot"></span>Primary Postgres</span><span class="on-mono on-text-xs on-muted">7ms</span></div>
+            <div class="on-between"><span class="on-row on-gap-2"><span class="status-dot" data-state="warn"></span>Job Queue</span><span class="on-mono on-text-xs on-muted">42 pending</span></div>
+          </div>
+        </article>
+      </div>
+
+      <div class="on-grid-12 on-gap-4">
+        <div class="on-col-span-8 on-card on-stack" style="padding:0;overflow:hidden;gap:0">
+          <div class="on-between on-p-4" style="border-bottom:1px solid var(--on-border)">
+            <div><h2 class="on-card-title">Active Identities</h2><p class="on-card-desc">Quickly suspend or reactivate accounts.</p></div>
+            <button class="on-btn" data-size="sm" data-variant="ghost" type="button" onclick="switchTab('users')">Manage all →</button>
+          </div>
+          <div class="on-table-wrap" style="border:0;border-radius:0;box-shadow:none">
+            <table class="on-table">
+              <thead><tr><th scope="col">Member</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Quick Action</th></tr></thead>
+              <tbody id="mini-user-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <article class="on-card on-col-span-4 on-stack on-gap-2">
+          <div class="on-between"><h2 class="on-card-title">Recent Audit Events</h2><button class="on-btn" data-size="sm" data-variant="ghost" type="button" onclick="switchTab('audit')">All →</button></div>
+          <div id="mini-audit"></div>
         </article>
       </div>
     </section>
@@ -71,7 +148,7 @@
           <button class="on-chip" data-role="Admin" type="button">Admin</button>
           <button class="on-chip" data-role="Member" type="button">Member</button>
         </div>
-        <input id="user-search" class="on-input" style="max-width:17rem" type="search" placeholder="Search name or email..." aria-label="Search users" />
+        <button class="on-btn" data-variant="primary" data-size="sm" data-on-open="inv-dlg" type="button">+ Invite User</button>
       </div>
       <div class="on-table-wrap">
         <table class="on-table">
@@ -84,12 +161,12 @@
     <!-- API KEYS -->
     <section id="tab-apikeys" class="on-stack on-gap-4" hidden>
       <div class="on-between">
-        <div><h2 style="margin:0;font-size:1.3rem">API Keys</h2><p class="on-muted on-text-xs" style="margin:0.15rem 0 0">Generate and revoke scoped workspace keys.</p></div>
+        <div><h2 style="margin:0;font-size:1.35rem">API Keys</h2><p class="on-muted on-text-xs" style="margin:0.15rem 0 0">Generate, copy, and revoke workspace access tokens.</p></div>
         <button class="on-btn" data-variant="primary" data-size="sm" type="button" onclick="createKey()">+ Generate Key</button>
       </div>
       <div class="on-table-wrap">
         <table class="on-table">
-          <thead><tr><th scope="col">Label</th><th scope="col">Token</th><th scope="col">Created</th><th scope="col">Action</th></tr></thead>
+          <thead><tr><th scope="col">Label</th><th scope="col">Token</th><th scope="col">Created</th><th scope="col">Actions</th></tr></thead>
           <tbody id="key-tbody"></tbody>
         </table>
       </div>
@@ -99,16 +176,11 @@
     <section id="tab-roles" class="on-table-wrap" hidden>
       <table class="on-table">
         <thead><tr><th scope="col">Permission</th><th scope="col">Owner</th><th scope="col">Admin</th><th scope="col">Member</th></tr></thead>
-        <tbody>
-          <tr><td class="on-bold">Manage Billing</td><td><span class="on-badge" data-variant="success">Yes</span></td><td><span class="on-badge">No</span></td><td><span class="on-badge">No</span></td></tr>
-          <tr><td class="on-bold">Invite &amp; Suspend Users</td><td><span class="on-badge" data-variant="success">Yes</span></td><td><span class="on-badge" data-variant="success">Yes</span></td><td><span class="on-badge">No</span></td></tr>
-          <tr><td class="on-bold">Generate API Keys</td><td><span class="on-badge" data-variant="success">Yes</span></td><td><span class="on-badge" data-variant="success">Yes</span></td><td><span class="on-badge">Scoped</span></td></tr>
-          <tr><td class="on-bold">View Audit Log</td><td><span class="on-badge" data-variant="success">Yes</span></td><td><span class="on-badge" data-variant="success">Yes</span></td><td><span class="on-badge">No</span></td></tr>
-        </tbody>
+        <tbody id="rbac-tbody"></tbody>
       </table>
     </section>
 
-    <!-- AUDIT LOG -->
+    <!-- AUDIT -->
     <section id="tab-audit" class="on-table-wrap" hidden>
       <table class="on-table">
         <thead><tr><th scope="col">Time</th><th scope="col">Action</th><th scope="col">Target</th></tr></thead>
@@ -132,7 +204,12 @@
 
   <script src="/oniya/oniya.js" defer></script>
   <script>
-    const KEY = "oniya_admin_v3";
+    const KEY = "oniya_admin_v4";
+    const WINDOWS = {
+      "24h": { sub: "Requests per hour (last 24h)", delta: "+12.6%", pts: [32, 38, 35, 44, 52, 48, 61, 58, 69, 64, 74, 78] },
+      "7d":  { sub: "Requests per day (last 7d)",   delta: "+21.4%", pts: [18, 22, 24, 29, 27, 34, 39] },
+      "30d": { sub: "Requests per week (last 30d)", delta: "+38.2%", pts: [14, 17, 19, 21, 25, 24, 28, 31, 33, 37, 41, 45] },
+    };
     const DEF = {
       users: [
         { id: 1, name: "Alex Rivera", email: "alex@acme.example", role: "Owner", status: "Active" },
@@ -141,72 +218,154 @@
         { id: 4, name: "Jordan Lee", email: "jordan@acme.example", role: "Member", status: "Suspended" },
       ],
       keys: [
-        { id: 1, label: "Production API", token: "on_live_8f9a...3c21", created: "Dec 12" },
-        { id: 2, label: "CI Deploy Bot", token: "on_live_4b1d...9e07", created: "Dec 18" },
+        { id: 1, label: "Production API", token: "on_live_8f9a_3c21", created: "Dec 12" },
+        { id: 2, label: "CI Deploy Bot", token: "on_live_4b1d_9e07", created: "Dec 18" },
       ],
-      logs: [{ ts: new Date().toLocaleTimeString(), action: "system.boot", target: "Keystone Control Plane" }],
+      rbac: [
+        { perm: "Manage Billing", owner: true, admin: false, member: false },
+        { perm: "Invite & Suspend Users", owner: true, admin: true, member: false },
+        { perm: "Generate API Keys", owner: true, admin: true, member: true },
+        { perm: "View Audit Log", owner: true, admin: true, member: false },
+      ],
+      logs: [
+        { ts: new Date().toLocaleTimeString(), action: "auth.login", target: "alex@acme.example" },
+        { ts: new Date().toLocaleTimeString(), action: "system.health", target: "All services operational" },
+      ],
     };
     let state = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || DEF; } catch { return DEF; } })();
     let roleFilter = "All";
+    let win = "24h";
     function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} }
-    function log(action, target) { state.logs.unshift({ ts: new Date().toLocaleTimeString(), action, target }); save(); renderAudit(); }
     function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
-    function init(n) { return n.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase(); }
+    function initials(n) { return n.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase(); }
+    function log(action, target) { state.logs.unshift({ ts: new Date().toLocaleTimeString(), action, target }); save(); renderAudit(); }
 
-    function renderAll() {
+    function spark(pts, col) {
+      const max = Math.max(...pts), min = Math.min(...pts);
+      const d = pts.map((v, i) => `${Math.round((i / (pts.length - 1)) * 120)},${Math.round(24 - ((v - min) / (max - min || 1)) * 20)}`).join(" ");
+      return `<svg class="spark" viewBox="0 0 120 28" preserveAspectRatio="none"><polyline points="${d}" fill="none" stroke="${col}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    }
+
+    function renderOverview() {
       const active = state.users.filter((u) => u.status === "Active").length;
-      document.getElementById("sys-kpis").innerHTML = `
-        <div class="on-stat"><span class="on-stat-label">Identities</span><span class="on-stat-value">${state.users.length}</span><span class="on-badge" data-variant="success">${active} active</span></div>
-        <div class="on-stat"><span class="on-stat-label">API Keys</span><span class="on-stat-value">${state.keys.length}</span><span class="on-badge" data-variant="accent">Scoped</span></div>
-        <div class="on-stat"><span class="on-stat-label">Uptime (30d)</span><span class="on-stat-value">99.98%</span><span class="on-badge" data-variant="success">SLA Met</span></div>
-        <div class="on-stat"><span class="on-stat-label">Audit Events</span><span class="on-stat-value">${state.logs.length}</span><span class="on-badge">Live</span></div>
+      document.getElementById("kpi-cards").innerHTML = [
+        ["Total Identities", state.users.length, `${active} active`, "success", [3, 4, 4, 5, 5, 6, 7], "var(--on-success)", `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>`],
+        ["API Requests", "184.2k", WINDOWS[win].delta, "brand", [20, 24, 22, 29, 32, 36, 41], "var(--on-brand)", `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>`],
+        ["Active API Keys", state.keys.length, "Scoped", "warning", [2, 2, 3, 3, 3, 4, 4], "var(--on-warning)", `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/></svg>`],
+        ["Error Rate", "0.08%", "SLA Met", "success", [12, 9, 8, 7, 5, 4, 4], "var(--on-success)", `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`],
+      ].map(([label, val, badge, tone, pts, col, icon]) => `
+        <article class="on-card on-stack on-gap-2">
+          <div class="on-between">
+            <span class="on-stat-label">${label}</span>
+            <span class="icon-box" data-tone="${tone}">${icon}</span>
+          </div>
+          <div class="on-between">
+            <span class="on-stat-value">${val}</span>
+            <span class="on-badge" data-variant="${tone === "brand" ? "accent" : (tone === "warning" ? "" : tone)}">${badge}</span>
+          </div>
+          ${spark(pts, col)}
+        </article>`).join("");
+
+      const w = WINDOWS[win];
+      document.getElementById("traffic-sub").textContent = w.sub;
+      document.getElementById("traffic-delta").textContent = w.delta;
+      const max = Math.max(...w.pts), min = Math.min(...w.pts) - 6;
+      const coords = w.pts.map((v, i) => [Math.round((i / (w.pts.length - 1)) * 620) + 10, Math.round(185 - ((v - min) / (max - min || 1)) * 155)]);
+      const line = coords.map(([x, y]) => `${x},${y}`).join(" ");
+      document.getElementById("traffic-chart").innerHTML = `
+        <line x1="10" y1="190" x2="630" y2="190" stroke="var(--on-border)" />
+        <line x1="10" y1="115" x2="630" y2="115" stroke="var(--on-border)" stroke-dasharray="4 4" />
+        <line x1="10" y1="40" x2="630" y2="40" stroke="var(--on-border)" stroke-dasharray="4 4" />
+        <polygon points="10,190 ${line} 630,190" fill="var(--on-brand)" fill-opacity="0.14" />
+        <polyline points="${line}" fill="none" stroke="var(--on-brand)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+        ${coords.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.5" fill="var(--on-surface)" stroke="var(--on-brand)" stroke-width="2" />`).join("")}
       `;
-      const q = document.getElementById("user-search").value.toLowerCase();
+    }
+
+    function renderUsers() {
+      document.getElementById("nav-users-cnt").textContent = state.users.length;
+      const q = (document.getElementById("global-q").value || "").toLowerCase();
       const rows = state.users.filter((u) => (roleFilter === "All" || u.role === roleFilter) && (u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q)));
-      document.getElementById("user-tbody").innerHTML = rows.map((u) => `
+      const html = rows.map((u) => `
         <tr>
-          <td><div class="on-row"><span class="on-avatar">${init(u.name)}</span><div><div class="on-bold">${esc(u.name)}</div><div class="on-muted on-text-xs">${esc(u.email)}</div></div></div></td>
-          <td><span class="on-badge"${u.role === "Owner" ? ' data-variant="accent"' : ""}>${u.role}</span></td>
+          <td><div class="on-row"><span class="on-avatar">${initials(u.name)}</span><div><div class="on-bold">${esc(u.name)}</div><div class="on-muted on-text-xs">${esc(u.email)}</div></div></div></td>
+          <td><select class="on-select" data-size="sm" style="width:auto" aria-label="Role for ${esc(u.name)}" onchange="changeRole(${u.id}, this.value)">${["Owner", "Admin", "Member"].map((r) => `<option ${u.role === r ? "selected" : ""}>${r}</option>`).join("")}</select></td>
           <td><span class="on-badge" data-variant="${u.status === "Active" ? "success" : "danger"}">${u.status}</span></td>
           <td><div class="on-row"><button class="on-btn" data-size="sm" data-variant="ghost" type="button" onclick="toggleUser(${u.id})">${u.status === "Active" ? "Suspend" : "Activate"}</button><button class="on-btn" data-size="sm" data-variant="ghost" type="button" onclick="deleteUser(${u.id})">Delete</button></div></td>
         </tr>`).join("");
+      document.getElementById("user-tbody").innerHTML = html || `<tr><td colspan="4" class="on-muted" style="text-align:center">No matching users</td></tr>`;
+      document.getElementById("mini-user-tbody").innerHTML = state.users.slice(0, 4).map((u) => `
+        <tr>
+          <td><div class="on-row"><span class="on-avatar" style="width:1.85rem;height:1.85rem;font-size:0.7rem">${initials(u.name)}</span><span class="on-bold">${esc(u.name)}</span></div></td>
+          <td><span class="on-badge">${u.role}</span></td>
+          <td><span class="on-badge" data-variant="${u.status === "Active" ? "success" : "danger"}">${u.status}</span></td>
+          <td><button class="on-btn" data-size="sm" data-variant="ghost" type="button" onclick="toggleUser(${u.id})">${u.status === "Active" ? "Suspend" : "Activate"}</button></td>
+        </tr>`).join("");
+    }
+
+    function renderKeys() {
       document.getElementById("key-tbody").innerHTML = state.keys.map((k) => `
-        <tr><td class="on-bold">${esc(k.label)}</td><td class="on-mono on-text-xs">${esc(k.token)}</td><td class="on-muted on-text-xs">${k.created}</td><td><button class="on-btn" data-size="sm" data-variant="danger" type="button" onclick="revokeKey(${k.id})">Revoke</button></td></tr>`).join("");
-      renderAudit();
+        <tr>
+          <td class="on-bold">${esc(k.label)}</td>
+          <td class="on-mono on-text-xs">${esc(k.token)}</td>
+          <td class="on-muted on-text-xs">${k.created}</td>
+          <td><div class="on-row"><button class="on-btn" data-size="sm" type="button" onclick="navigator.clipboard?.writeText('${k.token}');Oniya.toast('Copied key')">Copy</button><button class="on-btn" data-size="sm" data-variant="danger" type="button" onclick="revokeKey(${k.id})">Revoke</button></div></td>
+        </tr>`).join("");
     }
+
+    function renderRbac() {
+      document.getElementById("rbac-tbody").innerHTML = state.rbac.map((r, i) => `
+        <tr>
+          <td class="on-bold">${r.perm}</td>
+          <td><input type="checkbox" role="switch" class="on-switch" ${r.owner ? "checked" : ""} onchange="flipPerm(${i}, 'owner', this.checked)" /></td>
+          <td><input type="checkbox" role="switch" class="on-switch" ${r.admin ? "checked" : ""} onchange="flipPerm(${i}, 'admin', this.checked)" /></td>
+          <td><input type="checkbox" role="switch" class="on-switch" ${r.member ? "checked" : ""} onchange="flipPerm(${i}, 'member', this.checked)" /></td>
+        </tr>`).join("");
+    }
+
     function renderAudit() {
+      const q = (document.getElementById("global-q").value || "").toLowerCase();
       document.getElementById("audit-count").textContent = state.logs.length;
-      document.getElementById("audit-tbody").innerHTML = state.logs.map((l) => `<tr><td class="on-mono on-text-xs on-muted">${l.ts}</td><td class="on-mono on-text-xs">${esc(l.action)}</td><td class="on-text-sm">${esc(l.target)}</td></tr>`).join("");
+      const shown = state.logs.filter((l) => l.action.toLowerCase().includes(q) || l.target.toLowerCase().includes(q));
+      document.getElementById("audit-tbody").innerHTML = shown.map((l) => `<tr><td class="on-mono on-text-xs on-muted">${l.ts}</td><td class="on-mono on-text-xs">${esc(l.action)}</td><td class="on-text-sm">${esc(l.target)}</td></tr>`).join("");
+      document.getElementById("mini-audit").innerHTML = state.logs.slice(0, 5).map((l) => `<div class="event-row"><span class="event-dot"></span><div><div class="on-mono on-text-xs on-bold">${esc(l.action)}</div><div class="on-muted on-text-xs">${esc(l.target)}</div></div></div>`).join("");
     }
-    function toggleUser(id) { const u = state.users.find((x) => x.id === id); if (!u) return; u.status = u.status === "Active" ? "Suspended" : "Active"; log(`user.${u.status.toLowerCase()}`, u.email); renderAll(); Oniya.toast(`${u.name}: ${u.status}`); }
-    function deleteUser(id) { const u = state.users.find((x) => x.id === id); state.users = state.users.filter((x) => x.id !== id); if (u) log("user.deleted", u.email); renderAll(); }
+
+    function switchTab(t) {
+      document.querySelectorAll(".adm-tab").forEach((b) => { if (b.dataset.tab === t) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+      ["overview", "users", "apikeys", "roles", "audit"].forEach((k) => { document.getElementById(`tab-${k}`).hidden = k !== t; });
+    }
+    function changeRole(id, role) { const u = state.users.find((x) => x.id === id); if (!u) return; u.role = role; log("role.updated", `${u.email} → ${role}`); renderOverview(); renderUsers(); Oniya.toast(`${u.name} is now ${role}`); }
+    function toggleUser(id) { const u = state.users.find((x) => x.id === id); if (!u) return; u.status = u.status === "Active" ? "Suspended" : "Active"; log(`user.${u.status.toLowerCase()}`, u.email); renderOverview(); renderUsers(); Oniya.toast(`${u.name}: ${u.status}`); }
+    function deleteUser(id) { const u = state.users.find((x) => x.id === id); state.users = state.users.filter((x) => x.id !== id); if (u) log("user.deleted", u.email); renderOverview(); renderUsers(); Oniya.toast("User deleted"); }
     function inviteUser(e) {
       e.preventDefault();
       const name = document.getElementById("u-name").value.trim(), email = document.getElementById("u-email").value.trim(), role = document.getElementById("u-role").value;
       state.users.unshift({ id: Date.now(), name, email, role, status: "Active" });
-      log("user.invited", `${email} (${role})`); renderAll();
+      log("user.invited", `${email} (${role})`); renderOverview(); renderUsers();
       document.getElementById("u-name").value = ""; document.getElementById("u-email").value = ""; document.getElementById("inv-dlg").close(); Oniya.toast(`Invited ${name}`);
     }
     function createKey() {
-      const rand = Math.random().toString(16).slice(2, 6);
-      const token = `on_live_${rand}...${Math.random().toString(16).slice(2, 6)}`;
-      state.keys.unshift({ id: Date.now(), label: `Key #${state.keys.length + 1}`, token, created: "Today" });
-      log("apikey.created", token); renderAll(); Oniya.toast("Generated API key");
+      const token = `on_live_${Math.random().toString(16).slice(2, 6)}_${Math.random().toString(16).slice(2, 6)}`;
+      state.keys.unshift({ id: Date.now(), label: `Key #${state.keys.length + 1}`, token, created: "Just now" });
+      log("apikey.created", token); renderOverview(); renderKeys(); Oniya.toast("Generated API key");
     }
-    function revokeKey(id) { const k = state.keys.find((x) => x.id === id); state.keys = state.keys.filter((x) => x.id !== id); if (k) log("apikey.revoked", k.label); renderAll(); Oniya.toast("Key revoked"); }
+    function revokeKey(id) { const k = state.keys.find((x) => x.id === id); state.keys = state.keys.filter((x) => x.id !== id); if (k) log("apikey.revoked", k.label); renderOverview(); renderKeys(); Oniya.toast("Key revoked"); }
+    function flipPerm(i, role, val) { state.rbac[i][role] = val; log("rbac.changed", `${state.rbac[i].perm} (${role}=${val})`); Oniya.toast("Permission updated"); }
 
-    document.querySelectorAll(".k-navbtn").forEach((b) => b.addEventListener("click", () => {
-      const t = b.dataset.tab;
-      document.querySelectorAll(".k-navbtn").forEach((x) => { if (x === b) x.setAttribute("aria-current", "page"); else x.removeAttribute("aria-current"); });
-      ["overview", "users", "apikeys", "roles", "audit"].forEach((k) => { document.getElementById(`tab-${k}`).hidden = k !== t; });
+    document.querySelectorAll(".adm-tab").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+    document.querySelectorAll("[data-win]").forEach((b) => b.addEventListener("click", () => {
+      win = b.dataset.win;
+      document.querySelectorAll("[data-win]").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+      renderOverview();
     }));
     document.querySelectorAll("#role-chips [data-role]").forEach((c) => c.addEventListener("click", () => {
       roleFilter = c.dataset.role;
       document.querySelectorAll("#role-chips [data-role]").forEach((x) => x.dataset.selected = String(x === c));
-      renderAll();
+      renderUsers();
     }));
-    document.getElementById("user-search").addEventListener("input", renderAll);
-    renderAll();
+    document.getElementById("global-q").addEventListener("input", () => { renderUsers(); renderAudit(); });
+    renderOverview(); renderUsers(); renderKeys(); renderRbac(); renderAudit();
   </script>
 </body>
 </html>
