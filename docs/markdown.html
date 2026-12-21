@@ -90,6 +90,7 @@
       <button class="on-chip" type="button" onclick="loadPreset('shell', this)">App Shell + Table</button>
       <button class="on-chip" type="button" onclick="loadPreset('form', this)">Form</button>
       <button class="on-chip" type="button" onclick="loadPreset('iot', this)">IoT Lite</button>
+      <button class="on-chip" type="button" onclick="loadPreset('mobile', this)">Mobile + Icons</button>
     </div>
 
     <div class="pg-split">
@@ -156,10 +157,25 @@ cd my-app
 npx @oniya-labs/ui render -o index.html page.oniya.md
 npx @oniya-labs/ui watch -o dist .
 
-# 3. Validate output &amp; run a local dev server (optional mock API)
+# 3. Validate, package for PWA/Mobile &amp; run local dev server
 npx @oniya-labs/ui validate index.html
+npx @oniya-labs/ui pwa --dir dist --name "My App"
+npx @oniya-labs/ui tauri --dir dist       # or: capacitor
 npx @oniya-labs/ui mock --port 8081 &amp;
 npx @oniya-labs/ui dev</code></pre>
+      </article>
+
+      <article class="on-card on-stack on-gap-4" id="mobile-md">
+        <div class="on-between">
+          <div>
+            <h3 class="on-card-title">Using Markdown UI with Mobile UI (<code>v0.3.0</code>)</h3>
+            <p class="on-card-desc">Pair compiled <code>.oniya.md</code> pages with <code>oniya-mobile.css</code> (46 components, ripple &amp; popup spinner) and <code>oniya-icons-line.css</code>.</p>
+          </div>
+          <a class="on-btn" data-size="sm" href="./mobile.html">Browse Mobile UI</a>
+        </div>
+        <pre class="on-code" style="margin:0"><code>&lt;link rel="stylesheet" href="https://oniya-labs.github.io/core/assets/oniya.css" /&gt;
+&lt;link rel="stylesheet" href="https://oniya-labs.github.io/core/assets/oniya-mobile.css" /&gt;
+&lt;link rel="stylesheet" href="https://oniya-labs.github.io/core/assets/oniya-icons-line.css" /&gt;</code></pre>
       </article>
 
       <article class="on-card on-stack on-gap-4">
@@ -197,6 +213,7 @@ npx @oniya-labs/ui dev</code></pre>
               <tr><td class="on-mono">:::stat</td><td><code>label</code>, <code>value</code>, <code>badge</code>, <code>variant</code></td><td>No</td></tr>
               <tr><td class="on-mono">:::alert</td><td><code>text</code>, <code>variant</code></td><td>No</td></tr>
               <tr><td class="on-mono">:::badge</td><td><code>label</code>, <code>variant</code></td><td>No</td></tr>
+              <tr><td class="on-mono">:::icon</td><td><code>name</code>, <code>size</code>, <code>color</code> (300 Lite / 1,000 Full icons)</td><td>No</td></tr>
               <tr><td class="on-mono">:::button</td><td><code>label</code>, <code>variant</code>, <code>href</code>, <code>type</code></td><td>No</td></tr>
               <tr><td class="on-mono">:::input</td><td><code>name</code>, <code>label</code>, <code>type</code>, <code>placeholder</code>, <code>required="true"</code></td><td>No</td></tr>
               <tr><td class="on-mono">:::textarea</td><td><code>name</code>, <code>label</code>, <code>placeholder</code></td><td>No</td></tr>
@@ -397,6 +414,12 @@ palette: emerald
             out.push(`<div class="on-stat"><span class="on-stat-label">${esc(attrs.label || "")}</span><span class="on-stat-value">${esc(attrs.value || "")}</span>${attrs.badge ? `<span class="on-badge"${v}>${esc(attrs.badge)}</span>` : ""}</div>`);
           } else if (name === "badge") {
             out.push(`<span class="on-badge"${v}>${esc(attrs.label || "")}</span>`);
+          } else if (name === "icon") {
+            const ic = String(attrs.name || "").trim().toLowerCase();
+            if (ic) {
+              const st = [attrs.color ? `color:${esc(attrs.color)}` : "", attrs.size ? `--on-icon-size:${esc(attrs.size)}` : ""].filter(Boolean).join(";");
+              out.push(`<i class="on-icon ${"on-icon" + "-" + esc(ic)}"${st ? ` style="${st}"` : ""} aria-hidden="true"></i>`);
+            }
           } else if (name === "button") {
             out.push(attrs.href ? `<a class="on-btn"${v} href="${esc(attrs.href)}" style="width:fit-content">${esc(attrs.label || "Button")}</a>` : `<button class="on-btn"${v} type="${esc(attrs.type || "button")}" style="width:fit-content">${esc(attrs.label || "Button")}</button>`);
           } else if (name === "sep") {
@@ -495,6 +518,28 @@ Ultra-light page targeting **oniya-lite.css (632 B gzipped)** for ESP32 & Termux
 :::
 
 :::alert text="Battery level is at 84%. Solar charging active." variant="success"`,
+      mobile: `---
+title: Mobile Status
+palette: "#0ea5e9"
+---
+
+# Mobile App (v0.3.0)
+
+Built with **hex palette**, **Oniya Icons**, and ready for \`oniya pwa\` / \`tauri\` / \`capacitor\`.
+
+:::grid-3
+:::icon name="smartphone" size="1.5rem" color="#0ea5e9"
+:::icon name="zap" size="1.5rem" color="#f97316"
+:::icon name="check-circle" size="1.5rem" color="#10b981"
+:::
+
+:::grid-2
+:::stat label="Components" value="46" badge="Mobile UI" variant="accent"
+:::stat label="Icons" value="300" badge="Lite Pack" variant="success"
+:::
+
+:::progress label="Offline Cache" value="100" max="100"
+:::button label="Open Mobile UI" variant="primary" href="./mobile.html"`,
     };
 
     function loadPreset(key, btn) {
