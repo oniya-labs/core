@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Form Builder — Oniya Markdown UI</title>
+  <meta name="description" content="Dynamic zero-dependency Form Builder powered by .oniya.md — add fields, edit Markdown live, submit real responses, view submissions, and export CSV." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./assets/oniya.css" />
+  <style>
+    .site-header { position: sticky; top: 0; z-index: 50; border-bottom: 1px solid var(--on-border); background: color-mix(in oklch, var(--on-bg) 85%, transparent); backdrop-filter: blur(12px); }
+    .header-inner { max-width: 84rem; margin: 0 auto; padding: 0 1.25rem; height: 3.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .brand { display: inline-flex; align-items: center; gap: 0.55rem; font-weight: 600; letter-spacing: -0.02em; }
+    .brand-mark { width: 1.5rem; height: 1.5rem; border-radius: 0.45rem; display: inline-grid; place-items: center; background: var(--on-accent); color: var(--on-accent-fg); font-size: 0.7rem; font-weight: 700; }
+    .nav-links { display: flex; align-items: center; gap: 0.25rem; }
+    .nav-links a { padding: 0.35rem 0.65rem; border-radius: var(--on-radius-sm); font-size: 0.875rem; color: var(--on-fg-muted); }
+    .nav-links a:hover, .nav-links a[aria-current="page"] { color: var(--on-fg); background: var(--on-surface-muted); }
+    @media (max-width: 780px) { .nav-links { display: none; } }
+
+    .fb-wrap { max-width: 84rem; margin: 0 auto; padding: 1.75rem 1.25rem 3.5rem; }
+    .fb-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: start; }
+    @media (max-width: 900px) { .fb-grid { grid-template-columns: 1fr; } }
+    .fb-pane { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+    .fb-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.65rem 1rem; background: var(--on-surface-muted); border-bottom: 1px solid var(--on-border); font-size: 0.78rem; }
+    .fb-ta { width: 100%; min-height: 24rem; border: 0; background: var(--on-surface); color: var(--on-fg); padding: 1rem; font-family: var(--on-font-mono); font-size: 0.82rem; line-height: 1.65; resize: vertical; }
+    .fb-ta:focus { outline: none; }
+    .fb-preview { padding: 1.35rem; background: var(--on-bg); }
+    .palette-dot { width: 1.15rem; height: 1.15rem; border-radius: 9999px; border: 2px solid var(--on-border); cursor: pointer; padding: 0; }
+    .palette-dot[aria-pressed="true"] { border-color: var(--on-fg); box-shadow: 0 0 0 2px var(--on-bg), 0 0 0 3px var(--on-fg); }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./index.html"><span class="brand-mark" aria-hidden="true">O</span><span>Oniya</span><span class="on-badge">v0.1.5</span></a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="./index.html">Home</a>
+        <a href="./components.html">Components</a>
+        <a href="./templates.html">Templates</a>
+        <a href="./markdown.html">Markdown UI</a>
+        <a href="./forms.html" aria-current="page">Form Builder</a>
+      </nav>
+      <div class="on-row">
+        <button class="on-btn" data-size="sm" data-on-theme-toggle type="button">Theme</button>
+        <a class="on-btn" data-variant="primary" data-size="sm" href="https://github.com/oniya-labs/core">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="fb-wrap on-stack on-gap-6">
+    <div class="on-between">
+      <div>
+        <nav class="on-breadcrumb" aria-label="Breadcrumb" style="margin-bottom:0.45rem"><a href="./index.html">Home</a><span>/</span><span aria-current="page">Form Builder</span></nav>
+        <h1 style="margin:0 0 0.25rem;font-size:1.85rem;letter-spacing:-0.03em">Markdown Form Builder</h1>
+        <p class="on-muted on-text-sm" style="margin:0">One <code>.oniya.md</code> file → live interactive form, real submissions saved to <code>localStorage</code>, and instant CSV export.</p>
+      </div>
+      <div class="on-card on-p-2 on-row" aria-label="Color theme">
+        <span class="on-text-xs on-muted" style="padding-left:0.25rem">Palette</span>
+        <button class="palette-dot" data-palette="zinc" aria-label="Zinc" aria-pressed="true" style="background:oklch(0.25 0.01 260)" type="button"></button>
+        <button class="palette-dot" data-palette="blue" aria-label="Blue" aria-pressed="false" style="background:oklch(0.55 0.21 258)" type="button"></button>
+        <button class="palette-dot" data-palette="emerald" aria-label="Emerald" aria-pressed="false" style="background:oklch(0.56 0.16 155)" type="button"></button>
+        <button class="palette-dot" data-palette="violet" aria-label="Violet" aria-pressed="false" style="background:oklch(0.56 0.22 292)" type="button"></button>
+        <button class="palette-dot" data-palette="amber" aria-label="Amber" aria-pressed="false" style="background:oklch(0.68 0.17 72)" type="button"></button>
+        <button class="palette-dot" data-palette="rose" aria-label="Rose" aria-pressed="false" style="background:oklch(0.58 0.22 14)" type="button"></button>
+      </div>
+    </div>
+
+    <div class="on-between">
+      <div class="on-tabs" role="tablist" aria-label="Form builder views">
+        <button class="on-tab" role="tab" aria-selected="true" data-on-group="fb" data-on-panel="fb-builder" type="button">Builder</button>
+        <button class="on-tab" role="tab" aria-selected="false" data-on-group="fb" data-on-panel="fb-subs" type="button">Submissions <span class="on-badge" id="sub-count">0</span></button>
+      </div>
+      <div class="on-row">
+        <span class="on-text-xs on-muted">Presets:</span>
+        <button class="on-chip" data-selected="true" type="button" onclick="loadPreset('contact', this)">Contact Sales</button>
+        <button class="on-chip" type="button" onclick="loadPreset('waitlist', this)">Waitlist</button>
+        <button class="on-chip" type="button" onclick="loadPreset('feedback', this)">Feedback</button>
+      </div>
+    </div>
+
+    <!-- BUILDER -->
+    <section id="fb-builder" data-on-tabpanel="fb" class="on-stack on-gap-4">
+      <div class="on-card on-p-2 on-row">
+        <span class="on-text-xs on-bold on-muted" style="padding:0 0.4rem">Add Field:</span>
+        <button class="on-btn" data-size="sm" type="button" onclick="appendField('text')">+ Text</button>
+        <button class="on-btn" data-size="sm" type="button" onclick="appendField('email')">+ Email</button>
+        <button class="on-btn" data-size="sm" type="button" onclick="appendField('number')">+ Number</button>
+        <button class="on-btn" data-size="sm" type="button" onclick="appendField('textarea')">+ Textarea</button>
+        <button class="on-btn" data-size="sm" type="button" onclick="appendField('switch')">+ Switch</button>
+        <div style="margin-left:auto" class="on-row">
+          <button class="on-btn" data-size="sm" type="button" onclick="copyText(document.getElementById('fb-md').value, 'Copied .oniya.md')">Copy .md</button>
+          <button class="on-btn" data-size="sm" type="button" onclick="copyText(document.getElementById('fb-live').innerHTML, 'Copied HTML')">Copy HTML</button>
+        </div>
+      </div>
+
+      <div class="fb-grid">
+        <div class="on-card fb-pane">
+          <div class="fb-bar">
+            <span class="on-mono on-bold">form.oniya.md</span>
+            <span class="on-badge">Live Schema</span>
+          </div>
+          <textarea id="fb-md" class="fb-ta" aria-label="Markdown form schema"></textarea>
+        </div>
+
+        <div class="on-card fb-pane">
+          <div class="fb-bar">
+            <span class="on-mono on-bold">Interactive Form Preview</span>
+            <span class="on-badge" data-variant="success">Try submitting</span>
+          </div>
+          <div id="fb-live" class="fb-preview"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUBMISSIONS -->
+    <section id="fb-subs" data-on-tabpanel="fb" class="on-stack on-gap-4" hidden>
+      <div class="on-between">
+        <input id="sub-search" class="on-input" style="max-width:18rem" type="search" placeholder="Search responses..." aria-label="Search responses" oninput="renderSubs()" />
+        <div class="on-row">
+          <button class="on-btn" data-size="sm" type="button" onclick="exportCsv()">Export CSV</button>
+          <button class="on-btn" data-size="sm" data-variant="danger" type="button" onclick="clearSubs()">Clear All</button>
+        </div>
+      </div>
+      <div id="sub-table-wrap" class="on-table-wrap"></div>
+    </section>
+  </main>
+
+  <script src="./assets/oniya.js" defer></script>
+  <script>
+    const KEY = "oniya_form_builder_subs_v1";
+    const PRESETS = {
+      contact: `---
+title: Contact Sales
+palette: blue
+---
+
+# Contact Sales
+
+Tell us about your team and we will follow up within 24 hours.
+
+:::form action="#submit" method="post"
+:::input name="name" label="Full Name" placeholder="Alex Rivera" required="true"
+:::input name="email" label="Work Email" type="email" placeholder="alex@company.com" required="true"
+:::input name="team_size" label="Team Size" type="number" placeholder="10"
+:::textarea name="message" label="Project Details" placeholder="What are you building?"
+:::switch name="updates" label="Send product updates" checked="true"
+:::button label="Submit Inquiry" variant="primary" type="submit"
+:::`,
+      waitlist: `---
+title: Join the Waitlist
+palette: emerald
+---
+
+# Join Oniya Cloud
+
+Early access to hosted Markdown forms, webhooks, and analytics.
+
+:::form action="#submit" method="post"
+:::input name="email" label="Email Address" type="email" placeholder="you@domain.com" required="true"
+:::input name="role" label="Your Role" placeholder="Founder / Engineer / Designer"
+:::switch name="beta" label="Opt in to beta testing" checked="true"
+:::button label="Reserve My Spot" variant="primary" type="submit"
+:::`,
+      feedback: `---
+title: Quick Feedback
+palette: violet
+---
+
+# Product Feedback
+
+Help us make **Oniya UI** faster and easier to use.
+
+:::form action="#submit" method="post"
+:::input name="email" label="Email (optional)" type="email" placeholder="you@example.com"
+:::input name="rating" label="Rating (1-5)" type="number" placeholder="5" required="true"
+:::textarea name="notes" label="What should we improve next?" placeholder="Share your thoughts..." required="true"
+:::button label="Send Feedback" variant="primary" type="submit"
+:::`,
+    };
+
+    let subs = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } })();
+    let fieldSeq = 1;
+    function saveSubs() { try { localStorage.setItem(KEY, JSON.stringify(subs)); } catch {} }
+    function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+    function copyText(t, msg) { navigator.clipboard?.writeText(t); window.Oniya?.toast(msg); }
+    function parseAttrs(s) { const o = {}; s.replace(/([a-zA-Z0-9_-]+)="([^"]*)"/g, (_, k, v) => { o[k] = v; }); return o; }
+
+    function compileForm(src) {
+      let body = src.replace(/\r\n/g, "\n");
+      if (body.startsWith("---\n")) {
+        const end = body.indexOf("\n---", 4);
+        if (end !== -1) {
+          const meta = body.slice(4, end);
+          body = body.slice(end + 4).replace(/^\n/, "");
+          const pal = meta.match(/^palette:\s*(\w+)/m)?.[1];
+          if (pal && window.Oniya?.setPalette) {
+            Oniya.setPalette(pal.toLowerCase());
+            document.querySelectorAll("[data-palette]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.palette === pal.toLowerCase())));
+          }
+        }
+      }
+      const out = [];
+      let inForm = false;
+      for (const raw of body.split("\n")) {
+        const line = raw.trim();
+        if (!line) continue;
+        if (line === ":::") { if (inForm) { out.push("</form>"); inForm = false; } continue; }
+        if (line.startsWith(":::")) {
+          const rest = line.slice(3).trim();
+          const sp = rest.indexOf(" ");
+          const name = (sp === -1 ? rest : rest.slice(0, sp)).toLowerCase();
+          const a = parseAttrs(sp === -1 ? "" : rest.slice(sp + 1));
+          const req = a.required === "true" ? " required" : "";
+          const nm = esc(a.name || name);
+          if (name === "form") { out.push(`<form class="on-card on-stack on-gap-4" data-oniya-live-form>`); inForm = true; }
+          else if (name === "input") out.push(`<div class="on-field"><label class="on-label" for="f-${nm}">${esc(a.label || nm)}${a.required === "true" ? " *" : ""}</label><input id="f-${nm}" name="${nm}" class="on-input" type="${esc(a.type || "text")}" placeholder="${esc(a.placeholder || "")}"${req} /></div>`);
+          else if (name === "textarea") out.push(`<div class="on-field"><label class="on-label" for="f-${nm}">${esc(a.label || nm)}${a.required === "true" ? " *" : ""}</label><textarea id="f-${nm}" name="${nm}" class="on-textarea" placeholder="${esc(a.placeholder || "")}"${req}></textarea></div>`);
+          else if (name === "switch") out.push(`<label class="on-row" style="cursor:pointer"><input type="checkbox" role="switch" class="on-switch" name="${nm}"${a.checked === "true" ? " checked" : ""} /><span class="on-text-sm">${esc(a.label || nm)}</span></label>`);
+          else if (name === "button") out.push(`<button class="on-btn" data-variant="${esc(a.variant || "primary")}" type="${esc(a.type || "submit")}" style="width:fit-content">${esc(a.label || "Submit")}</button>`);
+          continue;
+        }
+        if (line.startsWith("# ")) out.push(`<h2 style="margin:0 0 0.25rem;letter-spacing:-0.02em">${esc(line.slice(2))}</h2>`);
+        else out.push(`<p class="on-muted on-text-sm" style="margin:0 0 0.75rem">${esc(line).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")}</p>`);
+      }
+      if (inForm) out.push("</form>");
+      return out.join("\n");
+    }
+
+    function renderLive() {
+      const live = document.getElementById("fb-live");
+      live.innerHTML = compileForm(document.getElementById("fb-md").value);
+      const form = live.querySelector("[data-oniya-live-form]");
+      if (form) {
+        form.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const row = { _submitted_at: new Date().toLocaleString() };
+          const fd = new FormData(form);
+          form.querySelectorAll("input, textarea, select").forEach((el) => {
+            if (!el.name) return;
+            row[el.name] = el.type === "checkbox" ? (el.checked ? "Yes" : "No") : (fd.get(el.name) || "");
+          });
+          subs.unshift(row);
+          saveSubs();
+          renderSubs();
+          form.reset();
+          window.Oniya?.toast("Submission saved!");
+        });
+      }
+    }
+
+    function renderSubs() {
+      document.getElementById("sub-count").textContent = subs.length;
+      const wrap = document.getElementById("sub-table-wrap");
+      const q = (document.getElementById("sub-search")?.value || "").toLowerCase();
+      const filtered = subs.filter((s) => JSON.stringify(s).toLowerCase().includes(q));
+      if (filtered.length === 0) {
+        wrap.innerHTML = `<div class="on-empty">No submissions yet. Fill out the live form in the <strong>Builder</strong> tab and click Submit!</div>`;
+        return;
+      }
+      const cols = [...new Set(filtered.flatMap((r) => Object.keys(r)))];
+      wrap.innerHTML = `<table class="on-table"><thead><tr>${cols.map((c) => `<th scope="col">${esc(c)}</th>`).join("")}</tr></thead><tbody>${
+        filtered.map((r) => `<tr>${cols.map((c) => `<td>${esc(r[c] ?? "")}</td>`).join("")}</tr>`).join("")
+      }</tbody></table>`;
+    }
+
+    function exportCsv() {
+      if (!subs.length) { window.Oniya?.toast("No submissions to export"); return; }
+      const cols = [...new Set(subs.flatMap((r) => Object.keys(r)))];
+      const csv = [cols.join(","), ...subs.map((r) => cols.map((c) => `"${String(r[c] ?? "").replace(/"/g, '""')}"`).join(","))].join("\n");
+      const blob = new Blob([csv], { type: "text/csv" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "oniya-submissions.csv";
+      a.click();
+      window.Oniya?.toast("Exported CSV");
+    }
+
+    function clearSubs() { subs = []; saveSubs(); renderSubs(); window.Oniya?.toast("Cleared submissions"); }
+
+    function appendField(kind) {
+      const ta = document.getElementById("fb-md");
+      const id = `field_${fieldSeq++}`;
+      const snippets = {
+        text: `:::input name="${id}" label="Custom Text" placeholder="Enter value..."`,
+        email: `:::input name="${id}" label="Email" type="email" placeholder="you@example.com"`,
+        number: `:::input name="${id}" label="Number" type="number" placeholder="42"`,
+        textarea: `:::textarea name="${id}" label="Notes" placeholder="Add details..."`,
+        switch: `:::switch name="${id}" label="Enable option"`,
+      };
+      const line = snippets[kind];
+      if (!line) return;
+      const btnIdx = ta.value.lastIndexOf(":::button");
+      if (btnIdx !== -1) {
+        ta.value = ta.value.slice(0, btnIdx) + line + "\n" + ta.value.slice(btnIdx);
+      } else {
+        ta.value = ta.value.trimEnd() + "\n" + line + "\n";
+      }
+      renderLive();
+      window.Oniya?.toast(`Added ${kind} field`);
+    }
+
+    function loadPreset(key, btn) {
+      document.getElementById("fb-md").value = PRESETS[key];
+      document.querySelectorAll("[onclick^='loadPreset']").forEach((c) => { c.dataset.selected = String(c === btn); });
+      renderLive();
+    }
+
+    document.querySelectorAll("[data-palette]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        window.Oniya?.setPalette(btn.dataset.palette);
+        document.querySelectorAll("[data-palette]").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+      });
+    });
+
+    document.getElementById("fb-md").value = PRESETS.contact;
+    document.getElementById("fb-md").addEventListener("input", renderLive);
+    window.addEventListener("load", () => { renderLive(); renderSubs(); });
+    renderLive(); renderSubs();
+  </script>
+</body>
+</html>
