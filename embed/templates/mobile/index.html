@@ -161,17 +161,51 @@
           </div>
           <div class="on-m-progress"><div class="on-m-progress-bar" style="width:68%"></div></div>
         </div>
+        <div class="on-m-banner" role="status">
+          <span class="on-row on-gap-2"><i class="on-icon on-icon-wifi" aria-hidden="true"></i><span>All systems synced</span></span>
+          <span class="on-badge" data-variant="success">Online</span>
+        </div>
+        <div class="on-m-pull"><i class="on-icon on-icon-refresh" aria-hidden="true"></i><span>Pull down to refresh</span></div>
         <div class="on-m-media">
           <div class="on-m-thumb"><i class="on-icon on-icon-rocket" style="--on-icon-size:1.3rem" aria-hidden="true"></i></div>
           <div class="on-m-tile-body">
             <span class="on-m-tile-title">Release v0.4.5</span>
-            <span class="on-m-tile-sub">46 mobile components + press states</span>
+            <span class="on-m-tile-sub">47 mobile components + router transitions</span>
           </div>
-          <span class="on-badge" data-variant="success">Live</span>
+          <button class="on-m-icon-btn" type="button" aria-label="Share release" onclick="Oniya.toast('Link copied!')"><i class="on-icon on-icon-share" aria-hidden="true"></i></button>
         </div>
         <div class="on-m-timeline">
           <div class="on-m-event"><strong>Build completed</strong><span class="on-text-xs on-muted">10:42 AM · 0 issues</span></div>
           <div class="on-m-event"><strong>Published to edge</strong><span class="on-text-xs on-muted">10:43 AM · 3 regions</span></div>
+        </div>
+        <div class="on-m-accordion">
+          <details>
+            <summary><span>Release Notes (v0.4.5)</span><i class="on-icon on-icon-chevron-down" aria-hidden="true"></i></summary>
+            <div class="on-text-xs on-muted">Added directional mobile router animations, 6 opt-in signature themes, and Oniya Bind v0.4.5.</div>
+          </details>
+        </div>
+        <div class="on-m-skeleton-row" aria-hidden="true">
+          <span class="on-skeleton" style="width:2.2rem;height:2.2rem;border-radius:9999px"></span>
+          <div class="on-stack on-gap-1" style="flex:1">
+            <span class="on-skeleton" style="width:55%;height:0.65rem"></span>
+            <span class="on-skeleton" style="width:80%;height:0.55rem"></span>
+          </div>
+        </div>
+        <div class="on-row on-gap-2 on-wrap">
+          <button class="on-btn" data-size="sm" type="button" onclick="Oniya.toast('Saved locally')">Show Toast</button>
+          <button class="on-btn" data-size="sm" type="button" onclick="document.getElementById('demo-snackbar').hidden=false;setTimeout(()=>document.getElementById('demo-snackbar').hidden=true,2400)">Snackbar</button>
+          <button class="on-btn" data-size="sm" type="button" onclick="document.getElementById('demo-actionsheet').hidden=false">Action Sheet</button>
+        </div>
+        <div id="demo-snackbar" class="on-m-snackbar" role="status" hidden>
+          <span>Offline cache updated</span>
+          <button class="on-btn" data-variant="ghost" data-size="sm" type="button" onclick="this.parentElement.hidden=true">Undo</button>
+        </div>
+        <div id="demo-actionsheet" class="on-m-backdrop" hidden onclick="if(event.target===this)this.hidden=true">
+          <div class="on-m-actionsheet">
+            <button class="on-m-action-btn" type="button" onclick="document.getElementById('demo-actionsheet').hidden=true;Oniya.toast('Exported CSV')">Export CSV</button>
+            <button class="on-m-action-btn" type="button" onclick="document.getElementById('demo-actionsheet').hidden=true;Oniya.toast('Duplicated view')">Duplicate</button>
+            <button class="on-m-action-btn" type="button" style="color:var(--on-danger)" onclick="document.getElementById('demo-actionsheet').hidden=true">Cancel</button>
+          </div>
         </div>
       </main>
 
@@ -194,6 +228,11 @@
           <div class="on-m-metric"><strong>99.9%</strong><span>Uptime</span></div>
         </div>
 
+        <div class="on-m-subbar">
+          <span class="on-label">Preferences</span>
+          <span class="on-m-tip">Synced</span>
+        </div>
+
         <label class="on-m-toggle">
           <div class="on-stack" style="gap:0.1rem">
             <strong class="on-text-sm">Push Notifications</strong>
@@ -202,15 +241,53 @@
           <input type="checkbox" role="switch" class="on-switch" checked />
         </label>
 
+        <label class="on-m-check">
+          <input type="checkbox" checked />
+          <span class="on-text-sm">Enable haptic press feedback</span>
+        </label>
+
+        <div class="on-card on-stack on-gap-2" style="padding:0.75rem">
+          <div class="on-between"><span class="on-text-sm on-bold">Text Scale</span><span class="on-mono on-text-xs on-muted">100%</span></div>
+          <input class="on-m-range" type="range" min="80" max="130" value="100" aria-label="Text scale" />
+        </div>
+
+        <div class="on-card on-stack on-gap-2" style="padding:0.75rem">
+          <span class="on-text-sm on-bold">Security PIN</span>
+          <div class="on-m-pin" aria-label="4-digit PIN">
+            <input type="text" inputmode="numeric" maxlength="1" aria-label="PIN digit 1" />
+            <input type="text" inputmode="numeric" maxlength="1" aria-label="PIN digit 2" />
+            <input type="text" inputmode="numeric" maxlength="1" aria-label="PIN digit 3" />
+            <input type="text" inputmode="numeric" maxlength="1" aria-label="PIN digit 4" />
+          </div>
+        </div>
+
         <div class="on-list">
           <button class="on-list-item" type="button" onclick="Oniya.toast('Profile settings')">
             <span class="on-row"><i class="on-icon on-icon-user" aria-hidden="true"></i><span>Account</span></span>
             <i class="on-icon on-icon-chevron-right on-muted" aria-hidden="true"></i>
           </button>
-          <button class="on-list-item" type="button" onclick="Oniya.toast('Privacy & Security')">
-            <span class="on-row"><i class="on-icon on-icon-lock" aria-hidden="true"></i><span>Security</span></span>
+          <button class="on-list-item" type="button" onclick="document.getElementById('demo-modal').hidden=false">
+            <span class="on-row"><i class="on-icon on-icon-lock" aria-hidden="true"></i><span>Security Modal</span></span>
             <i class="on-icon on-icon-chevron-right on-muted" aria-hidden="true"></i>
           </button>
+        </div>
+
+        <div class="on-m-bottom-cta" style="position:static;padding:0">
+          <button class="on-m-fab-ext" type="button" style="position:static;width:100%;justify-content:center" onclick="Oniya.toast('Profile saved!', { variant: 'success' })">
+            <i class="on-icon on-icon-check" aria-hidden="true"></i>
+            <span>Save Profile</span>
+          </button>
+        </div>
+
+        <div id="demo-modal" class="on-m-backdrop" hidden onclick="if(event.target===this)this.hidden=true">
+          <div class="on-m-modal on-stack on-gap-2" role="dialog" aria-modal="true" aria-label="Two-Factor Auth">
+            <strong>Two-Factor Authentication</strong>
+            <p class="on-text-xs on-muted on-m-0">Protect your mobile workspace with biometric or PIN confirmation.</p>
+            <div class="on-row on-justify-end on-gap-2">
+              <button class="on-btn" data-size="sm" type="button" onclick="document.getElementById('demo-modal').hidden=true">Close</button>
+              <button class="on-btn" data-variant="primary" data-size="sm" type="button" onclick="document.getElementById('demo-modal').hidden=true;Oniya.toast('2FA enabled')">Enable</button>
+            </div>
+          </div>
         </div>
       </main>
     </div>
@@ -307,14 +384,28 @@
 
     document.getElementById("home-search").addEventListener("input", filterFeed);
 
+    const viewOrder = ["home", "activity", "profile"];
+    let currentView = "home";
     document.querySelectorAll(".on-tabbar-item[data-view]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const v = btn.dataset.view;
+        if (v === currentView) return;
+        const dirClass = viewOrder.indexOf(v) >= viewOrder.indexOf(currentView) ? "on-rt-push-in" : "on-rt-push-back";
+        currentView = v;
         document.querySelectorAll(".on-tabbar-item[data-view]").forEach((b) => {
           if (b === btn) b.setAttribute("aria-current", "page");
           else b.removeAttribute("aria-current");
         });
-        document.querySelectorAll("main[id^='view-']").forEach((m) => { m.hidden = m.id !== "view-" + v; });
+        document.querySelectorAll("main[id^='view-']").forEach((m) => {
+          m.classList.remove("on-m-page-enter", "on-rt-push-in", "on-rt-push-back");
+          if (m.id === "view-" + v) {
+            m.hidden = false;
+            void m.offsetWidth;
+            m.classList.add(dirClass);
+          } else {
+            m.hidden = true;
+          }
+        });
         document.getElementById("app-title").textContent = titles[v] || "{{NAME}}";
       });
     });
