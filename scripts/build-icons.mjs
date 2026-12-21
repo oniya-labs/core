@@ -271,11 +271,19 @@ const baseCSS = (comment) => [
   "  display: inline-block;",
   "  width: var(--on-icon-size, 1em);",
   "  height: var(--on-icon-size, 1em);",
+  "  aspect-ratio: 1 / 1;",
+  "  line-height: 1;",
   "  vertical-align: -0.15em;",
   "  flex-shrink: 0;",
   "  background-color: currentColor;",
-  "  -webkit-mask: var(--on-icon) no-repeat center / contain;",
-  "  mask: var(--on-icon) no-repeat center / contain;",
+  "  -webkit-mask-image: var(--on-icon);",
+  "  mask-image: var(--on-icon);",
+  "  -webkit-mask-repeat: no-repeat;",
+  "  mask-repeat: no-repeat;",
+  "  -webkit-mask-position: center;",
+  "  mask-position: center;",
+  "  -webkit-mask-size: 100% 100%;",
+  "  mask-size: 100% 100%;",
   "}",
 ];
 
@@ -287,8 +295,8 @@ const manifest = {
   count: ICONS.length,
   styles: ["duotone", "line"],
   icons: ICONS.map(([name, category, body]) => {
-    const duoSvg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.55' stroke-linecap='round' stroke-linejoin='round'>${body}</svg>`;
-    const lineSvg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.55' stroke-linecap='round' stroke-linejoin='round'>${toLineBody(body)}</svg>`;
+    const duoSvg = `<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.55' stroke-linecap='round' stroke-linejoin='round'>${body}</svg>`;
+    const lineSvg = `<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.55' stroke-linecap='round' stroke-linejoin='round'>${toLineBody(body)}</svg>`;
     duotoneLines.push(`.on-icon-${name} { --on-icon: url("data:image/svg+xml,${enc(duoSvg)}"); }`);
     singleLines.push(`.on-icon-${name} { --on-icon: url("data:image/svg+xml,${enc(lineSvg)}"); }`);
     return { name, category, class: `on-icon-${name}`, body };

@@ -25,15 +25,16 @@
     .nav-links .on-menu-panel a:hover, .nav-links .on-menu-panel a[aria-current="page"] { color: var(--on-fg); background: var(--on-surface-muted); }
     @media (max-width: 720px) { .nav-links { display: none; } }
     .page-wrap { max-width: 80rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
-    .icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.25rem, 1fr)); gap: 0.75rem; }
+    .icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.75rem, 1fr)); gap: 0.75rem; }
     .icon-tile {
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.55rem;
-      padding: 1.05rem 0.6rem; border: 1px solid var(--on-border); border-radius: var(--on-radius-md);
+      height: 5.75rem; padding: 0.75rem 0.5rem; border: 1px solid var(--on-border); border-radius: var(--on-radius-md);
       background: var(--on-surface); color: var(--on-fg); cursor: pointer; transition: border-color 0.15s, background 0.15s;
+      overflow: hidden;
     }
     .icon-tile:hover { border-color: var(--on-accent); background: var(--on-surface-muted); }
-    .icon-tile .on-icon { --on-icon-size: 1.45rem; }
-    .icon-name { font-size: 0.72rem; color: var(--on-fg-muted); font-family: var(--on-font-mono); text-align: center; }
+    .icon-tile .on-icon { --on-icon-size: 1.5rem; width: 1.5rem; height: 1.5rem; }
+    .icon-name { font-size: 0.72rem; color: var(--on-fg-muted); font-family: var(--on-font-mono); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   </style>
 </head>
 <body>
@@ -83,15 +84,29 @@
       </header>
     </div>
 
-    <section class="on-card on-stack on-gap-2">
-      <h2 class="on-card-title">Usage</h2>
-      <pre class="on-code" style="margin:0"><code id="usage-code">&lt;link rel="stylesheet" href="https://oniya-labs.github.io/core/assets/oniya-icons-line.css" /&gt;
+    <section class="on-card on-stack on-gap-4">
+      <h2 class="on-card-title">Usage (HTML &amp; Markdown UI)</h2>
+      <div class="on-grid-2 on-gap-4">
+        <div class="on-stack on-gap-2">
+          <span class="on-text-xs on-muted on-bold">HTML</span>
+          <pre class="on-code" style="margin:0"><code id="usage-code">&lt;link rel="stylesheet" href="https://oniya-labs.github.io/core/assets/oniya-icons-line.css" /&gt;
 
-&lt;!-- Inherits text color and font-size (or use on-text-*/custom hex) --&gt;
 &lt;button class="on-btn" data-variant="primary"&gt;
   &lt;i class="on-icon on-icon-plus" aria-hidden="true"&gt;&lt;/i&gt; New project
 &lt;/button&gt;
 &lt;i class="on-icon on-icon-zap" style="color:#f97316;--on-icon-size:1.5rem" aria-hidden="true"&gt;&lt;/i&gt;</code></pre>
+        </div>
+        <div class="on-stack on-gap-2">
+          <span class="on-text-xs on-muted on-bold">Markdown UI (<code>.oniya.md</code>)</span>
+          <pre class="on-code" style="margin:0"><code>---
+title: Status
+palette: "#0ea5e9"
+---
+:::icon name="zap" size="1.5rem" color="#f97316"
+:::icon name="check-circle" color="#10b981"
+:::icon name="terminal"</code></pre>
+        </div>
+      </div>
     </section>
 
     <div class="on-between">
@@ -103,7 +118,6 @@
         <button class="on-chip" type="button" onclick="setColor('#10b981', this)"><span style="display:inline-block;width:10px;height:10px;border-radius:99px;background:#10b981"></span> Emerald</button>
         <button class="on-chip" type="button" onclick="setColor('#8b5cf6', this)"><span style="display:inline-block;width:10px;height:10px;border-radius:99px;background:#8b5cf6"></span> Violet</button>
         <button class="on-chip" type="button" onclick="setColor('#f43f5e', this)"><span style="display:inline-block;width:10px;height:10px;border-radius:99px;background:#f43f5e"></span> Rose</button>
-        <input id="color-picker" type="color" value="#3b82f6" aria-label="Custom icon color" style="width:2rem;height:1.75rem;padding:0;border:1px solid var(--on-border);border-radius:var(--on-radius-sm);background:none;cursor:pointer" oninput="setColor(this.value, null)" />
       </div>
     </div>
 

@@ -297,6 +297,22 @@ func RenderMarkdown(src string) string {
 					variant = fmt.Sprintf(` data-variant="%s"`, html.EscapeString(v))
 				}
 				out.WriteString(fmt.Sprintf(`<span class="on-badge"%s>%s</span>`+"\n", variant, html.EscapeString(attrs["label"])))
+			case "icon":
+				iconName := strings.ToLower(strings.TrimSpace(attrs["name"]))
+				if iconName != "" {
+					var styles []string
+					if c := strings.TrimSpace(attrs["color"]); c != "" {
+						styles = append(styles, "color:"+html.EscapeString(c))
+					}
+					if sz := strings.TrimSpace(attrs["size"]); sz != "" {
+						styles = append(styles, "--on-icon-size:"+html.EscapeString(sz))
+					}
+					styleAttr := ""
+					if len(styles) > 0 {
+						styleAttr = fmt.Sprintf(` style="%s"`, strings.Join(styles, ";"))
+					}
+					out.WriteString(fmt.Sprintf(`<i class="on-icon on-icon-%s"%s aria-hidden="true"></i>`+"\n", html.EscapeString(iconName), styleAttr))
+				}
 			case "button":
 				variant := ""
 				if v := attrs["variant"]; v != "" {

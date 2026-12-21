@@ -123,6 +123,12 @@
           out.push(`<div class="on-stat"><span class="on-stat-label">${esc(attrs.label || "")}</span><span class="on-stat-value">${esc(attrs.value || "")}</span>${attrs.badge ? `<span class="on-badge"${v}>${esc(attrs.badge)}</span>` : ""}</div>`);
         } else if (name === "badge") {
           out.push(`<span class="on-badge"${v}>${esc(attrs.label || "")}</span>`);
+        } else if (name === "icon") {
+          const ic = String(attrs.name || "").trim().toLowerCase();
+          if (ic) {
+            const st = [attrs.color ? `color:${esc(attrs.color)}` : "", attrs.size ? `--on-icon-size:${esc(attrs.size)}` : ""].filter(Boolean).join(";");
+            out.push(`<i class="on-icon on-icon-${esc(ic)}"${st ? ` style="${st}"` : ""} aria-hidden="true"></i>`);
+          }
         } else if (name === "button") {
           out.push(attrs.href ? `<a class="on-btn"${v} href="${esc(safeURL(attrs.href))}" style="width:fit-content">${esc(attrs.label || "Button")}</a>` : `<button class="on-btn"${v} type="${esc(attrs.type || "button")}" style="width:fit-content">${esc(attrs.label || "Button")}</button>`);
         } else if (name === "sep") {
