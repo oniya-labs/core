@@ -473,6 +473,30 @@ func RenderMarkdown(src string) string {
 					wAttr = fmt.Sprintf(` width="%s"`, w)
 				}
 				out.WriteString(fmt.Sprintf(`<img src="%s" alt="%s"%s class="on-rounded-md" style="max-width:100%%;height:auto;display:block" />`+"\n", src, alt, wAttr))
+			case "box":
+				cls := "on-stack on-gap-2"
+				if anim := strings.TrimSpace(attrs["animation"]); anim != "" {
+					cls += " " + html.EscapeString(anim)
+				}
+				if extra := strings.TrimSpace(attrs["class"]); extra != "" {
+					cls += " " + html.EscapeString(extra)
+				}
+				var st []string
+				if c := strings.TrimSpace(attrs["color"]); c != "" {
+					st = append(st, "color:"+html.EscapeString(c))
+				}
+				if bg := strings.TrimSpace(attrs["bg"]); bg != "" {
+					st = append(st, "background:"+html.EscapeString(bg))
+				}
+				if sz := strings.TrimSpace(attrs["size"]); sz != "" {
+					st = append(st, "font-size:"+html.EscapeString(sz))
+				}
+				styleAttr := ""
+				if len(st) > 0 {
+					styleAttr = fmt.Sprintf(` style="%s"`, strings.Join(st, ";"))
+				}
+				out.WriteString(fmt.Sprintf(`<div class="%s"%s>`+"\n", cls, styleAttr))
+				openBlocks = append(openBlocks, "</div>")
 			case "button":
 				variant := ""
 				if v := attrs["variant"]; v != "" {

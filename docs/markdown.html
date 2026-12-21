@@ -321,6 +321,7 @@ Reply to this email anytime and our team will get right back to you.
               <tr><td class="on-mono">:::badge</td><td><code>label</code>, <code>variant</code></td><td>No</td></tr>
               <tr><td class="on-mono">:::icon</td><td><code>name</code>, <code>size</code>, <code>color</code> (300 Lite / 1,000 Full icons)</td><td>No</td></tr>
               <tr><td class="on-mono">:::image</td><td><code>src</code>, <code>alt</code>, <code>width</code> (safe URL, web &amp; email)</td><td>No</td></tr>
+              <tr><td class="on-mono">:::box</td><td><code>animation</code>, <code>color</code>, <code>bg</code>, <code>size</code>, <code>class</code></td><td>Yes</td></tr>
               <tr><td class="on-mono">:::appbar</td><td><code>title</code> (mobile sticky top bar)</td><td>No</td></tr>
               <tr><td class="on-mono">:::search</td><td><code>placeholder</code> (pill mobile search bar)</td><td>No</td></tr>
               <tr><td class="on-mono">:::segmented</td><td><code>items</code> (comma-separated, e.g. <code>"Today,Week,All"</code>)</td><td>No</td></tr>
@@ -372,6 +373,34 @@ npx @oniya-labs/ui render -o web/index.html pages/index.oniya.md
 npx @oniya-labs/ui validate web/index.html</code></pre>
         </article>
       </div>
+
+      <article class="on-card on-stack on-gap-4" id="styling">
+        <div>
+          <h3 class="on-card-title">Styling: Animation, Color &amp; Font Size</h3>
+          <p class="on-card-desc">Wrap any Markdown content in <code>:::box</code> to apply motion, custom colors, background, font size, or Oniya utility classes.</p>
+        </div>
+        <pre class="on-code" style="margin:0"><code>:::box animation="on-slide-up" color="#0ea5e9" size="1.1rem"
+Smooth rising text with custom color and size.
+:::
+
+:::box animation="on-pulse" bg="#f4f4f5" class="on-p-4 on-rounded-md"
+Live status banner pulsing softly.
+:::
+
+:::icon name="refresh" size="1.5rem" color="#3b82f6"</code></pre>
+        <div class="on-table-wrap">
+          <table class="on-table">
+            <thead><tr><th scope="col">Attribute</th><th scope="col">Values</th><th scope="col">Example</th></tr></thead>
+            <tbody>
+              <tr><td class="on-mono">animation</td><td><code>on-fade-in</code>, <code>on-slide-up</code>, <code>on-scale-in</code>, <code>on-pulse</code>, <code>on-spin</code>, <code>on-bounce</code></td><td class="on-mono">animation="on-slide-up"</td></tr>
+              <tr><td class="on-mono">color</td><td>Any CSS color or hex</td><td class="on-mono">color="#0ea5e9"</td></tr>
+              <tr><td class="on-mono">bg</td><td>Any CSS background or hex</td><td class="on-mono">bg="#f4f4f5"</td></tr>
+              <tr><td class="on-mono">size</td><td>CSS font size (or icon size)</td><td class="on-mono">size="1.25rem"</td></tr>
+              <tr><td class="on-mono">class</td><td>Any Oniya utility class</td><td class="on-mono">class="on-p-4 on-rounded-md on-bold"</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
 
       <div class="on-callout" data-variant="success">
         <span class="on-callout-title">Security &amp; Production Safety</span>
@@ -542,6 +571,11 @@ palette: emerald
           } else if (name === "image") {
             const w = attrs.width ? ` width="${esc(attrs.width)}"` : "";
             out.push(`<img src="${esc(attrs.src || "")}" alt="${esc(attrs.alt || "")}"${w} class="on-rounded-md" style="max-width:100%;height:auto;display:block" />`);
+          } else if (name === "box") {
+            const cls = ["on-stack on-gap-2", attrs.animation ? esc(attrs.animation) : "", attrs.class ? esc(attrs.class) : ""].filter(Boolean).join(" ");
+            const st = [attrs.color ? `color:${esc(attrs.color)}` : "", attrs.bg ? `background:${esc(attrs.bg)}` : "", attrs.size ? `font-size:${esc(attrs.size)}` : ""].filter(Boolean).join(";");
+            out.push(`<div class="${cls}"${st ? ` style="${st}"` : ""}>`);
+            stack.push("</div>");
           } else if (name === "appbar") {
             out.push(`<header class="on-appbar" style="position:static;border:1px solid var(--on-border);border-radius:var(--on-radius-md)"><span class="on-m-back" aria-hidden="true"><i class="on-icon on-icon-menu"></i></span><h2 class="on-appbar-title">${esc(attrs.title || "App")}</h2><span class="on-m-back" aria-hidden="true"><i class="on-icon on-icon-bell"></i></span></header>`);
           } else if (name === "search") {
