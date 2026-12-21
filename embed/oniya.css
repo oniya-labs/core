@@ -87,6 +87,7 @@
 
 @layer oniya.base {
   *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   html { scroll-behavior: smooth; }
   html, body {
     margin: 0;

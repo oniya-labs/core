@@ -336,9 +336,13 @@
     }
 
     function switchView(v) {
-      document.querySelectorAll(".nav-item[data-view]").forEach((b) => b.toggleAttribute("aria-current", b.dataset.view === v) || b.setAttribute("aria-current", b.dataset.view === v ? "page" : "false"));
-      document.querySelectorAll(".nav-item[data-view]").forEach((b) => { if (b.dataset.view === v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
-      ["overview", "customers", "invoices", "billing", "settings"].forEach((k) => { document.getElementById(`view-${k}`).hidden = k !== v; });
+      document.querySelectorAll(".nav-item[data-view]").forEach((b) => {
+        if (b.dataset.view === v) b.setAttribute("aria-current", "page");
+        else b.removeAttribute("aria-current");
+      });
+      ["overview", "customers", "invoices", "billing", "settings"].forEach((k) => {
+        document.getElementById(`view-${k}`).hidden = k !== v;
+      });
     }
     function setPlan(p) { state.plan = p; state.activity.unshift(`Switched workspace plan to ${p}`); save(); renderPlans(); renderOverview(); Oniya.toast(`Plan: ${p}`); }
     function toggleInv(id) {

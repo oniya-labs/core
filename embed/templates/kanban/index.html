@@ -12,12 +12,18 @@
     .fb-top { position: sticky; top: 0; z-index: 30; border-bottom: 1px solid var(--on-border); background: var(--on-surface); }
     .fb-top-inner { max-width: 90rem; margin: 0 auto; padding: 0 1.25rem; height: 3.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
     .fb-main { max-width: 90rem; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
-    .fb-board { display: grid; grid-template-columns: repeat(4, minmax(240px, 1fr)); gap: 1rem; overflow-x: auto; align-items: start; }
-    .fb-col { min-height: 22rem; background: var(--on-surface-muted); border: 1px solid var(--on-border); border-radius: var(--on-radius-lg); padding: 0.75rem; display: flex; flex-direction: column; gap: 0.65rem; transition: border-color 140ms ease, background 140ms ease; }
-    .fb-col.is-over { border-color: var(--on-brand); background: color-mix(in oklch, var(--on-brand) 9%, var(--on-surface-muted)); }
-    .fb-card { cursor: grab; user-select: none; }
+    .fb-board { display: grid; grid-template-columns: repeat(4, minmax(250px, 1fr)); gap: 0.9rem; overflow-x: auto; align-items: start; }
+    .fb-col { min-height: 24rem; background: var(--on-surface-muted); border: 1px solid var(--on-border); border-radius: var(--on-radius-lg); padding: 0.7rem; display: flex; flex-direction: column; gap: 0.6rem; transition: border-color 140ms ease, background 140ms ease; }
+    .fb-col.is-over { border-color: var(--on-brand); border-style: dashed; background: color-mix(in oklch, var(--on-brand) 7%, var(--on-surface-muted)); }
+    .fb-col-head { display: flex; align-items: center; justify-content: space-between; padding: 0.15rem 0.25rem 0.35rem; }
+    .fb-dot { width: 0.5rem; height: 0.5rem; border-radius: 9999px; display: inline-block; flex-shrink: 0; }
+    .fb-card { cursor: grab; user-select: none; padding: 0.85rem; transition: box-shadow 140ms ease, border-color 140ms ease; }
+    .fb-card:hover { border-color: color-mix(in oklch, var(--on-fg) 22%, var(--on-border)); box-shadow: var(--on-shadow-md); }
     .fb-card:active { cursor: grabbing; }
     .fb-card.is-dragging { opacity: 0.4; }
+    .fb-empty { border: 1px dashed var(--on-border); border-radius: var(--on-radius-md); padding: 1.5rem 0.75rem; text-align: center; font-size: 0.78rem; color: var(--on-fg-muted); }
+    .fb-iconbtn { width: 1.55rem; height: 1.55rem; padding: 0; border: 0; border-radius: var(--on-radius-sm); background: transparent; color: var(--on-fg-muted); font: inherit; font-size: 0.85rem; cursor: pointer; display: inline-grid; place-items: center; }
+    .fb-iconbtn:hover { background: var(--on-surface-muted); color: var(--on-fg); }
   </style>
 </head>
 <body>
@@ -44,10 +50,10 @@
     </div>
 
     <div class="fb-board" id="board">
-      <section class="fb-col" data-col="backlog"><div class="on-between"><strong class="on-text-sm">Backlog</strong><span class="on-badge" data-count="backlog">0</span></div><div class="on-stack on-gap-2" data-list="backlog"></div></section>
-      <section class="fb-col" data-col="progress"><div class="on-between"><strong class="on-text-sm">In Progress</strong><span class="on-badge" data-variant="accent" data-count="progress">0</span></div><div class="on-stack on-gap-2" data-list="progress"></div></section>
-      <section class="fb-col" data-col="review"><div class="on-between"><strong class="on-text-sm">In Review</strong><span class="on-badge" data-count="review">0</span></div><div class="on-stack on-gap-2" data-list="review"></div></section>
-      <section class="fb-col" data-col="done"><div class="on-between"><strong class="on-text-sm">Done</strong><span class="on-badge" data-variant="success" data-count="done">0</span></div><div class="on-stack on-gap-2" data-list="done"></div></section>
+      <section class="fb-col" data-col="backlog"><div class="fb-col-head"><span class="on-row on-gap-2"><span class="fb-dot" style="background:var(--on-fg-muted)"></span><strong class="on-text-sm">Backlog</strong></span><span class="on-badge" data-count="backlog">0</span></div><div class="on-stack on-gap-2" data-list="backlog"></div></section>
+      <section class="fb-col" data-col="progress"><div class="fb-col-head"><span class="on-row on-gap-2"><span class="fb-dot" style="background:var(--on-brand)"></span><strong class="on-text-sm">In Progress</strong></span><span class="on-badge" data-variant="accent" data-count="progress">0</span></div><div class="on-stack on-gap-2" data-list="progress"></div></section>
+      <section class="fb-col" data-col="review"><div class="fb-col-head"><span class="on-row on-gap-2"><span class="fb-dot" style="background:var(--on-warning)"></span><strong class="on-text-sm">In Review</strong></span><span class="on-badge" data-count="review">0</span></div><div class="on-stack on-gap-2" data-list="review"></div></section>
+      <section class="fb-col" data-col="done"><div class="fb-col-head"><span class="on-row on-gap-2"><span class="fb-dot" style="background:var(--on-success)"></span><strong class="on-text-sm">Done</strong></span><span class="on-badge" data-variant="success" data-count="done">0</span></div><div class="on-stack on-gap-2" data-list="done"></div></section>
     </div>
   </main>
 
@@ -90,23 +96,23 @@
         const list = document.querySelector(`[data-list="${col}"]`);
         const items = tasks.filter((t) => t.col === col && (tagFilter === "All" || t.tag === tagFilter) && t.title.toLowerCase().includes(q));
         document.querySelector(`[data-count="${col}"]`).textContent = items.length;
-        list.innerHTML = items.map((t) => {
+        list.innerHTML = items.length ? items.map((t) => {
           const pv = t.prio === "High" ? "danger" : (t.tag === "UI" ? "accent" : "");
-          return `<article class="fb-card on-card on-p-4 on-stack on-gap-2 ${col === "progress" ? "on-border-brand" : ""}" draggable="true" data-id="${t.id}">
+          return `<article class="fb-card on-card on-stack on-gap-2" draggable="true" data-id="${t.id}">
             <div class="on-between">
               <span class="on-badge"${pv ? ` data-variant="${pv}"` : ""}>${t.tag} · ${t.prio}</span>
-              <button class="on-btn" data-size="sm" data-variant="ghost" type="button" aria-label="Delete" onclick="delTask(${t.id})">×</button>
+              <button class="fb-iconbtn" type="button" aria-label="Delete" title="Delete" onclick="delTask(${t.id})">×</button>
             </div>
-            <div class="on-bold on-text-sm">${esc(t.title)}</div>
-            <div class="on-between">
-              <span class="on-avatar" style="width:1.65rem;height:1.65rem;font-size:0.65rem">${t.owner}</span>
-              <span class="on-row on-gap-1">
-                ${idx > 0 ? `<button class="on-btn" data-size="sm" data-variant="ghost" type="button" aria-label="Move left" onclick="moveTask(${t.id}, ${idx - 1})">←</button>` : ""}
-                ${idx < COLS.length - 1 ? `<button class="on-btn" data-size="sm" data-variant="ghost" type="button" aria-label="Move right" onclick="moveTask(${t.id}, ${idx + 1})">→</button>` : ""}
+            <div class="on-bold on-text-sm" style="line-height:1.4">${esc(t.title)}</div>
+            <div class="on-between" style="padding-top:0.2rem">
+              <span class="on-avatar" style="width:1.6rem;height:1.6rem;font-size:0.62rem">${t.owner}</span>
+              <span class="on-row" style="gap:0.15rem">
+                ${idx > 0 ? `<button class="fb-iconbtn" type="button" aria-label="Move left" title="Move left" onclick="moveTask(${t.id}, ${idx - 1})">←</button>` : ""}
+                ${idx < COLS.length - 1 ? `<button class="fb-iconbtn" type="button" aria-label="Move right" title="Move right" onclick="moveTask(${t.id}, ${idx + 1})">→</button>` : ""}
               </span>
             </div>
           </article>`;
-        }).join("");
+        }).join("") : `<div class="fb-empty">Drop tasks here</div>`;
       });
       document.querySelectorAll(".fb-card").forEach((el) => {
         el.addEventListener("dragstart", () => { draggedId = Number(el.dataset.id); el.classList.add("is-dragging"); });
