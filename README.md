@@ -48,6 +48,7 @@ cd my-app && npx @oniya-labs/ui dev
 oniya add --list                                        # List 32 grouped components & patterns
 oniya add tool-call                                     # Print component HTML + a11y note
 oniya render -o web/index.html pages/index.oniya.md     # Compile .oniya.md -> standalone HTML
+oniya mock --port 4000                                  # Zero-config mock REST/form API (/api/<resource>)
 oniya validate .                                        # Catch unknown on-* classes
 oniya doctor                                            # Detect local toolchains & Termux/ARM
 oniya mcp                                               # Run built-in stdio MCP server
