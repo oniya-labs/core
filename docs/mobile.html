@@ -173,7 +173,8 @@ npx @oniya-labs/ui tauri --dir dist       # or: capacitor</code></pre>
         el.innerHTML = `<div class="on-empty" style="grid-column:1/-1">No mobile components match your filter.</div>`;
         return;
       }
-      el.innerHTML = filtered.map((c) => `
+      const escHtml = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      el.innerHTML = filtered.map((c, idx) => `
         <article class="on-card on-stack on-gap-4">
           <div class="on-between">
             <div>
@@ -183,12 +184,24 @@ npx @oniya-labs/ui tauri --dir dist       # or: capacitor</code></pre>
             <span class="on-badge">.${c.class}</span>
           </div>
           <div class="mob-preview">${c.example}</div>
-          <div class="on-between">
+          <div class="on-between on-wrap on-gap-2">
             <span class="on-text-xs on-muted">${c.group}</span>
-            <button class="on-btn" data-size="sm" type="button" data-copy="${c.example.replace(/"/g, '&quot;')}">Copy HTML</button>
+            <div class="on-row on-gap-2">
+              <button class="on-btn" data-variant="ghost" data-size="sm" type="button" data-toggle-code="mob-code-${idx}">Show Code</button>
+              <button class="on-btn" data-size="sm" type="button" data-copy="${c.example.replace(/"/g, '&quot;')}">Copy HTML</button>
+            </div>
           </div>
+          <pre id="mob-code-${idx}" class="on-code on-text-xs on-m-0" hidden><code>${escHtml(c.example)}</code></pre>
         </article>
       `).join("");
+      el.querySelectorAll("[data-toggle-code]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const pre = document.getElementById(btn.dataset.toggleCode);
+          if (!pre) return;
+          pre.hidden = !pre.hidden;
+          btn.textContent = pre.hidden ? "Show Code" : "Hide Code";
+        });
+      });
       el.querySelectorAll("[data-copy]").forEach((btn) => {
         btn.addEventListener("click", () => copyText(btn.dataset.copy));
       });
