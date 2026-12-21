@@ -3,63 +3,170 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{{NAME}} — Kanban Starter (Oniya UI)</title>
+  <title>{{NAME}} — Kanban Board (Oniya UI)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/oniya/oniya.css" />
+  <style>
+    .kb-col { min-height: 18rem; transition: border-color 140ms ease, background 140ms ease; }
+    .kb-col.is-over { border-color: var(--on-brand); background: color-mix(in oklch, var(--on-brand) 8%, var(--on-surface-muted)); }
+    .kb-card { cursor: grab; user-select: none; }
+    .kb-card:active { cursor: grabbing; }
+    .kb-card.is-dragging { opacity: 0.45; }
+  </style>
 </head>
 <body>
   <main class="on-main on-stack on-gap-6">
     <header class="on-between">
-      <h1 style="margin:0">{{NAME}} Board</h1>
+      <div>
+        <h1 style="margin:0;letter-spacing:-0.03em">{{NAME}} Board</h1>
+        <p class="on-muted on-text-sm" style="margin:0.2rem 0 0">Drag and drop cards between columns, or use ← / → buttons.</p>
+      </div>
       <div class="on-row">
         <button class="on-btn" data-size="sm" data-on-theme-toggle type="button">Theme</button>
         <button class="on-btn" data-variant="primary" data-size="sm" data-on-open="task-dlg" type="button">+ Add Task</button>
       </div>
     </header>
-    <div class="on-grid-3 on-gap-4">
-      <section class="on-bg-muted on-border on-rounded-lg on-p-4 on-stack on-gap-2" id="col-backlog">
-        <div class="on-between"><strong>Backlog</strong><span class="on-badge">2</span></div>
-        <article class="on-card on-p-4 on-stack on-gap-2"><span class="on-bold on-text-sm">Design onboarding flow</span><span class="on-badge">Product</span></article>
-        <article class="on-card on-p-4 on-stack on-gap-2"><span class="on-bold on-text-sm">Connect billing webhook</span><span class="on-badge" data-variant="accent">Backend</span></article>
+
+    <div class="on-grid-3 on-gap-4" id="board">
+      <section class="kb-col on-bg-muted on-border on-rounded-lg on-p-4 on-stack on-gap-2" data-col="backlog">
+        <div class="on-between"><strong>Backlog</strong><span class="on-badge" data-count="backlog">2</span></div>
+        <article class="kb-card on-card on-p-4 on-stack on-gap-2" draggable="true" data-task>
+          <span class="on-bold on-text-sm">Pricing calculator block</span>
+          <div class="on-between"><span class="on-badge">SaaS</span><span class="on-row on-gap-1" data-moves></span></div>
+        </article>
+        <article class="kb-card on-card on-p-4 on-stack on-gap-2" draggable="true" data-task>
+          <span class="on-bold on-text-sm">Django recipe</span>
+          <div class="on-between"><span class="on-badge" data-variant="accent">Polyglot</span><span class="on-row on-gap-1" data-moves></span></div>
+        </article>
       </section>
-      <section class="on-bg-muted on-border on-rounded-lg on-p-4 on-stack on-gap-2">
-        <div class="on-between"><strong>In Progress</strong><span class="on-badge" data-variant="accent">1</span></div>
-        <article class="on-card on-border-brand on-p-4 on-stack on-gap-2"><span class="on-bold on-text-sm">Build landing page</span><span class="on-badge" data-variant="accent">UI</span></article>
+
+      <section class="kb-col on-bg-muted on-border on-rounded-lg on-p-4 on-stack on-gap-2" data-col="progress">
+        <div class="on-between"><strong>In Progress</strong><span class="on-badge" data-variant="accent" data-count="progress">1</span></div>
+        <article class="kb-card on-card on-border-brand on-p-4 on-stack on-gap-2" draggable="true" data-task>
+          <span class="on-bold on-text-sm">Dedicated template pages</span>
+          <div class="on-between"><span class="on-badge" data-variant="accent">Docs</span><span class="on-row on-gap-1" data-moves></span></div>
+        </article>
       </section>
-      <section class="on-bg-muted on-border on-rounded-lg on-p-4 on-stack on-gap-2">
-        <div class="on-between"><strong>Done</strong><span class="on-badge" data-variant="success">1</span></div>
-        <article class="on-card on-p-4 on-stack on-gap-2"><span class="on-bold on-text-sm">Init Oniya project</span><span class="on-badge" data-variant="success">Shipped</span></article>
+
+      <section class="kb-col on-bg-muted on-border on-rounded-lg on-p-4 on-stack on-gap-2" data-col="done">
+        <div class="on-between"><strong>Done</strong><span class="on-badge" data-variant="success" data-count="done">2</span></div>
+        <article class="kb-card on-card on-p-4 on-stack on-gap-2" draggable="true" data-task>
+          <span class="on-bold on-text-sm">32 grouped components</span>
+          <div class="on-between"><span class="on-badge" data-variant="success">Shipped</span><span class="on-row on-gap-1" data-moves></span></div>
+        </article>
+        <article class="kb-card on-card on-p-4 on-stack on-gap-2" draggable="true" data-task>
+          <span class="on-bold on-text-sm">Go CLI + npm v0.1.2</span>
+          <div class="on-between"><span class="on-badge" data-variant="success">Live</span><span class="on-row on-gap-1" data-moves></span></div>
+        </article>
       </section>
     </div>
   </main>
+
   <dialog id="task-dlg" class="on-dialog" aria-labelledby="t-title">
     <h2 id="t-title" class="on-card-title">New Task</h2>
     <form class="on-stack on-gap-4" style="margin-top:0.75rem" onsubmit="addTask(event)">
       <div class="on-field"><label class="on-label" for="t-name">Title</label><input id="t-name" class="on-input" required placeholder="Ship MVP..." /></div>
+      <div class="on-field"><label class="on-label" for="t-tag">Tag</label><select id="t-tag" class="on-select"><option>SaaS</option><option>UI</option><option>MCP</option><option>Docs</option></select></div>
       <div class="on-row" style="justify-content:flex-end">
         <button class="on-btn" data-on-close type="button">Cancel</button>
-        <button class="on-btn" data-variant="primary" type="submit">Add</button>
+        <button class="on-btn" data-variant="primary" type="submit">Add Task</button>
       </div>
     </form>
   </dialog>
+
   <script src="/oniya/oniya.js" defer></script>
   <script>
+    const COLS = ["backlog", "progress", "done"];
+    let dragged = null;
+
+    function syncBoard() {
+      COLS.forEach((colName, idx) => {
+        const col = document.querySelector(`.kb-col[data-col="${colName}"]`);
+        const cards = [...col.querySelectorAll("[data-task]")];
+        document.querySelector(`[data-count="${colName}"]`).textContent = cards.length;
+        cards.forEach((card) => {
+          card.classList.toggle("on-border-brand", idx === 1);
+          const moves = card.querySelector("[data-moves]");
+          moves.innerHTML = "";
+          if (idx > 0) {
+            const b = document.createElement("button");
+            b.className = "on-btn"; b.dataset.size = "sm"; b.dataset.variant = "ghost"; b.type = "button";
+            b.setAttribute("aria-label", "Move left"); b.textContent = "←";
+            b.onclick = () => moveTo(card, idx - 1);
+            moves.appendChild(b);
+          }
+          if (idx < COLS.length - 1) {
+            const b = document.createElement("button");
+            b.className = "on-btn"; b.dataset.size = "sm"; b.dataset.variant = "ghost"; b.type = "button";
+            b.setAttribute("aria-label", "Move right"); b.textContent = "→";
+            b.onclick = () => moveTo(card, idx + 1);
+            moves.appendChild(b);
+          }
+        });
+      });
+    }
+
+    function moveTo(card, idx) {
+      document.querySelector(`.kb-col[data-col="${COLS[idx]}"]`).appendChild(card);
+      syncBoard();
+    }
+
+    function bindCard(card) {
+      card.addEventListener("dragstart", () => {
+        dragged = card;
+        card.classList.add("is-dragging");
+      });
+      card.addEventListener("dragend", () => {
+        card.classList.remove("is-dragging");
+        dragged = null;
+        document.querySelectorAll(".kb-col").forEach((c) => c.classList.remove("is-over"));
+      });
+    }
+
+    document.querySelectorAll(".kb-col").forEach((col) => {
+      col.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        col.classList.add("is-over");
+      });
+      col.addEventListener("dragleave", () => col.classList.remove("is-over"));
+      col.addEventListener("drop", (e) => {
+        e.preventDefault();
+        col.classList.remove("is-over");
+        if (dragged) {
+          col.appendChild(dragged);
+          syncBoard();
+          window.Oniya?.toast(`Moved to ${col.dataset.col}`);
+        }
+      });
+    });
+
     function addTask(e) {
       e.preventDefault();
       const input = document.getElementById("t-name");
+      const tag = document.getElementById("t-tag").value;
+      const title = input.value.trim();
+      if (!title) return;
       const card = document.createElement("article");
-      card.className = "on-card on-p-4 on-stack on-gap-2";
-      const title = document.createElement("span");
-      title.className = "on-bold on-text-sm";
-      title.textContent = input.value.trim();
-      card.appendChild(title);
-      document.getElementById("col-backlog").appendChild(card);
+      card.className = "kb-card on-card on-p-4 on-stack on-gap-2";
+      card.draggable = true;
+      card.setAttribute("data-task", "");
+      const t = document.createElement("span"); t.className = "on-bold on-text-sm"; t.textContent = title;
+      const row = document.createElement("div"); row.className = "on-between";
+      const b = document.createElement("span"); b.className = "on-badge"; b.dataset.variant = "accent"; b.textContent = tag;
+      const moves = document.createElement("span"); moves.className = "on-row on-gap-1"; moves.setAttribute("data-moves", "");
+      row.append(b, moves); card.append(t, row);
+      bindCard(card);
+      document.querySelector('.kb-col[data-col="backlog"]').appendChild(card);
       input.value = "";
       document.getElementById("task-dlg").close();
-      Oniya.toast("Task added");
+      syncBoard();
+      window.Oniya?.toast("Task added to Backlog");
     }
+
+    document.querySelectorAll("[data-task]").forEach(bindCard);
+    syncBoard();
   </script>
 </body>
 </html>
