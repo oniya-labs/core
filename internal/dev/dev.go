@@ -28,8 +28,15 @@ type Service struct {
 	Dev   string
 }
 
+type RouterConfig struct {
+	Mode     string
+	Fallback string
+	NotFound string
+}
+
 type Config struct {
 	Name     string
+	Router   RouterConfig
 	Services []Service
 }
 
@@ -93,7 +100,7 @@ func Run(args []string) error {
 
 		if svc.Dir != "" && (svc.Type == "html" || svc.Type == "static") {
 			absDir := filepath.Clean(svc.Dir)
-			fsHandler := staticOrMarkdownHandler(absDir)
+			fsHandler := staticOrMarkdownHandler(absDir, cfg.Router)
 			prefix := strings.TrimRight(mount, "/")
 			if prefix == "" {
 				mux.Handle("/", fsHandler)
@@ -122,7 +129,7 @@ func Run(args []string) error {
 	return nil
 }
 
-func staticOrMarkdownHandler(absDir string) http.Handler {
+func staticOrMarkdownHandler(absDir string, router RouterConfig) http.Handler {
 	fileServer := http.FileServer(http.Dir(absDir))
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		clean := strings.TrimPrefix(filepath.Clean("/"+r.URL.Path), "/")
@@ -147,10 +154,24 @@ func staticOrMarkdownHandler(absDir string) http.Handler {
 				return
 			}
 			if !strings.Contains(filepath.Base(clean), ".") {
-				indexPath := filepath.Join(absDir, "index.html")
-				if _, err := os.Stat(indexPath); err == nil {
-					http.ServeFile(w, r, indexPath)
-					return
+				fallback := router.Fallback
+				if fallback == "" {
+					fallback = "index.html"
+				}
+				if strings.ToLower(router.Mode) == "history" || router.Mode == "" {
+					fbPath := filepath.Join(absDir, fallback)
+					if _, err := os.Stat(fbPath); err == nil {
+						http.ServeFile(w, r, fbPath)
+						return
+					}
+				}
+				if router.NotFound != "" {
+					nfPath := filepath.Join(absDir, router.NotFound)
+					if _, err := os.Stat(nfPath); err == nil {
+						w.WriteHeader(http.StatusNotFound)
+						http.ServeFile(w, r, nfPath)
+						return
+					}
 				}
 			}
 		}
@@ -206,6 +227,15 @@ func LoadConfig(path string) (*Config, error) {
 		case "project":
 			if key == "name" {
 				cfg.Name = val
+			}
+		case "router":
+			switch key {
+			case "mode":
+				cfg.Router.Mode = val
+			case "fallback":
+				cfg.Router.Fallback = val
+			case "not_found":
+				cfg.Router.NotFound = val
 			}
 		case "service":
 			if cur == nil {

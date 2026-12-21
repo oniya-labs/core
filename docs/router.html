@@ -39,7 +39,7 @@
 <body>
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="./index.html"><img src="./assets/favicon.svg" alt="" width="24" height="24" style="border-radius:6px" /><span>Oniya</span><span class="on-badge">v0.4.2</span></a>
+      <a class="brand" href="./index.html"><img src="./assets/favicon.svg" alt="" width="24" height="24" style="border-radius:6px" /><span>Oniya</span><span class="on-badge">v0.4.3</span></a>
       <nav class="nav-links" aria-label="Primary">
         <a href="./components.html">Components</a>
         <a href="./templates.html">Templates</a>
@@ -141,7 +141,7 @@
       <article class="on-card on-stack on-gap-2">
         <div class="on-between"><h2 class="on-card-title">History Mode (<code>/path</code>)</h2><span class="on-badge" data-variant="accent">Clean URLs</span></div>
         <p class="on-card-desc">Set <code>data-on-router="history"</code> on <code>[data-on-view]</code> for clean URLs without <code>#</code>.</p>
-        <p class="on-muted on-text-sm" style="margin:0">Pairs automatically with <code>oniya dev</code>, which maps <code>/about</code> → <code>pages/about.oniya.md</code> and falls back to <code>index.html</code> for SPA refreshes.</p>
+        <p class="on-muted on-text-sm" style="margin:0">Pairs automatically with <code>oniya dev</code>, which reads <code>[router]</code> from <a href="./config.html"><code>oniya.toml</code></a> (<code>mode = "history"</code>, <code>fallback = "index.html"</code>, <code>not_found = "404.html"</code>) and maps <code>/about</code> → <code>pages/about.oniya.md</code>.</p>
       </article>
     </section>
 
