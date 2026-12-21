@@ -99,6 +99,40 @@ async def stream():
 app.mount("/", StaticFiles(directory="public", html=True), name="public")</code></pre>
     </section>
 
+
+    <section class="on-card on-stack on-gap-2">
+      <div class="on-between">
+        <strong>4. Frontend HTML — <code>public/index.html</code></strong>
+        <button class="on-btn" data-size="sm" type="button" onclick="copyEl('st-html')">Copy</button>
+      </div>
+      <p class="on-text-xs on-muted on-m-0">Drop this into <code>public/index.html</code> to connect directly to the backend SSE stream above (zero build step).</p>
+      <pre class="on-code on-text-xs on-m-0"><code id="st-html">&lt;!doctype html&gt;
+&lt;html lang="en" data-on-theme="light" data-on-preset="nordic"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8" /&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1" /&gt;
+  &lt;title&gt;Oniya Agent App&lt;/title&gt;
+  &lt;link rel="stylesheet" href="/oniya/oniya.css" /&gt;
+  &lt;link rel="stylesheet" href="/oniya/oniya-themes.css" /&gt;
+&lt;/head&gt;
+&lt;body class="on-p-6"&gt;
+  &lt;main class="on-card on-stack on-gap-4" style="max-width:44rem;margin:0 auto"&gt;
+    &lt;div class="on-between"&gt;
+      &lt;h1 class="on-card-title"&gt;Live Agent Stream&lt;/h1&gt;
+      &lt;button class="on-btn" data-size="sm" data-on-theme-toggle type="button"&gt;Theme&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div id="agent-log" class="on-stack on-gap-4" data-on-stream="/api/agent/stream"&gt;&lt;/div&gt;
+  &lt;/main&gt;
+  &lt;script src="/oniya/oniya.js" defer&gt;&lt;/script&gt;
+  &lt;script src="/oniya/oniya-stream.js" defer&gt;&lt;/script&gt;
+  &lt;script&gt;
+    document.addEventListener("oniya:approve", (e) =&gt; Oniya.toast("Approved: " + (e.detail.title || "action"), { variant: "success" }));
+    document.addEventListener("oniya:reject",  () =&gt; Oniya.toast("Rejected", { variant: "danger" }));
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+    </section>
+
     <div class="on-between on-wrap on-gap-2">
       <a class="on-btn" data-size="sm" href="./go.html">&larr; Go</a>
       <a class="on-btn" data-variant="ghost" data-size="sm" href="../polyglot.html">All 10 Stacks</a>
