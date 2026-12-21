@@ -375,7 +375,9 @@
 
   /* SaaS: Dropdown Menu (<details>) */
   .on-menu { position: relative; display: inline-block; }
-  .on-menu > summary { list-style: none; }
+  .on-menu > summary { list-style: none; display: inline-flex; align-items: center; gap: 0.35rem; }
+  .on-menu > summary .on-icon { transition: transform 0.16s ease; --on-icon-size: 0.85em; }
+  .on-menu[open] > summary .on-icon { transform: rotate(180deg); }
   .on-menu > summary::-webkit-details-marker { display: none; }
   .on-menu-panel {
     position: absolute;
@@ -482,6 +484,15 @@
   .on-progress::-webkit-progress-bar { background: var(--on-surface-muted); border-radius: var(--on-radius-full); }
   .on-progress::-webkit-progress-value { background: var(--on-accent); border-radius: var(--on-radius-full); transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
   .on-progress::-moz-progress-bar { background: var(--on-accent); border-radius: var(--on-radius-full); transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+  @keyframes on-progress-sheen {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+  .on-progress[data-animated="true"]::-webkit-progress-value {
+    background: linear-gradient(90deg, var(--on-accent) 0%, color-mix(in oklch, var(--on-accent) 70%, #fff) 50%, var(--on-accent) 100%);
+    background-size: 200% 100%;
+    animation: on-progress-sheen 2.4s ease-in-out infinite;
+  }
 
   /* SaaS: Textarea & Select */
   .on-textarea {
