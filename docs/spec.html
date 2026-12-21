@@ -35,7 +35,7 @@
 <body>
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="./index.html"><img src="./assets/favicon.svg" alt="" width="24" height="24" style="border-radius:6px" /><span>Oniya</span><span class="on-badge">v0.3.1</span></a>
+      <a class="brand" href="./index.html"><img src="./assets/favicon.svg" alt="" width="24" height="24" style="border-radius:6px" /><span>Oniya</span><span class="on-badge">v0.3.2</span></a>
       <nav class="nav-links" aria-label="Primary">
         <a href="./components.html">Components</a>
         <a href="./templates.html">Templates</a>
@@ -91,7 +91,7 @@
       <nav class="on-breadcrumb" aria-label="Breadcrumb" style="margin-bottom:0.5rem"><a href="./index.html">Home</a><span>/</span><span aria-current="page">Full Spec</span></nav>
       <header class="on-header">
         <div>
-          <h1 class="on-header-title">Full Specification <span class="on-badge" data-variant="accent">v0.3.1</span></h1>
+          <h1 class="on-header-title">Full Specification <span class="on-badge" data-variant="accent">v0.3.2</span></h1>
           <p class="on-header-desc">Single source of truth for all Core Web components, Mobile UI components, Icons, CSS budgets, CLI commands, and MCP tools — loaded live from JSON manifests.</p>
         </div>
         <div class="on-header-actions" style="flex-shrink:0">
@@ -104,7 +104,7 @@
       <div class="on-stat"><span class="on-stat-label">Core Web</span><span class="on-stat-value" id="cnt-core">38</span><span class="on-badge">manifest.json</span></div>
       <div class="on-stat"><span class="on-stat-label">Mobile UI</span><span class="on-stat-value" id="cnt-mobile">46</span><span class="on-badge" data-variant="accent">mobile.json</span></div>
       <div class="on-stat"><span class="on-stat-label">Icons (Lite / Full)</span><span class="on-stat-value">300 / 1K</span><span class="on-badge" data-variant="success">3 Styles</span></div>
-      <div class="on-stat"><span class="on-stat-label">Core CSS (gz)</span><span class="on-stat-value">7.3 KB</span><span class="on-badge">Budget 8 KB</span></div>
+      <div class="on-stat"><span class="on-stat-label">Core CSS (gz)</span><span class="on-stat-value">7.8 KB</span><span class="on-badge">Budget 8 KB</span></div>
     </section>
 
     <section class="on-card on-stack on-gap-4" id="core-spec">
@@ -191,6 +191,23 @@
           </table>
         </div>
       </article>
+    </section>
+
+    <section class="on-card on-stack on-gap-4" id="utilities-spec">
+      <h2 class="on-card-title">6. Utilities, Typography &amp; Motion</h2>
+      <div class="on-table-wrap">
+        <table class="on-table">
+          <thead><tr><th scope="col">Category</th><th scope="col">Classes</th></tr></thead>
+          <tbody>
+            <tr><td class="on-bold">Display &amp; Sizing</td><td class="on-mono">on-block · on-inline · on-inline-block · on-flex · on-inline-flex · on-w-full · on-h-full · on-min-h-screen · on-flex-1 · on-btn-full</td></tr>
+            <tr><td class="on-bold">Flex Align</td><td class="on-mono">on-flex-center · on-items-start/center/end · on-justify-start/center/end/between</td></tr>
+            <tr><td class="on-bold">Float &amp; Position</td><td class="on-mono">on-float-left · on-float-right · on-clearfix · on-relative · on-absolute · on-overflow-hidden · on-overflow-auto</td></tr>
+            <tr><td class="on-bold">Text Align</td><td class="on-mono">on-text-left · on-text-center · on-text-right · on-text-justify</td></tr>
+            <tr><td class="on-bold">Typography</td><td class="on-mono">on-heading · on-subheading · on-text · on-label · on-caption · on-text-xs/sm/base/lg/xl/2xl</td></tr>
+            <tr><td class="on-bold">Motion</td><td class="on-mono">on-fade-in · on-slide-up · on-scale-in · on-pulse · on-spin · on-bounce</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
   </main>
 
