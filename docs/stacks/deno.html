@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en" data-on-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Deno Integration — Oniya UI</title>
+  <meta name="description" content="TypeScript-native Deno API server and compiled desktop sidecar paired with Oniya UI." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+  <link rel="stylesheet" href="../assets/oniya.css" />
+  <link rel="stylesheet" href="../assets/oniya-themes.css" />
+  <link rel="stylesheet" href="../assets/oniya-icons-line.css" />
+  <style>
+    .site-header { position: sticky; top: 0; z-index: 50; border-bottom: 1px solid var(--on-border); background: color-mix(in oklch, var(--on-bg) 85%, transparent); backdrop-filter: blur(12px); }
+    .header-inner { max-width: 80rem; margin: 0 auto; padding: 0 1.25rem; height: 3.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .brand { display: inline-flex; align-items: center; gap: 0.55rem; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; }
+    .nav-links { display: flex; align-items: center; gap: 0.25rem; }
+    .nav-links a { padding: 0.35rem 0.65rem; border-radius: var(--on-radius-sm); font-size: 0.875rem; color: var(--on-fg-muted); white-space: nowrap; }
+    .nav-links a:hover, .nav-links a[aria-current="page"] { color: var(--on-fg); background: var(--on-surface-muted); }
+    .page-wrap { max-width: 68rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="24" height="24" style="border-radius:6px" /><span>Oniya</span><span class="on-badge">v0.5.2</span></a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="../components.html">Components</a>
+        <a href="../polyglot.html" aria-current="page">Polyglot</a>
+        <a href="../guides.html">Guides</a>
+        <a href="../ai.html">AI &amp; MCP</a>
+      </nav>
+      <div class="on-row">
+        <button class="on-btn" data-size="sm" data-on-theme-toggle type="button">Theme</button>
+        <a class="on-btn" data-variant="primary" data-size="sm" href="https://github.com/oniya-labs/core">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-wrap on-stack on-gap-6">
+    <div>
+      <nav class="on-breadcrumb" aria-label="Breadcrumb">
+        <a href="../index.html">Home</a><span aria-hidden="true">/</span>
+        <a href="../guides.html">Guides</a><span aria-hidden="true">/</span>
+        <span>Deno</span>
+      </nav>
+      <h1 class="on-heading" style="margin-top:0.5rem;font-size:2rem">Deno <span class="on-badge" data-variant="accent">TypeScript API &amp; Sidecar</span></h1>
+      <p class="on-muted on-text" style="margin-top:0.35rem;max-width:46rem">Security-first TypeScript backend that shares types with your Oniya WebView client and compiles to a standalone desktop sidecar binary.</p>
+    </div>
+
+    <div class="on-grid on-md-grid-2 on-gap-4">
+      <section class="on-card on-stack on-gap-2">
+        <div class="on-between"><strong>1. Get Started &amp; Build</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('st-build')">Copy</button></div>
+        <pre class="on-code on-text-xs" style="margin:0"><code id="st-build"># Run locally:
+deno run --allow-net --allow-read server.ts
+
+# Compile desktop sidecar binary for Tauri:
+deno compile --allow-net --output my-api server.ts</code></pre>
+      </section>
+      <section class="on-card on-stack on-gap-2">
+        <strong>2. Project Structure</strong>
+        <pre class="on-code on-text-xs" style="margin:0"><code>my-deno-app/
+├── oniya.toml
+├── server.ts
+├── public/index.html
+└── oniya/ (oniya.css, oniya.js, oniya-stream.js)</code></pre>
+      </section>
+    </div>
+
+    <section class="on-card on-stack on-gap-2">
+      <div class="on-between"><strong>3. Full Starter — <code>server.ts</code></strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('st-deno')">Copy</button></div>
+      <pre class="on-code on-text-xs" style="margin:0"><code id="st-deno">Deno.serve({ port: 4003 }, (req) =&gt; {
+  const url = new URL(req.url);
+  if (url.pathname === "/api/health") {
+    return Response.json({ ok: true, stack: "deno" });
+  }
+  return new Response("Not Found", { status: 404 });
+});</code></pre>
+    </section>
+
+    <section class="on-grid on-md-grid-2 on-gap-4">
+      <div class="on-callout">
+        <span class="on-callout-title">4. Frontend &amp; Backend Model</span>
+        <span class="on-text-sm on-muted">In dev, <code>oniya.toml</code> proxies <code>/api</code> to <code>http://127.0.0.1:4003</code>. Share TypeScript interfaces between <code>server.ts</code> and your Oniya WebView client with zero extra build step.</span>
+      </div>
+      <div class="on-callout">
+        <span class="on-callout-title">5. Limitations &amp; Gotchas</span>
+        <span class="on-text-sm on-muted">The Deno runtime cannot run inside iOS/Android app sandboxes. Keep it as a remote HTTPS API for mobile, or bundle it as a Tauri desktop sidecar.</span>
+      </div>
+    </section>
+  </main>
+
+  <script src="../assets/oniya.js" defer></script>
+  <script>function copyEl(id){navigator.clipboard?.writeText(document.getElementById(id)?.textContent||"");window.Oniya?.toast("Copied to clipboard");}</script>
+</body>
+</html>
