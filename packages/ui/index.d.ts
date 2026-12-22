@@ -56,6 +56,14 @@ export interface OniyaEndpoint {
   status: number;
   response: string;
   store?: string;
+  required?: string;
+  auth?: string;
+  cache?: number;
+  rate?: number;
+  stream?: boolean;
+  headers?: string;
+  summary?: string;
+  code?: string;
 }
 
 export function hexPaletteStyle(val: string): string;
@@ -63,5 +71,6 @@ export function safeURL(raw: string): string;
 export function renderMarkdown(src: string, options?: RenderMarkdownOptions): RenderMarkdownResult;
 export function extractEndpoints(src: string): OniyaEndpoint[];
 export function renderAPI(src: string): string;
+export function renderOpenAPI(src: string): string;
 export function getAllowedClasses(manifest: OniyaManifest): Set<string>;
 export function validateMarkup(markup: string, manifest: OniyaManifest): ValidationResult;

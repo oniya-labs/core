@@ -145,6 +145,7 @@
         <div class="on-between on-wrap on-gap-2">
           <div class="on-tabs" role="tablist" aria-label="Output views">
             <button class="on-tab" role="tab" aria-selected="true" data-on-group="api" data-on-panel="tab-js" type="button">api.js</button>
+            <button class="on-tab" role="tab" aria-selected="false" data-on-group="api" data-on-panel="tab-openapi" type="button">OpenAPI 3.1</button>
             <button class="on-tab" role="tab" aria-selected="false" data-on-group="api" data-on-panel="tab-test" type="button">Live Tester</button>
           </div>
           <button class="on-btn" data-size="sm" type="button" id="copy-api-btn">Copy api.js</button>
@@ -154,19 +155,31 @@
           <pre class="on-code on-text-xs on-m-0 on-scroll" style="max-height:21rem"><code id="api-out"></code></pre>
         </div>
 
+        <div id="tab-openapi" data-on-tabpanel="api" hidden>
+          <pre class="on-code on-text-xs on-m-0 on-scroll" style="max-height:21rem"><code id="openapi-out"></code></pre>
+        </div>
+
         <div id="tab-test" data-on-tabpanel="api" class="on-stack on-gap-4" hidden>
           <div class="on-row on-gap-2 on-wrap">
             <select id="test-method" class="on-select" style="width:auto" aria-label="HTTP Method">
               <option>GET</option>
               <option>POST</option>
+              <option>PUT</option>
+              <option>PATCH</option>
               <option>DELETE</option>
             </select>
             <input id="test-path" class="on-input on-flex-1" value="/api/tasks" aria-label="Request path" />
             <button class="on-btn" data-variant="primary" data-size="sm" type="button" id="send-req-btn">Send</button>
           </div>
-          <div class="on-field">
-            <label class="on-label" for="test-body">JSON Body (for POST/PUT)</label>
-            <input id="test-body" class="on-input on-mono on-text-xs" value='{"title":"Ship Oniya v0.5.2"}' />
+          <div class="on-grid on-sm-grid-2 on-gap-2">
+            <div class="on-field">
+              <label class="on-label" for="test-body">JSON Body (POST/PUT/PATCH)</label>
+              <input id="test-body" class="on-input on-mono on-text-xs" value='{"title":"Ship Oniya v0.5.2"}' />
+            </div>
+            <div class="on-field">
+              <label class="on-label" for="test-auth">Authorization Header (optional)</label>
+              <input id="test-auth" class="on-input on-mono on-text-xs" placeholder="Bearer demo-token" />
+            </div>
           </div>
           <div class="on-stack on-gap-1">
             <div class="on-between">
@@ -239,10 +252,17 @@ return _json({ status: "done", echo: body.prompt }, 200);
           </thead>
           <tbody>
             <tr><td class="on-mono">method</td><td class="on-mono">"GET"</td><td>HTTP method (<code>GET</code>, <code>POST</code>, <code>PUT</code>, <code>PATCH</code>, <code>DELETE</code>).</td></tr>
-            <tr><td class="on-mono">path</td><td class="on-mono">"/api/hello"</td><td>URL pathname to match (e.g. <code>/api/tasks</code>).</td></tr>
+            <tr><td class="on-mono">path</td><td class="on-mono">"/api/hello"</td><td>Route pathname — supports dynamic params like <code>/api/tasks/:id</code> (exposed as <code>params.id</code>).</td></tr>
             <tr><td class="on-mono">status</td><td class="on-mono">200 / 201</td><td>HTTP status code (defaults to <code>201</code> for <code>POST</code>, <code>200</code> otherwise).</td></tr>
-            <tr><td class="on-mono">response</td><td class="on-mono">'{"ok":true}'</td><td>Static JSON object/array (use single quotes <code>'...'</code> around JSON) when no <code>store</code> or <code>```js</code> block is set.</td></tr>
-            <tr><td class="on-mono">store</td><td>—</td><td>In-memory collection name (e.g. <code>store="tasks"</code>) enabling automatic <code>GET</code> list, <code>POST</code> append, and <code>DELETE</code> clear.</td></tr>
+            <tr><td class="on-mono">response</td><td class="on-mono">'{"ok":true}'</td><td>Static JSON object/array (use single quotes <code>'...'</code>) or string when no <code>store</code> or <code>```js</code> block is set.</td></tr>
+            <tr><td class="on-mono">store</td><td>—</td><td>In-memory collection name (e.g. <code>store="tasks"</code>) enabling automatic list, <code>:id</code> lookup, <code>POST</code> create, <code>PUT/PATCH</code> update &amp; <code>DELETE</code>.</td></tr>
+            <tr><td class="on-mono">required / validate</td><td>—</td><td>Comma-separated required JSON body fields (e.g. <code>required="title,email"</code>); returns <code>400</code> if missing.</td></tr>
+            <tr><td class="on-mono">auth</td><td>—</td><td>Built-in guard: <code>"bearer"</code> (checks <code>Authorization: Bearer ...</code>) or <code>"key"</code> (checks <code>x-api-key</code>); returns <code>401</code> if missing.</td></tr>
+            <tr><td class="on-mono">rate</td><td>—</td><td>Max requests per minute per route (e.g. <code>rate="60"</code>); returns <code>429 Too Many Requests</code> when exceeded.</td></tr>
+            <tr><td class="on-mono">cache</td><td>—</td><td>Sets <code>cache-control: public, max-age=&lt;sec&gt;</code> response header.</td></tr>
+            <tr><td class="on-mono">headers</td><td>—</td><td>Extra JSON response headers (e.g. <code>headers='{"x-version":"1"}'</code>).</td></tr>
+            <tr><td class="on-mono">stream</td><td class="on-mono">false</td><td>Set <code>stream="true"</code> to emit a <code>text/event-stream</code> SSE response compatible with <code>oniya-stream.js</code>.</td></tr>
+            <tr><td class="on-mono">summary</td><td>—</td><td>Operation summary exported to OpenAPI 3.1 (<code>renderOpenAPI()</code>).</td></tr>
           </tbody>
         </table>
       </div>
@@ -299,28 +319,31 @@ const code = renderAPI(markdown);</code></pre>
   <script src="./assets/oniya.js" defer></script>
   <script type="module">
     const PRESETS = {
-      tasks: `# Task Store API
-:::endpoint method="GET" path="/api/tasks" store="tasks"
-:::endpoint method="POST" path="/api/tasks" store="tasks"
-:::endpoint method="DELETE" path="/api/tasks" store="tasks"`,
-      health: `# Edge Service Health & Metrics
-:::endpoint method="GET" path="/api/health" response='{"ok":true,"region":"edge","uptime":"99.98%"}'
-:::endpoint method="GET" path="/api/metrics" response='{"rpm":1420,"p99":"11ms"}'`,
-      agent: `# Agent API (Custom JS Handler + Static JSON)
-:::endpoint method="POST" path="/api/run"
+      tasks: `# Full CRUD + Validation + Rate Limit
+:::endpoint method="GET" path="/api/tasks" store="tasks" summary="List all tasks"
+:::endpoint method="POST" path="/api/tasks" store="tasks" required="title" rate="30" summary="Create task"
+:::endpoint method="GET" path="/api/tasks/:id" store="tasks" summary="Get task by ID"
+:::endpoint method="PATCH" path="/api/tasks/:id" store="tasks" summary="Update task"
+:::endpoint method="DELETE" path="/api/tasks/:id" store="tasks" summary="Delete task"`,
+      health: `# Edge Service Health, Cache & Protected Metrics
+:::endpoint method="GET" path="/api/health" cache="60" response='{"ok":true,"region":"edge","uptime":"99.98%"}' summary="Public health check"
+:::endpoint method="GET" path="/api/metrics" auth="bearer" response='{"rpm":1420,"p99":"11ms"}' summary="Protected metrics"`,
+      agent: `# Agent API (Custom JS + SSE Stream + Static JSON)
+:::endpoint method="POST" path="/api/run" required="prompt" summary="Run agent prompt"
 \`\`\`js
 const body = await request.json().catch(() => ({}));
-return _json({ status: "done", echo: body, ts: Date.now() }, 200);
+return _json({ status: "done", echo: body.prompt, ts: Date.now() }, 200);
 \`\`\`
-:::endpoint method="GET" path="/api/tools" response='["get_manifest","validate_ui","fix_ui"]'`,
+:::endpoint method="GET" path="/api/agent/stream" stream="true" response="Hello from Oniya SSE!" summary="Stream tokens"
+:::endpoint method="GET" path="/api/tools" cache="300" response='["get_manifest","validate_ui","fix_ui"]' summary="List MCP tools"`,
     };
 
     const $ = (id) => document.getElementById(id);
     const srcEl = $("md-src");
     const apiOut = $("api-out");
+    const openapiOut = $("openapi-out");
     let compiledHandler = null;
 
-    // Minimal browser compiler matching packages/ui/index.mjs renderAPI + renderMarkdown
     function parseAttrs(s) {
       const out = {};
       s.replace(/([a-zA-Z0-9_-]+)="([^"]*)"/g, (_, k, v) => { out[k] = v; });
@@ -328,10 +351,15 @@ return _json({ status: "done", echo: body, ts: Date.now() }, 200);
       return out;
     }
 
+    function pathMatcherJS(pattern) {
+      if (!pattern.includes(":")) return `pathname === ${JSON.stringify(pattern)} ? {} : null`;
+      const reStr = "^/" + pattern.replace(/^\/|\/$/g, "").split("/").map((seg) => (seg.startsWith(":") ? `(?<${seg.slice(1)}>[^/]+)` : seg)).join("/") + "$";
+      return `(pathname.match(new RegExp(${JSON.stringify(reStr)}))?.groups || null)`;
+    }
+
     function compileLocal(src) {
       const lines = src.replace(/\r\n/g, "\n").split("\n");
       const eps = [];
-      const ui = [];
       for (let i = 0; i < lines.length; i++) {
         const l = lines[i].trim();
         if (!l || l === "---") continue;
@@ -354,55 +382,74 @@ return _json({ status: "done", echo: body, ts: Date.now() }, 200);
             status: st >= 100 && st <= 599 ? st : method === "POST" ? 201 : 200,
             response: (a.response || '{"ok":true}').trim(),
             store: (a.store || "").trim(),
+            required: (a.required || a.validate || "").trim(),
+            auth: (a.auth || "").trim().toLowerCase(),
+            cache: parseInt(a.cache || "0", 10) || 0,
+            rate: parseInt(a.rate || "0", 10) || 0,
+            stream: a.stream === "true" || a.stream === "1",
+            headers: (a.headers || "").trim(),
+            summary: (a.summary || "").trim(),
             code: codeLines.join("\n"),
           });
-        } else if (l.startsWith(":::stat ")) {
-          const a = parseAttrs(l.slice(8));
-          ui.push(`<div class="on-stat"><span class="on-stat-label">${a.label || ""}</span><span class="on-stat-value">${a.value || ""}</span>${a.badge ? `<span class="on-badge" data-variant="${a.variant || ""}">${a.badge}</span>` : ""}</div>`);
-        } else if (l.startsWith(":::alert ")) {
-          const a = parseAttrs(l.slice(9));
-          ui.push(`<div class="on-alert"${a.variant ? ` data-variant="${a.variant}"` : ""}>${a.text || ""}</div>`);
-        } else if (l.startsWith(":::badge ")) {
-          const a = parseAttrs(l.slice(9));
-          ui.push(`<span class="on-badge"${a.variant ? ` data-variant="${a.variant}"` : ""}>${a.label || ""}</span>`);
-        } else if (l.startsWith("# ")) {
-          ui.push(`<h2 class="on-heading">${l.slice(2)}</h2>`);
         }
       }
 
       const code = [
-        "// Generated by Oniya from .oniya.md (:::endpoint)",
+        "// Generated by Oniya from api.oniya.md (:::endpoint)",
         "const _stores = Object.create(null);",
-        "const _json = (data, status = 200) => new Response(JSON.stringify(data), {",
+        "const _rates = Object.create(null);",
+        "const _json = (data, status = 200, extra = {}) => new Response(JSON.stringify(data), {",
         "  status,",
-        '  headers: { "content-type": "application/json; charset=utf-8", "access-control-allow-origin": "*" }',
+        '  headers: { "content-type": "application/json; charset=utf-8", "access-control-allow-origin": "*", ...extra }',
         "});",
+        "const _rateOk = (k, max) => { const n = Date.now(), w = (_rates[k] || []).filter((t) => n - t < 60000); if (w.length >= max) return false; w.push(n); _rates[k] = w; return true; };",
         "",
         "export default {",
         "  async fetch(request) {",
-        '    const { pathname } = new URL(request.url, "http://localhost");',
+        '    if (request.method === "OPTIONS") return new Response(null, { status: 204 });',
+        '    const url = new URL(request.url, "http://localhost");',
+        "    const { pathname } = url;",
+        "    const query = Object.fromEntries(url.searchParams.entries());",
         "    const method = request.method.toUpperCase();",
-        ...eps.flatMap((ep) => {
-          const body = [`    if (method === ${JSON.stringify(ep.method)} && pathname === ${JSON.stringify(ep.path)}) {`];
+        ...eps.flatMap((ep, i) => {
+          const body = [`    if (method === ${JSON.stringify(ep.method)}) {`, `      const params = ${pathMatcherJS(ep.path)};`, "      if (params) {"];
+          if (ep.auth === "bearer") body.push('        if (!(request.headers.get("authorization") || "").startsWith("Bearer ")) return _json({ error: "Unauthorized" }, 401);');
+          else if (ep.auth === "key") body.push('        if (!request.headers.get("x-api-key")) return _json({ error: "Missing x-api-key" }, 401);');
+          if (ep.rate > 0) body.push(`        if (!_rateOk("r${i}", ${ep.rate})) return _json({ error: "Too Many Requests" }, 429);`);
+          const hdrParts = [];
+          if (ep.cache > 0) hdrParts.push(`"cache-control":"public, max-age=${ep.cache}"`);
+          if (ep.headers && ep.headers.startsWith("{")) hdrParts.push(`...(${ep.headers})`);
+          const hdrExpr = `{${hdrParts.join(",")}}`;
           if (ep.code) {
-            for (const cl of ep.code.split("\n")) body.push("      " + cl);
+            for (const cl of ep.code.split("\n")) body.push("        " + cl);
+          } else if (ep.stream) {
+            body.push("        const enc = new TextEncoder();");
+            body.push(`        return new Response(new ReadableStream({ start(c) { c.enqueue(enc.encode('event: token\\ndata: ' + JSON.stringify(${ep.response}) + '\\n\\n')); c.enqueue(enc.encode('event: done\\ndata: {}\\n\\n')); c.close(); } }), { status: 200, headers: { "content-type": "text/event-stream" } });`);
           } else if (ep.store) {
-            body.push(`      const key = ${JSON.stringify(ep.store)};`);
-            body.push("      if (!_stores[key]) _stores[key] = [];");
-            if (ep.method === "GET") body.push("      return _json(_stores[key], 200);");
+            const hasId = ep.path.includes(":id");
+            body.push(`        const key = ${JSON.stringify(ep.store)};`);
+            body.push("        if (!_stores[key]) _stores[key] = [];");
+            if (ep.method === "GET") body.push(hasId ? `        const f = _stores[key].find((x) => x.id === params.id); return f ? _json(f, 200, ${hdrExpr}) : _json({ error: "Not Found" }, 404);` : `        return _json(_stores[key], 200, ${hdrExpr});`);
             else if (ep.method === "POST") {
-              body.push("      let body = {}; try { body = await request.json(); } catch {}");
-              body.push("      const item = { id: String(Date.now()), ...body };");
-              body.push("      _stores[key].push(item);");
-              body.push(`      return _json(item, ${ep.status});`);
+              body.push("        let body = {}; try { body = await request.json(); } catch {}");
+              if (ep.required) body.push(`        const missing = ${JSON.stringify(ep.required.split(","))}.map((f) => f.trim()).filter((f) => f && (body[f] === undefined || body[f] === "")); if (missing.length) return _json({ error: "Missing required field(s)", fields: missing }, 400);`);
+              body.push(`        const item = { id: String(Date.now()), ...body }; _stores[key].push(item); return _json(item, ${ep.status}, ${hdrExpr});`);
+            } else if (ep.method === "PUT" || ep.method === "PATCH") {
+              body.push("        let body = {}; try { body = await request.json(); } catch {}");
+              if (hasId) body.push(`        const idx = _stores[key].findIndex((x) => x.id === params.id); if (idx === -1) return _json({ error: "Not Found" }, 404); _stores[key][idx] = { ..._stores[key][idx], ...body, id: params.id }; return _json(_stores[key][idx], 200, ${hdrExpr});`);
+              else body.push(`        return _json(body, 200, ${hdrExpr});`);
             } else if (ep.method === "DELETE") {
-              body.push("      _stores[key] = [];");
-              body.push("      return _json({ cleared: true }, 200);");
+              body.push(hasId ? `        const prev = _stores[key].length; _stores[key] = _stores[key].filter((x) => x.id !== params.id); return _stores[key].length < prev ? _json({ deleted: params.id }, 200, ${hdrExpr}) : _json({ error: "Not Found" }, 404);` : `        _stores[key] = []; return _json({ cleared: true }, 200, ${hdrExpr});`);
             }
           } else {
-            body.push(`      return _json(${ep.response}, ${ep.status});`);
+            if (ep.required && ["POST", "PUT", "PATCH"].includes(ep.method)) {
+              body.push("        let body = {}; try { body = await request.json(); } catch {}");
+              body.push(`        const missing = ${JSON.stringify(ep.required.split(","))}.map((f) => f.trim()).filter((f) => f && (body[f] === undefined || body[f] === "")); if (missing.length) return _json({ error: "Missing required field(s)", fields: missing }, 400);`);
+            }
+            const respExpr = ep.response.startsWith("{") || ep.response.startsWith("[") ? ep.response : `{ message: ${JSON.stringify(ep.response)} }`;
+            body.push(`        return _json(${respExpr}, ${ep.status}, ${hdrExpr});`);
           }
-          body.push("    }");
+          body.push("      }", "    }");
           return body;
         }),
         '    return _json({ error: "Not Found", path: pathname }, 404);',
@@ -410,12 +457,33 @@ return _json({ status: "done", echo: body, ts: Date.now() }, 200);
         "};",
       ].join("\n");
 
-      return { code, eps, uiHtml: ui.join("\n") };
+      const paths = {};
+      for (const ep of eps) {
+        let oaPath = ep.path;
+        const params = [];
+        for (const seg of ep.path.replace(/^\/|\/$/g, "").split("/")) {
+          if (seg.startsWith(":") && seg.length > 1) {
+            const name = seg.slice(1);
+            oaPath = oaPath.replace(`:${name}`, `{${name}}`);
+            params.push({ name, in: "path", required: true, schema: { type: "string" } });
+          }
+        }
+        paths[oaPath] ||= {};
+        const op = { responses: { [String(ep.status)]: { description: "Success" } } };
+        if (ep.summary) op.summary = ep.summary;
+        if (params.length) op.parameters = params;
+        if (ep.auth) op.security = [{ [ep.auth]: [] }];
+        paths[oaPath][ep.method.toLowerCase()] = op;
+      }
+      const openapi = JSON.stringify({ openapi: "3.1.0", info: { title: "Oniya API", version: "0.5.2" }, paths }, null, 2);
+
+      return { code, eps, openapi };
     }
 
     function rebuild() {
-      const { code, eps } = compileLocal(srcEl.value);
+      const { code, eps, openapi } = compileLocal(srcEl.value);
       apiOut.textContent = code;
+      openapiOut.textContent = openapi;
       if (eps.length && !$("test-path").dataset.edited) $("test-path").value = eps[0].path;
       const fnBody = code.replace("export default {", "return {");
       try {
@@ -439,9 +507,12 @@ return _json({ status: "done", echo: body, ts: Date.now() }, 200);
       if (!compiledHandler) return;
       const method = $("test-method").value;
       const path = $("test-path").value.trim() || "/api/tasks";
-      const init = { method };
-      if (method === "POST") {
-        init.headers = { "content-type": "application/json" };
+      const headers = {};
+      const authVal = $("test-auth").value.trim();
+      if (authVal) headers["authorization"] = authVal;
+      const init = { method, headers };
+      if (["POST", "PUT", "PATCH"].includes(method)) {
+        headers["content-type"] = "application/json";
         init.body = $("test-body").value;
       }
       const res = await compiledHandler.fetch(new Request("http://localhost" + path, init));

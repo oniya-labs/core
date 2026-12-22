@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { extractEndpoints, hexPaletteStyle, palettes, renderAPI, renderMarkdown, safeURL, validateMarkup } from "./index.mjs";
+import { extractEndpoints, hexPaletteStyle, palettes, renderAPI, renderMarkdown, renderOpenAPI, safeURL, validateMarkup } from "./index.mjs";
 import { createOniyaReact, cx } from "./react.mjs";
 import { createOniyaVue } from "./vue.mjs";
 import { oniyaBtnClass, oniyaBadgeClass, oniyaBannerClass, oniyaCardClass } from "./svelte.mjs";
@@ -101,9 +101,10 @@ test("framework adapters generate valid Oniya classes", () => {
 test("extractEndpoints and renderAPI compile :::endpoint directives to universal fetch handler", () => {
   const md = `
 # API Spec
-:::endpoint method="GET" path="/api/health" response='{"ok":true,"v":1}'
-:::endpoint method="POST" path="/api/tasks" store="tasks"
-:::endpoint method="GET" path="/api/tasks" store="tasks"
+:::endpoint method="GET" path="/api/health" cache="60" response='{"ok":true,"v":1}'
+:::endpoint method="POST" path="/api/tasks" store="tasks" required="title" auth="bearer" rate="30"
+:::endpoint method="GET" path="/api/tasks/:id" store="tasks"
+:::endpoint method="GET" path="/api/agent/stream" stream="true" response="Hello SSE"
 :::endpoint method="POST" path="/api/echo"
 \`\`\`js
 const body = await request.json().catch(() => ({}));
@@ -111,17 +112,24 @@ return _json({ echo: body }, 200);
 \`\`\`
 `;
   const eps = extractEndpoints(md);
-  assert.equal(eps.length, 4);
-  assert.equal(eps[0].method, "GET");
-  assert.equal(eps[0].response, '{"ok":true,"v":1}');
-  assert.equal(eps[1].status, 201);
-  assert.ok(eps[3].code.includes("echo: body"));
+  assert.equal(eps.length, 5);
+  assert.equal(eps[0].cache, 60);
+  assert.equal(eps[1].required, "title");
+  assert.equal(eps[1].auth, "bearer");
+  assert.equal(eps[1].rate, 30);
+  assert.equal(eps[2].path, "/api/tasks/:id");
+  assert.equal(eps[3].stream, true);
 
   const js = renderAPI(md);
   assert.ok(js.includes("async fetch(request)"));
-  assert.ok(js.includes('"/api/health"'));
-  assert.ok(js.includes("_stores[key]"));
-  assert.ok(js.includes("echo: body"));
+  assert.ok(js.includes("Missing required field(s)"));
+  assert.ok(js.includes("Too Many Requests"));
+  assert.ok(js.includes("text/event-stream"));
+  assert.ok(js.includes("params.id"));
+
+  const openapi = JSON.parse(renderOpenAPI(md));
+  assert.equal(openapi.openapi, "3.1.0");
+  assert.ok(openapi.paths["/api/tasks/{id}"]);
 
   const html = renderMarkdown(md).html;
   assert.ok(!html.includes(":::endpoint"));
