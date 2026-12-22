@@ -60,10 +60,26 @@ func Generate(dir, name, shortName, themeColor, bgColor string) error {
 }
 `, name, shortName, bgColor, themeColor)
 
-	sw := `const CACHE = "oniya-pwa-v1";
-const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
+	_, apiErr := os.Stat(filepath.Join(dir, "api.js"))
+	hasAPI := apiErr == nil
+	coreList := `["./", "./index.html", "./manifest.webmanifest", "./icon.svg"]`
+	apiSetup := ""
+	apiRoute := ""
+	if hasAPI {
+		coreList = `["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./api.js"]`
+		apiSetup = "let _apiPromise;\nconst getAPI = () => (_apiPromise ||= import(\"./api.js\"));\n\n"
+		apiRoute = `  const url = new URL(event.request.url);
+  if (url.pathname.startsWith("/api/")) {
+    event.respondWith(getAPI().then((m) => m.default.fetch(event.request)));
+    return;
+  }
+`
+	}
 
-self.addEventListener("install", (event) => {
+	sw := fmt.Sprintf(`const CACHE = "oniya-pwa-v1";
+const CORE = %s;
+
+%sself.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE).then((cache) => cache.addAll(CORE)).then(() => self.skipWaiting())
   );
@@ -78,12 +94,12 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return;
+%s  if (event.request.method !== "GET") return;
   event.respondWith(
     caches.match(event.request).then((hit) => hit || fetch(event.request))
   );
 });
-`
+`, coreList, apiSetup, apiRoute)
 
 	if err := os.WriteFile(filepath.Join(dir, "manifest.webmanifest"), []byte(manifest), 0o644); err != nil {
 		return err

@@ -56,6 +56,7 @@ export interface OniyaEndpoint {
   status: number;
   response: string;
   store?: string;
+  persist?: boolean;
   required?: string;
   auth?: string;
   cache?: number;
@@ -78,5 +79,6 @@ export function extractImports(src: string): OniyaPackageImport[];
 export function extractEndpoints(src: string): OniyaEndpoint[];
 export function renderAPI(src: string): string;
 export function renderOpenAPI(src: string): string;
+export function renderClient(src: string): string;
 export function getAllowedClasses(manifest: OniyaManifest): Set<string>;
 export function validateMarkup(markup: string, manifest: OniyaManifest): ValidationResult;

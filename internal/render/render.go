@@ -689,6 +689,7 @@ func Run(args []string) error {
 	fs := flag.NewFlagSet("render", flag.ContinueOnError)
 	outPath := fs.String("o", "", "Output HTML file path (prints to stdout if omitted)")
 	apiPath := fs.String("api", "", "Optional output path for compiled universal api.js from :::endpoint directives")
+	clientPath := fs.String("client", "", "Optional output path for generated client.js helper")
 	cssPath := fs.String("css", "", "Optional stylesheet href override")
 	dataPath := fs.String("data", "", "Optional JSON file for {{var}} template substitution")
 	emailMode := fs.Bool("email", false, "Emit table-safe, inline-styled HTML email (no <script>)")
@@ -696,7 +697,7 @@ func Run(args []string) error {
 		return err
 	}
 	if fs.NArg() < 1 {
-		return fmt.Errorf("usage: oniya render [-o output.html] [--api api.js] [--data vars.json] [--email] <file.oniya.md>")
+		return fmt.Errorf("usage: oniya render [-o output.html] [--api api.js] [--client client.js] [--data vars.json] [--email] <file.oniya.md>")
 	}
 	raw, err := os.ReadFile(fs.Arg(0))
 	if err != nil {
@@ -719,9 +720,16 @@ func Run(args []string) error {
 			return err
 		}
 		fmt.Printf("Rendered API %s -> %s\n", fs.Arg(0), *apiPath)
-		if *outPath == "" && !*emailMode {
-			return nil
+	}
+	if *clientPath != "" {
+		clientJS := RenderClient(src)
+		if err := os.WriteFile(*clientPath, []byte(clientJS), 0o644); err != nil {
+			return err
 		}
+		fmt.Printf("Rendered Client %s -> %s\n", fs.Arg(0), *clientPath)
+	}
+	if (*apiPath != "" || *clientPath != "") && *outPath == "" && !*emailMode {
+		return nil
 	}
 	var rendered string
 	if *emailMode {

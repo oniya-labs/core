@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { extractEndpoints, extractImports, hexPaletteStyle, palettes, renderAPI, renderMarkdown, renderOpenAPI, safeURL, validateMarkup } from "./index.mjs";
+import { extractEndpoints, extractImports, hexPaletteStyle, palettes, renderAPI, renderClient, renderMarkdown, renderOpenAPI, safeURL, validateMarkup } from "./index.mjs";
 import { createOniyaReact, cx } from "./react.mjs";
 import { createOniyaVue } from "./vue.mjs";
 import { oniyaBtnClass, oniyaBadgeClass, oniyaBannerClass, oniyaCardClass } from "./svelte.mjs";
@@ -139,4 +139,38 @@ return _json({ id: nanoid(8), echo: body }, 200);
 
   const html = renderMarkdown(md).html;
   assert.ok(!html.includes(":::endpoint"));
+});
+
+test("frontmatter defaults, persist store, and renderClient work together", () => {
+  const md = `---
+title: Persistent Tasks
+base: /api/v1
+auth: bearer
+rate: 60
+cache: 15
+persist: true
+---
+:::endpoint method="GET" path="/tasks" store="tasks" summary="List tasks"
+:::endpoint method="POST" path="/tasks" store="tasks" required="title" auth="key"
+:::endpoint method="PATCH" path="/tasks/:id" store="tasks"
+`;
+  const eps = extractEndpoints(md);
+  assert.equal(eps[0].path, "/api/v1/tasks");
+  assert.equal(eps[0].auth, "bearer");
+  assert.equal(eps[0].rate, 60);
+  assert.equal(eps[0].cache, 15);
+  assert.equal(eps[0].persist, true);
+  assert.equal(eps[1].auth, "key");
+  assert.equal(eps[2].path, "/api/v1/tasks/:id");
+
+  const apiJs = renderAPI(md);
+  assert.ok(apiJs.includes("_loadStore"));
+  assert.ok(apiJs.includes("_saveStore"));
+
+  const clientJs = renderClient(md);
+  assert.ok(clientJs.includes("export function createClient"));
+  assert.ok(clientJs.includes("getTasks:"));
+  assert.ok(clientJs.includes("createTasks:"));
+  assert.ok(clientJs.includes("updateTasksById:"));
+  assert.ok(clientJs.includes("export const api = createClient();"));
 });

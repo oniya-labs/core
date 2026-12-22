@@ -13,6 +13,7 @@ type Endpoint struct {
 	Status   int    `json:"status"`
 	Response string `json:"response"`
 	Store    string `json:"store,omitempty"`
+	Persist  bool   `json:"persist,omitempty"`
 	Required string `json:"required,omitempty"`
 	Auth     string `json:"auth,omitempty"`
 	Cache    int    `json:"cache,omitempty"`
@@ -21,6 +22,66 @@ type Endpoint struct {
 	Headers  string `json:"headers,omitempty"`
 	Summary  string `json:"summary,omitempty"`
 	Code     string `json:"code,omitempty"`
+}
+
+type apiDefaults struct {
+	Base    string
+	Auth    string
+	Rate    int
+	Cache   int
+	Persist bool
+}
+
+func parseAPIDefaults(src string) apiDefaults {
+	var d apiDefaults
+	norm := strings.ReplaceAll(src, "\r\n", "\n")
+	if !strings.HasPrefix(norm, "---\n") {
+		return d
+	}
+	end := strings.Index(norm[4:], "\n---")
+	if end == -1 {
+		return d
+	}
+	for _, line := range strings.Split(norm[4:4+end], "\n") {
+		colon := strings.IndexByte(line, ':')
+		if colon == -1 {
+			continue
+		}
+		key := strings.ToLower(strings.TrimSpace(line[:colon]))
+		val := strings.TrimSpace(line[colon+1:])
+		val = strings.Trim(val, `"'`)
+		switch key {
+		case "base":
+			d.Base = val
+		case "auth":
+			d.Auth = strings.ToLower(val)
+		case "rate":
+			_, _ = fmt.Sscanf(val, "%d", &d.Rate)
+		case "cache":
+			_, _ = fmt.Sscanf(val, "%d", &d.Cache)
+		case "persist":
+			d.Persist = val == "true" || val == "1"
+		}
+	}
+	return d
+}
+
+func joinBasePath(base, path string) string {
+	if !strings.HasPrefix(path, "/") {
+		path = "/" + path
+	}
+	base = strings.TrimSpace(base)
+	if base == "" || base == "/" {
+		return path
+	}
+	if !strings.HasPrefix(base, "/") {
+		base = "/" + base
+	}
+	base = strings.TrimRight(base, "/")
+	if path == base || strings.HasPrefix(path, base+"/") {
+		return path
+	}
+	return base + path
 }
 
 // PackageImport represents a :::use directive importing an npm package via unpkg/ESM URL.
@@ -72,6 +133,7 @@ func ExtractImports(src string) []PackageImport {
 
 // ExtractEndpoints parses all :::endpoint directives (and optional fenced js handler blocks) from .oniya.md.
 func ExtractEndpoints(src string) []Endpoint {
+	defaults := parseAPIDefaults(src)
 	_, body := parseFrontmatter(src)
 	lines := strings.Split(strings.ReplaceAll(body, "\r\n", "\n"), "\n")
 	var endpoints []Endpoint
@@ -96,13 +158,11 @@ func ExtractEndpoints(src string) []Endpoint {
 		if method == "" {
 			method = "GET"
 		}
-		path := strings.TrimSpace(attrs["path"])
-		if path == "" {
-			path = "/api/hello"
+		rawPath := strings.TrimSpace(attrs["path"])
+		if rawPath == "" {
+			rawPath = "/api/hello"
 		}
-		if !strings.HasPrefix(path, "/") {
-			path = "/" + path
-		}
+		path := joinBasePath(defaults.Base, rawPath)
 		status := 200
 		if attrs["status"] != "" {
 			var parsed int
@@ -112,13 +172,21 @@ func ExtractEndpoints(src string) []Endpoint {
 		} else if method == "POST" {
 			status = 201
 		}
-		cacheSec := 0
+		cacheSec := defaults.Cache
 		if attrs["cache"] != "" {
 			_, _ = fmt.Sscanf(attrs["cache"], "%d", &cacheSec)
 		}
-		rateLimit := 0
+		rateLimit := defaults.Rate
 		if attrs["rate"] != "" {
 			_, _ = fmt.Sscanf(attrs["rate"], "%d", &rateLimit)
+		}
+		auth := strings.ToLower(strings.TrimSpace(attrs["auth"]))
+		if auth == "" {
+			auth = defaults.Auth
+		}
+		persist := defaults.Persist
+		if attrs["persist"] != "" {
+			persist = attrs["persist"] == "true" || attrs["persist"] == "1"
 		}
 		req := strings.TrimSpace(attrs["required"])
 		if req == "" {
@@ -145,8 +213,9 @@ func ExtractEndpoints(src string) []Endpoint {
 			Status:   status,
 			Response: resp,
 			Store:    strings.TrimSpace(attrs["store"]),
+			Persist:  persist,
 			Required: req,
-			Auth:     strings.ToLower(strings.TrimSpace(attrs["auth"])),
+			Auth:     auth,
 			Cache:    cacheSec,
 			Rate:     rateLimit,
 			Stream:   attrs["stream"] == "true" || attrs["stream"] == "1",
@@ -191,7 +260,38 @@ func RenderAPI(src string) string {
 	if len(imports) > 0 {
 		b.WriteString("\n")
 	}
+	hasPersist := false
+	for _, ep := range endpoints {
+		if ep.Persist && ep.Store != "" {
+			hasPersist = true
+			break
+		}
+	}
 	b.WriteString("const _stores = Object.create(null);\n")
+	if hasPersist {
+		b.WriteString("const _loaded = Object.create(null);\n")
+		b.WriteString("const _loadStore = async (key) => {\n")
+		b.WriteString("  if (_loaded[key]) return _stores[key];\n")
+		b.WriteString("  _loaded[key] = true;\n")
+		b.WriteString("  if (typeof caches !== \"undefined\") {\n")
+		b.WriteString("    try {\n")
+		b.WriteString("      const c = await caches.open(\"oniya-store-v1\");\n")
+		b.WriteString("      const hit = await c.match(\"https://oniya.store/\" + encodeURIComponent(key));\n")
+		b.WriteString("      if (hit) { _stores[key] = await hit.json(); return _stores[key]; }\n")
+		b.WriteString("    } catch {}\n")
+		b.WriteString("  }\n")
+		b.WriteString("  if (!_stores[key]) _stores[key] = [];\n")
+		b.WriteString("  return _stores[key];\n")
+		b.WriteString("};\n")
+		b.WriteString("const _saveStore = async (key) => {\n")
+		b.WriteString("  if (typeof caches !== \"undefined\") {\n")
+		b.WriteString("    try {\n")
+		b.WriteString("      const c = await caches.open(\"oniya-store-v1\");\n")
+		b.WriteString("      await c.put(\"https://oniya.store/\" + encodeURIComponent(key), new Response(JSON.stringify(_stores[key] || []), { headers: { \"content-type\": \"application/json\" } }));\n")
+		b.WriteString("    } catch {}\n")
+		b.WriteString("  }\n")
+		b.WriteString("};\n")
+	}
 	b.WriteString("const _rates = Object.create(null);\n")
 	b.WriteString("const _json = (data, status = 200, extra = {}) => new Response(JSON.stringify(data), {\n")
 	b.WriteString("  status,\n")
@@ -261,7 +361,11 @@ func RenderAPI(src string) string {
 		} else if ep.Store != "" {
 			storeJSON, _ := json.Marshal(ep.Store)
 			b.WriteString(fmt.Sprintf("        const key = %s;\n", storeJSON))
-			b.WriteString("        if (!_stores[key]) _stores[key] = [];\n")
+			if ep.Persist {
+				b.WriteString("        await _loadStore(key);\n")
+			} else {
+				b.WriteString("        if (!_stores[key]) _stores[key] = [];\n")
+			}
 			hasID := strings.Contains(ep.Path, ":id")
 			switch ep.Method {
 			case "GET":
@@ -280,6 +384,9 @@ func RenderAPI(src string) string {
 				}
 				b.WriteString("        const item = { id: String(Date.now()), ...body };\n")
 				b.WriteString("        _stores[key].push(item);\n")
+				if ep.Persist {
+					b.WriteString("        await _saveStore(key);\n")
+				}
 				b.WriteString(fmt.Sprintf("        return _json(item, %d, %s);\n", ep.Status, hdrExpr))
 			case "PUT", "PATCH":
 				b.WriteString("        let body = {}; try { body = await request.json(); } catch {}\n")
@@ -287,6 +394,9 @@ func RenderAPI(src string) string {
 					b.WriteString("        const idx = _stores[key].findIndex((x) => x.id === params.id);\n")
 					b.WriteString("        if (idx === -1) return _json({ error: \"Not Found\" }, 404);\n")
 					b.WriteString("        _stores[key][idx] = { ..._stores[key][idx], ...body, id: params.id };\n")
+					if ep.Persist {
+						b.WriteString("        await _saveStore(key);\n")
+					}
 					b.WriteString(fmt.Sprintf("        return _json(_stores[key][idx], 200, %s);\n", hdrExpr))
 				} else {
 					b.WriteString(fmt.Sprintf("        return _json(body, 200, %s);\n", hdrExpr))
@@ -295,9 +405,15 @@ func RenderAPI(src string) string {
 				if hasID {
 					b.WriteString("        const prev = _stores[key].length;\n")
 					b.WriteString("        _stores[key] = _stores[key].filter((x) => x.id !== params.id);\n")
+					if ep.Persist {
+						b.WriteString("        if (_stores[key].length < prev) await _saveStore(key);\n")
+					}
 					b.WriteString(fmt.Sprintf("        return _stores[key].length < prev ? _json({ deleted: params.id }, 200, %s) : _json({ error: \"Not Found\" }, 404);\n", hdrExpr))
 				} else {
 					b.WriteString("        _stores[key] = [];\n")
+					if ep.Persist {
+						b.WriteString("        await _saveStore(key);\n")
+					}
 					b.WriteString(fmt.Sprintf("        return _json({ cleared: true }, 200, %s);\n", hdrExpr))
 				}
 			default:
@@ -377,4 +493,103 @@ func RenderOpenAPI(src string) string {
 	}
 	b, _ := json.MarshalIndent(doc, "", "  ")
 	return string(b) + "\n"
+}
+
+func clientFnName(ep Endpoint, used map[string]int) string {
+	prefix := strings.ToLower(ep.Method)
+	switch ep.Method {
+	case "POST":
+		prefix = "create"
+	case "PATCH", "PUT":
+		prefix = "update"
+	case "DELETE":
+		prefix = "delete"
+	}
+	var parts []string
+	var paramNames []string
+	for _, seg := range strings.Split(strings.Trim(ep.Path, "/"), "/") {
+		if seg == "" || seg == "api" || (strings.HasPrefix(seg, "v") && len(seg) <= 3) {
+			continue
+		}
+		if strings.HasPrefix(seg, ":") && len(seg) > 1 {
+			p := seg[1:]
+			paramNames = append(paramNames, strings.ToUpper(p[:1])+p[1:])
+			continue
+		}
+		clean := strings.ReplaceAll(strings.ReplaceAll(seg, "-", " "), "_", " ")
+		for _, w := range strings.Fields(clean) {
+			parts = append(parts, strings.ToUpper(w[:1])+w[1:])
+		}
+	}
+	name := prefix + strings.Join(parts, "")
+	if len(paramNames) > 0 {
+		name += "By" + strings.Join(paramNames, "And")
+	}
+	if name == prefix {
+		name += "Root"
+	}
+	if count := used[name]; count > 0 {
+		used[name] = count + 1
+		name = fmt.Sprintf("%s%d", name, count+1)
+	} else {
+		used[name] = 1
+	}
+	return name
+}
+
+// RenderClient generates a zero-dependency typed ESM client helper (client.js) for :::endpoint directives.
+func RenderClient(src string) string {
+	endpoints := ExtractEndpoints(src)
+	var b strings.Builder
+	b.WriteString("// Generated by Oniya from .oniya.md (:::endpoint)\n")
+	b.WriteString("// Zero-dependency ESM client for Oniya Mobile, Web & Agentic UIs.\n\n")
+	b.WriteString("export function createClient(baseUrl = \"\", defaultHeaders = {}) {\n")
+	b.WriteString("  async function request(method, path, body, opts = {}) {\n")
+	b.WriteString("    const headers = { ...defaultHeaders, ...(opts.headers || {}) };\n")
+	b.WriteString("    const init = { method, headers };\n")
+	b.WriteString("    if (body !== undefined && body !== null && method !== \"GET\" && method !== \"HEAD\") {\n")
+	b.WriteString("      if (!headers[\"content-type\"]) headers[\"content-type\"] = \"application/json\";\n")
+	b.WriteString("      init.body = typeof body === \"string\" ? body : JSON.stringify(body);\n")
+	b.WriteString("    }\n")
+	b.WriteString("    const res = await fetch(baseUrl + path, init);\n")
+	b.WriteString("    const ct = res.headers.get(\"content-type\") || \"\";\n")
+	b.WriteString("    const data = ct.includes(\"application/json\") ? await res.json() : await res.text();\n")
+	b.WriteString("    if (!res.ok) throw Object.assign(new Error(data?.error || res.statusText), { status: res.status, data });\n")
+	b.WriteString("    return data;\n")
+	b.WriteString("  }\n\n")
+	b.WriteString("  return {\n")
+	b.WriteString("    request,\n")
+
+	used := map[string]int{}
+	for _, ep := range endpoints {
+		fn := clientFnName(ep, used)
+		var paramArgs []string
+		jsPath := ep.Path
+		for _, seg := range strings.Split(strings.Trim(ep.Path, "/"), "/") {
+			if strings.HasPrefix(seg, ":") && len(seg) > 1 {
+				p := seg[1:]
+				paramArgs = append(paramArgs, p)
+				jsPath = strings.ReplaceAll(jsPath, ":"+p, "${encodeURIComponent("+p+")}")
+			}
+		}
+		hasBody := ep.Method == "POST" || ep.Method == "PUT" || ep.Method == "PATCH"
+		args := append([]string{}, paramArgs...)
+		if hasBody {
+			args = append(args, "body = {}")
+		}
+		args = append(args, "opts = {}")
+		if ep.Summary != "" {
+			b.WriteString(fmt.Sprintf("    /** %s (%s %s) */\n", ep.Summary, ep.Method, ep.Path))
+		}
+		bodyArg := "undefined"
+		if hasBody {
+			bodyArg = "body"
+		}
+		b.WriteString(fmt.Sprintf("    %s: (%s) => request(%q, `%s`, %s, opts),\n", fn, strings.Join(args, ", "), ep.Method, jsPath, bodyArg))
+	}
+
+	b.WriteString("  };\n")
+	b.WriteString("}\n\n")
+	b.WriteString("export const api = createClient();\n")
+	return b.String()
 }

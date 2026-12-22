@@ -30,6 +30,18 @@ func CompileOnce(srcDir, outDir string) (int, error) {
 		if err != nil {
 			return err
 		}
+		src := string(raw)
+		if eps := render.ExtractEndpoints(src); len(eps) > 0 {
+			apiOut := filepath.Join(outDir, "api.js")
+			if err := os.WriteFile(apiOut, []byte(render.RenderAPI(src)), 0o644); err != nil {
+				return err
+			}
+			count++
+			log.Printf("rendered API %s -> %s", path, apiOut)
+			if strings.EqualFold(filepath.Base(path), "api.oniya.md") {
+				return nil
+			}
+		}
 		rel, err := filepath.Rel(srcDir, path)
 		if err != nil {
 			return err
@@ -39,7 +51,7 @@ func CompileOnce(srcDir, outDir string) (int, error) {
 		if err := os.MkdirAll(filepath.Dir(outPath), 0o755); err != nil {
 			return err
 		}
-		htmlOut := render.RenderMarkdown(string(raw))
+		htmlOut := render.RenderMarkdown(src)
 		if err := os.WriteFile(outPath, []byte(htmlOut), 0o644); err != nil {
 			return err
 		}

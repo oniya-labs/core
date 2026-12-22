@@ -121,8 +121,8 @@
     <!-- CLI One-Liner -->
     <section class="on-card on-between on-wrap on-gap-2">
       <div class="on-stack on-gap-1">
-        <strong class="on-text-sm">Compile API separately from your Markdown UI</strong>
-        <code class="on-mono on-text-xs on-muted" id="cli-cmd">oniya render --api dist/api.js api.oniya.md</code>
+        <strong class="on-text-sm">Compile API &amp; typed client separately from your Markdown UI (auto-wired by <code>oniya watch</code> &amp; <code>oniya pwa</code>)</strong>
+        <code class="on-mono on-text-xs on-muted" id="cli-cmd">oniya render --api dist/api.js --client dist/client.js api.oniya.md</code>
       </div>
       <button class="on-btn" data-size="sm" type="button" onclick="copyText(document.getElementById('cli-cmd').textContent)">Copy CLI</button>
     </section>
@@ -146,6 +146,7 @@
         <div class="on-between on-wrap on-gap-2">
           <div class="on-tabs" role="tablist" aria-label="Output views">
             <button class="on-tab" role="tab" aria-selected="true" data-on-group="api" data-on-panel="tab-js" type="button">api.js</button>
+            <button class="on-tab" role="tab" aria-selected="false" data-on-group="api" data-on-panel="tab-client" type="button">client.js</button>
             <button class="on-tab" role="tab" aria-selected="false" data-on-group="api" data-on-panel="tab-openapi" type="button">OpenAPI 3.1</button>
             <button class="on-tab" role="tab" aria-selected="false" data-on-group="api" data-on-panel="tab-test" type="button">Live Tester</button>
           </div>
@@ -154,6 +155,10 @@
 
         <div id="tab-js" data-on-tabpanel="api">
           <pre class="on-code on-text-xs on-m-0 on-scroll" style="max-height:21rem"><code id="api-out"></code></pre>
+        </div>
+
+        <div id="tab-client" data-on-tabpanel="api" hidden>
+          <pre class="on-code on-text-xs on-m-0 on-scroll" style="max-height:21rem"><code id="client-out"></code></pre>
         </div>
 
         <div id="tab-openapi" data-on-tabpanel="api" hidden>
@@ -305,12 +310,11 @@ return _json({ id: nanoid(8), url, at: dayjs().toISOString() }, 201);
       <h2 class="on-subheading">1 Universal Output — Runs Everywhere</h2>
       <div class="on-grid on-md-grid-3 on-gap-4">
         <article class="on-card on-stack on-gap-2">
-          <strong class="on-text-sm">Mobile Offline (Service Worker)</strong>
-          <pre class="on-code on-text-xs on-m-0"><code>import api from "./api.js";
-self.addEventListener("fetch", (e) =&gt; {
-  if (new URL(e.request.url).pathname.startsWith("/api/"))
-    e.respondWith(api.fetch(e.request));
-});</code></pre>
+          <strong class="on-text-sm">Mobile Offline (<code>oniya pwa</code> + <code>persist="true"</code>)</strong>
+          <pre class="on-code on-text-xs on-m-0"><code># Auto-wires api.js into sw.js for /api/*:
+oniya watch ./src -o ./dist
+oniya pwa ./dist --name "My App"
+# Frontmatter defaults: base, auth, rate, cache, persist</code></pre>
         </article>
         <article class="on-card on-stack on-gap-2">
           <strong class="on-text-sm">Cloudflare Workers / Deno / Bun</strong>
@@ -359,12 +363,17 @@ const code = renderAPI(markdown);</code></pre>
   <script src="./assets/oniya.js" defer></script>
   <script type="module">
     const PRESETS = {
-      tasks: `# Full CRUD + Validation + Rate Limit
-:::endpoint method="GET" path="/api/tasks" store="tasks" summary="List all tasks"
-:::endpoint method="POST" path="/api/tasks" store="tasks" required="title" rate="30" summary="Create task"
-:::endpoint method="GET" path="/api/tasks/:id" store="tasks" summary="Get task by ID"
-:::endpoint method="PATCH" path="/api/tasks/:id" store="tasks" summary="Update task"
-:::endpoint method="DELETE" path="/api/tasks/:id" store="tasks" summary="Delete task"`,
+      tasks: `---
+title: Task Store API
+base: /api
+persist: true
+---
+# Persistent CRUD + Validation + Rate Limit
+:::endpoint method="GET" path="/tasks" store="tasks" summary="List all tasks"
+:::endpoint method="POST" path="/tasks" store="tasks" required="title" rate="30" summary="Create task"
+:::endpoint method="GET" path="/tasks/:id" store="tasks" summary="Get task by ID"
+:::endpoint method="PATCH" path="/tasks/:id" store="tasks" summary="Update task"
+:::endpoint method="DELETE" path="/tasks/:id" store="tasks" summary="Delete task"`,
       packages: `# Use npm packages via unpkg (Zero npm install)
 :::use import="{ nanoid }" pkg="nanoid@5"
 :::use name="dayjs" pkg="dayjs@1"
@@ -394,8 +403,38 @@ return _json({ status: "done", echo: body.prompt, ts: Date.now() }, 200);
     const $ = (id) => document.getElementById(id);
     const srcEl = $("md-src");
     const apiOut = $("api-out");
+    const clientOut = $("client-out");
     const openapiOut = $("openapi-out");
     let compiledHandler = null;
+
+    function parseAPIDefaults(src) {
+      const d = { base: "", auth: "", rate: 0, cache: 0, persist: false };
+      const norm = src.replace(/\r\n/g, "\n");
+      if (!norm.startsWith("---\n")) return d;
+      const end = norm.indexOf("\n---", 4);
+      if (end === -1) return d;
+      for (const line of norm.slice(4, end).split("\n")) {
+        const c = line.indexOf(":");
+        if (c === -1) continue;
+        const k = line.slice(0, c).trim().toLowerCase();
+        const v = line.slice(c + 1).trim().replace(/^["']|["']$/g, "");
+        if (k === "base") d.base = v;
+        else if (k === "auth") d.auth = v.toLowerCase();
+        else if (k === "rate") d.rate = parseInt(v, 10) || 0;
+        else if (k === "cache") d.cache = parseInt(v, 10) || 0;
+        else if (k === "persist") d.persist = v === "true" || v === "1";
+      }
+      return d;
+    }
+
+    function joinBase(base, p) {
+      const path = p.startsWith("/") ? p : "/" + p;
+      let b = (base || "").trim();
+      if (!b || b === "/") return path;
+      if (!b.startsWith("/")) b = "/" + b;
+      b = b.replace(/\/+$/, "");
+      return path === b || path.startsWith(b + "/") ? path : b + path;
+    }
 
     function parseAttrs(s) {
       const out = {};
@@ -411,6 +450,7 @@ return _json({ status: "done", echo: body.prompt, ts: Date.now() }, 200);
     }
 
     function compileLocal(src) {
+      const defaults = parseAPIDefaults(src);
       const lines = src.replace(/\r\n/g, "\n").split("\n");
       const imports = [];
       const eps = [];
@@ -427,7 +467,7 @@ return _json({ status: "done", echo: body.prompt, ts: Date.now() }, 200);
         } else if (l.startsWith(":::endpoint ")) {
           const a = parseAttrs(l.slice(12));
           const method = (a.method || "GET").toUpperCase();
-          const path = (a.path || "/api/hello").startsWith("/") ? (a.path || "/api/hello") : "/" + a.path;
+          const path = joinBase(defaults.base, a.path || "/api/hello");
           const st = parseInt(a.status || "", 10);
           const codeLines = [];
           if (i + 1 < lines.length && /^```(js|javascript|ts)\b/i.test(lines[i + 1].trim())) {
@@ -443,10 +483,11 @@ return _json({ status: "done", echo: body.prompt, ts: Date.now() }, 200);
             status: st >= 100 && st <= 599 ? st : method === "POST" ? 201 : 200,
             response: (a.response || '{"ok":true}').trim(),
             store: (a.store || "").trim(),
+            persist: a.persist !== undefined ? (a.persist === "true" || a.persist === "1") : defaults.persist,
             required: (a.required || a.validate || "").trim(),
-            auth: (a.auth || "").trim().toLowerCase(),
-            cache: parseInt(a.cache || "0", 10) || 0,
-            rate: parseInt(a.rate || "0", 10) || 0,
+            auth: (a.auth || defaults.auth || "").trim().toLowerCase(),
+            cache: a.cache !== undefined ? (parseInt(a.cache, 10) || 0) : defaults.cache,
+            rate: a.rate !== undefined ? (parseInt(a.rate, 10) || 0) : defaults.rate,
             stream: a.stream === "true" || a.stream === "1",
             headers: (a.headers || "").trim(),
             summary: (a.summary || "").trim(),
@@ -455,11 +496,17 @@ return _json({ status: "done", echo: body.prompt, ts: Date.now() }, 200);
         }
       }
 
+      const hasPersist = eps.some((ep) => ep.persist && ep.store);
       const code = [
         "// Generated by Oniya from api.oniya.md (:::endpoint)",
         ...imports.map((imp) => `import ${imp.spec} from ${JSON.stringify(imp.from)};`),
         ...(imports.length ? [""] : []),
         "const _stores = Object.create(null);",
+        ...(hasPersist ? [
+          "const _loaded = Object.create(null);",
+          'const _loadStore = async (k) => { if (_loaded[k]) return _stores[k]; _loaded[k] = true; if (typeof caches !== "undefined") { try { const c = await caches.open("oniya-store-v1"); const h = await c.match("https://oniya.store/" + encodeURIComponent(k)); if (h) return (_stores[k] = await h.json()); } catch {} } return (_stores[k] ||= []); };',
+          'const _saveStore = async (k) => { if (typeof caches !== "undefined") { try { const c = await caches.open("oniya-store-v1"); await c.put("https://oniya.store/" + encodeURIComponent(k), new Response(JSON.stringify(_stores[k] || []), { headers: { "content-type": "application/json" } })); } catch {} } };',
+        ] : []),
         "const _rates = Object.create(null);",
         "const _json = (data, status = 200, extra = {}) => new Response(JSON.stringify(data), {",
         "  status,",
@@ -491,18 +538,18 @@ return _json({ status: "done", echo: body.prompt, ts: Date.now() }, 200);
           } else if (ep.store) {
             const hasId = ep.path.includes(":id");
             body.push(`        const key = ${JSON.stringify(ep.store)};`);
-            body.push("        if (!_stores[key]) _stores[key] = [];");
+            body.push(ep.persist ? "        await _loadStore(key);" : "        if (!_stores[key]) _stores[key] = [];");
             if (ep.method === "GET") body.push(hasId ? `        const f = _stores[key].find((x) => x.id === params.id); return f ? _json(f, 200, ${hdrExpr}) : _json({ error: "Not Found" }, 404);` : `        return _json(_stores[key], 200, ${hdrExpr});`);
             else if (ep.method === "POST") {
               body.push("        let body = {}; try { body = await request.json(); } catch {}");
               if (ep.required) body.push(`        const missing = ${JSON.stringify(ep.required.split(","))}.map((f) => f.trim()).filter((f) => f && (body[f] === undefined || body[f] === "")); if (missing.length) return _json({ error: "Missing required field(s)", fields: missing }, 400);`);
-              body.push(`        const item = { id: String(Date.now()), ...body }; _stores[key].push(item); return _json(item, ${ep.status}, ${hdrExpr});`);
+              body.push(`        const item = { id: String(Date.now()), ...body }; _stores[key].push(item);${ep.persist ? " await _saveStore(key);" : ""} return _json(item, ${ep.status}, ${hdrExpr});`);
             } else if (ep.method === "PUT" || ep.method === "PATCH") {
               body.push("        let body = {}; try { body = await request.json(); } catch {}");
-              if (hasId) body.push(`        const idx = _stores[key].findIndex((x) => x.id === params.id); if (idx === -1) return _json({ error: "Not Found" }, 404); _stores[key][idx] = { ..._stores[key][idx], ...body, id: params.id }; return _json(_stores[key][idx], 200, ${hdrExpr});`);
+              if (hasId) body.push(`        const idx = _stores[key].findIndex((x) => x.id === params.id); if (idx === -1) return _json({ error: "Not Found" }, 404); _stores[key][idx] = { ..._stores[key][idx], ...body, id: params.id };${ep.persist ? " await _saveStore(key);" : ""} return _json(_stores[key][idx], 200, ${hdrExpr});`);
               else body.push(`        return _json(body, 200, ${hdrExpr});`);
             } else if (ep.method === "DELETE") {
-              body.push(hasId ? `        const prev = _stores[key].length; _stores[key] = _stores[key].filter((x) => x.id !== params.id); return _stores[key].length < prev ? _json({ deleted: params.id }, 200, ${hdrExpr}) : _json({ error: "Not Found" }, 404);` : `        _stores[key] = []; return _json({ cleared: true }, 200, ${hdrExpr});`);
+              body.push(hasId ? `        const prev = _stores[key].length; _stores[key] = _stores[key].filter((x) => x.id !== params.id);${ep.persist ? " if (_stores[key].length < prev) await _saveStore(key);" : ""} return _stores[key].length < prev ? _json({ deleted: params.id }, 200, ${hdrExpr}) : _json({ error: "Not Found" }, 404);` : `        _stores[key] = [];${ep.persist ? " await _saveStore(key);" : ""} return _json({ cleared: true }, 200, ${hdrExpr});`);
             }
           } else {
             if (ep.required && ["POST", "PUT", "PATCH"].includes(ep.method)) {
@@ -540,7 +587,55 @@ return _json({ status: "done", echo: body.prompt, ts: Date.now() }, 200);
       }
       const openapi = JSON.stringify({ openapi: "3.1.0", info: { title: "Oniya API", version: "0.5.2" }, paths }, null, 2);
 
-      return { code, eps, openapi };
+      const used = Object.create(null);
+      const clientLines = [
+        "// Generated by Oniya from api.oniya.md (:::endpoint)",
+        'export function createClient(baseUrl = "", defaultHeaders = {}) {',
+        "  async function request(method, path, body, opts = {}) {",
+        "    const headers = { ...defaultHeaders, ...(opts.headers || {}) };",
+        "    const init = { method, headers };",
+        '    if (body !== undefined && body !== null && method !== "GET" && method !== "HEAD") {',
+        '      if (!headers["content-type"]) headers["content-type"] = "application/json";',
+        '      init.body = typeof body === "string" ? body : JSON.stringify(body);',
+        "    }",
+        "    const res = await fetch(baseUrl + path, init);",
+        '    const data = (res.headers.get("content-type") || "").includes("application/json") ? await res.json() : await res.text();',
+        "    if (!res.ok) throw Object.assign(new Error(data?.error || res.statusText), { status: res.status, data });",
+        "    return data;",
+        "  }",
+        "  return {",
+        "    request,",
+        ...eps.map((ep) => {
+          let prefix = ep.method === "POST" ? "create" : ep.method === "PATCH" || ep.method === "PUT" ? "update" : ep.method === "DELETE" ? "delete" : ep.method.toLowerCase();
+          const parts = [];
+          const pNames = [];
+          const pArgs = [];
+          let jsPath = ep.path;
+          for (const seg of ep.path.replace(/^\/|\/$/g, "").split("/")) {
+            if (!seg || seg === "api" || (seg.startsWith("v") && seg.length <= 3)) continue;
+            if (seg.startsWith(":") && seg.length > 1) {
+              const p = seg.slice(1);
+              pNames.push(p[0].toUpperCase() + p.slice(1));
+              pArgs.push(p);
+              jsPath = jsPath.replace(`:${p}`, `\${encodeURIComponent(${p})}`);
+              continue;
+            }
+            for (const w of seg.replace(/[-_]/g, " ").trim().split(/\s+/)) if (w) parts.push(w[0].toUpperCase() + w.slice(1));
+          }
+          let name = prefix + parts.join("") + (pNames.length ? "By" + pNames.join("And") : "");
+          if (name === prefix) name += "Root";
+          used[name] = (used[name] || 0) + 1;
+          if (used[name] > 1) name += used[name];
+          const hasBody = ["POST", "PUT", "PATCH"].includes(ep.method);
+          const args = [...pArgs, ...(hasBody ? ["body = {}"] : []), "opts = {}"];
+          return `    ${name}: (${args.join(", ")}) => request(${JSON.stringify(ep.method)}, \`${jsPath}\`, ${hasBody ? "body" : "undefined"}, opts),`;
+        }),
+        "  };",
+        "}",
+        "export const api = createClient();",
+      ];
+
+      return { code, client: clientLines.join("\n"), eps, openapi };
     }
 
     async function buildTester(code) {
@@ -561,8 +656,9 @@ return _json({ status: "done", echo: body.prompt, ts: Date.now() }, 200);
     }
 
     function rebuild() {
-      const { code, eps, openapi } = compileLocal(srcEl.value);
+      const { code, client, eps, openapi } = compileLocal(srcEl.value);
       apiOut.textContent = code;
+      clientOut.textContent = client;
       openapiOut.textContent = openapi;
       if (eps.length && !$("test-path").dataset.edited) $("test-path").value = eps[0].path;
       buildTester(code);
