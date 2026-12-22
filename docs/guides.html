@@ -138,13 +138,43 @@
             </tr>
           </thead>
           <tbody>
-            <tr><td class="on-bold">MPA (default)</td><td>~6.4 KB CSS + HTML</td><td>With SW</td><td>No</td><td>Docs, landing sites, admin tools, <code>.oniya.md</code> apps, IoT</td></tr>
+            <tr><td class="on-bold">MPA (default)</td><td>~8.6 KB CSS + HTML</td><td>With SW</td><td>No</td><td>Docs, landing sites, admin tools, <code>.oniya.md</code> apps, IoT</td></tr>
             <tr><td class="on-bold">SPA</td><td>Oniya CSS + framework</td><td>With SW</td><td>No</td><td>Highly stateful apps (canvas, editors, live feeds)</td></tr>
             <tr><td class="on-bold">PWA</td><td>MPA/SPA + manifest &amp; SW</td><td>Yes</td><td>Optional</td><td>Installable web apps on Android, iOS &amp; Desktop</td></tr>
             <tr><td class="on-bold">Tauri v2</td><td>~3–10 MB native app</td><td>Yes</td><td>Yes</td><td>Desktop + mobile apps using system WebView &amp; Rust</td></tr>
             <tr><td class="on-bold">Capacitor</td><td>~10–25 MB native app</td><td>Yes</td><td>Yes</td><td>iOS &amp; Android apps using JS/TS native plugins</td></tr>
           </tbody>
         </table>
+      </div>
+    </section>
+
+    <!-- Recommended Polyglot Stack for Mobile & Desktop -->
+    <section class="on-card on-stack on-gap-4" id="polyglot-targets">
+      <div>
+        <h2 class="on-card-title">Which Backend for Mobile &amp; Desktop?</h2>
+        <p class="on-card-desc">For a <strong>unified single-app</strong> build on mobile (Tauri Mobile / Capacitor), pick lightweight stacks that run natively or compile cleanly to small WASM. Keep heavier runtimes as remote HTTP APIs or desktop sidecars.</p>
+      </div>
+      <div class="on-table-wrap">
+        <table class="on-table">
+          <thead>
+            <tr>
+              <th scope="col">Stack</th>
+              <th scope="col">In-App Mobile (iOS / Android)</th>
+              <th scope="col">Desktop (Tauri)</th>
+              <th scope="col">Remote API</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="on-bold">Rust</td><td><span class="on-badge" data-variant="success">Best · Native / tiny WASM</span></td><td><span class="on-badge" data-variant="success">Built-in</span></td><td><span class="on-badge" data-variant="success">Yes</span></td></tr>
+            <tr><td class="on-bold">JS / TS (Node &amp; Bun)</td><td><span class="on-badge" data-variant="success">Best · Runs in WebView</span></td><td><span class="on-badge" data-variant="success">Sidecar / WebView</span></td><td><span class="on-badge" data-variant="success">Yes</span></td></tr>
+            <tr><td class="on-bold">Go</td><td><span class="on-badge">Skip (remote API recommended)</span></td><td><span class="on-badge" data-variant="accent">Sidecar binary</span></td><td><span class="on-badge" data-variant="success">Yes</span></td></tr>
+            <tr><td class="on-bold">Python</td><td><span class="on-badge">Skip (remote API recommended)</span></td><td><span class="on-badge" data-variant="accent">Sidecar binary</span></td><td><span class="on-badge" data-variant="success">Yes</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="on-callout">
+        <span class="on-callout-title">Why skip Go &amp; Python inside mobile apps?</span>
+        <span class="on-muted on-text-sm">Standard Go WASM (~2+ MB) and Python/Pyodide (~10+ MB) hurt cold start and RAM on phones. Use <strong>Rust</strong> (native/WASM) or <strong>JS/TS (Node/Bun)</strong> for bundled mobile logic, and run Go/Python as normal HTTPS APIs.</span>
       </div>
     </section>
 
