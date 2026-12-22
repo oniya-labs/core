@@ -4,12 +4,13 @@ This project uses **Oniya UI v0.5.2** (`@oniya-labs/ui`) — a polyglot, low-RAM
 
 ## Reference
 - Compact LLM cheat sheet: `https://oniya-labs.github.io/core/llms.txt`
+- Zero-install ESM compiler (unpkg): https://unpkg.com/@oniya-labs/ui/index.mjs (`renderMarkdown`, `renderAPI`, `renderOpenAPI`, `validateMarkup`)
 - Core manifest (52 components): `oniya/manifest.json`
 - Mobile manifest (48 components): `oniya/mobile.json`
 - Tokens (OKLCH): `oniya/tokens.json`
 
 ## Rules for AGY, Codex, Claude, Cursor & MCP Agents
-1. Use the `oniya` MCP server (`oniya mcp`: `get_manifest`, `get_tokens`, `get_css`, `validate_ui`, `fix_ui`, `render_md`, `preview_ui`) before inventing classes or tokens.
+1. Use the `oniya` MCP server (`oniya mcp`: `get_manifest`, `get_tokens`, `get_css`, `validate_ui`, `fix_ui`, `render_md`, `render_api`, `preview_ui`) before inventing classes or tokens.
 2. Prefer zero-JS classes from `oniya/oniya.css` (and opt-in `oniya/oniya-mobile.css` for mobile screens).
 3. Opt-in runtime helpers:
    - `oniya/oniya-themes.css` — 9 signature presets via `data-on-preset="minimal|classic|arcade|comic|cyberpunk|glass|pastel|terminal|nordic"`

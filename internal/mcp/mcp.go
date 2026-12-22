@@ -185,6 +185,15 @@ func handle(req rpcRequest, version string) rpcResponse {
 						},
 					},
 					{
+						"name":        "render_api",
+						"description": "Compile :::endpoint directives from api.oniya.md into universal fetch(request) api.js + OpenAPI 3.1 JSON.",
+						"inputSchema": map[string]any{
+							"type":       "object",
+							"required":   []string{"markdown"},
+							"properties": map[string]any{"markdown": map[string]any{"type": "string"}},
+						},
+					},
+					{
 						"name":        "preview_ui",
 						"description": "Return an mcp-ui HTML resource preview compiled from .oniya.md markdown.",
 						"inputSchema": map[string]any{
@@ -295,6 +304,13 @@ func callTool(p toolCallParams) (string, error) {
 	case "render_md":
 		md, _ := p.Arguments["markdown"].(string)
 		return render.RenderMarkdown(md), nil
+	case "render_api":
+		md, _ := p.Arguments["markdown"].(string)
+		b, err := json.Marshal(map[string]any{
+			"api_js":       render.RenderAPI(md),
+			"openapi_json": render.RenderOpenAPI(md),
+		})
+		return string(b), err
 	default:
 		return "", fmt.Errorf("unknown tool: %s", p.Name)
 	}

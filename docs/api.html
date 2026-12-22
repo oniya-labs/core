@@ -290,11 +290,19 @@ Deno.serve(api.fetch);
 Bun.serve({ fetch: api.fetch });</code></pre>
         </article>
         <article class="on-card on-stack on-gap-2">
+          <strong class="on-text-sm">Zero-Install CDN (<code>unpkg</code> / Deno / Browser)</strong>
+          <pre class="on-code on-text-xs on-m-0"><code>import { renderAPI, renderOpenAPI } from
+  "https://unpkg.com/@oniya-labs/ui/index.mjs";
+
+const apiJS = renderAPI(markdown);
+const openAPI = renderOpenAPI(markdown);</code></pre>
+        </article>
+        <article class="on-card on-stack on-gap-2">
           <strong class="on-text-sm">Node 22+ / Go CLI</strong>
           <pre class="on-code on-text-xs on-m-0"><code># Compile from CLI:
-oniya render -o dist/index.html --api dist/api.js app.oniya.md
+oniya render --api dist/api.js api.oniya.md
 
-# Or via JS SDK:
+# Or via npm:
 import { renderAPI } from "@oniya-labs/ui";
 const code = renderAPI(markdown);</code></pre>
         </article>

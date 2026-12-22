@@ -165,6 +165,7 @@ Reference: https://oniya-labs.github.io/core/llms.txt
 - Valid .on-alert variants: success, danger (omit for default).
 - .on-steps: use data-status="done|active" for horizontal stepper, data-state="done|active|error" for vertical agent step-trace.
 - Pair &lt;dialog&gt; (.on-dialog, .on-drawer, .on-cmd) with a trigger &lt;button data-on-open="id"&gt;.
+- Zero-install ESM compiler: import { renderAPI, renderOpenAPI, renderMarkdown } from "https://unpkg.com/@oniya-labs/ui/index.mjs"
 - Validate output with MCP tool `validate_ui` or `oniya validate .`.</code></pre>
       </article>
     </section>
@@ -183,6 +184,7 @@ Reference: https://oniya-labs.github.io/core/llms.txt
             <tr><td class="on-mono">validate_ui</td><td>Tool</td><td>Validates HTML/JSX markup for unknown <code>on-*</code> classes, invalid variants &amp; a11y rules.</td></tr>
             <tr><td class="on-mono">fix_ui</td><td>Tool</td><td>Auto-repairs common mistakes (invalid <code>on-alert</code> variants, missing <code>th scope</code>, missing <code>img alt</code>) and re-validates.</td></tr>
             <tr><td class="on-mono">render_md</td><td>Tool</td><td>Compiles <code>.oniya.md</code> Markdown UI into standalone HTML (supports email mode).</td></tr>
+            <tr><td class="on-mono">render_api</td><td>Tool</td><td>Compiles <code>:::endpoint</code> directives from <code>api.oniya.md</code> into universal <code>api.js</code> + OpenAPI 3.1 JSON.</td></tr>
             <tr><td class="on-mono">preview_ui</td><td>Tool</td><td>Generates live preview resources for MCP Apps-compatible hosts.</td></tr>
             <tr><td class="on-mono">Oniya UI Live Preview</td><td>Resource</td><td>Embedded live preview sandbox resource.</td></tr>
             <tr><td class="on-mono">Oniya Component Manifest</td><td>Resource</td><td>Structured JSON component manifest resource.</td></tr>
