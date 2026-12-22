@@ -248,28 +248,6 @@ return _json({ status: "done", echo: body.prompt }, 200);
       </div>
     </section>
 
-    <!-- All ::: Directives Cheat Sheet -->
-    <section class="on-card on-stack on-gap-4">
-      <h2 class="on-card-title">What Each <code>:::</code> Directive Does in <code>.oniya.md</code></h2>
-      <div class="on-table-wrap">
-        <table class="on-table">
-          <thead>
-            <tr><th scope="col">Directive</th><th scope="col">Output</th><th scope="col">Purpose</th></tr>
-          </thead>
-          <tbody>
-            <tr><td class="on-mono">:::endpoint</td><td><code>api.js</code></td><td>Defines a REST route (omitted from HTML output).</td></tr>
-            <tr><td class="on-mono">:::card / :::grid-2..4</td><td><code>index.html</code></td><td>Container card or responsive multi-column grid (closes automatically at EOF).</td></tr>
-            <tr><td class="on-mono">:::form / :::input / :::textarea</td><td><code>index.html</code></td><td>Accessible form &amp; fields wired to <code>action="/api/..."</code> and <code>method="POST"</code>.</td></tr>
-            <tr><td class="on-mono">:::button</td><td><code>index.html</code></td><td>Action button or link (supports <code>variant="primary|ghost|danger"</code>).</td></tr>
-            <tr><td class="on-mono">:::stat / :::badge</td><td><code>index.html</code></td><td>KPI metric card and inline status pill.</td></tr>
-            <tr><td class="on-mono">:::alert / :::callout</td><td><code>index.html</code></td><td>Feedback banner (<code>success</code>, <code>danger</code>) or highlighted callout box.</td></tr>
-            <tr><td class="on-mono">:::progress / :::switch</td><td><code>index.html</code></td><td>Native progress bar with percentage and toggle switch.</td></tr>
-            <tr><td class="on-mono">:::sep</td><td><code>index.html</code></td><td>Horizontal divider (<code>&lt;hr class="on-sep" /&gt;</code>).</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
     <!-- Runs Everywhere -->
     <section class="on-stack on-gap-4">
       <h2 class="on-subheading">1 Universal Output — Runs Everywhere</h2>
