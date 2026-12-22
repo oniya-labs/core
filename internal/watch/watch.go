@@ -36,8 +36,14 @@ func CompileOnce(srcDir, outDir string) (int, error) {
 			if err := os.WriteFile(apiOut, []byte(render.RenderAPI(src)), 0o644); err != nil {
 				return err
 			}
+			if err := os.WriteFile(filepath.Join(outDir, "client.js"), []byte(render.RenderClient(src)), 0o644); err != nil {
+				return err
+			}
+			if err := os.WriteFile(filepath.Join(outDir, "openapi.json"), []byte(render.RenderOpenAPI(src)), 0o644); err != nil {
+				return err
+			}
 			count++
-			log.Printf("rendered API %s -> %s", path, apiOut)
+			log.Printf("rendered API %s -> %s (+ client.js, openapi.json)", path, apiOut)
 			if strings.EqualFold(filepath.Base(path), "api.oniya.md") {
 				return nil
 			}

@@ -42,7 +42,7 @@
 <body>
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="./index.html"><img src="./assets/favicon.svg" alt="" width="24" height="24" style="border-radius:6px" /><span>Oniya</span><span class="on-badge">v0.5.2</span></a>
+      <a class="brand" href="./index.html"><img src="./assets/favicon.svg" alt="" width="24" height="24" style="border-radius:6px" /><span>Oniya</span><span class="on-badge">v0.5.3</span></a>
       <nav class="nav-links" aria-label="Primary">
         <a href="./components.html">Components</a>
         <a href="./templates.html">Templates</a>
@@ -122,7 +122,7 @@
     <section class="on-card on-between on-wrap on-gap-2">
       <div class="on-stack on-gap-1">
         <strong class="on-text-sm">Compile API &amp; typed client separately from your Markdown UI (auto-wired by <code>oniya watch</code> &amp; <code>oniya pwa</code>)</strong>
-        <code class="on-mono on-text-xs on-muted" id="cli-cmd">oniya render --api dist/api.js --client dist/client.js api.oniya.md</code>
+        <code class="on-mono on-text-xs on-muted" id="cli-cmd">oniya render --api dist/api.js --client dist/client.js --openapi dist/openapi.json api.oniya.md</code>
       </div>
       <button class="on-btn" data-size="sm" type="button" onclick="copyText(document.getElementById('cli-cmd').textContent)">Copy CLI</button>
     </section>
@@ -180,7 +180,7 @@
           <div class="on-grid on-sm-grid-2 on-gap-2">
             <div class="on-field">
               <label class="on-label" for="test-body">JSON Body (POST/PUT/PATCH)</label>
-              <input id="test-body" class="on-input on-mono on-text-xs" value='{"title":"Ship Oniya v0.5.2"}' />
+              <input id="test-body" class="on-input on-mono on-text-xs" value='{"title":"Ship Oniya v0.5.3"}' />
             </div>
             <div class="on-field">
               <label class="on-label" for="test-auth">Authorization Header (optional)</label>
@@ -539,7 +539,7 @@ return _json({ status: "done", echo: body.prompt, ts: Date.now() }, 200);
             const hasId = ep.path.includes(":id");
             body.push(`        const key = ${JSON.stringify(ep.store)};`);
             body.push(ep.persist ? "        await _loadStore(key);" : "        if (!_stores[key]) _stores[key] = [];");
-            if (ep.method === "GET") body.push(hasId ? `        const f = _stores[key].find((x) => x.id === params.id); return f ? _json(f, 200, ${hdrExpr}) : _json({ error: "Not Found" }, 404);` : `        return _json(_stores[key], 200, ${hdrExpr});`);
+            if (ep.method === "GET") body.push(hasId ? `        const f = _stores[key].find((x) => x.id === params.id); return f ? _json(f, 200, ${hdrExpr}) : _json({ error: "Not Found" }, 404);` : `        let items = _stores[key]; for (const [qk, qv] of Object.entries(query)) { if (qk === "limit" || qk === "_limit" || qk === "offset" || qk === "_offset" || qv === "") continue; items = items.filter((x) => String(x?.[qk] ?? "") === qv); } const off = Math.max(0, parseInt(query._offset ?? query.offset ?? "0", 10) || 0); const lim = parseInt(query._limit ?? query.limit ?? "0", 10) || 0; if (off > 0 || lim > 0) items = items.slice(off, lim > 0 ? off + lim : undefined); return _json(items, 200, ${hdrExpr});`);
             else if (ep.method === "POST") {
               body.push("        let body = {}; try { body = await request.json(); } catch {}");
               if (ep.required) body.push(`        const missing = ${JSON.stringify(ep.required.split(","))}.map((f) => f.trim()).filter((f) => f && (body[f] === undefined || body[f] === "")); if (missing.length) return _json({ error: "Missing required field(s)", fields: missing }, 400);`);
@@ -585,7 +585,7 @@ return _json({ status: "done", echo: body.prompt, ts: Date.now() }, 200);
         if (ep.auth) op.security = [{ [ep.auth]: [] }];
         paths[oaPath][ep.method.toLowerCase()] = op;
       }
-      const openapi = JSON.stringify({ openapi: "3.1.0", info: { title: "Oniya API", version: "0.5.2" }, paths }, null, 2);
+      const openapi = JSON.stringify({ openapi: "3.1.0", info: { title: "Oniya API", version: "0.5.3" }, paths }, null, 2);
 
       const used = Object.create(null);
       const clientLines = [

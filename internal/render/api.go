@@ -373,7 +373,15 @@ func RenderAPI(src string) string {
 					b.WriteString("        const found = _stores[key].find((x) => x.id === params.id);\n")
 					b.WriteString(fmt.Sprintf("        return found ? _json(found, 200, %s) : _json({ error: \"Not Found\" }, 404);\n", hdrExpr))
 				} else {
-					b.WriteString(fmt.Sprintf("        return _json(_stores[key], 200, %s);\n", hdrExpr))
+					b.WriteString("        let items = _stores[key];\n")
+					b.WriteString("        for (const [qk, qv] of Object.entries(query)) {\n")
+					b.WriteString("          if (qk === \"limit\" || qk === \"_limit\" || qk === \"offset\" || qk === \"_offset\" || qv === \"\") continue;\n")
+					b.WriteString("          items = items.filter((x) => String(x?.[qk] ?? \"\") === qv);\n")
+					b.WriteString("        }\n")
+					b.WriteString("        const off = Math.max(0, parseInt(query._offset ?? query.offset ?? \"0\", 10) || 0);\n")
+					b.WriteString("        const lim = parseInt(query._limit ?? query.limit ?? \"0\", 10) || 0;\n")
+					b.WriteString("        if (off > 0 || lim > 0) items = items.slice(off, lim > 0 ? off + lim : undefined);\n")
+					b.WriteString(fmt.Sprintf("        return _json(items, 200, %s);\n", hdrExpr))
 				}
 			case "POST":
 				b.WriteString("        let body = {}; try { body = await request.json(); } catch {}\n")
@@ -488,7 +496,7 @@ func RenderOpenAPI(src string) string {
 	}
 	doc := map[string]any{
 		"openapi": "3.1.0",
-		"info":    map[string]any{"title": title, "version": "0.5.2"},
+		"info":    map[string]any{"title": title, "version": "0.5.3"},
 		"paths":   paths,
 	}
 	b, _ := json.MarshalIndent(doc, "", "  ")

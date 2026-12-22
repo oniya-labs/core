@@ -166,6 +166,7 @@ persist: true
   const apiJs = renderAPI(md);
   assert.ok(apiJs.includes("_loadStore"));
   assert.ok(apiJs.includes("_saveStore"));
+  assert.ok(apiJs.includes("query._limit ?? query.limit"));
 
   const clientJs = renderClient(md);
   assert.ok(clientJs.includes("export function createClient"));

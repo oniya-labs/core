@@ -1,5 +1,5 @@
 /*
- * Oniya UI v0.5.2 — Micro progressive-enhancement JS (Zero dependencies, Light DOM)
+ * Oniya UI v0.5.3 — Micro progressive-enhancement JS (Zero dependencies, Light DOM)
  * Handles native <dialog>, tabs (with arrow-key nav), dropdown Escape/click-outside,
  * Cmd/Ctrl+K command palette, theme/palette toggles, toasts, and delegated Oniya.on().
  */

@@ -1,5 +1,5 @@
 /*
- * Oniya Spec v0.5.2 — Zero-dependency JSON-to-UI (A2UI) renderer for AI agents.
+ * Oniya Spec v0.5.3 — Zero-dependency JSON-to-UI (A2UI) renderer for AI agents.
  * Safely renders validated JSON UI trees into Oniya components with zero raw innerHTML.
  * Usage:
  *   OniyaSpec.render({ type: "card", title: "Status", children: [...] }, "#app");

@@ -432,7 +432,15 @@ export function renderAPI(src) {
           lines.push("        const found = _stores[key].find((x) => x.id === params.id);");
           lines.push(`        return found ? _json(found, 200, ${hdrExpr}) : _json({ error: "Not Found" }, 404);`);
         } else {
-          lines.push(`        return _json(_stores[key], 200, ${hdrExpr});`);
+          lines.push("        let items = _stores[key];");
+          lines.push("        for (const [qk, qv] of Object.entries(query)) {");
+          lines.push('          if (qk === "limit" || qk === "_limit" || qk === "offset" || qk === "_offset" || qv === "") continue;');
+          lines.push('          items = items.filter((x) => String(x?.[qk] ?? "") === qv);');
+          lines.push("        }");
+          lines.push('        const off = Math.max(0, parseInt(query._offset ?? query.offset ?? "0", 10) || 0);');
+          lines.push('        const lim = parseInt(query._limit ?? query.limit ?? "0", 10) || 0;');
+          lines.push("        if (off > 0 || lim > 0) items = items.slice(off, lim > 0 ? off + lim : undefined);");
+          lines.push(`        return _json(items, 200, ${hdrExpr});`);
         }
       } else if (ep.method === "POST") {
         lines.push("        let body = {}; try { body = await request.json(); } catch {}");
@@ -508,7 +516,7 @@ export function renderOpenAPI(src) {
     if (ep.auth) op.security = [{ [ep.auth]: [] }];
     paths[oaPath][ep.method.toLowerCase()] = op;
   }
-  return JSON.stringify({ openapi: "3.1.0", info: { title: "Oniya API", version: "0.5.2" }, paths }, null, 2) + "\n";
+  return JSON.stringify({ openapi: "3.1.0", info: { title: "Oniya API", version: "0.5.3" }, paths }, null, 2) + "\n";
 }
 
 function clientFnName(ep, used) {

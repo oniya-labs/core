@@ -1,5 +1,5 @@
 /*
- * Oniya Stream v0.5.2 — Zero-dependency opt-in SSE streaming runtime for Agentic UI.
+ * Oniya Stream v0.5.3 — Zero-dependency opt-in SSE streaming runtime for Agentic UI.
  * Connects to Server-Sent Events (or NDJSON) and progressively renders:
  *   - token     -> streams text into assistant .on-msg-body (XSS-safe textContent)
  *   - thinking  -> shows/updates live .on-thinking indicator
