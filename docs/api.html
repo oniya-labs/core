@@ -134,6 +134,7 @@
           <strong class="on-text-sm">1. Write <code>api.oniya.md</code></strong>
           <div class="on-row on-gap-1 on-wrap">
             <button class="on-btn" data-size="sm" type="button" data-preset="tasks">Task Store</button>
+            <button class="on-btn" data-size="sm" type="button" data-preset="packages">Packages (unpkg)</button>
             <button class="on-btn" data-size="sm" type="button" data-preset="health">Health &amp; Stats</button>
             <button class="on-btn" data-size="sm" type="button" data-preset="agent">Agent API</button>
           </div>
@@ -268,6 +269,37 @@ return _json({ status: "done", echo: body.prompt }, 200);
       </div>
     </section>
 
+    <!-- Package Imports via unpkg -->
+    <section class="on-card on-stack on-gap-4">
+      <div class="on-between on-wrap on-gap-2">
+        <div>
+          <h2 class="on-card-title">Use Any npm Package via <code>unpkg</code> (<code>:::use</code>)</h2>
+          <p class="on-card-desc">Import npm packages directly inside <code>api.oniya.md</code> — no <code>package.json</code> or <code>npm install</code> needed. Compiles to standard ESM <code>import</code> statements from <code>https://unpkg.com/&lt;pkg&gt;?module</code>.</p>
+        </div>
+        <span class="on-badge" data-variant="success">Zero Install</span>
+      </div>
+      <div class="on-grid on-md-grid-2 on-gap-4">
+        <pre class="on-code on-text-xs on-m-0"><code>:::use import="{ nanoid }" pkg="nanoid@5"
+:::use name="dayjs" pkg="dayjs@1"
+
+:::endpoint method="POST" path="/api/links" required="url"
+```js
+const { url } = await request.json();
+return _json({ id: nanoid(8), url, at: dayjs().toISOString() }, 201);
+```</code></pre>
+        <div class="on-table-wrap">
+          <table class="on-table">
+            <thead><tr><th scope="col">Attribute</th><th scope="col">Example</th><th scope="col">Compiled Output</th></tr></thead>
+            <tbody>
+              <tr><td class="on-mono">pkg</td><td class="on-mono">pkg="nanoid@5"</td><td>Resolves to <code>https://unpkg.com/nanoid@5?module</code>.</td></tr>
+              <tr><td class="on-mono">import / name</td><td class="on-mono">import="{ nanoid }"</td><td>Named (<code>{ x }</code>), namespace (<code>* as x</code>), or default binding.</td></tr>
+              <tr><td class="on-mono">from</td><td class="on-mono">from="https://..."</td><td>Optional custom ESM CDN URL override.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
     <!-- Runs Everywhere -->
     <section class="on-stack on-gap-4">
       <h2 class="on-subheading">1 Universal Output — Runs Everywhere</h2>
@@ -333,6 +365,19 @@ const code = renderAPI(markdown);</code></pre>
 :::endpoint method="GET" path="/api/tasks/:id" store="tasks" summary="Get task by ID"
 :::endpoint method="PATCH" path="/api/tasks/:id" store="tasks" summary="Update task"
 :::endpoint method="DELETE" path="/api/tasks/:id" store="tasks" summary="Delete task"`,
+      packages: `# Use npm packages via unpkg (Zero npm install)
+:::use import="{ nanoid }" pkg="nanoid@5"
+:::use name="dayjs" pkg="dayjs@1"
+
+:::endpoint method="POST" path="/api/links" required="url" summary="Create short link"
+\`\`\`js
+const { url } = await request.json().catch(() => ({}));
+return _json({ id: nanoid(8), url, createdAt: dayjs().toISOString() }, 201);
+\`\`\`
+:::endpoint method="GET" path="/api/links/:id"
+\`\`\`js
+return _json({ id: params.id, target: "https://oniyalabs.com" }, 200);
+\`\`\``,
       health: `# Edge Service Health, Cache & Protected Metrics
 :::endpoint method="GET" path="/api/health" cache="60" response='{"ok":true,"region":"edge","uptime":"99.98%"}' summary="Public health check"
 :::endpoint method="GET" path="/api/metrics" auth="bearer" response='{"rpm":1420,"p99":"11ms"}' summary="Protected metrics"`,
@@ -367,11 +412,19 @@ return _json({ status: "done", echo: body.prompt, ts: Date.now() }, 200);
 
     function compileLocal(src) {
       const lines = src.replace(/\r\n/g, "\n").split("\n");
+      const imports = [];
       const eps = [];
       for (let i = 0; i < lines.length; i++) {
         const l = lines[i].trim();
         if (!l || l === "---") continue;
-        if (l.startsWith(":::endpoint ")) {
+        if (l.startsWith(":::use ")) {
+          const a = parseAttrs(l.slice(7));
+          const pkg = (a.pkg || "").trim();
+          const from = (a.from || "").trim() || (pkg ? `https://unpkg.com/${pkg}?module` : "");
+          let spec = (a.import || a.name || "").trim();
+          if (!spec && pkg) spec = pkg.split("@")[0].split("/").pop().replace(/-/g, "_");
+          if (from && spec) imports.push({ spec, from });
+        } else if (l.startsWith(":::endpoint ")) {
           const a = parseAttrs(l.slice(12));
           const method = (a.method || "GET").toUpperCase();
           const path = (a.path || "/api/hello").startsWith("/") ? (a.path || "/api/hello") : "/" + a.path;
@@ -404,6 +457,8 @@ return _json({ status: "done", echo: body.prompt, ts: Date.now() }, 200);
 
       const code = [
         "// Generated by Oniya from api.oniya.md (:::endpoint)",
+        ...imports.map((imp) => `import ${imp.spec} from ${JSON.stringify(imp.from)};`),
+        ...(imports.length ? [""] : []),
         "const _stores = Object.create(null);",
         "const _rates = Object.create(null);",
         "const _json = (data, status = 200, extra = {}) => new Response(JSON.stringify(data), {",
@@ -488,17 +543,29 @@ return _json({ status: "done", echo: body.prompt, ts: Date.now() }, 200);
       return { code, eps, openapi };
     }
 
+    async function buildTester(code) {
+      try {
+        const body = code
+          .replace(/^import\s+(.+?)\s+from\s+("[^"]+");/gm, (_, spec, url) => {
+            const s = spec.trim();
+            if (s.startsWith("{")) return `const ${s} = await import(${url});`;
+            if (s.startsWith("* as ")) return `const ${s.slice(5).trim()} = await import(${url});`;
+            return `const { default: ${s} } = await import(${url});`;
+          })
+          .replace("export default {", "return {");
+        const AsyncFn = Object.getPrototypeOf(async function () {}).constructor;
+        compiledHandler = await new AsyncFn(body)();
+      } catch (e) {
+        compiledHandler = null;
+      }
+    }
+
     function rebuild() {
       const { code, eps, openapi } = compileLocal(srcEl.value);
       apiOut.textContent = code;
       openapiOut.textContent = openapi;
       if (eps.length && !$("test-path").dataset.edited) $("test-path").value = eps[0].path;
-      const fnBody = code.replace("export default {", "return {");
-      try {
-        compiledHandler = new Function(fnBody)();
-      } catch (e) {
-        compiledHandler = null;
-      }
+      buildTester(code);
     }
 
     $("test-path").addEventListener("input", () => { $("test-path").dataset.edited = "1"; });

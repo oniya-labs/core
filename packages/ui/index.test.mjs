@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { extractEndpoints, hexPaletteStyle, palettes, renderAPI, renderMarkdown, renderOpenAPI, safeURL, validateMarkup } from "./index.mjs";
+import { extractEndpoints, extractImports, hexPaletteStyle, palettes, renderAPI, renderMarkdown, renderOpenAPI, safeURL, validateMarkup } from "./index.mjs";
 import { createOniyaReact, cx } from "./react.mjs";
 import { createOniyaVue } from "./vue.mjs";
 import { oniyaBtnClass, oniyaBadgeClass, oniyaBannerClass, oniyaCardClass } from "./svelte.mjs";
@@ -101,6 +101,7 @@ test("framework adapters generate valid Oniya classes", () => {
 test("extractEndpoints and renderAPI compile :::endpoint directives to universal fetch handler", () => {
   const md = `
 # API Spec
+:::use import="{ nanoid }" pkg="nanoid@5"
 :::endpoint method="GET" path="/api/health" cache="60" response='{"ok":true,"v":1}'
 :::endpoint method="POST" path="/api/tasks" store="tasks" required="title" auth="bearer" rate="30"
 :::endpoint method="GET" path="/api/tasks/:id" store="tasks"
@@ -108,9 +109,13 @@ test("extractEndpoints and renderAPI compile :::endpoint directives to universal
 :::endpoint method="POST" path="/api/echo"
 \`\`\`js
 const body = await request.json().catch(() => ({}));
-return _json({ echo: body }, 200);
+return _json({ id: nanoid(8), echo: body }, 200);
 \`\`\`
 `;
+  const imps = extractImports(md);
+  assert.equal(imps.length, 1);
+  assert.equal(imps[0].from, "https://unpkg.com/nanoid@5?module");
+
   const eps = extractEndpoints(md);
   assert.equal(eps.length, 5);
   assert.equal(eps[0].cache, 60);
@@ -121,6 +126,7 @@ return _json({ echo: body }, 200);
   assert.equal(eps[3].stream, true);
 
   const js = renderAPI(md);
+  assert.ok(js.includes('import { nanoid } from "https://unpkg.com/nanoid@5?module";'));
   assert.ok(js.includes("async fetch(request)"));
   assert.ok(js.includes("Missing required field(s)"));
   assert.ok(js.includes("Too Many Requests"));

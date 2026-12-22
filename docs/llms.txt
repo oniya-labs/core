@@ -21,7 +21,7 @@
 - Design Tokens (OKLCH): https://oniya-labs.github.io/core/assets/tokens.json
 - Icons (Lite): https://oniya-labs.github.io/core/assets/icons.json
 - Polyglot Hub (10 stacks): https://oniya-labs.github.io/core/polyglot.html
-- Markdown API (:::endpoint -> universal fetch api.js): https://oniya-labs.github.io/core/api.html
+- Markdown API (`:::use` + `:::endpoint` -> universal fetch `api.js` + OpenAPI 3.1): https://oniya-labs.github.io/core/api.html
 - AI & MCP Hub: https://oniya-labs.github.io/core/ai.html
 
 ## Color Modes, Palettes & Signature Presets

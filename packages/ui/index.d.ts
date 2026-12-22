@@ -66,9 +66,15 @@ export interface OniyaEndpoint {
   code?: string;
 }
 
+export interface OniyaPackageImport {
+  spec: string;
+  from: string;
+}
+
 export function hexPaletteStyle(val: string): string;
 export function safeURL(raw: string): string;
 export function renderMarkdown(src: string, options?: RenderMarkdownOptions): RenderMarkdownResult;
+export function extractImports(src: string): OniyaPackageImport[];
 export function extractEndpoints(src: string): OniyaEndpoint[];
 export function renderAPI(src: string): string;
 export function renderOpenAPI(src: string): string;

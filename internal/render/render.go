@@ -521,7 +521,7 @@ func RenderMarkdown(src string) string {
 				out.WriteString(`<button class="on-btn" data-size="sm" data-on-theme-toggle type="button">Theme</button>` + "\n")
 			case "sep":
 				out.WriteString(`<hr class="on-sep" />` + "\n")
-			case "endpoint":
+			case "endpoint", "use":
 				// Handled by RenderAPI() (--api); omitted from HTML body
 			default:
 				out.WriteString(fmt.Sprintf("<!-- unknown directive: %s -->\n", html.EscapeString(name)))
