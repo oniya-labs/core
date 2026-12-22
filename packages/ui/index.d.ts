@@ -50,8 +50,18 @@ export interface ValidationResult {
 
 export const palettes: readonly OniyaPalette[];
 
+export interface OniyaEndpoint {
+  method: string;
+  path: string;
+  status: number;
+  response: string;
+  store?: string;
+}
+
 export function hexPaletteStyle(val: string): string;
 export function safeURL(raw: string): string;
 export function renderMarkdown(src: string, options?: RenderMarkdownOptions): RenderMarkdownResult;
+export function extractEndpoints(src: string): OniyaEndpoint[];
+export function renderAPI(src: string): string;
 export function getAllowedClasses(manifest: OniyaManifest): Set<string>;
 export function validateMarkup(markup: string, manifest: OniyaManifest): ValidationResult;

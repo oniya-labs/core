@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { hexPaletteStyle, palettes, renderMarkdown, safeURL, validateMarkup } from "./index.mjs";
+import { extractEndpoints, hexPaletteStyle, palettes, renderAPI, renderMarkdown, safeURL, validateMarkup } from "./index.mjs";
 import { createOniyaReact, cx } from "./react.mjs";
 import { createOniyaVue } from "./vue.mjs";
 import { oniyaBtnClass, oniyaBadgeClass, oniyaBannerClass, oniyaCardClass } from "./svelte.mjs";
@@ -96,4 +96,25 @@ test("framework adapters generate valid Oniya classes", () => {
   assert.equal(V.OnDrawer.name, "OnDrawer");
   assert.equal(V.OnTimeline.name, "OnTimeline");
   assert.equal(V.OnDiffView.name, "OnDiffView");
+});
+
+test("extractEndpoints and renderAPI compile :::endpoint directives to universal fetch handler", () => {
+  const md = `
+# API Spec
+:::endpoint method="GET" path="/api/health" response="{\"ok\":true,\"v\":1}"
+:::endpoint method="POST" path="/api/tasks" store="tasks"
+:::endpoint method="GET" path="/api/tasks" store="tasks"
+`;
+  const eps = extractEndpoints(md);
+  assert.equal(eps.length, 3);
+  assert.equal(eps[0].method, "GET");
+  assert.equal(eps[1].status, 201);
+
+  const js = renderAPI(md);
+  assert.ok(js.includes("async fetch(request)"));
+  assert.ok(js.includes('"/api/health"'));
+  assert.ok(js.includes("_stores[key]"));
+
+  const html = renderMarkdown(md).html;
+  assert.ok(!html.includes(":::endpoint"));
 });

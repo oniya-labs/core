@@ -517,6 +517,8 @@ func RenderMarkdown(src string) string {
 				out.WriteString(`<button class="on-btn" data-size="sm" data-on-theme-toggle type="button">Theme</button>` + "\n")
 			case "sep":
 				out.WriteString(`<hr class="on-sep" />` + "\n")
+			case "endpoint":
+				// Handled by RenderAPI() (--api); omitted from HTML body
 			default:
 				out.WriteString(fmt.Sprintf("<!-- unknown directive: %s -->\n", html.EscapeString(name)))
 			}
@@ -682,6 +684,7 @@ func hexPaletteStyle(val string) string {
 func Run(args []string) error {
 	fs := flag.NewFlagSet("render", flag.ContinueOnError)
 	outPath := fs.String("o", "", "Output HTML file path (prints to stdout if omitted)")
+	apiPath := fs.String("api", "", "Optional output path for compiled universal api.js from :::endpoint directives")
 	cssPath := fs.String("css", "", "Optional stylesheet href override")
 	dataPath := fs.String("data", "", "Optional JSON file for {{var}} template substitution")
 	emailMode := fs.Bool("email", false, "Emit table-safe, inline-styled HTML email (no <script>)")
@@ -689,7 +692,7 @@ func Run(args []string) error {
 		return err
 	}
 	if fs.NArg() < 1 {
-		return fmt.Errorf("usage: oniya render [-o output.html] [--data vars.json] [--email] <file.oniya.md>")
+		return fmt.Errorf("usage: oniya render [-o output.html] [--api api.js] [--data vars.json] [--email] <file.oniya.md>")
 	}
 	raw, err := os.ReadFile(fs.Arg(0))
 	if err != nil {
@@ -706,6 +709,13 @@ func Run(args []string) error {
 		}
 	}
 	src := ApplyVars(string(raw), vars)
+	if *apiPath != "" {
+		apiJS := RenderAPI(src)
+		if err := os.WriteFile(*apiPath, []byte(apiJS), 0o644); err != nil {
+			return err
+		}
+		fmt.Printf("Rendered API %s -> %s\n", fs.Arg(0), *apiPath)
+	}
 	var rendered string
 	if *emailMode {
 		rendered = RenderEmail(src, nil)
