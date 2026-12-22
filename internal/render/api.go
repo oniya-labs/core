@@ -13,14 +13,16 @@ type Endpoint struct {
 	Status   int    `json:"status"`
 	Response string `json:"response"`
 	Store    string `json:"store,omitempty"`
+	Code     string `json:"code,omitempty"`
 }
 
-// ExtractEndpoints parses all :::endpoint directives from a .oniya.md source string.
+// ExtractEndpoints parses all :::endpoint directives (and optional fenced js handler blocks) from .oniya.md.
 func ExtractEndpoints(src string) []Endpoint {
 	_, body := parseFrontmatter(src)
+	lines := strings.Split(strings.ReplaceAll(body, "\r\n", "\n"), "\n")
 	var endpoints []Endpoint
-	for _, rawLine := range strings.Split(strings.ReplaceAll(body, "\r\n", "\n"), "\n") {
-		line := strings.TrimSpace(rawLine)
+	for i := 0; i < len(lines); i++ {
+		line := strings.TrimSpace(lines[i])
 		if !strings.HasPrefix(line, ":::") {
 			continue
 		}
@@ -60,12 +62,24 @@ func ExtractEndpoints(src string) []Endpoint {
 		if resp == "" {
 			resp = `{"ok":true}`
 		}
+		var codeLines []string
+		if i+1 < len(lines) {
+			next := strings.TrimSpace(lines[i+1])
+			if strings.HasPrefix(next, "```js") || strings.HasPrefix(next, "```javascript") || strings.HasPrefix(next, "```ts") {
+				i += 2
+				for i < len(lines) && strings.TrimSpace(lines[i]) != "```" {
+					codeLines = append(codeLines, lines[i])
+					i++
+				}
+			}
+		}
 		endpoints = append(endpoints, Endpoint{
 			Method:   method,
 			Path:     path,
 			Status:   status,
 			Response: resp,
 			Store:    strings.TrimSpace(attrs["store"]),
+			Code:     strings.Join(codeLines, "\n"),
 		})
 	}
 	return endpoints
@@ -94,7 +108,11 @@ func RenderAPI(src string) string {
 		methodJSON, _ := json.Marshal(ep.Method)
 		pathJSON, _ := json.Marshal(ep.Path)
 		b.WriteString(fmt.Sprintf("    if (method === %s && pathname === %s) {\n", methodJSON, pathJSON))
-		if ep.Store != "" {
+		if ep.Code != "" {
+			for _, cl := range strings.Split(ep.Code, "\n") {
+				b.WriteString("      " + cl + "\n")
+			}
+		} else if ep.Store != "" {
 			storeJSON, _ := json.Marshal(ep.Store)
 			b.WriteString(fmt.Sprintf("      const key = %s;\n", storeJSON))
 			b.WriteString("      if (!_stores[key]) _stores[key] = [];\n")

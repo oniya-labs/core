@@ -101,19 +101,27 @@ test("framework adapters generate valid Oniya classes", () => {
 test("extractEndpoints and renderAPI compile :::endpoint directives to universal fetch handler", () => {
   const md = `
 # API Spec
-:::endpoint method="GET" path="/api/health" response="{\"ok\":true,\"v\":1}"
+:::endpoint method="GET" path="/api/health" response='{"ok":true,"v":1}'
 :::endpoint method="POST" path="/api/tasks" store="tasks"
 :::endpoint method="GET" path="/api/tasks" store="tasks"
+:::endpoint method="POST" path="/api/echo"
+\`\`\`js
+const body = await request.json().catch(() => ({}));
+return _json({ echo: body }, 200);
+\`\`\`
 `;
   const eps = extractEndpoints(md);
-  assert.equal(eps.length, 3);
+  assert.equal(eps.length, 4);
   assert.equal(eps[0].method, "GET");
+  assert.equal(eps[0].response, '{"ok":true,"v":1}');
   assert.equal(eps[1].status, 201);
+  assert.ok(eps[3].code.includes("echo: body"));
 
   const js = renderAPI(md);
   assert.ok(js.includes("async fetch(request)"));
   assert.ok(js.includes('"/api/health"'));
   assert.ok(js.includes("_stores[key]"));
+  assert.ok(js.includes("echo: body"));
 
   const html = renderMarkdown(md).html;
   assert.ok(!html.includes(":::endpoint"));

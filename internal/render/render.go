@@ -20,15 +20,19 @@ type Frontmatter struct {
 }
 
 var (
-	attrRe = regexp.MustCompile(`([a-zA-Z0-9_-]+)="([^"]*)"`)
-	boldRe = regexp.MustCompile(`\*\*([^*]+)\*\*`)
-	codeRe = regexp.MustCompile("`([^`]+)`")
-	linkRe = regexp.MustCompile(`\[([^\]]+)\]\(([^)]+)\)`)
+	attrRe       = regexp.MustCompile(`([a-zA-Z0-9_-]+)="([^"]*)"`)
+	attrSingleRe = regexp.MustCompile(`([a-zA-Z0-9_-]+)='([^']*)'`)
+	boldRe       = regexp.MustCompile(`\*\*([^*]+)\*\*`)
+	codeRe       = regexp.MustCompile("`([^`]+)`")
+	linkRe       = regexp.MustCompile(`\[([^\]]+)\]\(([^)]+)\)`)
 )
 
 func parseAttrs(s string) map[string]string {
 	out := map[string]string{}
 	for _, m := range attrRe.FindAllStringSubmatch(s, -1) {
+		out[m[1]] = m[2]
+	}
+	for _, m := range attrSingleRe.FindAllStringSubmatch(s, -1) {
 		out[m[1]] = m[2]
 	}
 	return out

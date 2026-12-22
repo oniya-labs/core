@@ -269,16 +269,20 @@ palette: emerald
 title: Service Health
 ---
 # Edge Service Status
-:::endpoint method="GET" path="/api/health" response="{\"ok\":true,\"region\":\"edge\",\"uptime\":\"99.98%\"}"
-:::endpoint method="GET" path="/api/metrics" response="{\"rpm\":1420,\"p99\":\"11ms\"}"
+:::endpoint method="GET" path="/api/health" response='{"ok":true,"region":"edge","uptime":"99.98%"}'
+:::endpoint method="GET" path="/api/metrics" response='{"rpm":1420,"p99":"11ms"}'
 
 :::stat label="Uptime" value="99.98%" badge="Healthy" variant="success"`,
       agent: `---
 title: Agent Spec API
 ---
-# Agent Endpoint
-:::endpoint method="POST" path="/api/run" status="200" response="{\"status\":\"done\",\"tokens\":128}"
-:::endpoint method="GET" path="/api/tools" response="[\"get_manifest\",\"validate_ui\",\"fix_ui\"]"
+# Agent Endpoint (Custom Handler + Static JSON)
+:::endpoint method="POST" path="/api/run"
+\`\`\`js
+const body = await request.json().catch(() => ({}));
+return _json({ status: "done", echo: body, ts: Date.now() }, 200);
+\`\`\`
+:::endpoint method="GET" path="/api/tools" response='["get_manifest","validate_ui","fix_ui"]'
 
 :::badge label="MCP Ready" variant="accent"`,
     };
@@ -292,9 +296,8 @@ title: Agent Spec API
     // Minimal browser compiler matching packages/ui/index.mjs renderAPI + renderMarkdown
     function parseAttrs(s) {
       const out = {};
-      const re = /([a-zA-Z0-9_-]+)="([^"]*)"/g;
-      let m;
-      while ((m = re.exec(s)) !== null) out[m[1]] = m[2];
+      s.replace(/([a-zA-Z0-9_-]+)="([^"]*)"/g, (_, k, v) => { out[k] = v; });
+      s.replace(/([a-zA-Z0-9_-]+)='([^']*)'/g, (_, k, v) => { out[k] = v; });
       return out;
     }
 
@@ -302,20 +305,29 @@ title: Agent Spec API
       const lines = src.replace(/\r\n/g, "\n").split("\n");
       const eps = [];
       const ui = [];
-      for (const raw of lines) {
-        const l = raw.trim();
+      for (let i = 0; i < lines.length; i++) {
+        const l = lines[i].trim();
         if (!l || l === "---") continue;
         if (l.startsWith(":::endpoint ")) {
           const a = parseAttrs(l.slice(12));
           const method = (a.method || "GET").toUpperCase();
           const path = (a.path || "/api/hello").startsWith("/") ? (a.path || "/api/hello") : "/" + a.path;
           const st = parseInt(a.status || "", 10);
+          const codeLines = [];
+          if (i + 1 < lines.length && /^```(js|javascript|ts)\b/i.test(lines[i + 1].trim())) {
+            i += 2;
+            while (i < lines.length && lines[i].trim() !== "```") {
+              codeLines.push(lines[i]);
+              i++;
+            }
+          }
           eps.push({
             method,
             path,
             status: st >= 100 && st <= 599 ? st : method === "POST" ? 201 : 200,
             response: (a.response || '{"ok":true}').trim(),
             store: (a.store || "").trim(),
+            code: codeLines.join("\n"),
           });
         } else if (l.startsWith(":::stat ")) {
           const a = parseAttrs(l.slice(8));
@@ -345,7 +357,9 @@ title: Agent Spec API
         "    const method = request.method.toUpperCase();",
         ...eps.flatMap((ep) => {
           const body = [`    if (method === ${JSON.stringify(ep.method)} && pathname === ${JSON.stringify(ep.path)}) {`];
-          if (ep.store) {
+          if (ep.code) {
+            for (const cl of ep.code.split("\n")) body.push("      " + cl);
+          } else if (ep.store) {
             body.push(`      const key = ${JSON.stringify(ep.store)};`);
             body.push("      if (!_stores[key]) _stores[key] = [];");
             if (ep.method === "GET") body.push("      return _json(_stores[key], 200);");

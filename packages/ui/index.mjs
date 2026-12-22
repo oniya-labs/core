@@ -77,6 +77,9 @@ function parseAttrs(s) {
   s.replace(/([a-zA-Z0-9_-]+)="([^"]*)"/g, (_, k, v) => {
     out[k] = v;
   });
+  s.replace(/([a-zA-Z0-9_-]+)='([^']*)'/g, (_, k, v) => {
+    out[k] = v;
+  });
   return out;
 }
 
@@ -225,8 +228,9 @@ export function extractEndpoints(src) {
     if (end !== -1) body = normalized.slice(end + 5);
   }
   const endpoints = [];
-  for (const rawLine of body.split("\n")) {
-    const line = rawLine.trim();
+  const lines = body.split("\n");
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
     if (!line.startsWith(":::")) continue;
     const rest = line.slice(3).trim();
     const sp = rest.indexOf(" ");
@@ -239,7 +243,18 @@ export function extractEndpoints(src) {
     const parsedStatus = parseInt(attrs.status || "", 10);
     const status = parsedStatus >= 100 && parsedStatus <= 599 ? parsedStatus : method === "POST" ? 201 : 200;
     const response = (attrs.response || '{"ok":true}').trim();
-    endpoints.push({ method, path, status, response, store: (attrs.store || "").trim() });
+    const codeLines = [];
+    if (i + 1 < lines.length) {
+      const next = lines[i + 1].trim();
+      if (/^```(js|javascript|ts)\b/i.test(next)) {
+        i += 2;
+        while (i < lines.length && lines[i].trim() !== "```") {
+          codeLines.push(lines[i]);
+          i++;
+        }
+      }
+    }
+    endpoints.push({ method, path, status, response, store: (attrs.store || "").trim(), code: codeLines.join("\n") });
   }
   return endpoints;
 }
@@ -269,7 +284,9 @@ export function renderAPI(src) {
   ];
   for (const ep of endpoints) {
     lines.push(`    if (method === ${JSON.stringify(ep.method)} && pathname === ${JSON.stringify(ep.path)}) {`);
-    if (ep.store) {
+    if (ep.code) {
+      for (const cl of ep.code.split("\n")) lines.push("      " + cl);
+    } else if (ep.store) {
       lines.push(`      const key = ${JSON.stringify(ep.store)};`);
       lines.push("      if (!_stores[key]) _stores[key] = [];");
       if (ep.method === "GET") {
