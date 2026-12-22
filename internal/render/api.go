@@ -92,7 +92,7 @@ type PackageImport struct {
 
 // ExtractImports parses all :::use directives from .oniya.md.
 func ExtractImports(src string) []PackageImport {
-	_, body := parseFrontmatter(src)
+	_, body := splitFrontmatter(src)
 	var imports []PackageImport
 	for _, rawLine := range strings.Split(strings.ReplaceAll(body, "\r\n", "\n"), "\n") {
 		line := strings.TrimSpace(rawLine)
@@ -134,7 +134,7 @@ func ExtractImports(src string) []PackageImport {
 // ExtractEndpoints parses all :::endpoint directives (and optional fenced js handler blocks) from .oniya.md.
 func ExtractEndpoints(src string) []Endpoint {
 	defaults := parseAPIDefaults(src)
-	_, body := parseFrontmatter(src)
+	_, body := splitFrontmatter(src)
 	lines := strings.Split(strings.ReplaceAll(body, "\r\n", "\n"), "\n")
 	var endpoints []Endpoint
 	for i := 0; i < len(lines); i++ {
@@ -453,7 +453,7 @@ func RenderAPI(src string) string {
 
 // RenderOpenAPI generates an OpenAPI 3.1 JSON document from :::endpoint directives.
 func RenderOpenAPI(src string) string {
-	fm, _ := parseFrontmatter(src)
+	fm, _ := splitFrontmatter(src)
 	title := fm.Title
 	if title == "" {
 		title = "Oniya API"
