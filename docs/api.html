@@ -115,14 +115,14 @@
         <span>Markdown API</span>
       </nav>
       <h1 class="on-heading" style="margin-top:0.5rem;font-size:2rem">Markdown to Universal API <span class="on-badge" data-variant="success">One Target · Zero Toolchain</span></h1>
-      <p class="on-muted on-text" style="margin-top:0.35rem;max-width:48rem">Declare <code>:::endpoint</code> directives right inside <code>.oniya.md</code> alongside your UI. One command compiles both <code>index.html</code> and a universal Web-standard <code>api.js</code> (<code>fetch(request)</code>) that runs unchanged in <strong>Mobile Service Workers</strong>, <strong>Cloudflare Workers</strong>, <strong>Deno</strong>, <strong>Bun</strong>, and <strong>Node 22+</strong>.</p>
+      <p class="on-muted on-text" style="margin-top:0.35rem;max-width:48rem">Write your API routes in <code>api.oniya.md</code> (separate from your <a href="./markdown.html" style="text-decoration:underline">Markdown UI</a> pages). One command compiles a universal Web-standard <code>api.js</code> (<code>fetch(request)</code>) that runs unchanged in <strong>Mobile Service Workers</strong>, <strong>Cloudflare Workers</strong>, <strong>Deno</strong>, <strong>Bun</strong>, and <strong>Node 22+</strong>.</p>
     </div>
 
     <!-- CLI One-Liner -->
     <section class="on-card on-between on-wrap on-gap-2">
       <div class="on-stack on-gap-1">
-        <strong class="on-text-sm">Compile UI + API in one command</strong>
-        <code class="on-mono on-text-xs on-muted" id="cli-cmd">oniya render -o dist/index.html --api dist/api.js app.oniya.md</code>
+        <strong class="on-text-sm">Compile API separately from your Markdown UI</strong>
+        <code class="on-mono on-text-xs on-muted" id="cli-cmd">oniya render --api dist/api.js api.oniya.md</code>
       </div>
       <button class="on-btn" data-size="sm" type="button" onclick="copyText(document.getElementById('cli-cmd').textContent)">Copy CLI</button>
     </section>
@@ -131,7 +131,7 @@
     <section class="on-grid on-md-grid-2 on-gap-4">
       <article class="on-card on-stack on-gap-4">
         <div class="on-between on-wrap on-gap-2">
-          <strong class="on-text-sm">1. Write <code>app.oniya.md</code></strong>
+          <strong class="on-text-sm">1. Write <code>api.oniya.md</code></strong>
           <div class="on-row on-gap-1 on-wrap">
             <button class="on-btn" data-size="sm" type="button" data-preset="tasks">Task Store</button>
             <button class="on-btn" data-size="sm" type="button" data-preset="health">Health &amp; Stats</button>
@@ -146,7 +146,6 @@
           <div class="on-tabs" role="tablist" aria-label="Output views">
             <button class="on-tab" role="tab" aria-selected="true" data-on-group="api" data-on-panel="tab-js" type="button">api.js</button>
             <button class="on-tab" role="tab" aria-selected="false" data-on-group="api" data-on-panel="tab-test" type="button">Live Tester</button>
-            <button class="on-tab" role="tab" aria-selected="false" data-on-group="api" data-on-panel="tab-ui" type="button">UI Preview</button>
           </div>
           <button class="on-btn" data-size="sm" type="button" id="copy-api-btn">Copy api.js</button>
         </div>
@@ -177,34 +176,26 @@
             <pre class="on-code on-text-xs on-m-0"><code id="test-res">Click Send to run the compiled fetch(request) handler in-browser.</code></pre>
           </div>
         </div>
-
-        <div id="tab-ui" data-on-tabpanel="api" class="on-stack on-gap-4" hidden>
-          <div id="ui-out" class="on-stack on-gap-4"></div>
-        </div>
       </article>
     </section>
 
-    <!-- One Run: UI + API -->
+    <!-- Separated Project Structure -->
     <section class="on-card on-stack on-gap-4">
       <div class="on-between on-wrap on-gap-2">
         <div>
-          <h2 class="on-card-title">How UI Preview &amp; API Work Together (One Run)</h2>
-          <p class="on-card-desc">You write <strong>one</strong> <code>app.oniya.md</code> file and compile it in <strong>one run</strong> into two outputs: <code>index.html</code> (UI) + <code>api.js</code> (API). Zero manual glue code.</p>
+          <h2 class="on-card-title">Clean Separation: UI + API</h2>
+          <p class="on-card-desc">Keep UI screens in <a href="./markdown.html" style="text-decoration:underline"><code>pages/*.oniya.md</code></a> and REST endpoints in <code>api.oniya.md</code> — your UI pages simply call <code>fetch("/api/...")</code>.</p>
         </div>
-        <span class="on-badge" data-variant="accent">Single Source</span>
+        <span class="on-badge" data-variant="accent">Recommended</span>
       </div>
-      <div class="on-grid on-md-grid-3 on-gap-4">
+      <div class="on-grid on-md-grid-2 on-gap-4">
         <div class="on-card on-bg-muted on-stack on-gap-1">
-          <strong class="on-text-sm">1. One <code>.oniya.md</code> File</strong>
-          <p class="on-text-xs on-muted on-m-0">Contains both UI directives (<code>:::stat</code>, <code>:::form</code>, <code>:::alert</code>) and API routes (<code>:::endpoint</code>).</p>
+          <strong class="on-text-sm">1. UI (<a href="./markdown.html" style="text-decoration:underline">Markdown UI</a>)</strong>
+          <pre class="on-code on-text-xs on-m-0"><code>oniya render -o dist/index.html pages/index.oniya.md</code></pre>
         </div>
         <div class="on-card on-bg-muted on-stack on-gap-1">
-          <strong class="on-text-sm">2. One Compile Command</strong>
-          <p class="on-text-xs on-muted on-m-0"><code>oniya render -o dist/index.html --api dist/api.js app.oniya.md</code> strips <code>:::endpoint</code> from HTML and builds <code>api.js</code>.</p>
-        </div>
-        <div class="on-card on-bg-muted on-stack on-gap-1">
-          <strong class="on-text-sm">3. Unified Runtime</strong>
-          <p class="on-text-xs on-muted on-m-0">On mobile (PWA/Capacitor/Tauri), <code>sw.js</code> routes <code>fetch("/api/...")</code> to <code>api.js</code> offline; on cloud, deploy <code>api.js</code> to Workers/Deno/Node.</p>
+          <strong class="on-text-sm">2. API (Markdown API)</strong>
+          <pre class="on-code on-text-xs on-m-0"><code>oniya render --api dist/api.js api.oniya.md</code></pre>
         </div>
       </div>
     </section>
@@ -330,43 +321,25 @@ const code = renderAPI(markdown);</code></pre>
   <script src="./assets/oniya.js" defer></script>
   <script type="module">
     const PRESETS = {
-      tasks: `---
-title: Task API + UI
-palette: emerald
----
-# Task Manager
+      tasks: `# Task Store API
 :::endpoint method="GET" path="/api/tasks" store="tasks"
 :::endpoint method="POST" path="/api/tasks" store="tasks"
-:::endpoint method="DELETE" path="/api/tasks" store="tasks"
-
-:::stat label="Storage" value="Zero-DB" badge="In-Memory" variant="success"
-:::alert text="Try Live Tester tab -> POST /api/tasks then GET /api/tasks!" variant="success"`,
-      health: `---
-title: Service Health
----
-# Edge Service Status
+:::endpoint method="DELETE" path="/api/tasks" store="tasks"`,
+      health: `# Edge Service Health & Metrics
 :::endpoint method="GET" path="/api/health" response='{"ok":true,"region":"edge","uptime":"99.98%"}'
-:::endpoint method="GET" path="/api/metrics" response='{"rpm":1420,"p99":"11ms"}'
-
-:::stat label="Uptime" value="99.98%" badge="Healthy" variant="success"`,
-      agent: `---
-title: Agent Spec API
----
-# Agent Endpoint (Custom Handler + Static JSON)
+:::endpoint method="GET" path="/api/metrics" response='{"rpm":1420,"p99":"11ms"}'`,
+      agent: `# Agent API (Custom JS Handler + Static JSON)
 :::endpoint method="POST" path="/api/run"
 \`\`\`js
 const body = await request.json().catch(() => ({}));
 return _json({ status: "done", echo: body, ts: Date.now() }, 200);
 \`\`\`
-:::endpoint method="GET" path="/api/tools" response='["get_manifest","validate_ui","fix_ui"]'
-
-:::badge label="MCP Ready" variant="accent"`,
+:::endpoint method="GET" path="/api/tools" response='["get_manifest","validate_ui","fix_ui"]'`,
     };
 
     const $ = (id) => document.getElementById(id);
     const srcEl = $("md-src");
     const apiOut = $("api-out");
-    const uiOut = $("ui-out");
     let compiledHandler = null;
 
     // Minimal browser compiler matching packages/ui/index.mjs renderAPI + renderMarkdown
@@ -463,9 +436,8 @@ return _json({ status: "done", echo: body, ts: Date.now() }, 200);
     }
 
     function rebuild() {
-      const { code, eps, uiHtml } = compileLocal(srcEl.value);
+      const { code, eps } = compileLocal(srcEl.value);
       apiOut.textContent = code;
-      uiOut.innerHTML = uiHtml || '<div class="on-empty on-text-xs">Add # headings, :::stat, or :::alert to preview UI.</div>';
       if (eps.length && !$("test-path").dataset.edited) $("test-path").value = eps[0].path;
       const fnBody = code.replace("export default {", "return {");
       try {

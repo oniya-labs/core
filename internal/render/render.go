@@ -719,6 +719,9 @@ func Run(args []string) error {
 			return err
 		}
 		fmt.Printf("Rendered API %s -> %s\n", fs.Arg(0), *apiPath)
+		if *outPath == "" && !*emailMode {
+			return nil
+		}
 	}
 	var rendered string
 	if *emailMode {
