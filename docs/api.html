@@ -184,6 +184,60 @@
       </article>
     </section>
 
+    <!-- One Run: UI + API -->
+    <section class="on-card on-stack on-gap-4">
+      <div class="on-between on-wrap on-gap-2">
+        <div>
+          <h2 class="on-card-title">How UI Preview &amp; API Work Together (One Run)</h2>
+          <p class="on-card-desc">You write <strong>one</strong> <code>app.oniya.md</code> file and compile it in <strong>one run</strong> into two outputs: <code>index.html</code> (UI) + <code>api.js</code> (API). Zero manual glue code.</p>
+        </div>
+        <span class="on-badge" data-variant="accent">Single Source</span>
+      </div>
+      <div class="on-grid on-md-grid-3 on-gap-4">
+        <div class="on-card on-bg-muted on-stack on-gap-1">
+          <strong class="on-text-sm">1. One <code>.oniya.md</code> File</strong>
+          <p class="on-text-xs on-muted on-m-0">Contains both UI directives (<code>:::stat</code>, <code>:::form</code>, <code>:::alert</code>) and API routes (<code>:::endpoint</code>).</p>
+        </div>
+        <div class="on-card on-bg-muted on-stack on-gap-1">
+          <strong class="on-text-sm">2. One Compile Command</strong>
+          <p class="on-text-xs on-muted on-m-0"><code>oniya render -o dist/index.html --api dist/api.js app.oniya.md</code> strips <code>:::endpoint</code> from HTML and builds <code>api.js</code>.</p>
+        </div>
+        <div class="on-card on-bg-muted on-stack on-gap-1">
+          <strong class="on-text-sm">3. Unified Runtime</strong>
+          <p class="on-text-xs on-muted on-m-0">On mobile (PWA/Capacitor/Tauri), <code>sw.js</code> routes <code>fetch("/api/...")</code> to <code>api.js</code> offline; on cloud, deploy <code>api.js</code> to Workers/Deno/Node.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Zero-JS vs Custom JS Handler Details -->
+    <section class="on-grid on-md-grid-2 on-gap-4">
+      <article class="on-card on-stack on-gap-4">
+        <div class="on-between">
+          <h2 class="on-card-title">Zero-JS Mode (Static &amp; CRUD)</h2>
+          <span class="on-badge" data-variant="success">0 Lines JS</span>
+        </div>
+        <p class="on-text-xs on-muted on-m-0">For static JSON or simple CRUD lists, you write zero JS. Use single quotes <code>response='...'</code> for JSON payloads, or <code>store="name"</code> for automatic in-memory <code>GET</code> / <code>POST</code> / <code>DELETE</code>.</p>
+        <pre class="on-code on-text-xs on-m-0"><code>:::endpoint method="GET" path="/api/health" response='{"ok":true}'
+:::endpoint method="GET" path="/api/tasks" store="tasks"
+:::endpoint method="POST" path="/api/tasks" store="tasks"
+:::endpoint method="DELETE" path="/api/tasks" store="tasks"</code></pre>
+      </article>
+
+      <article class="on-card on-stack on-gap-4">
+        <div class="on-between">
+          <h2 class="on-card-title">Custom JS Handler Mode (<code>```js</code>)</h2>
+          <span class="on-badge">Optional</span>
+        </div>
+        <p class="on-text-xs on-muted on-m-0">Need validation, auth, or computed JSON? Place a fenced <code>```js</code> block directly under <code>:::endpoint</code>. Available helpers: <code>request</code>, <code>url</code>, <code>pathname</code>, <code>method</code>, <code>_json(data, status)</code>, and <code>_stores</code>.</p>
+        <pre class="on-code on-text-xs on-m-0"><code>:::endpoint method="POST" path="/api/run"
+```js
+const body = await request.json().catch(() =&gt; ({}));
+if (!body.prompt) return _json({ error: "prompt required" }, 400);
+return _json({ status: "done", echo: body.prompt }, 200);
+```</code></pre>
+      </article>
+    </section>
+
     <!-- Directive Reference -->
     <section class="on-card on-stack on-gap-4">
       <h2 class="on-card-title"><code>:::endpoint</code> Attributes</h2>
@@ -196,8 +250,30 @@
             <tr><td class="on-mono">method</td><td class="on-mono">"GET"</td><td>HTTP method (<code>GET</code>, <code>POST</code>, <code>PUT</code>, <code>PATCH</code>, <code>DELETE</code>).</td></tr>
             <tr><td class="on-mono">path</td><td class="on-mono">"/api/hello"</td><td>URL pathname to match (e.g. <code>/api/tasks</code>).</td></tr>
             <tr><td class="on-mono">status</td><td class="on-mono">200 / 201</td><td>HTTP status code (defaults to <code>201</code> for <code>POST</code>, <code>200</code> otherwise).</td></tr>
-            <tr><td class="on-mono">response</td><td class="on-mono">{"ok":true}</td><td>Static JSON object/array or string returned when no <code>store</code> is set.</td></tr>
-            <tr><td class="on-mono">store</td><td>—</td><td>Optional in-memory collection name (e.g. <code>store="tasks"</code>) enabling automatic <code>GET</code> list, <code>POST</code> append, and <code>DELETE</code> clear.</td></tr>
+            <tr><td class="on-mono">response</td><td class="on-mono">'{"ok":true}'</td><td>Static JSON object/array (use single quotes <code>'...'</code> around JSON) when no <code>store</code> or <code>```js</code> block is set.</td></tr>
+            <tr><td class="on-mono">store</td><td>—</td><td>In-memory collection name (e.g. <code>store="tasks"</code>) enabling automatic <code>GET</code> list, <code>POST</code> append, and <code>DELETE</code> clear.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- All ::: Directives Cheat Sheet -->
+    <section class="on-card on-stack on-gap-4">
+      <h2 class="on-card-title">What Each <code>:::</code> Directive Does in <code>.oniya.md</code></h2>
+      <div class="on-table-wrap">
+        <table class="on-table">
+          <thead>
+            <tr><th scope="col">Directive</th><th scope="col">Output</th><th scope="col">Purpose</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="on-mono">:::endpoint</td><td><code>api.js</code></td><td>Defines a REST route (omitted from HTML output).</td></tr>
+            <tr><td class="on-mono">:::card / :::grid-2..4</td><td><code>index.html</code></td><td>Container card or responsive multi-column grid (closes automatically at EOF).</td></tr>
+            <tr><td class="on-mono">:::form / :::input / :::textarea</td><td><code>index.html</code></td><td>Accessible form &amp; fields wired to <code>action="/api/..."</code> and <code>method="POST"</code>.</td></tr>
+            <tr><td class="on-mono">:::button</td><td><code>index.html</code></td><td>Action button or link (supports <code>variant="primary|ghost|danger"</code>).</td></tr>
+            <tr><td class="on-mono">:::stat / :::badge</td><td><code>index.html</code></td><td>KPI metric card and inline status pill.</td></tr>
+            <tr><td class="on-mono">:::alert / :::callout</td><td><code>index.html</code></td><td>Feedback banner (<code>success</code>, <code>danger</code>) or highlighted callout box.</td></tr>
+            <tr><td class="on-mono">:::progress / :::switch</td><td><code>index.html</code></td><td>Native progress bar with percentage and toggle switch.</td></tr>
+            <tr><td class="on-mono">:::sep</td><td><code>index.html</code></td><td>Horizontal divider (<code>&lt;hr class="on-sep" /&gt;</code>).</td></tr>
           </tbody>
         </table>
       </div>
