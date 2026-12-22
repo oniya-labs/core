@@ -84,6 +84,7 @@ async function main() {
       "/config.html",
       "/deploy.html",
       "/guides.html",
+      "/mobile-deploy.html",
       "/forms.html",
     ];
     const templates = ["mobile", "saas", "admin", "cms", "kanban", "todo", "listing", "chat", "docs", "router", "ecommerce", "landing"];

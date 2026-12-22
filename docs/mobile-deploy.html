@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mobile Build &amp; Deploy — Oniya UI</title>
+  <meta name="description" content="Dedicated end-to-end guide for building, bundling WASM/native backends, signing, and deploying Oniya UI apps as PWA, Tauri v2 Mobile, or Capacitor (iOS & Android)." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <link rel="stylesheet" href="./assets/oniya.css" />
+  <link rel="stylesheet" href="./assets/oniya-themes.css" />
+  <link rel="stylesheet" href="./assets/oniya-icons-line.css" />
+  <style>
+    .site-header { position: sticky; top: 0; z-index: 50; border-bottom: 1px solid var(--on-border); background: color-mix(in oklch, var(--on-bg) 85%, transparent); backdrop-filter: blur(12px); }
+    .header-inner { max-width: 80rem; margin: 0 auto; padding: 0 1.25rem; height: 3.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .brand { display: inline-flex; align-items: center; gap: 0.55rem; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; }
+    .nav-links { display: flex; align-items: center; gap: 0.25rem; }
+    .nav-links a { padding: 0.35rem 0.65rem; border-radius: var(--on-radius-sm); font-size: 0.875rem; color: var(--on-fg-muted); white-space: nowrap; }
+    .nav-links a:hover, .nav-links a[aria-current="page"] { color: var(--on-fg); background: var(--on-surface-muted); }
+    .page-wrap { max-width: 72rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./index.html"><img src="./assets/favicon.svg" alt="" width="24" height="24" style="border-radius:6px" /><span>Oniya</span><span class="on-badge">v0.5.2</span></a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="./components.html">Components</a>
+        <a href="./templates.html">Templates</a>
+        <a href="./guides.html">Guides</a>
+        <a href="./mobile-deploy.html" aria-current="page">Mobile Deploy</a>
+      </nav>
+      <div class="on-row">
+        <button class="on-btn" data-size="sm" data-on-theme-toggle type="button">Theme</button>
+        <a class="on-btn" data-variant="primary" data-size="sm" href="https://github.com/oniya-labs/core">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-wrap on-stack on-gap-6">
+    <div>
+      <nav class="on-breadcrumb" aria-label="Breadcrumb">
+        <a href="./index.html">Home</a><span aria-hidden="true">/</span>
+        <a href="./guides.html">Guides</a><span aria-hidden="true">/</span>
+        <span>Mobile Build &amp; Deploy</span>
+      </nav>
+      <h1 class="on-heading" style="margin-top:0.5rem;font-size:2rem">Mobile Build &amp; Deploy <span class="on-badge" data-variant="success">iOS · Android · PWA</span></h1>
+      <p class="on-muted on-text" style="margin-top:0.35rem;max-width:46rem">End-to-end guide to building, bundling offline assets &amp; WASM/native logic, signing, and shipping Oniya UI apps to phones and app stores.</p>
+      <div class="on-row on-wrap on-gap-2" style="margin-top:0.75rem">
+        <a class="on-btn" data-size="sm" href="#prepare">1. Prepare Bundle</a>
+        <a class="on-btn" data-size="sm" href="#pwa">2. PWA</a>
+        <a class="on-btn" data-size="sm" href="#tauri">3. Tauri v2 Mobile</a>
+        <a class="on-btn" data-size="sm" href="#capacitor">4. Capacitor</a>
+        <a class="on-btn" data-size="sm" href="#backend">5. In-App Backends</a>
+        <a class="on-btn" data-size="sm" href="#checklist">6. Release Checklist</a>
+      </div>
+    </div>
+
+    <!-- Step 1: Prepare Bundle -->
+    <section id="prepare" class="on-card on-stack on-gap-4">
+      <div class="on-between">
+        <div>
+          <h2 class="on-card-title">1. Prepare Your Static Mobile Bundle</h2>
+          <p class="on-card-desc">Bundle all CSS, JS, and icons locally inside <code>dist/</code> so your app launches instantly offline and passes App Store review.</p>
+        </div>
+        <button class="on-btn" data-size="sm" type="button" onclick="copyEl('mb-prep')">Copy</button>
+      </div>
+      <pre class="on-code on-text-xs" style="margin:0"><code id="mb-prep"># Scaffold a mobile-ready starter app
+npx @oniya-labs/ui init --name my-app --template mobile
+
+# Stage local assets into dist/ (avoid remote CDN links in mobile builds)
+mkdir -p dist/oniya
+cp oniya/oniya.css oniya/oniya-mobile.css oniya/oniya.js oniya/oniya-icons-line.css dist/oniya/
+cp web/index.html dist/
+
+# Validate markup, ARIA, icons, and variants before packaging
+npx @oniya-labs/ui validate dist</code></pre>
+      <div class="on-callout">
+        <span class="on-callout-title">Viewport &amp; Safe-Area Setup</span>
+        <span class="on-muted on-text-sm">Include <code>viewport-fit=cover</code> in your <code>&lt;meta name="viewport"&gt;</code> tag and use <code>.on-safe-top</code> / <code>.on-safe-bottom</code> so app bars and tab bars clear iOS notches and Android gesture bars.</span>
+      </div>
+    </section>
+
+    <!-- Step 2: PWA -->
+    <section id="pwa" class="on-card on-stack on-gap-4">
+      <div class="on-between">
+        <div>
+          <h2 class="on-card-title">2. Deploy as an Installable PWA</h2>
+          <p class="on-card-desc">Fastest way to ship to Android &amp; iOS with zero app store review and full offline caching.</p>
+        </div>
+        <button class="on-btn" data-size="sm" type="button" onclick="copyEl('mb-pwa')">Copy</button>
+      </div>
+      <pre class="on-code on-text-xs" style="margin:0"><code id="mb-pwa"># Generate manifest.webmanifest, sw.js, and icon.svg
+npx @oniya-labs/ui pwa --dir dist --name "My App"
+
+# Test locally on HTTPS (required for Service Workers on phones)
+npx @oniya-labs/ui dev --host 0.0.0.0 --port 3000
+
+# Deploy dist/ to any HTTPS static host (Cloudflare Pages, Netlify, GitHub Pages, Docker)</code></pre>
+    </section>
+
+    <!-- Step 3: Tauri v2 Mobile -->
+    <section id="tauri" class="on-card on-stack on-gap-4">
+      <div class="on-between">
+        <div>
+          <h2 class="on-card-title">3. Build &amp; Deploy with Tauri v2 Mobile</h2>
+          <p class="on-card-desc">Ship a ~3–10 MB native Android/iOS app backed by system WebView and Rust commands.</p>
+        </div>
+        <button class="on-btn" data-size="sm" type="button" onclick="copyEl('mb-tauri')">Copy</button>
+      </div>
+      <pre class="on-code on-text-xs" style="margin:0"><code id="mb-tauri"># 1. Scaffold src-tauri/ pointing to dist/
+npx @oniya-labs/ui tauri --dir dist
+
+# 2. Initialize Android / iOS native projects (requires Rust + Android SDK / Xcode)
+npx @tauri-apps/cli android init
+npx @tauri-apps/cli ios init        # macOS only
+
+# 3. Development with live reload
+npx @tauri-apps/cli android dev
+npx @tauri-apps/cli ios dev
+
+# 4. Signed production builds for Play Store / App Store
+npx @tauri-apps/cli android build --apk --aab
+npx @tauri-apps/cli ios build --export-method app-store-connect</code></pre>
+    </section>
+
+    <!-- Step 4: Capacitor -->
+    <section id="capacitor" class="on-card on-stack on-gap-4">
+      <div class="on-between">
+        <div>
+          <h2 class="on-card-title">4. Build &amp; Deploy with Capacitor</h2>
+          <p class="on-card-desc">Best if you want rich JS/TS plugins or custom Swift/Kotlin native bridges inside Xcode and Android Studio.</p>
+        </div>
+        <button class="on-btn" data-size="sm" type="button" onclick="copyEl('mb-cap')">Copy</button>
+      </div>
+      <pre class="on-code on-text-xs" style="margin:0"><code id="mb-cap"># 1. Generate capacitor.config.json pointing to dist/
+npx @oniya-labs/ui capacitor --dir dist
+
+# 2. Install Capacitor &amp; add native platforms
+npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/ios
+npx cap add android
+npx cap add ios        # macOS only
+
+# 3. Sync your latest dist/ into native projects
+npx cap sync
+
+# 4. Build, sign &amp; archive in native IDEs
+npx cap open android   # Generate Signed App Bundle (AAB) for Google Play
+npx cap open ios       # Product -&gt; Archive for TestFlight / App Store</code></pre>
+    </section>
+
+    <!-- Step 5: In-App Backends -->
+    <section id="backend" class="on-card on-stack on-gap-4">
+      <div>
+        <h2 class="on-card-title">5. Bundling Backend Logic Inside Your Mobile App</h2>
+        <p class="on-card-desc">iOS and Android block spawning arbitrary child server binaries, so choose the right pattern for your stack:</p>
+      </div>
+      <div class="on-table-wrap">
+        <table class="on-table">
+          <thead>
+            <tr><th scope="col">Pattern</th><th scope="col">Recommended Stacks</th><th scope="col">How It Ships</th><th scope="col">Guide</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="on-bold">In-App WASM</td><td>Rust, Zig, C/C++, AssemblyScript, TinyGo</td><td>Compile to <code>dist/engine.wasm</code>; loads identically in Tauri &amp; Capacitor.</td><td><a href="./stacks/zig.html">Zig</a> · <a href="./stacks/tinygo.html">TinyGo</a></td></tr>
+            <tr><td class="on-bold">Native Bridge</td><td>Rust (Tauri), Swift / Kotlin (Capacitor)</td><td>Compiled into the app binary with 0 KB extra runtime overhead.</td><td><a href="./stacks/rust.html">Rust</a> · <a href="./stacks/swift-kotlin.html">Swift/Kotlin</a></td></tr>
+            <tr><td class="on-bold">WebView JS/TS</td><td>JS / TS (Node &amp; Bun ecosystem)</td><td>Runs directly inside the WebView for state, validation &amp; offline queues.</td><td><a href="./stacks/node.html">Node/Bun</a></td></tr>
+            <tr><td class="on-bold">Remote HTTPS API</td><td>Go, Python, Deno, Node, Rust</td><td>Host API on cloud/Docker; mobile app calls <code>https://api.yourapp.com</code>.</td><td><a href="./stacks/go.html">Go</a> · <a href="./stacks/python.html">Python</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Step 6: Checklist -->
+    <section id="checklist" class="on-card on-stack on-gap-4">
+      <h2 class="on-card-title">6. App Store &amp; Play Store Release Checklist</h2>
+      <div class="on-grid on-sm-grid-2 on-gap-4">
+        <ul class="on-stack on-gap-2 on-text-sm on-muted" style="margin:0;padding-left:1.25rem">
+          <li>All CSS, JS, icons, and fonts bundled locally inside <code>dist/</code> (works in Airplane Mode).</li>
+          <li><code>viewport-fit=cover</code> and safe-area utilities tested on notched phones.</li>
+          <li><code>oniya validate dist</code> passes with <strong>0 issues</strong>.</li>
+          <li>App icons (1024×1024) and splash screen generated for both platforms.</li>
+        </ul>
+        <ul class="on-stack on-gap-2 on-text-sm on-muted" style="margin:0;padding-left:1.25rem">
+          <li>API secrets &amp; DB credentials live on your remote backend — never in <code>dist/</code> or WASM.</li>
+          <li>Version &amp; build number bumped in <code>tauri.conf.json</code> / <code>build.gradle</code> / Xcode.</li>
+          <li>Release keystore (Android AAB) &amp; signing certificate (iOS IPA) backed up safely.</li>
+          <li>Tested on real devices (both light &amp; dark mode).</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="on-footer">
+    <div class="on-footer-inner">
+      <span>© 2026 Oniya Labs · MIT License</span>
+      <nav class="on-footer-links" aria-label="Footer">
+        <a href="./guides.html">Guides</a>
+        <a href="./mobile.html">Mobile UI</a>
+        <a href="./deploy.html">Web Deploy</a>
+        <a href="https://github.com/oniya-labs/core">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="./assets/oniya.js" defer></script>
+  <script>
+    function copyEl(id) {
+      navigator.clipboard?.writeText(document.getElementById(id)?.textContent || "");
+      window.Oniya?.toast("Copied to clipboard");
+    }
+  </script>
+</body>
+</html>
