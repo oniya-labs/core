@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>C / C++ on Mobile — Oniya UI</title>
-  <meta name="description" content="Mobile build &amp; deployment guide for C / C++ with Oniya UI (Tauri v2 Mobile, Capacitor, and WASM/API architecture)." />
+  <meta name="description" content="Complete end-to-end guide for building mobile apps with Oniya Mobile UI + C / C++ using both Tauri v2 Mobile and Capacitor." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&display=swap" rel="stylesheet" />
@@ -19,7 +19,7 @@
     .nav-links { display: flex; align-items: center; gap: 0.25rem; }
     .nav-links a { padding: 0.35rem 0.65rem; border-radius: var(--on-radius-sm); font-size: 0.875rem; color: var(--on-fg-muted); white-space: nowrap; }
     .nav-links a:hover, .nav-links a[aria-current="page"] { color: var(--on-fg); background: var(--on-surface-muted); }
-    .page-wrap { max-width: 68rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    .page-wrap { max-width: 72rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
   </style>
 </head>
 <body>
@@ -47,50 +47,196 @@
         <span>C / C++</span>
       </nav>
       <h1 class="on-heading" style="margin-top:0.5rem;font-size:2rem">C / C++ on Mobile <span class="on-badge" data-variant="success">Tiny WASM (Emscripten)</span></h1>
-      <p class="on-muted on-text" style="margin-top:0.35rem;max-width:46rem">Reuse mature C/C++ libraries (SQLite, audio/video codecs, PDF, crypto, computer vision) inside both Tauri Mobile and Capacitor via Emscripten WASM.</p>
-      <p class="on-caption" style="margin-top:0.4rem"><strong>Typical mobile footprint:</strong> ~20–100 KB WASM (varies by linked libs)</p>
+      <p class="on-muted on-text" style="margin-top:0.35rem;max-width:48rem">Reuse battle-tested C and C++ libraries (SQLite, audio/video codecs, PDF, crypto, computer vision) inside Oniya Mobile UI on both Tauri v2 Mobile and Capacitor.</p>
+      <p class="on-caption" style="margin-top:0.35rem"><strong>Typical mobile footprint:</strong> ~20–100 KB WASM (depends on linked C/C++ libraries)</p>
+      <div class="on-row on-wrap on-gap-2" style="margin-top:0.75rem">
+        <a class="on-btn" data-size="sm" href="#start">1. Get Started</a>
+        <a class="on-btn" data-size="sm" href="#structure">2. Project Structure</a>
+        <a class="on-btn" data-size="sm" href="#example">3. Frontend + Backend Example</a>
+        <a class="on-btn" data-size="sm" href="#build">4. Build (Tauri &amp; Capacitor)</a>
+        <a class="on-btn" data-size="sm" href="#desktop">5. Desktop Option</a>
+        <a class="on-btn" data-size="sm" href="#limits">6. Limitations</a>
+      </div>
     </div>
 
-    <div class="on-grid on-md-grid-2 on-gap-4">
-      <section class="on-card on-stack on-gap-2">
-        <div class="on-between"><strong>1. Get Started</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('ms-start')">Copy</button></div>
-        <pre class="on-code on-text-xs" style="margin:0"><code id="ms-start">// lib.c
-#include &lt;emscripten.h&gt;
+    <!-- 1. Get Started -->
+    <section id="start" class="on-card on-stack on-gap-4">
+      <div class="on-between">
+        <div>
+          <h2 class="on-card-title">1. Get Started &amp; Prerequisites</h2>
+          <p class="on-card-desc">Set up your workspace and verify mobile SDK requirements before building.</p>
+        </div>
+        <button class="on-btn" data-size="sm" type="button" onclick="copyEl('ms-start')">Copy</button>
+      </div>
+      <pre class="on-code on-text-xs" style="margin:0"><code id="ms-start"># Install Emscripten SDK (emsdk)
+git clone https://github.com/emscripten-core/emsdk.git
+cd emsdk &amp;&amp; ./emsdk install latest &amp;&amp; ./emsdk activate latest
+source ./emsdk_env.sh</code></pre>
+      <div class="on-grid on-sm-grid-2 on-gap-4 on-text-sm on-muted">
+        <div><strong>Required for Android:</strong> Emscripten SDK (<code>emsdk</code>), Android Studio, SDK &amp; NDK, Java 17+.</div>
+        <div><strong>Required for iOS:</strong> macOS with Xcode 15+ and CocoaPods (or SwiftPM).</div>
+      </div>
+    </section>
+
+    <!-- 2. Project Structure -->
+    <section id="structure" class="on-card on-stack on-gap-4">
+      <h2 class="on-card-title">2. Project Structure</h2>
+      <p class="on-card-desc">Keep native C/C++ library code inside <code>native/</code> and output modularized JS glue + <code>.wasm</code> directly into <code>dist/</code>.</p>
+      <pre class="on-code on-text-xs" style="margin:0"><code>my-cpp-app/
+├── oniya.toml                  # Dev server config
+├── native/
+│   └── lib.c                   # C / C++ core library
+├── web/
+│   └── index.html              # Oniya Mobile UI loading lib.js + lib.wasm
+├── oniya/                      # Bundled offline CSS, JS &amp; icons
+│   ├── oniya.css
+│   ├── oniya-mobile.css
+│   ├── oniya-icons-line.css
+│   └── oniya.js
+├── dist/                       # Production bundle (+ lib.js &amp; lib.wasm)
+├── src-tauri/                  # Created by: oniya tauri --dir dist
+└── capacitor.config.json       # Created by: oniya capacitor --dir dist</code></pre>
+    </section>
+
+    <!-- 3. Frontend + Backend Example -->
+    <section id="example" class="on-stack on-gap-4">
+      <h2 class="on-subheading">3. Complete Frontend &amp; Backend Example</h2>
+      <div class="on-grid on-md-grid-2 on-gap-4">
+        <article class="on-card on-stack on-gap-2">
+          <div class="on-between"><strong><code>native/lib.c (Exported C Library)</code></strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('cpp-src')">Copy</button></div>
+          <pre class="on-code on-text-xs" style="margin:0"><code id="cpp-src">#include &lt;emscripten.h&gt;
 
 EMSCRIPTEN_KEEPALIVE
 int score(int hits, int misses) {
     return hits * 10 - misses * 2;
+}
+
+EMSCRIPTEN_KEEPALIVE
+int clamp_int(int v, int lo, int hi) {
+    if (v &lt; lo) return lo;
+    if (v &gt; hi) return hi;
+    return v;
 }</code></pre>
-      </section>
-      <section class="on-card on-stack on-gap-2">
-        <div class="on-between"><strong>2. Build for Mobile</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('ms-build')">Copy</button></div>
-        <pre class="on-code on-text-xs" style="margin:0"><code id="ms-build"># Activate Emscripten SDK &amp; compile into dist/
-source ./emsdk_env.sh
-emcc lib.c -O3 -s WASM=1 -s MODULARIZE=1 \
-  -s EXPORTED_FUNCTIONS='["_score"]' \
-  -o dist/lib.js
-
-# Sync into Capacitor / Tauri
-npx cap sync</code></pre>
-      </section>
-    </div>
-
-    <section class="on-card on-stack on-gap-2">
-      <div class="on-between"><strong>3. Frontend ↔ Backend Connection (Mobile)</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('ms-arch')">Copy</button></div>
-      <pre class="on-code on-text-xs" style="margin:0"><code id="ms-arch">// Call C/C++ directly from Oniya Mobile UI
-const mod = await Module();
-const val = mod._score(8, 2);
-document.getElementById("score").textContent = String(val);</code></pre>
+        </article>
+        <article class="on-card on-stack on-gap-2">
+          <div class="on-between"><strong><code>build.sh (Emscripten Compile)</code></strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('cpp-sh')">Copy</button></div>
+          <pre class="on-code on-text-xs" style="margin:0"><code id="cpp-sh">#!/usr/bin/env sh
+set -eu
+mkdir -p dist
+emcc native/lib.c -O3 \
+  -s WASM=1 \
+  -s MODULARIZE=1 \
+  -s EXPORT_ES6=1 \
+  -s EXPORTED_FUNCTIONS='["_score","_clamp_int"]' \
+  -o dist/lib.js</code></pre>
+        </article>
+      </div>
+      <article class="on-card on-stack on-gap-2">
+        <div class="on-between"><strong><code>web/index.html (Oniya Mobile Frontend)</code></strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('cpp-fe')">Copy</button></div>
+        <pre class="on-code on-text-xs" style="margin:0"><code id="cpp-fe">&lt;!doctype html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8" /&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" /&gt;
+  &lt;title&gt;C/C++ WASM Mobile&lt;/title&gt;
+  &lt;link rel="stylesheet" href="./oniya/oniya.css" /&gt;
+  &lt;link rel="stylesheet" href="./oniya/oniya-mobile.css" /&gt;
+  &lt;link rel="stylesheet" href="./oniya/oniya-icons-line.css" /&gt;
+&lt;/head&gt;
+&lt;body class="on-m-screen"&gt;
+  &lt;header class="on-appbar on-safe-top"&gt;&lt;strong&gt;C/C++ Engine&lt;/strong&gt;&lt;/header&gt;
+  &lt;main class="on-p-4 on-stack on-gap-4"&gt;
+    &lt;div class="on-card on-stack on-gap-2"&gt;
+      &lt;button id="run" class="on-btn on-btn-full" data-variant="primary" type="button"&gt;Calculate Score in C&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div class="on-list"&gt;
+      &lt;div class="on-list-item"&gt;&lt;span&gt;Score&lt;/span&gt;&lt;strong id="out" class="on-mono"&gt;—&lt;/strong&gt;&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/main&gt;
+  &lt;script src="./oniya/oniya.js" defer&gt;&lt;/script&gt;
+  &lt;script type="module"&gt;
+    import createModule from "./lib.js";
+    const mod = await createModule();
+    document.getElementById("run").addEventListener("click", () =&gt; {
+      const val = mod._score(8, 2);
+      document.getElementById("out").textContent = String(val);
+      window.Oniya?.toast("C WASM result: " + val, { variant: "success" });
+    });
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </article>
     </section>
 
-    <section class="on-grid on-md-grid-2 on-gap-4">
+    <!-- 4. Build for Mobile: BOTH Tauri & Capacitor -->
+    <section id="build" class="on-stack on-gap-4">
+      <h2 class="on-subheading">4. Build for Mobile — Tauri v2 Mobile &amp; Capacitor</h2>
+      <p class="on-muted on-text-sm" style="margin:0">Stage your offline bundle into <code>dist/</code>, validate it, then package with <strong>either</strong> Tauri v2 Mobile or Capacitor:</p>
+
+      <article class="on-card on-stack on-gap-2">
+        <div class="on-between"><strong>Step A — Stage &amp; Validate <code>dist/</code></strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('ms-stage')">Copy</button></div>
+        <pre class="on-code on-text-xs" style="margin:0"><code id="ms-stage">rm -rf dist &amp;&amp; mkdir -p dist/oniya
+cp web/index.html dist/
+cp oniya/oniya.css oniya/oniya-mobile.css oniya/oniya-icons-line.css oniya/oniya.js dist/oniya/
+emcc native/lib.c -O3 -s WASM=1 -s MODULARIZE=1 -s EXPORT_ES6=1 -s EXPORTED_FUNCTIONS='["_score","_clamp_int"]' -o dist/lib.js
+npx @oniya-labs/ui validate dist</code></pre>
+      </article>
+
+      <div class="on-grid on-md-grid-2 on-gap-4">
+        <article class="on-card on-stack on-gap-2">
+          <div class="on-between"><strong>Option 1 — Tauri v2 Mobile</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('ms-tauri')">Copy</button></div>
+          <pre class="on-code on-text-xs" style="margin:0"><code id="ms-tauri"># 1. Scaffold src-tauri/ pointing to dist/
+npx @oniya-labs/ui tauri --dir dist
+
+# 2. Initialize Android / iOS targets
+npx @tauri-apps/cli android init
+npx @tauri-apps/cli ios init          # macOS only
+
+# 3. Build signed production apps
+npx @tauri-apps/cli android build --apk --aab
+npx @tauri-apps/cli ios build --export-method app-store-connect</code></pre>
+          <p class="on-caption">Bundles lib.js + lib.wasm directly inside Tauri v2 Mobile with zero native wrapper boilerplate.</p>
+        </article>
+
+        <article class="on-card on-stack on-gap-2">
+          <div class="on-between"><strong>Option 2 — Capacitor</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('ms-cap')">Copy</button></div>
+          <pre class="on-code on-text-xs" style="margin:0"><code id="ms-cap"># 1. Generate capacitor.config.json for dist/
+npx @oniya-labs/ui capacitor --dir dist
+
+# 2. Add Android / iOS platforms
+npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/ios
+npx cap add android &amp;&amp; npx cap add ios
+
+# 3. Sync dist/ &amp; build in Android Studio / Xcode
+npx cap sync
+npx cap open android   # or: ios</code></pre>
+          <p class="on-caption">Keep lib.js and lib.wasm side-by-side inside dist/ so Emscripten resolves the WASM file offline.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 5. Desktop Option -->
+    <section id="desktop" class="on-card on-stack on-gap-4">
+      <div class="on-between">
+        <div>
+          <h2 class="on-card-title">5. Desktop Option (Tauri WASM or Native C/C++)</h2>
+          <p class="on-card-desc">The exact same ES6 WASM module runs in Desktop Tauri — or link your C/C++ library directly from Rust via FFI for maximum native speed.</p>
+        </div>
+        <button class="on-btn" data-size="sm" type="button" onclick="copyEl('ms-desktop')">Copy</button>
+      </div>
+      <pre class="on-code on-text-xs" style="margin:0"><code id="ms-desktop"># Build Desktop Tauri app bundling dist/lib.wasm
+npx @tauri-apps/cli build</code></pre>
+    </section>
+
+    <!-- 6. Limitations -->
+    <section id="limits" class="on-grid on-md-grid-2 on-gap-4">
       <div class="on-callout">
-        <span class="on-callout-title">4. Desktop (Tauri) Option</span>
-        <span class="on-text-sm on-muted">Works identically via WASM or linked directly as a native desktop library inside Tauri.</span>
+        <span class="on-callout-title">6. Mobile Limitations &amp; Gotchas</span>
+        <span class="on-text-sm on-muted">Manual memory management and a heavier build toolchain (<code>emsdk</code>). Linking full C++ STL/exceptions/RTTI increases WASM size significantly.</span>
       </div>
       <div class="on-callout">
-        <span class="on-callout-title">5. Mobile Limitations &amp; Gotchas</span>
-        <span class="on-text-sm on-muted">Manual memory management and a heavier build toolchain (`emsdk`). Linking full C++ STL/exceptions increases binary size — keep exports minimal.</span>
+        <span class="on-callout-title">Offline, HTTPS &amp; Review Tip</span>
+        <span class="on-text-sm on-muted">Pass <code>-s MODULARIZE=1 -s EXPORT_ES6=1</code> and export only the functions you need so your mobile bundle stays lean.</span>
       </div>
     </section>
 
@@ -100,7 +246,24 @@ document.getElementById("score").textContent = String(val);</code></pre>
     </div>
   </main>
 
+  <footer class="on-footer">
+    <div class="on-footer-inner">
+      <span>© 2026 Oniya Labs · MIT License</span>
+      <nav class="on-footer-links" aria-label="Footer">
+        <a href="../guides.html">Guides</a>
+        <a href="../mobile.html">Mobile UI</a>
+        <a href="../mobile-deploy.html">Mobile Deploy</a>
+        <a href="https://github.com/oniya-labs/core">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+
   <script src="../assets/oniya.js" defer></script>
-  <script>function copyEl(id){navigator.clipboard?.writeText(document.getElementById(id)?.textContent||"");window.Oniya?.toast("Copied to clipboard");}</script>
+  <script>
+    function copyEl(id) {
+      navigator.clipboard?.writeText(document.getElementById(id)?.textContent || "");
+      window.Oniya?.toast("Copied to clipboard");
+    }
+  </script>
 </body>
 </html>

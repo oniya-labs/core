@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Python on Mobile — Oniya UI</title>
-  <meta name="description" content="Mobile build &amp; deployment guide for Python with Oniya UI (Tauri v2 Mobile, Capacitor, and WASM/API architecture)." />
+  <meta name="description" content="Complete end-to-end guide for building mobile apps with Oniya Mobile UI + Python using both Tauri v2 Mobile and Capacitor." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&display=swap" rel="stylesheet" />
@@ -19,7 +19,7 @@
     .nav-links { display: flex; align-items: center; gap: 0.25rem; }
     .nav-links a { padding: 0.35rem 0.65rem; border-radius: var(--on-radius-sm); font-size: 0.875rem; color: var(--on-fg-muted); white-space: nowrap; }
     .nav-links a:hover, .nav-links a[aria-current="page"] { color: var(--on-fg); background: var(--on-surface-muted); }
-    .page-wrap { max-width: 68rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    .page-wrap { max-width: 72rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
   </style>
 </head>
 <body>
@@ -47,45 +47,198 @@
         <span>Python</span>
       </nav>
       <h1 class="on-heading" style="margin-top:0.5rem;font-size:2rem">Python on Mobile <span class="on-badge" data-variant="accent">Remote API Recommended</span></h1>
-      <p class="on-muted on-text" style="margin-top:0.35rem;max-width:46rem">Keep Python (FastAPI / Flask / AI/ML) as a remote HTTPS API or Tauri desktop sidecar so your mobile app stays tiny and fast.</p>
-      <p class="on-caption" style="margin-top:0.4rem"><strong>Typical mobile footprint:</strong> Skip Pyodide (~10+ MB) · Use remote API or Desktop sidecar</p>
+      <p class="on-muted on-text" style="margin-top:0.35rem;max-width:48rem">Keep Python (FastAPI, Flask, AI/ML pipelines) as a remote HTTPS API or Tauri desktop sidecar so your Oniya Mobile app stays tiny, instant, and battery-friendly.</p>
+      <p class="on-caption" style="margin-top:0.35rem"><strong>Typical mobile footprint:</strong> 0 KB in mobile bundle (skip ~10+ MB Pyodide)</p>
+      <div class="on-row on-wrap on-gap-2" style="margin-top:0.75rem">
+        <a class="on-btn" data-size="sm" href="#start">1. Get Started</a>
+        <a class="on-btn" data-size="sm" href="#structure">2. Project Structure</a>
+        <a class="on-btn" data-size="sm" href="#example">3. Frontend + Backend Example</a>
+        <a class="on-btn" data-size="sm" href="#build">4. Build (Tauri &amp; Capacitor)</a>
+        <a class="on-btn" data-size="sm" href="#desktop">5. Desktop Option</a>
+        <a class="on-btn" data-size="sm" href="#limits">6. Limitations</a>
+      </div>
     </div>
 
-    <div class="on-grid on-md-grid-2 on-gap-4">
-      <section class="on-card on-stack on-gap-2">
-        <div class="on-between"><strong>1. Get Started</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('ms-start')">Copy</button></div>
-        <pre class="on-code on-text-xs" style="margin:0"><code id="ms-start"># Scaffold mobile UI + Python remote API
-npx @oniya-labs/ui init --name my-app --template mobile --backend python
-oniya dev</code></pre>
-      </section>
-      <section class="on-card on-stack on-gap-2">
-        <div class="on-between"><strong>2. Build for Mobile</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('ms-build')">Copy</button></div>
-        <pre class="on-code on-text-xs" style="margin:0"><code id="ms-build"># Cloud / Docker remote API
-python3 -m uvicorn app:app --host 0.0.0.0 --port 8000
+    <!-- 1. Get Started -->
+    <section id="start" class="on-card on-stack on-gap-4">
+      <div class="on-between">
+        <div>
+          <h2 class="on-card-title">1. Get Started &amp; Prerequisites</h2>
+          <p class="on-card-desc">Set up your workspace and verify mobile SDK requirements before building.</p>
+        </div>
+        <button class="on-btn" data-size="sm" type="button" onclick="copyEl('ms-start')">Copy</button>
+      </div>
+      <pre class="on-code on-text-xs" style="margin:0"><code id="ms-start"># Scaffold mobile UI + Python API backend
+npx @oniya-labs/ui init --name my-py-app --template mobile --backend python
+cd my-py-app
 
-# Optional Tauri desktop sidecar
-pyinstaller --onefile api/server.py</code></pre>
-      </section>
-    </div>
-
-    <section class="on-card on-stack on-gap-2">
-      <div class="on-between"><strong>3. Frontend ↔ Backend Connection (Mobile)</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('ms-arch')">Copy</button></div>
-      <pre class="on-code on-text-xs" style="margin:0"><code id="ms-arch">// Mobile WebView talks to your Python API over HTTPS
-const res = await fetch("https://api.yourapp.com/api/predict", {
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ prompt: "Hello" }),
-});</code></pre>
+# Run unified dev proxy (/ -&gt; web, /api -&gt; Python server)
+npx @oniya-labs/ui dev --host 0.0.0.0 --port 3000</code></pre>
+      <div class="on-grid on-sm-grid-2 on-gap-4 on-text-sm on-muted">
+        <div><strong>Required for Android:</strong> Python 3.11+, Android Studio, SDK &amp; NDK, Java 17+.</div>
+        <div><strong>Required for iOS:</strong> macOS with Xcode 15+ and CocoaPods (or SwiftPM).</div>
+      </div>
     </section>
 
-    <section class="on-grid on-md-grid-2 on-gap-4">
+    <!-- 2. Project Structure -->
+    <section id="structure" class="on-card on-stack on-gap-4">
+      <h2 class="on-card-title">2. Project Structure</h2>
+      <p class="on-card-desc">Keep Python dependencies and AI/ML models on your server in <code>api/</code> while <code>dist/</code> contains only the lightweight Oniya Mobile UI.</p>
+      <pre class="on-code on-text-xs" style="margin:0"><code>my-py-app/
+├── oniya.toml                  # Proxies /api -&gt; http://127.0.0.1:4004
+├── api/
+│   └── server.py               # Python API (FastAPI / Flask / stdlib)
+├── web/
+│   └── index.html              # Oniya Mobile UI app
+├── oniya/                      # Bundled offline CSS, JS &amp; icons
+│   ├── oniya.css
+│   ├── oniya-mobile.css
+│   ├── oniya-icons-line.css
+│   └── oniya.js
+├── dist/                       # Production mobile bundle (no Python inside)
+├── src-tauri/                  # Created by: oniya tauri --dir dist
+└── capacitor.config.json       # Created by: oniya capacitor --dir dist</code></pre>
+    </section>
+
+    <!-- 3. Frontend + Backend Example -->
+    <section id="example" class="on-stack on-gap-4">
+      <h2 class="on-subheading">3. Complete Frontend &amp; Backend Example</h2>
+      <div class="on-grid on-md-grid-2 on-gap-4">
+        <article class="on-card on-stack on-gap-2">
+          <div class="on-between"><strong><code>api/server.py (Zero-Dep Python API)</code></strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('py-api')">Copy</button></div>
+          <pre class="on-code on-text-xs" style="margin:0"><code id="py-api">import json
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        if self.path == "/api/health":
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.end_headers()
+            self.wfile.write(json.dumps({"ok": True, "stack": "python"}).encode())
+            return
+        self.send_response(404)
+        self.end_headers()
+
+print("Python API on http://127.0.0.1:4004")
+HTTPServer(("127.0.0.1", 4004), Handler).serve_forever()</code></pre>
+        </article>
+        <article class="on-card on-stack on-gap-2">
+          <div class="on-between"><strong><code>Production Server (uvicorn / FastAPI)</code></strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('py-prod')">Copy</button></div>
+          <pre class="on-code on-text-xs" style="margin:0"><code id="py-prod"># Deploy on Docker, Fly.io, Railway, or VPS behind HTTPS
+python3 -m uvicorn app:app --host 0.0.0.0 --port 8000</code></pre>
+        </article>
+      </div>
+      <article class="on-card on-stack on-gap-2">
+        <div class="on-between"><strong><code>web/index.html (Oniya Mobile Frontend)</code></strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('py-fe')">Copy</button></div>
+        <pre class="on-code on-text-xs" style="margin:0"><code id="py-fe">&lt;!doctype html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8" /&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" /&gt;
+  &lt;title&gt;Python Mobile Client&lt;/title&gt;
+  &lt;link rel="stylesheet" href="./oniya/oniya.css" /&gt;
+  &lt;link rel="stylesheet" href="./oniya/oniya-mobile.css" /&gt;
+  &lt;link rel="stylesheet" href="./oniya/oniya-icons-line.css" /&gt;
+&lt;/head&gt;
+&lt;body class="on-m-screen"&gt;
+  &lt;header class="on-appbar on-safe-top"&gt;&lt;strong&gt;Python Client&lt;/strong&gt;&lt;/header&gt;
+  &lt;main class="on-p-4 on-stack on-gap-4"&gt;
+    &lt;button id="ping" class="on-btn on-btn-full" data-variant="primary" type="button"&gt;Ping Python API&lt;/button&gt;
+    &lt;div class="on-list"&gt;
+      &lt;div class="on-list-item"&gt;&lt;span&gt;API Status&lt;/span&gt;&lt;strong id="status" class="on-mono"&gt;—&lt;/strong&gt;&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/main&gt;
+  &lt;script src="./oniya/oniya.js" defer&gt;&lt;/script&gt;
+  &lt;script&gt;
+    const API = location.hostname === "localhost" || location.hostname === "127.0.0.1"
+      ? "" : "https://api.yourapp.com";
+    document.getElementById("ping").addEventListener("click", async () =&gt; {
+      try {
+        const res = await fetch(API + "/api/health");
+        const data = await res.json();
+        document.getElementById("status").textContent = data.ok ? "Online" : "Error";
+        window.Oniya?.toast("Python API OK", { variant: "success" });
+      } catch {
+        document.getElementById("status").textContent = "Offline";
+        window.Oniya?.toast("API unreachable", { variant: "danger" });
+      }
+    });
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </article>
+    </section>
+
+    <!-- 4. Build for Mobile: BOTH Tauri & Capacitor -->
+    <section id="build" class="on-stack on-gap-4">
+      <h2 class="on-subheading">4. Build for Mobile — Tauri v2 Mobile &amp; Capacitor</h2>
+      <p class="on-muted on-text-sm" style="margin:0">Stage your offline bundle into <code>dist/</code>, validate it, then package with <strong>either</strong> Tauri v2 Mobile or Capacitor:</p>
+
+      <article class="on-card on-stack on-gap-2">
+        <div class="on-between"><strong>Step A — Stage &amp; Validate <code>dist/</code></strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('ms-stage')">Copy</button></div>
+        <pre class="on-code on-text-xs" style="margin:0"><code id="ms-stage">rm -rf dist &amp;&amp; mkdir -p dist/oniya
+cp web/index.html dist/
+cp oniya/oniya.css oniya/oniya-mobile.css oniya/oniya-icons-line.css oniya/oniya.js dist/oniya/
+npx @oniya-labs/ui validate dist</code></pre>
+      </article>
+
+      <div class="on-grid on-md-grid-2 on-gap-4">
+        <article class="on-card on-stack on-gap-2">
+          <div class="on-between"><strong>Option 1 — Tauri v2 Mobile</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('ms-tauri')">Copy</button></div>
+          <pre class="on-code on-text-xs" style="margin:0"><code id="ms-tauri"># 1. Scaffold src-tauri/ pointing to dist/
+npx @oniya-labs/ui tauri --dir dist
+
+# 2. Initialize Android / iOS targets
+npx @tauri-apps/cli android init
+npx @tauri-apps/cli ios init          # macOS only
+
+# 3. Build signed production apps
+npx @tauri-apps/cli android build --apk --aab
+npx @tauri-apps/cli ios build --export-method app-store-connect</code></pre>
+          <p class="on-caption">Ship only the tiny Oniya UI in mobile builds and call your hosted Python/FastAPI HTTPS endpoint.</p>
+        </article>
+
+        <article class="on-card on-stack on-gap-2">
+          <div class="on-between"><strong>Option 2 — Capacitor</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('ms-cap')">Copy</button></div>
+          <pre class="on-code on-text-xs" style="margin:0"><code id="ms-cap"># 1. Generate capacitor.config.json for dist/
+npx @oniya-labs/ui capacitor --dir dist
+
+# 2. Add Android / iOS platforms
+npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/ios
+npx cap add android &amp;&amp; npx cap add ios
+
+# 3. Sync dist/ &amp; build in Android Studio / Xcode
+npx cap sync
+npx cap open android   # or: ios</code></pre>
+          <p class="on-caption">Keep ML weights and API keys safe on the server while delivering a crisp native mobile shell.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 5. Desktop Option -->
+    <section id="desktop" class="on-card on-stack on-gap-4">
+      <div class="on-between">
+        <div>
+          <h2 class="on-card-title">5. Desktop Single-App Sidecar (Tauri + PyInstaller)</h2>
+          <p class="on-card-desc">For offline desktop apps, package Python with PyInstaller and bundle it inside Tauri via <code>externalBin</code>.</p>
+        </div>
+        <button class="on-btn" data-size="sm" type="button" onclick="copyEl('ms-desktop')">Copy</button>
+      </div>
+      <pre class="on-code on-text-xs" style="margin:0"><code id="ms-desktop">pyinstaller --onefile --name py-api api/server.py
+# Copy dist/py-api into src-tauri/binaries/ and register under bundle.externalBin</code></pre>
+    </section>
+
+    <!-- 6. Limitations -->
+    <section id="limits" class="on-grid on-md-grid-2 on-gap-4">
       <div class="on-callout">
-        <span class="on-callout-title">4. Desktop (Tauri) Option</span>
-        <span class="on-text-sm on-muted">Bundle via PyInstaller as a Tauri desktop sidecar for offline local ML/data tools.</span>
+        <span class="on-callout-title">6. Mobile Limitations &amp; Gotchas</span>
+        <span class="on-text-sm on-muted">Pyodide (Python in WASM) is ~10+ MB — far too heavy for Oniya's low-RAM mobile target. Keep Python as a remote API or desktop sidecar.</span>
       </div>
       <div class="on-callout">
-        <span class="on-callout-title">5. Mobile Limitations &amp; Gotchas</span>
-        <span class="on-text-sm on-muted">Pyodide (Python in WASM) is ~10+ MB — far too heavy for Oniya's low-RAM mobile target. Always keep Python off the mobile bundle.</span>
+        <span class="on-callout-title">Offline, HTTPS &amp; Review Tip</span>
+        <span class="on-text-sm on-muted">Deploy FastAPI/Flask behind HTTPS and allow CORS for <code>capacitor://localhost</code> and <code>tauri://localhost</code>.</span>
       </div>
     </section>
 
@@ -95,7 +248,24 @@ const res = await fetch("https://api.yourapp.com/api/predict", {
     </div>
   </main>
 
+  <footer class="on-footer">
+    <div class="on-footer-inner">
+      <span>© 2026 Oniya Labs · MIT License</span>
+      <nav class="on-footer-links" aria-label="Footer">
+        <a href="../guides.html">Guides</a>
+        <a href="../mobile.html">Mobile UI</a>
+        <a href="../mobile-deploy.html">Mobile Deploy</a>
+        <a href="https://github.com/oniya-labs/core">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+
   <script src="../assets/oniya.js" defer></script>
-  <script>function copyEl(id){navigator.clipboard?.writeText(document.getElementById(id)?.textContent||"");window.Oniya?.toast("Copied to clipboard");}</script>
+  <script>
+    function copyEl(id) {
+      navigator.clipboard?.writeText(document.getElementById(id)?.textContent || "");
+      window.Oniya?.toast("Copied to clipboard");
+    }
+  </script>
 </body>
 </html>

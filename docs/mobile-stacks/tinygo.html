@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>TinyGo on Mobile — Oniya UI</title>
-  <meta name="description" content="Mobile build &amp; deployment guide for TinyGo with Oniya UI (Tauri v2 Mobile, Capacitor, and WASM/API architecture)." />
+  <meta name="description" content="Complete end-to-end guide for building mobile apps with Oniya Mobile UI + TinyGo using both Tauri v2 Mobile and Capacitor." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&display=swap" rel="stylesheet" />
@@ -19,7 +19,7 @@
     .nav-links { display: flex; align-items: center; gap: 0.25rem; }
     .nav-links a { padding: 0.35rem 0.65rem; border-radius: var(--on-radius-sm); font-size: 0.875rem; color: var(--on-fg-muted); white-space: nowrap; }
     .nav-links a:hover, .nav-links a[aria-current="page"] { color: var(--on-fg); background: var(--on-surface-muted); }
-    .page-wrap { max-width: 68rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    .page-wrap { max-width: 72rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
   </style>
 </head>
 <body>
@@ -47,53 +47,196 @@
         <span>TinyGo</span>
       </nav>
       <h1 class="on-heading" style="margin-top:0.5rem;font-size:2rem">TinyGo on Mobile <span class="on-badge" data-variant="accent">WASM (~150–400 KB)</span></h1>
-      <p class="on-muted on-text" style="margin-top:0.35rem;max-width:46rem">Keep Go syntax for offline business logic inside Tauri Mobile and Capacitor without standard Go's ~2+ MB WASM runtime.</p>
-      <p class="on-caption" style="margin-top:0.4rem"><strong>Typical mobile footprint:</strong> ~150–400 KB WASM (far smaller than standard Go)</p>
+      <p class="on-muted on-text" style="margin-top:0.35rem;max-width:48rem">Keep Go syntax for offline business logic inside Tauri v2 Mobile and Capacitor without standard Go's heavy WASM runtime.</p>
+      <p class="on-caption" style="margin-top:0.35rem"><strong>Typical mobile footprint:</strong> ~150–400 KB WASM (far smaller than standard Go's ~2+ MB)</p>
+      <div class="on-row on-wrap on-gap-2" style="margin-top:0.75rem">
+        <a class="on-btn" data-size="sm" href="#start">1. Get Started</a>
+        <a class="on-btn" data-size="sm" href="#structure">2. Project Structure</a>
+        <a class="on-btn" data-size="sm" href="#example">3. Frontend + Backend Example</a>
+        <a class="on-btn" data-size="sm" href="#build">4. Build (Tauri &amp; Capacitor)</a>
+        <a class="on-btn" data-size="sm" href="#desktop">5. Desktop Option</a>
+        <a class="on-btn" data-size="sm" href="#limits">6. Limitations</a>
+      </div>
     </div>
 
-    <div class="on-grid on-md-grid-2 on-gap-4">
-      <section class="on-card on-stack on-gap-2">
-        <div class="on-between"><strong>1. Get Started</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('ms-start')">Copy</button></div>
-        <pre class="on-code on-text-xs" style="margin:0"><code id="ms-start">// main.go
-package main
+    <!-- 1. Get Started -->
+    <section id="start" class="on-card on-stack on-gap-4">
+      <div class="on-between">
+        <div>
+          <h2 class="on-card-title">1. Get Started &amp; Prerequisites</h2>
+          <p class="on-card-desc">Set up your workspace and verify mobile SDK requirements before building.</p>
+        </div>
+        <button class="on-btn" data-size="sm" type="button" onclick="copyEl('ms-start')">Copy</button>
+      </div>
+      <pre class="on-code on-text-xs" style="margin:0"><code id="ms-start"># Install TinyGo, then scaffold mobile UI
+npx @oniya-labs/ui init --name my-tinygo-app --template mobile
+cd my-tinygo-app</code></pre>
+      <div class="on-grid on-sm-grid-2 on-gap-4 on-text-sm on-muted">
+        <div><strong>Required for Android:</strong> TinyGo, Android Studio, SDK &amp; NDK, Java 17+.</div>
+        <div><strong>Required for iOS:</strong> macOS with Xcode 15+ and CocoaPods (or SwiftPM).</div>
+      </div>
+    </section>
+
+    <!-- 2. Project Structure -->
+    <section id="structure" class="on-card on-stack on-gap-4">
+      <h2 class="on-card-title">2. Project Structure</h2>
+      <p class="on-card-desc">Keep pure Go logic in <code>wasm/main.go</code> and ship <code>app.wasm</code> + TinyGo's <code>wasm_exec.js</code> inside <code>dist/</code>.</p>
+      <pre class="on-code on-text-xs" style="margin:0"><code>my-tinygo-app/
+├── oniya.toml                  # Dev server config
+├── wasm/
+│   └── main.go                 # Pure Go logic compiled via TinyGo
+├── web/
+│   └── index.html              # Oniya Mobile UI loading app.wasm
+├── oniya/                      # Bundled offline CSS, JS &amp; icons
+│   ├── oniya.css
+│   ├── oniya-mobile.css
+│   ├── oniya-icons-line.css
+│   └── oniya.js
+├── dist/                       # Production bundle (+ app.wasm &amp; wasm_exec.js)
+├── src-tauri/                  # Created by: oniya tauri --dir dist
+└── capacitor.config.json       # Created by: oniya capacitor --dir dist</code></pre>
+    </section>
+
+    <!-- 3. Frontend + Backend Example -->
+    <section id="example" class="on-stack on-gap-4">
+      <h2 class="on-subheading">3. Complete Frontend &amp; Backend Example</h2>
+      <div class="on-grid on-md-grid-2 on-gap-4">
+        <article class="on-card on-stack on-gap-2">
+          <div class="on-between"><strong><code>wasm/main.go (TinyGo Module)</code></strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('tg-src')">Copy</button></div>
+          <pre class="on-code on-text-xs" style="margin:0"><code id="tg-src">package main
 
 //export compute
 func compute(x int32) int32 {
     return x * 2
 }
 
+//export is_valid_qty
+func is_valid_qty(n int32) bool {
+    return n &gt;= 1 &amp;&amp; n &lt;= 999
+}
+
 func main() {}</code></pre>
-      </section>
-      <section class="on-card on-stack on-gap-2">
-        <div class="on-between"><strong>2. Build for Mobile</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('ms-build')">Copy</button></div>
-        <pre class="on-code on-text-xs" style="margin:0"><code id="ms-build"># Build compact WASM + JS glue into dist/
-tinygo build -o dist/app.wasm -target=wasm ./main.go
+        </article>
+        <article class="on-card on-stack on-gap-2">
+          <div class="on-between"><strong><code>build.sh (Compile TinyGo WASM)</code></strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('tg-sh')">Copy</button></div>
+          <pre class="on-code on-text-xs" style="margin:0"><code id="tg-sh">#!/usr/bin/env sh
+set -eu
+mkdir -p dist
+tinygo build -o dist/app.wasm -target=wasm ./wasm/main.go
 cp "$(tinygo env TINYGOROOT)/targets/wasm_exec.js" dist/
-
-# Sync into Capacitor / Tauri
-npx cap sync</code></pre>
-      </section>
-    </div>
-
-    <section class="on-card on-stack on-gap-2">
-      <div class="on-between"><strong>3. Frontend ↔ Backend Connection (Mobile)</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('ms-arch')">Copy</button></div>
-      <pre class="on-code on-text-xs" style="margin:0"><code id="ms-arch">// Run TinyGo WASM inside Oniya Mobile UI
-const go = new Go();
-const { instance } = await WebAssembly.instantiateStreaming(
-  fetch("./app.wasm"), go.importObject
-);
-go.run(instance);
-console.log(instance.exports.compute(21)); // 42</code></pre>
+ls -lh dist/app.wasm</code></pre>
+        </article>
+      </div>
+      <article class="on-card on-stack on-gap-2">
+        <div class="on-between"><strong><code>web/index.html (Oniya Mobile Frontend)</code></strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('tg-fe')">Copy</button></div>
+        <pre class="on-code on-text-xs" style="margin:0"><code id="tg-fe">&lt;!doctype html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8" /&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" /&gt;
+  &lt;title&gt;TinyGo Mobile&lt;/title&gt;
+  &lt;link rel="stylesheet" href="./oniya/oniya.css" /&gt;
+  &lt;link rel="stylesheet" href="./oniya/oniya-mobile.css" /&gt;
+  &lt;link rel="stylesheet" href="./oniya/oniya-icons-line.css" /&gt;
+&lt;/head&gt;
+&lt;body class="on-m-screen"&gt;
+  &lt;header class="on-appbar on-safe-top"&gt;&lt;strong&gt;TinyGo App&lt;/strong&gt;&lt;/header&gt;
+  &lt;main class="on-p-4 on-stack on-gap-4"&gt;
+    &lt;div class="on-card on-stack on-gap-2"&gt;
+      &lt;input id="num" class="on-input" type="number" value="21" /&gt;
+      &lt;button id="run" class="on-btn on-btn-full" data-variant="primary" type="button"&gt;Double with TinyGo&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div class="on-list"&gt;
+      &lt;div class="on-list-item"&gt;&lt;span&gt;Output&lt;/span&gt;&lt;strong id="out" class="on-mono"&gt;—&lt;/strong&gt;&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/main&gt;
+  &lt;script src="./oniya/oniya.js" defer&gt;&lt;/script&gt;
+  &lt;script src="./wasm_exec.js"&gt;&lt;/script&gt;
+  &lt;script type="module"&gt;
+    const go = new Go();
+    const { instance } = await WebAssembly.instantiateStreaming(fetch("./app.wasm"), go.importObject);
+    go.run(instance);
+    document.getElementById("run").addEventListener("click", () =&gt; {
+      const val = instance.exports.compute(Number(document.getElementById("num").value) || 0);
+      document.getElementById("out").textContent = String(val);
+      window.Oniya?.toast("TinyGo result: " + val, { variant: "success" });
+    });
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </article>
     </section>
 
-    <section class="on-grid on-md-grid-2 on-gap-4">
+    <!-- 4. Build for Mobile: BOTH Tauri & Capacitor -->
+    <section id="build" class="on-stack on-gap-4">
+      <h2 class="on-subheading">4. Build for Mobile — Tauri v2 Mobile &amp; Capacitor</h2>
+      <p class="on-muted on-text-sm" style="margin:0">Stage your offline bundle into <code>dist/</code>, validate it, then package with <strong>either</strong> Tauri v2 Mobile or Capacitor:</p>
+
+      <article class="on-card on-stack on-gap-2">
+        <div class="on-between"><strong>Step A — Stage &amp; Validate <code>dist/</code></strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('ms-stage')">Copy</button></div>
+        <pre class="on-code on-text-xs" style="margin:0"><code id="ms-stage">rm -rf dist &amp;&amp; mkdir -p dist/oniya
+cp web/index.html dist/
+cp oniya/oniya.css oniya/oniya-mobile.css oniya/oniya-icons-line.css oniya/oniya.js dist/oniya/
+tinygo build -o dist/app.wasm -target=wasm ./wasm/main.go
+cp "$(tinygo env TINYGOROOT)/targets/wasm_exec.js" dist/
+npx @oniya-labs/ui validate dist</code></pre>
+      </article>
+
+      <div class="on-grid on-md-grid-2 on-gap-4">
+        <article class="on-card on-stack on-gap-2">
+          <div class="on-between"><strong>Option 1 — Tauri v2 Mobile</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('ms-tauri')">Copy</button></div>
+          <pre class="on-code on-text-xs" style="margin:0"><code id="ms-tauri"># 1. Scaffold src-tauri/ pointing to dist/
+npx @oniya-labs/ui tauri --dir dist
+
+# 2. Initialize Android / iOS targets
+npx @tauri-apps/cli android init
+npx @tauri-apps/cli ios init          # macOS only
+
+# 3. Build signed production apps
+npx @tauri-apps/cli android build --apk --aab
+npx @tauri-apps/cli ios build --export-method app-store-connect</code></pre>
+          <p class="on-caption">Works cleanly offline inside Tauri v2 Mobile with ~4× smaller WASM than standard Go.</p>
+        </article>
+
+        <article class="on-card on-stack on-gap-2">
+          <div class="on-between"><strong>Option 2 — Capacitor</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('ms-cap')">Copy</button></div>
+          <pre class="on-code on-text-xs" style="margin:0"><code id="ms-cap"># 1. Generate capacitor.config.json for dist/
+npx @oniya-labs/ui capacitor --dir dist
+
+# 2. Add Android / iOS platforms
+npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/ios
+npx cap add android &amp;&amp; npx cap add ios
+
+# 3. Sync dist/ (+ app.wasm &amp; wasm_exec.js)
+npx cap sync
+npx cap open android   # or: ios</code></pre>
+          <p class="on-caption">Always copy wasm_exec.js from the exact same TinyGo version that built app.wasm.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 5. Desktop Option -->
+    <section id="desktop" class="on-card on-stack on-gap-4">
+      <div class="on-between">
+        <div>
+          <h2 class="on-card-title">5. Desktop Option (TinyGo WASM or Standard Go Sidecar)</h2>
+          <p class="on-card-desc">Reuse <code>app.wasm</code> on Desktop Tauri, or switch to standard <a href="./go.html">Go</a> as a Tauri desktop sidecar for full stdlib support.</p>
+        </div>
+        <button class="on-btn" data-size="sm" type="button" onclick="copyEl('ms-desktop')">Copy</button>
+      </div>
+      <pre class="on-code on-text-xs" style="margin:0"><code id="ms-desktop"># Standard Go desktop sidecar binary
+CGO_ENABLED=0 go build -ldflags="-s -w" -o src-tauri/binaries/go-api ./api/main.go</code></pre>
+    </section>
+
+    <!-- 6. Limitations -->
+    <section id="limits" class="on-grid on-md-grid-2 on-gap-4">
       <div class="on-callout">
-        <span class="on-callout-title">4. Desktop (Tauri) Option</span>
-        <span class="on-text-sm on-muted">Use TinyGo WASM across desktop/mobile, or switch to standard Go as a Tauri desktop sidecar for full stdlib support.</span>
+        <span class="on-callout-title">6. Mobile Limitations &amp; Gotchas</span>
+        <span class="on-text-sm on-muted">TinyGo does not support every Go standard library package (especially heavy reflection and full <code>net/http</code> servers). Keep HTTP APIs in standard Go.</span>
       </div>
       <div class="on-callout">
-        <span class="on-callout-title">5. Mobile Limitations &amp; Gotchas</span>
-        <span class="on-text-sm on-muted">Not every Go stdlib package is supported (heavy reflection and `net/http` servers). Use standard Go for remote HTTP/SSE APIs.</span>
+        <span class="on-callout-title">Offline, HTTPS &amp; Review Tip</span>
+        <span class="on-text-sm on-muted">Avoid standard Go WASM inside mobile bundles (~2+ MB). TinyGo keeps Go syntax mobile-friendly while staying compact.</span>
       </div>
     </section>
 
@@ -103,7 +246,24 @@ console.log(instance.exports.compute(21)); // 42</code></pre>
     </div>
   </main>
 
+  <footer class="on-footer">
+    <div class="on-footer-inner">
+      <span>© 2026 Oniya Labs · MIT License</span>
+      <nav class="on-footer-links" aria-label="Footer">
+        <a href="../guides.html">Guides</a>
+        <a href="../mobile.html">Mobile UI</a>
+        <a href="../mobile-deploy.html">Mobile Deploy</a>
+        <a href="https://github.com/oniya-labs/core">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+
   <script src="../assets/oniya.js" defer></script>
-  <script>function copyEl(id){navigator.clipboard?.writeText(document.getElementById(id)?.textContent||"");window.Oniya?.toast("Copied to clipboard");}</script>
+  <script>
+    function copyEl(id) {
+      navigator.clipboard?.writeText(document.getElementById(id)?.textContent || "");
+      window.Oniya?.toast("Copied to clipboard");
+    }
+  </script>
 </body>
 </html>

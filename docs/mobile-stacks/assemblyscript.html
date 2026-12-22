@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>AssemblyScript on Mobile — Oniya UI</title>
-  <meta name="description" content="Mobile build &amp; deployment guide for AssemblyScript with Oniya UI (Tauri v2 Mobile, Capacitor, and WASM/API architecture)." />
+  <meta name="description" content="Complete end-to-end guide for building mobile apps with Oniya Mobile UI + AssemblyScript using both Tauri v2 Mobile and Capacitor." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&display=swap" rel="stylesheet" />
@@ -19,7 +19,7 @@
     .nav-links { display: flex; align-items: center; gap: 0.25rem; }
     .nav-links a { padding: 0.35rem 0.65rem; border-radius: var(--on-radius-sm); font-size: 0.875rem; color: var(--on-fg-muted); white-space: nowrap; }
     .nav-links a:hover, .nav-links a[aria-current="page"] { color: var(--on-fg); background: var(--on-surface-muted); }
-    .page-wrap { max-width: 68rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    .page-wrap { max-width: 72rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
   </style>
 </head>
 <body>
@@ -47,48 +47,191 @@
         <span>AssemblyScript</span>
       </nav>
       <h1 class="on-heading" style="margin-top:0.5rem;font-size:2rem">AssemblyScript on Mobile <span class="on-badge" data-variant="success">Tiny WASM (TS syntax)</span></h1>
-      <p class="on-muted on-text" style="margin-top:0.35rem;max-width:46rem">Write typed compute modules in familiar TypeScript-like syntax and compile to tiny WebAssembly for fast offline mobile logic.</p>
-      <p class="on-caption" style="margin-top:0.4rem"><strong>Typical mobile footprint:</strong> ~10–40 KB WASM</p>
+      <p class="on-muted on-text" style="margin-top:0.35rem;max-width:48rem">Write typed compute modules in familiar TypeScript-like syntax and compile to ultra-tiny WebAssembly for fast offline logic in Tauri v2 Mobile and Capacitor.</p>
+      <p class="on-caption" style="margin-top:0.35rem"><strong>Typical mobile footprint:</strong> ~10–40 KB WASM</p>
+      <div class="on-row on-wrap on-gap-2" style="margin-top:0.75rem">
+        <a class="on-btn" data-size="sm" href="#start">1. Get Started</a>
+        <a class="on-btn" data-size="sm" href="#structure">2. Project Structure</a>
+        <a class="on-btn" data-size="sm" href="#example">3. Frontend + Backend Example</a>
+        <a class="on-btn" data-size="sm" href="#build">4. Build (Tauri &amp; Capacitor)</a>
+        <a class="on-btn" data-size="sm" href="#desktop">5. Desktop Option</a>
+        <a class="on-btn" data-size="sm" href="#limits">6. Limitations</a>
+      </div>
     </div>
 
-    <div class="on-grid on-md-grid-2 on-gap-4">
-      <section class="on-card on-stack on-gap-2">
-        <div class="on-between"><strong>1. Get Started</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('ms-start')">Copy</button></div>
-        <pre class="on-code on-text-xs" style="margin:0"><code id="ms-start">npm install --save-dev assemblyscript
-npx asinit .
-
-// assembly/index.ts
-export function discount(price: f64, pct: f64): f64 {
-  return price * (1.0 - pct / 100.0);
-}</code></pre>
-      </section>
-      <section class="on-card on-stack on-gap-2">
-        <div class="on-between"><strong>2. Build for Mobile</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('ms-build')">Copy</button></div>
-        <pre class="on-code on-text-xs" style="margin:0"><code id="ms-build"># Compile to optimized WASM inside dist/
-npx asc assembly/index.ts -O3 --outFile dist/module.wasm
-
-# Package with Capacitor or Tauri
-npx cap sync</code></pre>
-      </section>
-    </div>
-
-    <section class="on-card on-stack on-gap-2">
-      <div class="on-between"><strong>3. Frontend ↔ Backend Connection (Mobile)</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('ms-arch')">Copy</button></div>
-      <pre class="on-code on-text-xs" style="margin:0"><code id="ms-arch">// Load directly beside oniya.js inside any WebView
-const { instance } = await WebAssembly.instantiateStreaming(
-  fetch("./module.wasm")
-);
-const total = instance.exports.discount(149, 10);</code></pre>
+    <!-- 1. Get Started -->
+    <section id="start" class="on-card on-stack on-gap-4">
+      <div class="on-between">
+        <div>
+          <h2 class="on-card-title">1. Get Started &amp; Prerequisites</h2>
+          <p class="on-card-desc">Set up your workspace and verify mobile SDK requirements before building.</p>
+        </div>
+        <button class="on-btn" data-size="sm" type="button" onclick="copyEl('ms-start')">Copy</button>
+      </div>
+      <pre class="on-code on-text-xs" style="margin:0"><code id="ms-start">npx @oniya-labs/ui init --name my-as-app --template mobile
+cd my-as-app
+npm install --save-dev assemblyscript
+npx asinit .</code></pre>
+      <div class="on-grid on-sm-grid-2 on-gap-4 on-text-sm on-muted">
+        <div><strong>Required for Android:</strong> Node.js 20+, Android Studio, SDK &amp; NDK, Java 17+.</div>
+        <div><strong>Required for iOS:</strong> macOS with Xcode 15+ and CocoaPods (or SwiftPM).</div>
+      </div>
     </section>
 
-    <section class="on-grid on-md-grid-2 on-gap-4">
+    <!-- 2. Project Structure -->
+    <section id="structure" class="on-card on-stack on-gap-4">
+      <h2 class="on-card-title">2. Project Structure</h2>
+      <p class="on-card-desc">Write compute functions in <code>assembly/index.ts</code> and emit <code>dist/module.wasm</code> right beside your Oniya Mobile UI.</p>
+      <pre class="on-code on-text-xs" style="margin:0"><code>my-as-app/
+├── oniya.toml                  # Dev server config
+├── package.json
+├── assembly/
+│   └── index.ts                # AssemblyScript (TS-like syntax)
+├── web/
+│   └── index.html              # Oniya Mobile UI calling module.wasm
+├── oniya/                      # Bundled offline CSS, JS &amp; icons
+│   ├── oniya.css
+│   ├── oniya-mobile.css
+│   ├── oniya-icons-line.css
+│   └── oniya.js
+├── dist/                       # Production bundle (+ dist/module.wasm)
+├── src-tauri/                  # Created by: oniya tauri --dir dist
+└── capacitor.config.json       # Created by: oniya capacitor --dir dist</code></pre>
+    </section>
+
+    <!-- 3. Frontend + Backend Example -->
+    <section id="example" class="on-stack on-gap-4">
+      <h2 class="on-subheading">3. Complete Frontend &amp; Backend Example</h2>
+      <div class="on-grid on-md-grid-2 on-gap-4">
+        <article class="on-card on-stack on-gap-2">
+          <div class="on-between"><strong><code>assembly/index.ts (Compute Module)</code></strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('as-src')">Copy</button></div>
+          <pre class="on-code on-text-xs" style="margin:0"><code id="as-src">export function discount(price: f64, pct: f64): f64 {
+  return price * (1.0 - pct / 100.0);
+}
+
+export function tax(subtotal: f64, rate: f64): f64 {
+  return subtotal * (rate / 100.0);
+}</code></pre>
+        </article>
+        <article class="on-card on-stack on-gap-2">
+          <div class="on-between"><strong><code>package.json script (Compile WASM)</code></strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('as-pkg')">Copy</button></div>
+          <pre class="on-code on-text-xs" style="margin:0"><code id="as-pkg">{
+  "scripts": {
+    "build:wasm": "npx asc assembly/index.ts -O3 --outFile dist/module.wasm"
+  }
+}</code></pre>
+        </article>
+      </div>
+      <article class="on-card on-stack on-gap-2">
+        <div class="on-between"><strong><code>web/index.html (Oniya Mobile Frontend)</code></strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('as-fe')">Copy</button></div>
+        <pre class="on-code on-text-xs" style="margin:0"><code id="as-fe">&lt;!doctype html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8" /&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" /&gt;
+  &lt;title&gt;AssemblyScript Mobile&lt;/title&gt;
+  &lt;link rel="stylesheet" href="./oniya/oniya.css" /&gt;
+  &lt;link rel="stylesheet" href="./oniya/oniya-mobile.css" /&gt;
+  &lt;link rel="stylesheet" href="./oniya/oniya-icons-line.css" /&gt;
+&lt;/head&gt;
+&lt;body class="on-m-screen"&gt;
+  &lt;header class="on-appbar on-safe-top"&gt;&lt;strong&gt;Pricing Calc&lt;/strong&gt;&lt;/header&gt;
+  &lt;main class="on-p-4 on-stack on-gap-4"&gt;
+    &lt;div class="on-card on-stack on-gap-2"&gt;
+      &lt;div class="on-row on-gap-2"&gt;
+        &lt;input id="price" class="on-input on-flex-1" type="number" value="149" /&gt;
+        &lt;input id="pct" class="on-input on-flex-1" type="number" value="15" /&gt;
+      &lt;/div&gt;
+      &lt;button id="calc" class="on-btn on-btn-full" data-variant="primary" type="button"&gt;Apply Discount&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div class="on-list"&gt;
+      &lt;div class="on-list-item"&gt;&lt;span&gt;Final Price&lt;/span&gt;&lt;strong id="out" class="on-mono"&gt;—&lt;/strong&gt;&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/main&gt;
+  &lt;script src="./oniya/oniya.js" defer&gt;&lt;/script&gt;
+  &lt;script type="module"&gt;
+    const { instance } = await WebAssembly.instantiateStreaming(fetch("./module.wasm"));
+    document.getElementById("calc").addEventListener("click", () =&gt; {
+      const p = Number(document.getElementById("price").value) || 0;
+      const pct = Number(document.getElementById("pct").value) || 0;
+      const finalPrice = instance.exports.discount(p, pct);
+      document.getElementById("out").textContent = "$" + finalPrice.toFixed(2);
+      window.Oniya?.toast("Calculated in WASM", { variant: "success" });
+    });
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </article>
+    </section>
+
+    <!-- 4. Build for Mobile: BOTH Tauri & Capacitor -->
+    <section id="build" class="on-stack on-gap-4">
+      <h2 class="on-subheading">4. Build for Mobile — Tauri v2 Mobile &amp; Capacitor</h2>
+      <p class="on-muted on-text-sm" style="margin:0">Stage your offline bundle into <code>dist/</code>, validate it, then package with <strong>either</strong> Tauri v2 Mobile or Capacitor:</p>
+
+      <article class="on-card on-stack on-gap-2">
+        <div class="on-between"><strong>Step A — Stage &amp; Validate <code>dist/</code></strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('ms-stage')">Copy</button></div>
+        <pre class="on-code on-text-xs" style="margin:0"><code id="ms-stage">rm -rf dist &amp;&amp; mkdir -p dist/oniya
+cp web/index.html dist/
+cp oniya/oniya.css oniya/oniya-mobile.css oniya/oniya-icons-line.css oniya/oniya.js dist/oniya/
+npx asc assembly/index.ts -O3 --outFile dist/module.wasm
+npx @oniya-labs/ui validate dist</code></pre>
+      </article>
+
+      <div class="on-grid on-md-grid-2 on-gap-4">
+        <article class="on-card on-stack on-gap-2">
+          <div class="on-between"><strong>Option 1 — Tauri v2 Mobile</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('ms-tauri')">Copy</button></div>
+          <pre class="on-code on-text-xs" style="margin:0"><code id="ms-tauri"># 1. Scaffold src-tauri/ pointing to dist/
+npx @oniya-labs/ui tauri --dir dist
+
+# 2. Initialize Android / iOS targets
+npx @tauri-apps/cli android init
+npx @tauri-apps/cli ios init          # macOS only
+
+# 3. Build signed production apps
+npx @tauri-apps/cli android build --apk --aab
+npx @tauri-apps/cli ios build --export-method app-store-connect</code></pre>
+          <p class="on-caption">Tiny ~15 KB module.wasm loads instantaneously inside Tauri WebViews on mobile and desktop.</p>
+        </article>
+
+        <article class="on-card on-stack on-gap-2">
+          <div class="on-between"><strong>Option 2 — Capacitor</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('ms-cap')">Copy</button></div>
+          <pre class="on-code on-text-xs" style="margin:0"><code id="ms-cap"># 1. Generate capacitor.config.json for dist/
+npx @oniya-labs/ui capacitor --dir dist
+
+# 2. Add Android / iOS platforms
+npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/ios
+npx cap add android &amp;&amp; npx cap add ios
+
+# 3. Sync dist/ (+ module.wasm) &amp; open native IDEs
+npx cap sync
+npx cap open android   # or: ios</code></pre>
+          <p class="on-caption">Great pairing with Capacitor plugins — keep hot compute loops in AssemblyScript and UI in Oniya.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 5. Desktop Option -->
+    <section id="desktop" class="on-card on-stack on-gap-4">
+      <div class="on-between">
+        <div>
+          <h2 class="on-card-title">5. Desktop Option (Same WASM Bundle)</h2>
+          <p class="on-card-desc">The exact same <code>dist/module.wasm</code> runs in Desktop Tauri with zero code changes.</p>
+        </div>
+        <button class="on-btn" data-size="sm" type="button" onclick="copyEl('ms-desktop')">Copy</button>
+      </div>
+      <pre class="on-code on-text-xs" style="margin:0"><code id="ms-desktop">npx @tauri-apps/cli build</code></pre>
+    </section>
+
+    <!-- 6. Limitations -->
+    <section id="limits" class="on-grid on-md-grid-2 on-gap-4">
       <div class="on-callout">
-        <span class="on-callout-title">4. Desktop (Tauri) Option</span>
-        <span class="on-text-sm on-muted">Same `.wasm` module loads in Tauri Desktop with zero changes.</span>
+        <span class="on-callout-title">6. Mobile Limitations &amp; Gotchas</span>
+        <span class="on-text-sm on-muted">Client-only compute — not a remote server language. Requires strict numeric types (<code>i32</code>, <code>f64</code>) and has no full JS/Node/DOM APIs.</span>
       </div>
       <div class="on-callout">
-        <span class="on-callout-title">5. Mobile Limitations &amp; Gotchas</span>
-        <span class="on-text-sm on-muted">Client-only compute — not a remote server language. Requires strict numeric types (`i32`, `f64`) and has no DOM or Node APIs.</span>
+        <span class="on-callout-title">Offline, HTTPS &amp; Review Tip</span>
+        <span class="on-text-sm on-muted">Pair AssemblyScript with any remote HTTPS API (Go, Rust, Node, Bun, Python) for authentication, secrets, and database storage.</span>
       </div>
     </section>
 
@@ -98,7 +241,24 @@ const total = instance.exports.discount(149, 10);</code></pre>
     </div>
   </main>
 
+  <footer class="on-footer">
+    <div class="on-footer-inner">
+      <span>© 2026 Oniya Labs · MIT License</span>
+      <nav class="on-footer-links" aria-label="Footer">
+        <a href="../guides.html">Guides</a>
+        <a href="../mobile.html">Mobile UI</a>
+        <a href="../mobile-deploy.html">Mobile Deploy</a>
+        <a href="https://github.com/oniya-labs/core">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+
   <script src="../assets/oniya.js" defer></script>
-  <script>function copyEl(id){navigator.clipboard?.writeText(document.getElementById(id)?.textContent||"");window.Oniya?.toast("Copied to clipboard");}</script>
+  <script>
+    function copyEl(id) {
+      navigator.clipboard?.writeText(document.getElementById(id)?.textContent || "");
+      window.Oniya?.toast("Copied to clipboard");
+    }
+  </script>
 </body>
 </html>
