@@ -97,6 +97,9 @@ func AllowedClasses() (map[string]bool, error) {
 		// Motion & Animations
 		"on-fade-in": true, "on-slide-up": true, "on-scale-in": true,
 		"on-pulse": true, "on-spin": true, "on-bounce": true,
+		// Router transitions (oniya-router.js / oniya-mobile.css)
+		"on-rt-fade": true, "on-rt-push-in": true, "on-rt-push-back": true,
+		"on-rt-slide": true, "on-rt-zoom": true, "on-rt-sheet": true,
 		// Mobile safe-area utilities
 		"on-safe-top": true, "on-safe-bottom": true,
 		"oniya-scope": true,
