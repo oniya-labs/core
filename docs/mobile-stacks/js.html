@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>JS / TS (Node &amp; Bun) on Mobile — Oniya UI</title>
-  <meta name="description" content="Mobile build &amp; deployment guide for JS / TS (Node &amp; Bun) with Oniya UI (Tauri v2 Mobile, Capacitor, and WASM/API architecture)." />
+  <meta name="description" content="Complete end-to-end guide for building mobile apps with Oniya Mobile UI + JS/TS (Node & Bun) using both Tauri v2 Mobile and Capacitor." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&display=swap" rel="stylesheet" />
@@ -19,7 +19,7 @@
     .nav-links { display: flex; align-items: center; gap: 0.25rem; }
     .nav-links a { padding: 0.35rem 0.65rem; border-radius: var(--on-radius-sm); font-size: 0.875rem; color: var(--on-fg-muted); white-space: nowrap; }
     .nav-links a:hover, .nav-links a[aria-current="page"] { color: var(--on-fg); background: var(--on-surface-muted); }
-    .page-wrap { max-width: 68rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    .page-wrap { max-width: 72rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
   </style>
 </head>
 <body>
@@ -46,50 +46,252 @@
         <a href="../guides.html#polyglot-targets">Mobile &amp; Desktop Stacks</a><span aria-hidden="true">/</span>
         <span>JS / TS (Node &amp; Bun)</span>
       </nav>
-      <h1 class="on-heading" style="margin-top:0.5rem;font-size:2rem">JS / TS (Node &amp; Bun) on Mobile <span class="on-badge" data-variant="success">Best · Runs in WebView</span></h1>
-      <p class="on-muted on-text" style="margin-top:0.35rem;max-width:46rem">Fastest developer workflow for mobile: share TypeScript types, validation, and offline state logic right inside the WebView, with Node or Bun powering your remote API.</p>
-      <p class="on-caption" style="margin-top:0.4rem"><strong>Typical mobile footprint:</strong> 0 KB extra runtime inside WebView</p>
+      <h1 class="on-heading" style="margin-top:0.5rem;font-size:2rem">JS / TS (Node &amp; Bun) on Mobile <span class="on-badge" data-variant="success">Best · 0 KB Extra Runtime</span></h1>
+      <p class="on-muted on-text" style="margin-top:0.35rem;max-width:48rem">Share one JavaScript/TypeScript codebase across your Oniya Mobile UI (inside the WebView), offline validation logic, and your Node.js or Bun API server — then ship to Android &amp; iOS with either <strong>Tauri v2 Mobile</strong> or <strong>Capacitor</strong>.</p>
+      <div class="on-row on-wrap on-gap-2" style="margin-top:0.75rem">
+        <a class="on-btn" data-size="sm" href="#start">1. Get Started</a>
+        <a class="on-btn" data-size="sm" href="#structure">2. Project Structure</a>
+        <a class="on-btn" data-size="sm" href="#example">3. Frontend + Backend Example</a>
+        <a class="on-btn" data-size="sm" href="#build">4. Build (Tauri &amp; Capacitor)</a>
+        <a class="on-btn" data-size="sm" href="#sidecar">5. Desktop Sidecar</a>
+        <a class="on-btn" data-size="sm" href="#limits">6. Limitations</a>
+      </div>
     </div>
 
-    <div class="on-grid on-md-grid-2 on-gap-4">
-      <section class="on-card on-stack on-gap-2">
-        <div class="on-between"><strong>1. Get Started</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('ms-start')">Copy</button></div>
-        <pre class="on-code on-text-xs" style="margin:0"><code id="ms-start"># Scaffold mobile UI + Bun (or --backend node)
-npx @oniya-labs/ui init --name my-app --template mobile --backend bun</code></pre>
-      </section>
-      <section class="on-card on-stack on-gap-2">
-        <div class="on-between"><strong>2. Build for Mobile</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('ms-build')">Copy</button></div>
-        <pre class="on-code on-text-xs" style="margin:0"><code id="ms-build"># Bundle Oniya UI + shared TS/JS into dist/
-cp -r oniya web/index.html dist/
+    <!-- 1. Get Started -->
+    <section id="start" class="on-card on-stack on-gap-4">
+      <div class="on-between">
+        <div>
+          <h2 class="on-card-title">1. Get Started &amp; Prerequisites</h2>
+          <p class="on-card-desc">Scaffold the mobile starter paired with Bun or Node.js, then run locally behind <code>oniya.toml</code>.</p>
+        </div>
+        <button class="on-btn" data-size="sm" type="button" onclick="copyEl('js-start')">Copy</button>
+      </div>
+      <pre class="on-code on-text-xs" style="margin:0"><code id="js-start"># Scaffold mobile UI + Bun (or use --backend node)
+npx @oniya-labs/ui init --name my-mobile-app --template mobile --backend bun
+cd my-mobile-app
 
-# Package with Capacitor for Android / iOS
-npx @oniya-labs/ui capacitor --dir dist
-npx cap sync
-npx cap open android   # or: ios
-
-# Optional: compile Bun single-binary sidecar for Desktop Tauri
-bun build --compile ./api/server.mjs --outfile my-api</code></pre>
-      </section>
-    </div>
-
-    <section class="on-card on-stack on-gap-2">
-      <div class="on-between"><strong>3. Frontend ↔ Backend Connection (Mobile)</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('ms-arch')">Copy</button></div>
-      <pre class="on-code on-text-xs" style="margin:0"><code id="ms-arch">// Client logic runs natively in the WebView (offline-first)
-const items = JSON.parse(localStorage.getItem("items") || "[]");
-
-// Remote API sync (or localhost sidecar on Desktop)
-const res = await fetch("https://api.yourapp.com/api/items");
-const fresh = await res.json();</code></pre>
+# Run unified local dev server (UI on /, API proxied on /api)
+npx @oniya-labs/ui dev --host 0.0.0.0 --port 3000</code></pre>
+      <div class="on-grid on-sm-grid-2 on-gap-4 on-text-sm on-muted">
+        <div><strong>Required for Android:</strong> Android Studio, Android SDK &amp; NDK, Java 17+.</div>
+        <div><strong>Required for iOS:</strong> macOS with Xcode 15+ and CocoaPods (or SwiftPM).</div>
+      </div>
     </section>
 
-    <section class="on-grid on-md-grid-2 on-gap-4">
+    <!-- 2. Project Structure -->
+    <section id="structure" class="on-card on-stack on-gap-4">
+      <h2 class="on-card-title">2. Project Structure</h2>
+      <p class="on-card-desc">Keep shared validation/types in <code>shared/</code> so both the mobile WebView and your Node/Bun API import the exact same rules.</p>
+      <pre class="on-code on-text-xs" style="margin:0"><code>my-mobile-app/
+├── oniya.toml                  # Unified dev proxy (/ -&gt; web, /api -&gt; Bun/Node)
+├── shared/
+│   └── validate.js             # Shared logic used in BOTH WebView &amp; backend
+├── api/
+│   └── server.mjs              # Node.js / Bun HTTP API (remote or desktop sidecar)
+├── web/
+│   └── index.html              # Oniya Mobile UI app (calls shared/ + /api)
+├── oniya/                      # Bundled offline CSS, JS &amp; icons
+│   ├── oniya.css
+│   ├── oniya-mobile.css
+│   ├── oniya-icons-line.css
+│   └── oniya.js
+├── dist/                       # Production bundle packaged into Tauri / Capacitor
+├── src-tauri/                  # Created by: oniya tauri --dir dist
+└── capacitor.config.json       # Created by: oniya capacitor --dir dist</code></pre>
+    </section>
+
+    <!-- 3. Complete Frontend + Backend Example -->
+    <section id="example" class="on-stack on-gap-4">
+      <h2 class="on-subheading">3. Complete Frontend &amp; Backend Example</h2>
+      <p class="on-muted on-text-sm" style="margin:0">One shared validator, one Bun/Node API server, and one offline-capable Oniya Mobile screen that saves locally and syncs to the API.</p>
+
+      <div class="on-grid on-md-grid-2 on-gap-4">
+        <article class="on-card on-stack on-gap-2">
+          <div class="on-between"><strong><code>shared/validate.js</code></strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('js-shared')">Copy</button></div>
+          <pre class="on-code on-text-xs" style="margin:0"><code id="js-shared">export function validateTask(title) {
+  const clean = String(title || "").trim();
+  if (!clean) return { ok: false, error: "Title is required" };
+  if (clean.length &gt; 80) return { ok: false, error: "Max 80 chars" };
+  return { ok: true, value: clean };
+}</code></pre>
+        </article>
+
+        <article class="on-card on-stack on-gap-2">
+          <div class="on-between"><strong><code>api/server.mjs</code> (Node &amp; Bun)</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('js-api')">Copy</button></div>
+          <pre class="on-code on-text-xs" style="margin:0"><code id="js-api">import http from "node:http";
+import { validateTask } from "../shared/validate.js";
+
+const tasks = [{ id: 1, title: "Ship mobile build" }];
+
+http.createServer((req, res) =&gt; {
+  res.setHeader("Content-Type", "application/json");
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  if (req.url === "/api/tasks" &amp;&amp; req.method === "GET") {
+    return res.end(JSON.stringify(tasks));
+  }
+  if (req.url === "/api/tasks" &amp;&amp; req.method === "POST") {
+    let body = "";
+    req.on("data", (c) =&gt; (body += c));
+    req.on("end", () =&gt; {
+      const check = validateTask(JSON.parse(body || "{}").title);
+      if (!check.ok) { res.statusCode = 400; return res.end(JSON.stringify(check)); }
+      const item = { id: Date.now(), title: check.value };
+      tasks.unshift(item);
+      res.end(JSON.stringify(item));
+    });
+    return;
+  }
+  res.statusCode = 404;
+  res.end(JSON.stringify({ error: "Not found" }));
+}).listen(4003, () =&gt; console.log("API on http://127.0.0.1:4003"));</code></pre>
+        </article>
+      </div>
+
+      <article class="on-card on-stack on-gap-2">
+        <div class="on-between"><strong><code>web/index.html</code> (Oniya Mobile Frontend)</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('js-fe')">Copy</button></div>
+        <pre class="on-code on-text-xs" style="margin:0"><code id="js-fe">&lt;!doctype html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8" /&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" /&gt;
+  &lt;title&gt;Tasks Mobile&lt;/title&gt;
+  &lt;link rel="stylesheet" href="./oniya/oniya.css" /&gt;
+  &lt;link rel="stylesheet" href="./oniya/oniya-mobile.css" /&gt;
+  &lt;link rel="stylesheet" href="./oniya/oniya-icons-line.css" /&gt;
+&lt;/head&gt;
+&lt;body class="on-m-screen"&gt;
+  &lt;header class="on-appbar on-safe-top"&gt;&lt;strong&gt;My Tasks&lt;/strong&gt;&lt;/header&gt;
+  &lt;main class="on-p-4 on-stack on-gap-4"&gt;
+    &lt;form id="task-form" class="on-row on-gap-2"&gt;
+      &lt;input id="task-input" class="on-input on-flex-1" placeholder="New task..." /&gt;
+      &lt;button class="on-btn" data-variant="primary" type="submit"&gt;Add&lt;/button&gt;
+    &lt;/form&gt;
+    &lt;div id="task-list" class="on-list"&gt;&lt;/div&gt;
+  &lt;/main&gt;
+
+  &lt;script src="./oniya/oniya.js" defer&gt;&lt;/script&gt;
+  &lt;script type="module"&gt;
+    import { validateTask } from "./shared/validate.js";
+    // Dev uses relative /api (proxied by oniya.toml); production mobile uses your HTTPS URL
+    const API = location.hostname === "localhost" || location.hostname === "127.0.0.1"
+      ? "" : "https://api.yourapp.com";
+
+    async function loadTasks() {
+      const res = await fetch(`${API}/api/tasks`);
+      const items = await res.json();
+      localStorage.setItem("tasks_cache", JSON.stringify(items)); // offline cache
+      render(items);
+    }
+
+    function render(items) {
+      document.getElementById("task-list").innerHTML = items
+        .map((t) =&gt; `&lt;div class="on-list-item"&gt;&lt;span&gt;${t.title}&lt;/span&gt;&lt;/div&gt;`)
+        .join("");
+    }
+
+    document.getElementById("task-form").addEventListener("submit", async (e) =&gt; {
+      e.preventDefault();
+      const input = document.getElementById("task-input");
+      const check = validateTask(input.value);
+      if (!check.ok) return window.Oniya?.toast(check.error, { variant: "danger" });
+      await fetch(`${API}/api/tasks`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: check.value }),
+      });
+      input.value = "";
+      loadTasks();
+    });
+
+    render(JSON.parse(localStorage.getItem("tasks_cache") || "[]"));
+    loadTasks().catch(() =&gt; window.Oniya?.toast("Offline — showing cached tasks"));
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </article>
+    </section>
+
+    <!-- 4. Build for Mobile: BOTH Tauri & Capacitor -->
+    <section id="build" class="on-stack on-gap-4">
+      <h2 class="on-subheading">4. Build for Mobile — Tauri v2 Mobile &amp; Capacitor</h2>
+      <p class="on-muted on-text-sm" style="margin:0">First stage your offline bundle into <code>dist/</code>, then package with <strong>either</strong> Tauri v2 Mobile or Capacitor:</p>
+
+      <article class="on-card on-stack on-gap-2">
+        <div class="on-between"><strong>Step A — Stage &amp; Validate <code>dist/</code></strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('js-stage')">Copy</button></div>
+        <pre class="on-code on-text-xs" style="margin:0"><code id="js-stage">rm -rf dist &amp;&amp; mkdir -p dist/oniya dist/shared
+cp web/index.html dist/
+cp shared/validate.js dist/shared/
+cp oniya/oniya.css oniya/oniya-mobile.css oniya/oniya-icons-line.css oniya/oniya.js dist/oniya/
+npx @oniya-labs/ui validate dist</code></pre>
+      </article>
+
+      <div class="on-grid on-md-grid-2 on-gap-4">
+        <article class="on-card on-stack on-gap-2">
+          <div class="on-between"><strong>Option 1 — Tauri v2 Mobile</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('js-tauri')">Copy</button></div>
+          <pre class="on-code on-text-xs" style="margin:0"><code id="js-tauri"># 1. Scaffold src-tauri/ pointing to dist/
+npx @oniya-labs/ui tauri --dir dist
+
+# 2. Initialize native targets
+npx @tauri-apps/cli android init
+npx @tauri-apps/cli ios init          # macOS only
+
+# 3. Run on emulator or physical device
+npx @tauri-apps/cli android dev
+npx @tauri-apps/cli ios dev
+
+# 4. Signed production builds
+npx @tauri-apps/cli android build --apk --aab
+npx @tauri-apps/cli ios build --export-method app-store-connect</code></pre>
+          <p class="on-caption">Smallest binary (~3–10 MB). Best if you also plan to add Rust native commands later.</p>
+        </article>
+
+        <article class="on-card on-stack on-gap-2">
+          <div class="on-between"><strong>Option 2 — Capacitor</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('js-cap')">Copy</button></div>
+          <pre class="on-code on-text-xs" style="margin:0"><code id="js-cap"># 1. Generate capacitor.config.json for dist/
+npx @oniya-labs/ui capacitor --dir dist
+
+# 2. Install Capacitor &amp; add native platforms
+npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/ios
+npx cap add android
+npx cap add ios                       # macOS only
+
+# 3. Sync dist/ into Android Studio &amp; Xcode
+npx cap sync
+
+# 4. Build, sign &amp; submit in native IDEs
+npx cap open android   # Build -&gt; Generate Signed Bundle (AAB)
+npx cap open ios       # Product -&gt; Archive (TestFlight / App Store)</code></pre>
+          <p class="on-caption">Largest JS/TS plugin ecosystem (Camera, Push, Biometrics, SQLite, Geolocation).</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 5. Desktop Sidecar -->
+    <section id="sidecar" class="on-card on-stack on-gap-4">
+      <div class="on-between">
+        <div>
+          <h2 class="on-card-title">5. Desktop Single-App Sidecar (Tauri + Bun)</h2>
+          <p class="on-card-desc">On Desktop, Tauri can bundle your compiled Bun API binary right inside the installer so the app works 100% offline.</p>
+        </div>
+        <button class="on-btn" data-size="sm" type="button" onclick="copyEl('js-sidecar')">Copy</button>
+      </div>
+      <pre class="on-code on-text-xs" style="margin:0"><code id="js-sidecar"># Compile api/server.mjs into a standalone executable
+bun build --compile ./api/server.mjs --outfile src-tauri/binaries/my-api-x86_64-unknown-linux-gnu
+
+# Add to src-tauri/tauri.conf.json:
+# "bundle": { "externalBin": ["binaries/my-api"] }</code></pre>
+    </section>
+
+    <!-- 6. Limitations -->
+    <section id="limits" class="on-grid on-md-grid-2 on-gap-4">
       <div class="on-callout">
-        <span class="on-callout-title">4. Desktop (Tauri) Option</span>
-        <span class="on-text-sm on-muted">Bundle Bun/Node as a Tauri desktop sidecar (`externalBin`) for offline local APIs, or keep a single shared TypeScript codebase talking to a cloud API.</span>
+        <span class="on-callout-title">6. Mobile Limitations &amp; Gotchas</span>
+        <span class="on-text-sm on-muted">Node.js and Bun cannot execute inside iOS/Android app sandboxes. Keep database credentials, secret API keys, and server-side filesystem access on your hosted HTTPS API (or Desktop Tauri sidecar).</span>
       </div>
       <div class="on-callout">
-        <span class="on-callout-title">5. Mobile Limitations &amp; Gotchas</span>
-        <span class="on-text-sm on-muted">Node.js and Bun runtimes do NOT run inside iOS/Android app sandboxes — keep DB drivers, fs code, and API secrets on a remote HTTPS server.</span>
+        <span class="on-callout-title">HTTPS, CORS &amp; Offline Tip</span>
+        <span class="on-text-sm on-muted">iOS ATS and Android block plain <code>http://</code> in production — always deploy your API behind HTTPS and enable CORS for <code>capacitor://localhost</code> and <code>tauri://localhost</code>.</span>
       </div>
     </section>
 
@@ -99,7 +301,24 @@ const fresh = await res.json();</code></pre>
     </div>
   </main>
 
+  <footer class="on-footer">
+    <div class="on-footer-inner">
+      <span>© 2026 Oniya Labs · MIT License</span>
+      <nav class="on-footer-links" aria-label="Footer">
+        <a href="../guides.html">Guides</a>
+        <a href="../mobile.html">Mobile UI</a>
+        <a href="../mobile-deploy.html">Mobile Deploy</a>
+        <a href="https://github.com/oniya-labs/core">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+
   <script src="../assets/oniya.js" defer></script>
-  <script>function copyEl(id){navigator.clipboard?.writeText(document.getElementById(id)?.textContent||"");window.Oniya?.toast("Copied to clipboard");}</script>
+  <script>
+    function copyEl(id) {
+      navigator.clipboard?.writeText(document.getElementById(id)?.textContent || "");
+      window.Oniya?.toast("Copied to clipboard");
+    }
+  </script>
 </body>
 </html>
