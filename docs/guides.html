@@ -119,6 +119,7 @@
           <a class="on-btn" data-size="sm" href="#pwa">PWA</a>
           <a class="on-btn" data-size="sm" href="#tauri">Tauri</a>
           <a class="on-btn" data-size="sm" href="#capacitor">Capacitor</a>
+          <a class="on-btn" data-size="sm" href="#ai-mcp">AI / MCP</a>
           <a class="on-btn" data-variant="primary" data-size="sm" href="./mobile-deploy.html">Mobile Build &amp; Deploy →</a>
         </div>
       </header>
@@ -321,7 +322,70 @@ npx cap open android
 npx cap open ios</code></pre>
       <p class="on-text-sm on-muted" style="margin:0">Keep <code>oniya.css</code> and <code>oniya.js</code> bundled inside <code>dist/</code> (not loaded from a remote CDN) so both Tauri and Capacitor work reliably offline and pass App Store reviews.</p>
     </section>
+
+    <!-- AI / MCP Ready Section -->
+    <section id="ai-mcp" class="on-card on-stack on-gap-4">
+      <div class="on-between on-wrap on-gap-2">
+        <div>
+          <h2 class="on-card-title">AI &amp; MCP Ready Guide</h2>
+          <p class="on-card-desc">Copy this prompt or connect <code>oniya mcp</code> so AGY, Codex, or Claude pick the right mobile/desktop stack and generate valid offline bundles on the first try.</p>
+        </div>
+        <div class="on-row on-wrap on-gap-2">
+          <a class="on-btn" data-size="sm" href="./llms.txt">llms.txt</a>
+          <a class="on-btn" data-size="sm" href="./ai.html">AI &amp; MCP Hub</a>
+          <button class="on-btn" data-variant="primary" data-size="sm" type="button" onclick="copyEl('ai-mobile-prompt')">Copy Agent Prompt</button>
+        </div>
+      </div>
+
+      <pre class="on-code on-text-xs" style="margin:0"><code id="ai-mobile-prompt">You are building an Oniya UI mobile/desktop app.
+Reference: https://oniya-labs.github.io/core/llms.txt
+
+Rules:
+1. Bundle all assets locally inside dist/oniya/ (oniya.css, oniya-mobile.css, oniya-icons-line.css, oniya.js) — never remote CDN URLs in mobile builds.
+2. Add viewport-fit=cover and use .on-safe-top / .on-safe-bottom for notches and gesture bars.
+3. Choose the right backend stack:
+   - In-app mobile (iOS/Android): Rust (native/WASM), JS/TS (WebView), Zig (~10-50 KB WASM), C/C++ (Emscripten), AssemblyScript (~10-40 KB WASM), TinyGo (~150-400 KB WASM), or Swift/Kotlin (native plugins).
+   - Remote HTTPS API or Tauri desktop sidecar ONLY: Go (skip ~2+ MB WASM), Python (skip ~10+ MB Pyodide), Deno.
+4. Package with: npx @oniya-labs/ui tauri --dir dist  OR  npx @oniya-labs/ui capacitor --dir dist
+5. Always run: npx @oniya-labs/ui validate dist  (must report 0 issues).
+6. For MCP validation &amp; live preview, connect `npx @oniya-labs/ui mcp` (tools: get_manifest, get_tokens, get_css, validate_ui, fix_ui, render_md, preview_ui).</code></pre>
+
+      <div class="on-between">
+        <strong class="on-text-sm"><code>.mcp.json</code> (AGY / Codex / Claude)</strong>
+        <button class="on-btn" data-size="sm" type="button" onclick="copyEl('ai-mcp-json')">Copy</button>
+      </div>
+      <pre class="on-code on-text-xs" style="margin:0"><code id="ai-mcp-json">{
+  "mcpServers": {
+    "oniya": {
+      "command": "npx",
+      "args": ["-y", "@oniya-labs/ui", "mcp"]
+    }
+  }
+}</code></pre>
+      <p class="on-caption">This page also embeds a machine-readable JSON stack matrix (<code>#oniya-mobile-matrix</code>) so AI agents and crawlers can read all 10 stack recommendations directly.</p>
+    </section>
   </main>
+
+  <script type="application/json" id="oniya-mobile-matrix">
+  {
+    "version": "0.5.2",
+    "docs": "https://oniya-labs.github.io/core/guides.html",
+    "deployGuide": "https://oniya-labs.github.io/core/mobile-deploy.html",
+    "llmsTxt": "https://oniya-labs.github.io/core/llms.txt",
+    "stacks": [
+      { "slug": "rust", "name": "Rust", "mobile": "best-native-or-tiny-wasm", "desktop": "built-in", "remoteApi": true, "guide": "./mobile-stacks/rust.html" },
+      { "slug": "js", "name": "JS / TS (Node & Bun)", "mobile": "best-webview", "desktop": "sidecar-or-webview", "remoteApi": true, "guide": "./mobile-stacks/js.html" },
+      { "slug": "zig", "name": "Zig", "mobile": "tiny-wasm-10-50kb", "desktop": "wasm-or-sidecar", "remoteApi": "optional", "guide": "./mobile-stacks/zig.html" },
+      { "slug": "cpp", "name": "C / C++", "mobile": "tiny-wasm-emscripten", "desktop": "wasm-or-native", "remoteApi": "optional", "guide": "./mobile-stacks/cpp.html" },
+      { "slug": "assemblyscript", "name": "AssemblyScript", "mobile": "tiny-wasm-10-40kb", "desktop": "wasm", "remoteApi": false, "guide": "./mobile-stacks/assemblyscript.html" },
+      { "slug": "tinygo", "name": "TinyGo", "mobile": "wasm-150-400kb", "desktop": "wasm-or-sidecar", "remoteApi": "use-go", "guide": "./mobile-stacks/tinygo.html" },
+      { "slug": "swift-kotlin", "name": "Swift / Kotlin", "mobile": "native-plugin-0kb", "desktop": false, "remoteApi": false, "guide": "./mobile-stacks/swift-kotlin.html" },
+      { "slug": "deno", "name": "Deno", "mobile": "shared-ts-webview", "desktop": "sidecar", "remoteApi": true, "guide": "./mobile-stacks/deno.html" },
+      { "slug": "go", "name": "Go", "mobile": "skip-use-tinygo-or-api", "desktop": "sidecar", "remoteApi": true, "guide": "./mobile-stacks/go.html" },
+      { "slug": "python", "name": "Python", "mobile": "skip-use-remote-api", "desktop": "sidecar", "remoteApi": true, "guide": "./mobile-stacks/python.html" }
+    ]
+  }
+  </script>
 
   <footer class="on-footer">
     <div class="on-footer-inner">

@@ -58,3 +58,11 @@
 - Backdrop scrim: `.on-m-backdrop` (z-index 60, `data-align="center"` for `.on-m-modal`)
 - Snackbar: `.on-m-snackbar` (z-index 65, `data-fixed` for viewport pinning)
 - PIN / OTP: `.on-m-pin[data-length="4|6|8"]` (auto-generates inputs if empty)
+
+## Mobile & Desktop Delivery (PWA / Tauri v2 / Capacitor)
+- Apps & Mobile Guides: https://oniya-labs.github.io/core/guides.html
+- Mobile Build & Deploy: https://oniya-labs.github.io/core/mobile-deploy.html
+- CLI wrappers: `oniya pwa --dir dist --name "My App"`, `oniya tauri --dir dist`, `oniya capacitor --dir dist`
+- In-app mobile (iOS/Android): prefer **Rust** (native/WASM), **JS/TS** (WebView), **Zig** (~10-50 KB WASM), **C/C++** (Emscripten), **AssemblyScript** (~10-40 KB WASM), **TinyGo** (~150-400 KB WASM), or **Swift/Kotlin** (native plugins).
+- Remote HTTPS API or Tauri desktop sidecar only: **Go** (skip ~2+ MB WASM), **Python** (skip ~10+ MB Pyodide), **Deno**.
+- Per-stack mobile guides: https://oniya-labs.github.io/core/mobile-stacks/{rust,js,zig,cpp,assemblyscript,tinygo,swift-kotlin,deno,go,python}.html
