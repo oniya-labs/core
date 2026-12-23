@@ -47,6 +47,7 @@
   const headerActions = document.querySelector(".site-header .on-row, .site-header .nav-bar");
   const themeBtn = document.querySelector("[data-on-theme-toggle]");
   if (themeBtn) {
+    themeBtn.style.cssText = "width:2.1rem;height:2.1rem;padding:0;display:inline-flex;align-items:center;justify-content:center;--on-icon-size:1.15rem";
     const syncThemeIcon = () => {
       const dark = document.documentElement.getAttribute("data-on-theme") === "dark" ||
         (!document.documentElement.getAttribute("data-on-theme") && window.matchMedia?.("(prefers-color-scheme: dark)").matches);
