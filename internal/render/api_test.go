@@ -95,3 +95,11 @@ base: /api
 		}
 	}
 }
+
+func TestRenderAPIDBFrontmatter(t *testing.T) {
+	md := "---\nbase: /api\npersist: true\ndb: auto\n---\n:::endpoint method=\"GET\" path=\"/items\" store=\"items\"\n"
+	js := RenderAPI(md)
+	if !strings.Contains(js, "@oniya-labs/ui/db") || !strings.Contains(js, "_getDB") {
+		t.Fatalf("expected @oniya-labs/ui/db wiring in RenderAPI output, got:\n%s", js)
+	}
+}

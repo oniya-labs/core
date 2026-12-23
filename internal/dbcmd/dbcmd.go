@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/oniya-labs/core/internal/dev"
+	"github.com/oniya-labs/core/internal/render"
 )
 
 func Run(args []string) error {
@@ -86,9 +87,76 @@ func Run(args []string) error {
 		fmt.Println("Created .env.example")
 		return nil
 
+	case "migrate":
+		stores := findStores()
+		if len(stores) == 0 {
+			stores = []string{"items"}
+		}
+		driver := cfg.DB.Driver
+		if driver == "" {
+			driver = os.Getenv("ONIYA_DB")
+		}
+		if os.Getenv("TURSO_DATABASE_URL") != "" && (driver == "" || driver == "turso") {
+			for _, tbl := range stores {
+				sql := fmt.Sprintf(`CREATE TABLE IF NOT EXISTS "%s" (id TEXT PRIMARY KEY, data TEXT NOT NULL)`, tbl)
+				if err := execTurso(os.Getenv("TURSO_DATABASE_URL"), os.Getenv("TURSO_AUTH_TOKEN"), sql); err != nil {
+					return err
+				}
+				fmt.Printf("Migrated Turso table: %s\n", tbl)
+			}
+			return nil
+		}
+		fmt.Printf("Local SQLite tables auto-migrate on first request (%v).\n", stores)
+		return nil
+
 	default:
-		return fmt.Errorf("unknown subcommand %q (use: check | env)", sub)
+		return fmt.Errorf("unknown subcommand %q (use: check | migrate | env)", sub)
 	}
+}
+
+func findStores() []string {
+	seen := map[string]bool{}
+	var out []string
+	for _, p := range []string{"src/api.oniya.md", "api.oniya.md"} {
+		data, err := os.ReadFile(p)
+		if err != nil {
+			continue
+		}
+		for _, ep := range render.ExtractEndpoints(string(data)) {
+			if ep.Store != "" && !seen[ep.Store] {
+				seen[ep.Store] = true
+				out = append(out, ep.Store)
+			}
+		}
+	}
+	return out
+}
+
+func execTurso(rawURL, token, sql string) error {
+	httpURL := strings.TrimRight(strings.Replace(rawURL, "libsql://", "https://", 1), "/") + "/v2/pipeline"
+	payload, _ := json.Marshal(map[string]any{
+		"requests": []any{
+			map[string]any{"type": "execute", "stmt": map[string]any{"sql": sql}},
+			map[string]any{"type": "close"},
+		},
+	})
+	req, err := http.NewRequest("POST", httpURL, bytes.NewReader(payload))
+	if err != nil {
+		return err
+	}
+	req.Header.Set("content-type", "application/json")
+	if token != "" {
+		req.Header.Set("authorization", "Bearer "+token)
+	}
+	resp, err := (&http.Client{Timeout: 8 * time.Second}).Do(req)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode >= 300 {
+		return fmt.Errorf("turso HTTP %d", resp.StatusCode)
+	}
+	return nil
 }
 
 func pingTurso(rawURL, token string) error {
