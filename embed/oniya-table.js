@@ -84,7 +84,7 @@
       }
       .on-tbl-search-box input {
         border: 0; outline: none; background: transparent; color: var(--on-fg);
-        font-size: 0.8rem; min-width: 9rem; width: 11rem; height: 100%;
+        font: inherit; font-size: 0.8rem; min-width: 9rem; width: 11rem; height: 100%;
       }
       .on-tbl-filter-group {
         display: flex; align-items: center; width: 100%; min-width: 6.5rem;
@@ -97,10 +97,10 @@
       .on-tbl-op {
         border: 0; border-right: 1px solid color-mix(in oklch, var(--on-tbl-head-fg, var(--on-fg)) 15%, transparent);
         background: transparent; color: var(--on-fg-muted);
-        font-size: 0.72rem; font-weight: 600; padding: 0 0.25rem; height: 100%; cursor: pointer; outline: none;
+        font: inherit; font-size: 0.72rem; font-weight: 600; padding: 0 0.25rem; height: 100%; cursor: pointer; outline: none;
       }
       .on-tbl-col-filter {
-        flex: 1; min-width: 3rem; border: 0; padding: 0 0.45rem; font-size: 0.75rem;
+        flex: 1; min-width: 3rem; border: 0; padding: 0 0.45rem; font: inherit; font-size: 0.75rem; font-weight: 400;
         background: transparent; color: var(--on-fg); outline: none; height: 100%;
       }
       .on-tbl-col-filter::placeholder { color: var(--on-fg-muted); opacity: 0.75; }
