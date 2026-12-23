@@ -59,6 +59,7 @@ var KnownPlugins = []PluginInfo{
 	{Name: "table", File: "oniya-table.js", Summary: "Smart DataGrid (search, sort, filter, edit, export)"},
 	{Name: "qr", File: "oniya-qr.js", Summary: "SVG QR code (with icon) & Code 128-B barcode"},
 	{Name: "editor", File: "oniya-editor.js", Summary: "WYSIWYG rich text & Markdown editor"},
+	{Name: "markdown", File: "oniya-markdown.js", Summary: "Client-side Markdown renderer + syntax highlight"},
 	{Name: "stream", File: "oniya-stream.js", Summary: "Live SSE AI streaming runtime"},
 	{Name: "spec", File: "oniya-spec.js", Summary: "Safe JSON-to-UI (A2UI) renderer"},
 }

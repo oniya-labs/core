@@ -68,3 +68,4 @@ jobs:
           check embed/oniya-table.js 10240
           check embed/oniya-qr.js 5120
           check embed/oniya-editor.js 4608
+          check embed/oniya-markdown.js 4096

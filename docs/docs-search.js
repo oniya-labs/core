@@ -28,6 +28,7 @@
   { t: "Smart DataGrid (oniya-table.js)", u: "table.html", d: "Live search, column sorting, pagination, row selection, CSV & JSON export" },
   { t: "QR & Barcode (oniya-qr.js)", u: "qr.html", d: "Zero-dep SVG QR code & Code 128-B barcode generator" },
   { t: "WYSIWYG Editor (oniya-editor.js)", u: "editor.html", d: "Zero-dep rich text & Markdown WYSIWYG editor with HTML source & form sync" },
+  { t: "Live Markdown (oniya-markdown.js)", u: "markdown-js.html", d: "Client-side Markdown renderer + syntax highlighting, GFM tables & live preview" },
     { t: "Database (@oniya-labs/ui/db)", u: "db.html", d: "SQLite, Turso, MongoDB, Postgres, Upstash & pure-Go oniya db CLI" },
     { t: "Plugins Marketplace", u: "plugins.html", d: "Router, Bind, Validate, Motion, Stream, Spec & DB micro-plugins" },
     { t: "Theme Builder (18 Presets)", u: "theme.html", d: "OKLCH palettes, custom hex colors & 18 signature theme presets" },
