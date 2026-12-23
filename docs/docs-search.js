@@ -124,6 +124,63 @@
     }
   });
 
+  // Upgrade mobile-nav hamburger into a clean action sheet (.on-sheet) with .on-accordion
+  const mobNav = document.querySelector("details.mobile-nav");
+  if (mobNav) {
+    const mobSum = mobNav.querySelector("summary");
+    const sheet = document.createElement("dialog");
+    sheet.className = "on-sheet";
+    sheet.setAttribute("aria-label", "Navigation menu");
+    sheet.style.maxHeight = "85dvh";
+    sheet.style.overflowY = "auto";
+    const mkLinks = (arr) => arr.map(([label, href, ext]) =>
+      `<a class="on-btn" data-size="sm" style="justify-content:flex-start" href="${ext ? href : base + href}">${label}</a>`
+    ).join("");
+    sheet.innerHTML = `
+      <div class="on-sheet-handle" aria-hidden="true"></div>
+      <div class="on-between" style="margin-bottom:0.85rem">
+        <strong class="on-text-sm">Oniya Navigation</strong>
+        <button class="on-btn" data-variant="ghost" data-size="sm" type="button" data-sheet-close aria-label="Close menu"><i class="on-icon on-icon-x" aria-hidden="true"></i></button>
+      </div>
+      <div class="on-grid on-grid-2 on-gap-2" style="margin-bottom:0.85rem">
+        ${mkLinks([["Home", "index.html"], ["Components (52)", "components.html"], ["Templates (12)", "templates.html"], ["Plugins", "plugins.html"]])}
+      </div>
+      <div class="on-accordion">
+        <details class="on-accordion-item" open>
+          <summary>Build</summary>
+          <div class="on-accordion-body on-grid on-grid-2 on-gap-2">
+            ${mkLinks([
+              ["Examples", "examples.html"], ["Polyglot", "polyglot.html"],
+              ["Markdown UI", "markdown.html"], ["Markdown API", "api.html"],
+              ["Alpine.js", "alpine.html"], ["Theme Builder", "theme.html"],
+              ["Forms", "forms.html"], ["Icons", "icons.html"],
+              ["Mobile UI (48)", "mobile.html"], ["Prompt Builder", "ai.html#prompt-builder"]
+            ])}
+          </div>
+        </details>
+        <details class="on-accordion-item">
+          <summary>Docs &amp; Deploy</summary>
+          <div class="on-accordion-body on-grid on-grid-2 on-gap-2">
+            ${mkLinks([
+              ["Get Started", "start.html"], ["oniya.toml", "config.html"],
+              ["AI & MCP", "ai.html"], ["Full Spec", "spec.html"],
+              ["Deploy", "deploy.html"], ["Apps & Mobile", "guides.html"],
+              ["Mobile Build & Deploy", "mobile-deploy.html"], ["GitHub", "https://github.com/oniya-labs/core", true]
+            ])}
+          </div>
+        </details>
+      </div>`;
+    document.body.appendChild(sheet);
+    sheet.addEventListener("click", (e) => {
+      if (e.target === sheet || e.target.closest("[data-sheet-close]")) sheet.close();
+    });
+    mobSum?.addEventListener("click", (e) => {
+      e.preventDefault();
+      mobNav.open = false;
+      if (typeof sheet.showModal === "function" && !sheet.open) sheet.showModal();
+    });
+  }
+
   // Enrich with live manifest.json + mobile.json components
   Promise.all([
     fetch(base + "assets/manifest.json").then((r) => r.json()).catch(() => ({ components: [] })),
