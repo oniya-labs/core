@@ -99,6 +99,7 @@ export function renderMarkdown(src, options = {}) {
   let title = "";
   let palette = "";
   let theme = "";
+  let preset = "";
   let layout = "";
   let lite = false;
 
@@ -115,6 +116,7 @@ export function renderMarkdown(src, options = {}) {
         if (k === "title") title = v;
         if (k === "palette") palette = v.toLowerCase();
         if (k === "theme") theme = v.toLowerCase();
+        if (k === "preset") preset = v.toLowerCase();
         if (k === "layout") layout = v.toLowerCase();
         if (k === "lite") lite = v === "true" || v === "1";
       }
@@ -156,26 +158,43 @@ export function renderMarkdown(src, options = {}) {
       const name = (sp === -1 ? rest : rest.slice(0, sp)).toLowerCase();
       const attrs = parseAttrs(sp === -1 ? "" : rest.slice(sp + 1));
       const v = attrs.variant ? ` data-variant="${escapeHtml(attrs.variant)}"` : "";
+      const idAttr = attrs.id ? ` id="${escapeHtml(attrs.id)}"` : "";
+      const szAttr = attrs.size ? ` data-size="${escapeHtml(attrs.size)}"` : "";
 
       if (["grid", "grid-2", "grid-3", "grid-4"].includes(name)) {
-        out.push(`<div class="on-${name} on-gap-4">`);
+        out.push(`<div class="on-${name} on-gap-4"${idAttr}>`);
+        stack.push("</div>");
+      } else if (name === "row" || name === "between") {
+        out.push(`<div class="on-${name} on-gap-2 on-wrap"${idAttr}>`);
         stack.push("</div>");
       } else if (name === "card") {
-        out.push(`<section class="on-card on-stack on-gap-2">${attrs.title ? `<h2 class="on-card-title">${escapeHtml(attrs.title)}</h2>` : ""}${attrs.desc ? `<p class="on-card-desc">${escapeHtml(attrs.desc)}</p>` : ""}`);
+        out.push(`<section class="on-card on-stack on-gap-2"${idAttr}>${attrs.title ? `<h2 class="on-card-title">${escapeHtml(attrs.title)}</h2>` : ""}${attrs.desc ? `<p class="on-card-desc">${escapeHtml(attrs.desc)}</p>` : ""}`);
         stack.push("</section>");
       } else if (name === "collapse") {
         const isOpen = attrs.open === "true" || attrs.open === "";
-        out.push(`<details class="on-collapse"${isOpen ? " open" : ""}><summary>${escapeHtml(attrs.title || "Details")}</summary><div class="on-collapse-body on-stack on-gap-3">`);
+        out.push(`<details class="on-collapse"${idAttr}${isOpen ? " open" : ""}><summary>${escapeHtml(attrs.title || "Details")}</summary><div class="on-collapse-body on-stack on-gap-3">`);
         stack.push("</div></details>");
       } else if (name === "form") {
-        out.push(`<form class="on-card on-stack on-gap-4" action="${escapeHtml(safeURL(attrs.action))}" method="${attrs.method === "get" ? "get" : "post"}">`);
+        out.push(`<form class="on-stack on-gap-3"${idAttr} action="${escapeHtml(safeURL(attrs.action))}" method="${attrs.method === "get" ? "get" : "post"}">`);
         stack.push("</form>");
       } else if (name === "input") {
         const nm = escapeHtml(attrs.name || "field");
-        out.push(`<div class="on-field"><label class="on-label" for="${nm}">${escapeHtml(attrs.label || nm)}</label><input id="${nm}" name="${nm}" class="on-input" type="${escapeHtml(attrs.type || "text")}" placeholder="${escapeHtml(attrs.placeholder || "")}"${attrs.required === "true" ? " required" : ""} /></div>`);
+        const elId = escapeHtml(attrs.id || nm);
+        const lbl = attrs.label ? `<label class="on-label" for="${elId}">${escapeHtml(attrs.label)}</label>` : "";
+        out.push(`<div class="on-field">${lbl}<input id="${elId}" name="${nm}" class="on-input" type="${escapeHtml(attrs.type || "text")}" placeholder="${escapeHtml(attrs.placeholder || "")}"${attrs.required === "true" ? " required" : ""} /></div>`);
+      } else if (name === "select") {
+        const nm = escapeHtml(attrs.name || "select");
+        const elId = escapeHtml(attrs.id || nm);
+        const lbl = attrs.label ? `<label class="on-label" for="${elId}">${escapeHtml(attrs.label)}</label>` : "";
+        const opts = (attrs.options || "").split(",").map((o) => o.trim()).filter(Boolean).map((o) => {
+          const [val, txt] = o.includes(":") ? o.split(":").map((s) => s.trim()) : [o, o];
+          return `<option value="${escapeHtml(val)}">${escapeHtml(txt)}</option>`;
+        }).join("");
+        out.push(`<div class="on-field">${lbl}<select id="${elId}" name="${nm}" class="on-select">${opts}</select></div>`);
       } else if (name === "textarea") {
         const nm = escapeHtml(attrs.name || "notes");
-        out.push(`<div class="on-field"><label class="on-label" for="${nm}">${escapeHtml(attrs.label || nm)}</label><textarea id="${nm}" name="${nm}" class="on-textarea" placeholder="${escapeHtml(attrs.placeholder || "")}"></textarea></div>`);
+        const elId = escapeHtml(attrs.id || nm);
+        out.push(`<div class="on-field"><label class="on-label" for="${elId}">${escapeHtml(attrs.label || nm)}</label><textarea id="${elId}" name="${nm}" class="on-textarea" placeholder="${escapeHtml(attrs.placeholder || "")}"></textarea></div>`);
       } else if (name === "switch") {
         out.push(`<label class="on-row" style="cursor:pointer"><input type="checkbox" role="switch" class="on-switch" name="${escapeHtml(attrs.name || "")}"${attrs.checked === "true" ? " checked" : ""} /><span class="on-text-sm">${escapeHtml(attrs.label || "")}</span></label>`);
       } else if (name === "progress") {
@@ -183,16 +202,18 @@ export function renderMarkdown(src, options = {}) {
         const max = escapeHtml(attrs.max || "100");
         out.push(`<div class="on-stack on-gap-1"><div class="on-between on-text-xs"><span>${escapeHtml(attrs.label || "")}</span><span class="on-mono">${val}%</span></div><progress class="on-progress" value="${val}" max="${max}"></progress></div>`);
       } else if (name === "callout") {
-        out.push(`<div class="on-callout"${v}>${attrs.title ? `<span class="on-callout-title">${escapeHtml(attrs.title)}</span>` : ""}`);
+        out.push(`<div class="on-callout"${v}${idAttr}>${attrs.title ? `<span class="on-callout-title">${escapeHtml(attrs.title)}</span>` : ""}`);
         stack.push("</div>");
       } else if (name === "alert") {
-        out.push(`<div class="on-alert"${v}>${inline(attrs.text || "")}</div>`);
+        out.push(`<div class="on-alert"${v}${idAttr}>${inline(attrs.text || "")}</div>`);
       } else if (name === "stat") {
-        out.push(`<div class="on-stat"><span class="on-stat-label">${escapeHtml(attrs.label || "")}</span><span class="on-stat-value">${escapeHtml(attrs.value || "")}</span>${attrs.badge ? `<span class="on-badge"${v}>${escapeHtml(attrs.badge)}</span>` : ""}</div>`);
+        out.push(`<div class="on-stat"${idAttr}><span class="on-stat-label">${escapeHtml(attrs.label || "")}</span><span class="on-stat-value">${escapeHtml(attrs.value || "")}</span>${attrs.badge ? `<span class="on-badge"${v}>${escapeHtml(attrs.badge)}</span>` : ""}</div>`);
       } else if (name === "badge") {
-        out.push(`<span class="on-badge"${v}>${escapeHtml(attrs.label || "")}</span>`);
+        out.push(`<span class="on-badge"${v}${idAttr}>${escapeHtml(attrs.label || "")}</span>`);
       } else if (name === "button") {
-        out.push(attrs.href ? `<a class="on-btn"${v} href="${escapeHtml(safeURL(attrs.href))}">${escapeHtml(attrs.label || "Button")}</a>` : `<button class="on-btn"${v} type="${escapeHtml(attrs.type || "button")}">${escapeHtml(attrs.label || "Button")}</button>`);
+        out.push(attrs.href ? `<a class="on-btn"${v}${szAttr}${idAttr} href="${escapeHtml(safeURL(attrs.href))}">${escapeHtml(attrs.label || "Button")}</a>` : `<button class="on-btn"${v}${szAttr}${idAttr} type="${escapeHtml(attrs.type || "button")}">${escapeHtml(attrs.label || "Button")}</button>`);
+      } else if (name === "mount") {
+        out.push(`<div${idAttr} class="on-stack on-gap-2">${attrs.placeholder ? `<p class="on-muted on-text-sm">${escapeHtml(attrs.placeholder)}</p>` : ""}</div>`);
       } else if (name === "sep") {
         out.push('<hr class="on-sep" />');
       } else if (name === "endpoint" || name === "use") {
@@ -217,7 +238,7 @@ export function renderMarkdown(src, options = {}) {
   closeTable();
   while (stack.length) out.push(stack.pop());
 
-  return { html: out.join("\n"), title, palette, theme, layout, lite };
+  return { html: out.join("\n"), title, palette, theme, preset, layout, lite };
 }
 
 /**
