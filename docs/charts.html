@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>SVG Charts &amp; Sparklines (oniya-charts.js) — Oniya UI</title>
-  <meta name="description" content="Zero-dependency SVG bar, line/sparkline, and donut charts styled automatically with Oniya OKLCH theme tokens." />
+  <title>14 SVG Charts &amp; Sparklines (oniya-charts.js) — Oniya UI</title>
+  <meta name="description" content="14 zero-dependency SVG charts: bar, hbar, stacked-bar, grouped-bar, line, step-line, sparkline, donut, pie, gauge, radial, radar, funnel & heatmap." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&display=swap" rel="stylesheet" />
@@ -82,8 +82,8 @@
         <a href="./plugins.html">Plugins</a><span aria-hidden="true">/</span>
         <span>Charts</span>
       </nav>
-      <h1 class="on-heading" style="margin-top:0.5rem;font-size:2rem">Oniya Charts (<code>oniya-charts.js</code>) <span class="on-badge" data-variant="accent">~1.5 KB · Zero-Dep SVG</span></h1>
-      <p class="on-muted on-text" style="margin-top:0.35rem;max-width:48rem">Responsive SVG bar, line/sparkline, and donut charts styled automatically with your active Oniya OKLCH palette and light/dark mode.</p>
+      <h1 class="on-heading" style="margin-top:0.5rem;font-size:2rem">Oniya Charts (<code>oniya-charts.js</code>) <span class="on-badge" data-variant="accent">14 Chart Types · Zero-Dep SVG</span></h1>
+      <p class="on-muted on-text" style="margin-top:0.35rem;max-width:48rem">14 responsive SVG chart types styled automatically with your active Oniya OKLCH palette and light/dark mode.</p>
     </div>
 
     <section class="on-card on-stack on-gap-4">
@@ -96,30 +96,75 @@
 
     <section class="on-grid on-md-grid-3 on-gap-4">
       <article class="on-card on-stack on-gap-2">
-        <div class="on-between"><strong>Bar Chart</strong><button class="on-btn" data-size="sm" type="button" onclick="randomize('ch-bar')">Randomize</button></div>
-        <div id="ch-bar" data-on-chart="bar" data-values="14,28,22,39,34,48" data-labels="Jan,Feb,Mar,Apr,May,Jun" data-height="150"></div>
+        <div class="on-between"><strong>1. Bar (<code>bar</code>)</strong><button class="on-btn" data-size="sm" type="button" onclick="randomize('ch-bar')">Randomize</button></div>
+        <div id="ch-bar" data-on-chart="bar" data-values="14,28,22,39,34,48" data-labels="Jan,Feb,Mar,Apr,May,Jun" data-height="135"></div>
       </article>
 
       <article class="on-card on-stack on-gap-2">
-        <div class="on-between"><strong>Line &amp; Area Sparkline</strong><button class="on-btn" data-size="sm" type="button" onclick="randomize('ch-line')">Randomize</button></div>
-        <div id="ch-line" data-on-chart="line" data-values="12,18,15,27,24,38,42" data-labels="M,T,W,T,F,S,S" data-height="150"></div>
+        <div class="on-between"><strong>2. Horizontal Bar (<code>hbar</code>)</strong><button class="on-btn" data-size="sm" type="button" onclick="randomize('ch-hbar')">Randomize</button></div>
+        <div id="ch-hbar" data-on-chart="hbar" data-values="84,62,48,31" data-labels="Chrome,Safari,Firefox,Edge" data-height="135"></div>
       </article>
 
       <article class="on-card on-stack on-gap-2">
-        <div class="on-between"><strong>Donut Breakdown</strong><button class="on-btn" data-size="sm" type="button" onclick="randomize('ch-donut')">Randomize</button></div>
+        <div class="on-between"><strong>3. Stacked Bar (<code>stacked-bar</code>)</strong></div>
+        <div data-on-chart="stacked-bar" data-values="18,12,8;24,14,10;20,18,12;28,20,14" data-labels="Q1,Q2,Q3,Q4" data-height="135"></div>
+      </article>
+
+      <article class="on-card on-stack on-gap-2">
+        <div class="on-between"><strong>4. Grouped Bar (<code>grouped-bar</code>)</strong></div>
+        <div data-on-chart="grouped-bar" data-values="18,12;24,16;20,22;30,24" data-labels="Q1,Q2,Q3,Q4" data-height="135"></div>
+      </article>
+
+      <article class="on-card on-stack on-gap-2">
+        <div class="on-between"><strong>5. Line &amp; Area (<code>line</code>)</strong><button class="on-btn" data-size="sm" type="button" onclick="randomize('ch-line')">Randomize</button></div>
+        <div id="ch-line" data-on-chart="line" data-values="12,18,15,27,24,38,42" data-labels="M,T,W,T,F,S,S" data-height="135"></div>
+      </article>
+
+      <article class="on-card on-stack on-gap-2">
+        <div class="on-between"><strong>6. Step Line (<code>step-line</code>)</strong><button class="on-btn" data-size="sm" type="button" onclick="randomize('ch-step')">Randomize</button></div>
+        <div id="ch-step" data-on-chart="step-line" data-values="10,10,24,24,18,32,32" data-labels="M,T,W,T,F,S,S" data-height="135"></div>
+      </article>
+
+      <article class="on-card on-stack on-gap-2">
+        <div class="on-between"><strong>7. Sparkline (<code>sparkline</code>)</strong><button class="on-btn" data-size="sm" type="button" onclick="randomize('ch-spark')">Randomize</button></div>
+        <div class="on-between"><strong class="on-text-lg">$48,290</strong><span class="on-badge" data-variant="success">+18.4%</span></div>
+        <div id="ch-spark" data-on-chart="sparkline" data-values="14,19,16,24,21,29,34,31,42" data-height="56"></div>
+      </article>
+
+      <article class="on-card on-stack on-gap-2">
+        <div class="on-between"><strong>8. Donut (<code>donut</code>)</strong><button class="on-btn" data-size="sm" type="button" onclick="randomize('ch-donut')">Randomize</button></div>
         <div id="ch-donut" data-on-chart="donut" data-values="42,28,18,12" data-labels="Web,Mobile,API,IoT"></div>
       </article>
-    </section>
 
-    <section class="on-card on-stack on-gap-4">
-      <h2 class="on-card-title">2. Usage &amp; Attributes</h2>
-      <pre class="on-code on-text-xs on-m-0"><code>&lt;!-- Bar, Line, or Donut --&gt;
-&lt;div data-on-chart="bar" data-values="12,19,8,24" data-labels="Q1,Q2,Q3,Q4" data-height="150"&gt;&lt;/div&gt;
-&lt;div data-on-chart="line" data-values="10,22,18,35"&gt;&lt;/div&gt;
-&lt;div data-on-chart="donut" data-values="45,30,25" data-labels="Pro,Team,Free"&gt;&lt;/div&gt;
+      <article class="on-card on-stack on-gap-2">
+        <div class="on-between"><strong>9. Pie (<code>pie</code>)</strong><button class="on-btn" data-size="sm" type="button" onclick="randomize('ch-pie')">Randomize</button></div>
+        <div id="ch-pie" data-on-chart="pie" data-values="48,32,20" data-labels="Pro,Team,Free"></div>
+      </article>
 
-&lt;!-- Re-render dynamically after updating data-values --&gt;
-&lt;script&gt;OniyaCharts.refresh();&lt;/script&gt;</code></pre>
+      <article class="on-card on-stack on-gap-2">
+        <div class="on-between"><strong>10. KPI Gauge (<code>gauge</code>)</strong><button class="on-btn" data-size="sm" type="button" onclick="randomize('ch-gauge', 100)">Randomize</button></div>
+        <div id="ch-gauge" data-on-chart="gauge" data-values="78" data-max="100"></div>
+      </article>
+
+      <article class="on-card on-stack on-gap-2">
+        <div class="on-between"><strong>11. Radial Rings (<code>radial</code>)</strong><button class="on-btn" data-size="sm" type="button" onclick="randomize('ch-radial', 100)">Randomize</button></div>
+        <div id="ch-radial" data-on-chart="radial" data-values="88,72,54" data-labels="CPU,Memory,Disk"></div>
+      </article>
+
+      <article class="on-card on-stack on-gap-2">
+        <div class="on-between"><strong>12. Radar / Spider (<code>radar</code>)</strong><button class="on-btn" data-size="sm" type="button" onclick="randomize('ch-radar', 100)">Randomize</button></div>
+        <div id="ch-radar" data-on-chart="radar" data-values="85,72,92,68,88" data-labels="Speed,RAM,A11y,DX,Size"></div>
+      </article>
+
+      <article class="on-card on-stack on-gap-2">
+        <div class="on-between"><strong>13. Conversion Funnel (<code>funnel</code>)</strong></div>
+        <div data-on-chart="funnel" data-values="1000,640,320,140" data-labels="Visitors,Signups,Trials,Paid"></div>
+      </article>
+
+      <article class="on-card on-stack on-gap-2">
+        <div class="on-between"><strong>14. Activity Heatmap (<code>heatmap</code>)</strong><button class="on-btn" data-size="sm" type="button" onclick="randomize('ch-heat', 20)">Randomize</button></div>
+        <div id="ch-heat" data-on-chart="heatmap" data-values="2,6,12,4,18,9,3,8,14,19,5,11,7,1,4,10,16,12,8,15,6,9,3,13,17,10,4,11"></div>
+      </article>
     </section>
   </main>
 
@@ -148,11 +193,11 @@
       navigator.clipboard?.writeText(el.textContent.trim());
       window.Oniya?.toast("Copied to clipboard", { variant: "success" });
     }
-    function randomize(id) {
+    function randomize(id, maxVal = 50) {
       const el = document.getElementById(id);
       if (!el) return;
       const n = (el.getAttribute("data-values") || "").split(",").length || 5;
-      const next = Array.from({ length: n }, () => Math.floor(8 + Math.random() * 42));
+      const next = Array.from({ length: n }, () => Math.floor(8 + Math.random() * (maxVal - 8)));
       el.setAttribute("data-values", next.join(","));
       window.OniyaCharts?.render(el);
     }
