@@ -175,7 +175,7 @@ export function renderMarkdown(src, options = {}) {
         out.push(`<details class="on-collapse"${idAttr}${isOpen ? " open" : ""}><summary>${escapeHtml(attrs.title || "Details")}</summary><div class="on-collapse-body on-stack on-gap-3">`);
         stack.push("</div></details>");
       } else if (name === "dialog") {
-        out.push(`<dialog class="on-dialog"${idAttr} style="max-width:36rem;width:calc(100vw - 2rem)"><div class="on-stack on-gap-3"><div class="on-between"><strong class="on-text-lg">${escapeHtml(attrs.title || "Details")}</strong><button class="on-btn" data-size="sm" data-variant="ghost" type="button" onclick="this.closest('dialog').close()" aria-label="Close">✕</button></div>`);
+        out.push(`<dialog class="on-dialog"${idAttr} style="max-width:36rem;width:calc(100vw - 2rem)"><div class="on-stack on-gap-3"><div class="on-between"><strong class="on-text-lg">${escapeHtml(attrs.title || "Details")}</strong><button class="on-btn" data-size="sm" data-variant="ghost" type="button" onclick="this.closest('dialog').close()" aria-label="Close"><i class="on-icon on-icon-x" aria-hidden="true"></i></button></div>`);
         stack.push("</div></dialog>");
       } else if (name === "form") {
         out.push(`<form class="on-stack on-gap-3"${idAttr} action="${escapeHtml(safeURL(attrs.action))}" method="${attrs.method === "get" ? "get" : "post"}">`);
