@@ -9,6 +9,9 @@
   let notFound = null;
   let started = false;
   let defaultTransition = "push";
+  let fetchFallback = true;
+  let useViewTransition = false;
+  let suppressHashResolve = false;
   const historyStack = [];
   const RT_CLASSES = ["on-fade-in", "on-rt-fade", "on-rt-push-in", "on-rt-push-back", "on-rt-slide", "on-rt-zoom", "on-rt-sheet"];
 
@@ -64,7 +67,7 @@
       setActiveLinks(path);
       window.dispatchEvent(new CustomEvent("oniya:route", { detail: { path, dir, transition: opt.transition || defaultTransition } }));
     };
-    if (document.startViewTransition && cls && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (useViewTransition && document.startViewTransition && cls && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       document.startViewTransition(apply);
     } else {
       apply();
@@ -90,35 +93,55 @@
       .join("\n");
   };
 
+  function matchRoute(p) {
+    if (routes.has(p)) return { entry: routes.get(p), params: {} };
+    const parts = p.split("/");
+    for (const [pattern, entry] of routes.entries()) {
+      if (!pattern.includes(":")) continue;
+      const pParts = pattern.split("/");
+      if (pParts.length !== parts.length) continue;
+      const params = {};
+      let ok = true;
+      for (let i = 0; i < pParts.length; i++) {
+        if (pParts[i].startsWith(":")) params[pParts[i].slice(1)] = decodeURIComponent(parts[i]);
+        else if (pParts[i] !== parts[i]) { ok = false; break; }
+      }
+      if (ok) return { entry, params };
+    }
+    return null;
+  }
+
   async function resolve(path, opt = {}) {
     const p = norm(path);
-    if (routes.has(p)) {
-      const entry = routes.get(p);
-      if (typeof entry === "function") return renderHtml(await entry(p), p, opt);
+    const matched = matchRoute(p);
+    if (matched) {
+      const entry = matched.entry;
+      if (typeof entry === "function") return renderHtml(await entry(p, matched.params), p, opt);
       if (entry && typeof entry === "object" && typeof entry.md === "string") {
         return renderHtml(compileMd(entry.md), p, opt);
       }
       return renderHtml(String(entry), p, opt);
     }
 
-    const fetchTarget = p === "/" ? "index.html" : p.replace(/^\//, "");
-    try {
-      const res = await fetch(fetchTarget);
-      if (!res.ok) throw new Error("not found");
-      const text = await res.text();
-      if (/\.md$/i.test(fetchTarget)) return renderHtml(compileMd(text), p, opt);
-      const doc = new DOMParser().parseFromString(text, "text/html");
-      const main = doc.querySelector("main") || doc.body;
-      return renderHtml(main ? main.innerHTML : text, p, opt);
-    } catch {
-      if (typeof notFound === "function") return renderHtml(await notFound(p), p, opt);
-      if (routes.has("/404")) return resolve("/404", opt);
-      return renderHtml(
-        `<section class="on-card on-stack on-gap-2"><h1 class="on-heading">404</h1><p class="on-muted on-text-sm" style="margin:0">No route found for <code>${p}</code>.</p><a class="on-btn" data-size="sm" data-on-link href="#/">Go home</a></section>`,
-        p,
-        opt
-      );
+    if (fetchFallback) {
+      const fetchTarget = p === "/" ? "index.html" : p.replace(/^\//, "");
+      try {
+        const res = await fetch(fetchTarget);
+        if (!res.ok) throw new Error("not found");
+        const text = await res.text();
+        if (/\.md$/i.test(fetchTarget)) return renderHtml(compileMd(text), p, opt);
+        const doc = new DOMParser().parseFromString(text, "text/html");
+        const main = doc.querySelector("main") || doc.body;
+        return renderHtml(main ? main.innerHTML : text, p, opt);
+      } catch {}
     }
+    if (typeof notFound === "function") return renderHtml(await notFound(p), p, opt);
+    if (routes.has("/404")) return resolve("/404", opt);
+    return renderHtml(
+      `<section class="on-card on-stack on-gap-2"><h1 class="on-heading">404</h1><p class="on-muted on-text-sm" style="margin:0">No route found for <code>${p}</code>.</p><a class="on-btn" data-size="sm" data-on-link href="#/">Go home</a></section>`,
+      p,
+      opt
+    );
   }
 
   function go(path, opts = {}) {
@@ -128,11 +151,16 @@
       else history.pushState(null, "", p);
     } else {
       const hash = "#" + p;
-      if (opts.replace) location.replace(hash);
-      else if (location.hash !== hash) location.hash = hash;
+      if (opts.replace) {
+        suppressHashResolve = true;
+        location.replace(hash);
+      } else if (location.hash !== hash) {
+        suppressHashResolve = true;
+        location.hash = hash;
+      }
     }
     resolve(p, { transition: opts.transition, dir: opts.dir });
-    if (!opts.keepScroll) window.scrollTo({ top: 0, behavior: "smooth" });
+    if (!opts.keepScroll) window.scrollTo(0, 0);
   }
 
   function back() {
@@ -145,6 +173,8 @@
     if (!viewEl) return;
     mode = opts.mode || viewEl.dataset.onRouter || "hash";
     defaultTransition = opts.transition || viewEl.dataset.onTransition || "push";
+    if (opts.fetchFallback === false) fetchFallback = false;
+    if (opts.viewTransition === true) useViewTransition = true;
     if (opts.notFound) notFound = opts.notFound;
     if (!started) {
       started = true;
@@ -157,6 +187,7 @@
         go(href, { transition: a.dataset.onTransition });
       });
       window.addEventListener(mode === "history" ? "popstate" : "hashchange", () => {
+        if (suppressHashResolve) { suppressHashResolve = false; return; }
         if (mode === "hash" && !isRouteHash(location.hash)) return;
         resolve(currentPath());
       });
