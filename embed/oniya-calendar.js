@@ -1,6 +1,6 @@
 /*
- * Oniya Calendar — Zero-dependency Month / Week event calendar styled with Oniya OKLCH tokens.
- * Usage: <div data-on-calendar data-view="month" data-events='[{"date":"2026-12-23","title":"Release v0.7.5","variant":"success"}]'></div>
+ * Oniya Calendar — Zero-dependency Month / Week event calendar with Add & Detail modals.
+ * Usage: <div data-on-calendar data-view="month" data-editable="true" data-events='[{"date":"2026-12-23","title":"Release v0.7.5","variant":"success","notes":"Ship to production"}]'></div>
  */
 (() => {
   const esc = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -56,8 +56,88 @@
 
     const wrap = document.createElement("div");
     wrap.className = "on-cal";
+
+    const addDlg = document.createElement("dialog");
+    addDlg.className = "on-dialog";
+    addDlg.style.cssText = "max-width:26rem;width:92vw";
+    addDlg.innerHTML = `
+      <form class="on-stack on-gap-4">
+        <div class="on-between"><strong>Add Event</strong><button class="on-btn" data-size="sm" type="button" data-cal-close>Close</button></div>
+        <div class="on-field"><label class="on-label">Title</label><input class="on-input" name="title" required placeholder="e.g. Launch v0.8" /></div>
+        <div class="on-field"><label class="on-label">Date</label><input class="on-input" name="date" type="date" required /></div>
+        <div class="on-field"><label class="on-label">Color</label><select class="on-select" name="variant"><option value="accent">Accent</option><option value="success">Success</option><option value="warning">Warning</option><option value="danger">Danger</option></select></div>
+        <div class="on-field"><label class="on-label">Notes</label><textarea class="on-textarea" name="notes" rows="2" placeholder="Optional details..."></textarea></div>
+        <div class="on-row on-gap-2" style="justify-content:flex-end">
+          <button class="on-btn" data-size="sm" type="button" data-cal-close>Cancel</button>
+          <button class="on-btn" data-variant="primary" data-size="sm" type="submit">Save Event</button>
+        </div>
+      </form>
+    `;
+
+    const detDlg = document.createElement("dialog");
+    detDlg.className = "on-dialog";
+    detDlg.style.cssText = "max-width:25rem;width:92vw";
+
     host.innerHTML = "";
-    host.appendChild(wrap);
+    host.append(wrap, addDlg, detDlg);
+
+    const openAddModal = (dateStr) => {
+      const f = addDlg.querySelector("form");
+      f.reset();
+      f.elements.date.value = dateStr || selectedIso;
+      addDlg.showModal();
+      f.elements.title.focus();
+    };
+
+    const openDetailModal = (ev) => {
+      const badgeVar = ev.variant === "success" || ev.variant === "danger" ? ev.variant : "accent";
+      detDlg.innerHTML = `
+        <div class="on-stack on-gap-4">
+          <div class="on-between on-gap-2">
+            <div class="on-row on-gap-2"><strong>${esc(ev.title)}</strong><span class="on-badge" data-variant="${badgeVar}">${esc(ev.variant || "accent")}</span></div>
+            <button class="on-btn" data-size="sm" type="button" data-cal-close>Close</button>
+          </div>
+          <div class="on-text-xs on-muted">Date: <strong>${esc(ev.date)}</strong></div>
+          <p class="on-text-sm on-m-0">${ev.notes ? esc(ev.notes) : '<span class="on-muted">No additional notes.</span>'}</p>
+          <div class="on-row on-gap-2" style="justify-content:flex-end">
+            ${editable ? '<button class="on-btn" data-variant="danger" data-size="sm" type="button" data-cal-del>Delete</button>' : ""}
+            <button class="on-btn" data-size="sm" type="button" data-cal-close>Done</button>
+          </div>
+        </div>
+      `;
+      detDlg.querySelectorAll("[data-cal-close]").forEach((b) => b.addEventListener("click", () => detDlg.close()));
+      detDlg.querySelector("[data-cal-del]")?.addEventListener("click", () => {
+        const idx = events.indexOf(ev);
+        if (idx >= 0) events.splice(idx, 1);
+        detDlg.close();
+        render();
+        host.dispatchEvent(new CustomEvent("on:calendar:remove", { detail: ev }));
+        window.Oniya?.toast(`Removed "${ev.title}"`, { variant: "success" });
+      });
+      detDlg.showModal();
+    };
+
+    addDlg.querySelectorAll("[data-cal-close]").forEach((b) => b.addEventListener("click", () => addDlg.close()));
+    addDlg.addEventListener("click", (e) => { if (e.target === addDlg) addDlg.close(); });
+    detDlg.addEventListener("click", (e) => { if (e.target === detDlg) detDlg.close(); });
+
+    addDlg.querySelector("form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const f = e.currentTarget;
+      const ev = {
+        title: f.elements.title.value.trim(),
+        date: f.elements.date.value,
+        variant: f.elements.variant.value,
+        notes: f.elements.notes.value.trim()
+      };
+      if (!ev.title || !ev.date) return;
+      events.push(ev);
+      selectedIso = ev.date;
+      addDlg.close();
+      render();
+      host.dispatchEvent(new CustomEvent("on:calendar:add", { detail: ev }));
+      window.Oniya?.toast(`Added "${ev.title}"`, { variant: "success" });
+    });
 
     const render = () => {
       const todayIso = isoDate(new Date());
@@ -112,7 +192,7 @@
             </div>
           </div>
           <div class="on-row on-gap-1">
-            ${editable ? '<button class="on-btn" data-size="sm" type="button" data-cal-add="1">+ Event</button>' : ""}
+            ${editable ? '<button class="on-btn" data-variant="primary" data-size="sm" type="button" data-cal-add="1">+ Event</button>' : ""}
             <button class="on-btn" data-size="sm" type="button" data-cal-view="month" ${view === "month" ? 'data-variant="primary"' : ""}>Month</button>
             <button class="on-btn" data-size="sm" type="button" data-cal-view="week" ${view === "week" ? 'data-variant="primary"' : ""}>Week</button>
           </div>
@@ -139,13 +219,7 @@
       }
       const addBtn = e.target.closest("[data-cal-add]");
       if (addBtn) {
-        const title = prompt(`Add event on ${selectedIso}:`, "");
-        if (title && title.trim()) {
-          const ev = { date: selectedIso, title: title.trim(), variant: "accent" };
-          events.push(ev);
-          render();
-          host.dispatchEvent(new CustomEvent("on:calendar:add", { detail: ev }));
-        }
+        openAddModal(selectedIso);
         return;
       }
       const evEl = e.target.closest("[data-cal-ev]");
@@ -154,6 +228,7 @@
         const [iso, idx] = evEl.getAttribute("data-cal-ev").split(":");
         const list = events.filter((x) => x.date === iso);
         const ev = list[Number(idx)];
+        if (ev) openDetailModal(ev);
         host.dispatchEvent(new CustomEvent("on:calendar:event", { detail: ev }));
         return;
       }
@@ -168,6 +243,8 @@
     host._onCal = {
       setEvents: (next) => { events = Array.isArray(next) ? next : []; render(); },
       addEvent: (ev) => { if (ev?.date && ev?.title) { events.push(ev); render(); } },
+      openAdd: (d) => openAddModal(d),
+      openDetail: (ev) => openDetailModal(ev),
       getSelectedDate: () => selectedIso,
       goToday: () => { cur = new Date(); selectedIso = isoDate(cur); render(); }
     };
@@ -183,6 +260,8 @@
     refresh,
     setEvents: (el, evs) => el?._onCal?.setEvents(evs),
     addEvent: (el, ev) => el?._onCal?.addEvent(ev),
+    openAdd: (el, d) => el?._onCal?.openAdd(d),
+    openDetail: (el, ev) => el?._onCal?.openDetail(ev),
     getSelectedDate: (el) => el?._onCal?.getSelectedDate() || "",
     goToday: (el) => el?._onCal?.goToday()
   };

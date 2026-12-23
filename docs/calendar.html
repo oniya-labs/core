@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Event Calendar (oniya-calendar.js) — Oniya UI</title>
-  <meta name="description" content="Zero-dependency Month & Week event calendar with Today highlight, event chips, and click callbacks." />
+  <meta name="description" content="Zero-dependency Month & Week event calendar with Add Event modal, Event Detail modal, and Today highlight." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&display=swap" rel="stylesheet" />
@@ -54,7 +54,7 @@
     <div>
       <nav class="on-breadcrumb" aria-label="Breadcrumb"><a href="./index.html">Home</a><span aria-hidden="true">/</span><a href="./plugins.html">Plugins</a><span aria-hidden="true">/</span><span>Calendar</span></nav>
       <h1 class="on-heading" style="margin-top:0.5rem;font-size:2rem">Oniya Calendar (<code>oniya-calendar.js</code>) <span class="on-badge" data-variant="accent">Month &amp; Week Views</span></h1>
-      <p class="on-muted on-text" style="margin-top:0.35rem;max-width:48rem">Zero-dependency Month &amp; Week event calendar with semantic OKLCH event chips, Today highlight, and day/event click events.</p>
+      <p class="on-muted on-text" style="margin-top:0.35rem;max-width:48rem">Zero-dependency Month &amp; Week event calendar with built-in <strong>Add Event modal</strong>, <strong>Event Detail modal</strong>, Today highlight, and OKLCH event chips.</p>
     </div>
 
     <section class="on-card on-stack on-gap-4">
@@ -64,11 +64,11 @@
 
     <section class="on-card on-stack on-gap-4">
       <div class="on-between on-wrap on-gap-2">
-        <div><h2 class="on-card-title">2. Live Month / Week Calendar</h2><p class="on-card-desc">Switch between Month &amp; Week, click any day to select it, or click <strong>+ Add Event</strong>.</p></div>
-        <button class="on-btn" data-variant="primary" data-size="sm" type="button" onclick="openAddEvent()">+ Add Event</button>
+        <div><h2 class="on-card-title">2. Live Month / Week Calendar</h2><p class="on-card-desc">Click <strong>+ Event</strong> to add via modal, or click any event chip to open its <strong>Detail Modal</strong> (with Delete).</p></div>
+        <button class="on-btn" data-variant="primary" data-size="sm" type="button" onclick="window.OniyaCalendar?.openAdd(document.getElementById('cal-demo'))">+ Add Event</button>
       </div>
       <div id="cal-demo" data-on-calendar data-view="month" data-editable="true"></div>
-      <pre class="on-code on-text-xs on-m-0"><code>&lt;div data-on-calendar data-view="month" data-events='[{"date":"2026-12-23","title":"Ship v0.7.5","variant":"success"}]'&gt;&lt;/div&gt;</code></pre>
+      <pre class="on-code on-text-xs on-m-0"><code>&lt;div data-on-calendar data-view="month" data-editable="true" data-events='[{"date":"2026-12-23","title":"Ship v0.7.5","variant":"success","notes":"Production release"}]'&gt;&lt;/div&gt;</code></pre>
     </section>
 
     <section class="on-card on-stack on-gap-4">
@@ -80,38 +80,14 @@
             <tr><td class="on-mono">data-on-calendar</td><td class="on-mono">—</td><td>Initializes interactive Month/Week calendar.</td></tr>
             <tr><td class="on-mono">data-view</td><td class="on-mono">"month"</td><td><code>"month"</code> or <code>"week"</code>.</td></tr>
             <tr><td class="on-mono">data-week-start</td><td class="on-mono">0</td><td><code>0</code> (Sunday) or <code>1</code> (Monday).</td></tr>
-            <tr><td class="on-mono">data-events</td><td class="on-mono">[]</td><td>JSON array of <code>{ date: "YYYY-MM-DD", title, variant }</code>.</td></tr>
-            <tr><td class="on-mono">data-editable</td><td class="on-mono">"false"</td><td>Shows built-in <code>+ Event</code> button &amp; fires <code>on:calendar:add</code>.</td></tr>
-            <tr><td class="on-mono">on:calendar:select / event</td><td class="on-mono">—</td><td>Dispatched when clicking a day cell or event chip.</td></tr>
+            <tr><td class="on-mono">data-events</td><td class="on-mono">[]</td><td>JSON array of <code>{ date, title, variant, notes }</code>.</td></tr>
+            <tr><td class="on-mono">data-editable</td><td class="on-mono">"false"</td><td>Enables <strong>+ Event</strong> modal &amp; Delete button inside Detail modal.</td></tr>
+            <tr><td class="on-mono">on:calendar:add / remove / select / event</td><td class="on-mono">—</td><td>Dispatched on add, delete, day select, or event chip click.</td></tr>
           </tbody>
         </table>
       </div>
     </section>
   </main>
-
-  <dialog id="cal-add-dlg" class="on-dialog" aria-labelledby="cal-dlg-title" style="max-width:26rem;width:92vw">
-    <form class="on-stack on-gap-4" onsubmit="submitAddEvent(event)">
-      <div class="on-between">
-        <strong id="cal-dlg-title">Add Calendar Event</strong>
-        <button class="on-btn" data-size="sm" type="button" onclick="document.getElementById('cal-add-dlg').close()">Close</button>
-      </div>
-      <div class="on-field"><label class="on-label" for="ev-title">Event Title</label><input id="ev-title" class="on-input" required placeholder="e.g. Launch v0.8" /></div>
-      <div class="on-field"><label class="on-label" for="ev-date">Date</label><input id="ev-date" class="on-input" type="date" required /></div>
-      <div class="on-field">
-        <label class="on-label" for="ev-var">Color Variant</label>
-        <select id="ev-var" class="on-select">
-          <option value="accent">Accent</option>
-          <option value="success">Success</option>
-          <option value="warning">Warning</option>
-          <option value="danger">Danger</option>
-        </select>
-      </div>
-      <div class="on-row on-gap-2" style="justify-content:flex-end">
-        <button class="on-btn" data-size="sm" type="button" onclick="document.getElementById('cal-add-dlg').close()">Cancel</button>
-        <button class="on-btn" data-variant="primary" data-size="sm" type="submit">Add Event</button>
-      </div>
-    </form>
-  </dialog>
 
   <footer class="on-footer"><div class="on-footer-inner"><span>© 2026 Oniya Labs · MIT License</span><nav class="on-footer-links" aria-label="Footer"><a href="./plugins.html">Plugins</a><a href="./charts.html">Charts</a><a href="https://github.com/oniya-labs/core">GitHub</a></nav></div></footer>
   <script src="./assets/oniya.js" defer></script>
@@ -125,36 +101,15 @@
     const d2 = new Date(today); d2.setDate(today.getDate() + 2);
     const d5 = new Date(today); d5.setDate(today.getDate() - 3);
     const sampleEvents = [
-      { date: iso(today), title: "Release v0.7.5", variant: "success" },
-      { date: iso(today), title: "Design Review", variant: "accent" },
-      { date: iso(d2), title: "API Migration", variant: "warning" },
-      { date: iso(d5), title: "Security Audit", variant: "danger" }
+      { date: iso(today), title: "Release v0.7.5", variant: "success", notes: "Publish static Go binaries, unpkg plugins, and GitHub Pages docs." },
+      { date: iso(today), title: "Design Review", variant: "accent", notes: "Review OKLCH themes, charts, and DataGrid polish." },
+      { date: iso(d2), title: "API Migration", variant: "warning", notes: "Migrate staging endpoints to NioDB + Turso." },
+      { date: iso(d5), title: "Security Audit", variant: "danger", notes: "Verify CORS, safeURL, and Bearer token scopes." }
     ];
     document.addEventListener("DOMContentLoaded", () => {
       const cal = document.getElementById("cal-demo");
       window.OniyaCalendar?.setEvents(cal, sampleEvents);
-      cal?.addEventListener("on:calendar:event", (e) => window.Oniya?.toast(`Event: ${e.detail.title}`, { variant: "success" }));
-      cal?.addEventListener("on:calendar:select", (e) => window.Oniya?.toast(`Selected ${e.detail.date} (${e.detail.events.length} events)`));
     });
-    function openAddEvent() {
-      const cal = document.getElementById("cal-demo");
-      document.getElementById("ev-date").value = window.OniyaCalendar?.getSelectedDate(cal) || iso(today);
-      document.getElementById("ev-title").value = "";
-      document.getElementById("cal-add-dlg").showModal();
-    }
-    function submitAddEvent(e) {
-      e.preventDefault();
-      const ev = {
-        date: document.getElementById("ev-date").value,
-        title: document.getElementById("ev-title").value.trim(),
-        variant: document.getElementById("ev-var").value
-      };
-      if (!ev.date || !ev.title) return;
-      sampleEvents.push(ev);
-      window.OniyaCalendar?.setEvents(document.getElementById("cal-demo"), sampleEvents);
-      document.getElementById("cal-add-dlg").close();
-      window.Oniya?.toast(`Added "${ev.title}"`, { variant: "success" });
-    }
   </script>
 </body>
 </html>
