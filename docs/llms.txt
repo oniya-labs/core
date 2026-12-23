@@ -63,6 +63,7 @@
 - `oniya-split.js` (`split`): Resizable split panes (`data-on-split="horizontal|vertical"`, `data-persist`)
 - `oniya-calendar.js` (`calendar`): Month & Week event calendar (`data-on-calendar`, `data-view`, `data-events`)
 - `oniya-auth.js` (`auth`): 6-digit OTP (`data-on-otp`), password strength (`data-on-password`), countdown (`data-on-countdown`), WebAuthn passkeys
+- `oniya-ws.js` (`ws`): WebSocket client (`OniyaWS.connect`, `data-on-ws`) with auto-reconnect, exponential backoff, heartbeat ping, and offline send queue
 - `oniya-date.js` (`date`): Moment-style formatter + date-time picker (`data-on-picker`)
 - `oniya-i18n.js` (`i18n`): Localization & RTL (`data-on-i18n`, `OniyaI18n.setLocale()`)
 - `oniya-motion.js` (`motion`): Scroll reveals & stagger (`data-on-reveal`, `data-on-stagger`)

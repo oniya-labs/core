@@ -34,6 +34,7 @@
   { t: "Split Panes (oniya-split.js)", u: "split.html", d: "Resizable horizontal/vertical split panes with localStorage persistence" },
   { t: "Event Calendar (oniya-calendar.js)", u: "calendar.html", d: "Month & Week event calendar with Today highlight & event chips" },
   { t: "Auth UX (oniya-auth.js)", u: "auth.html", d: "6-digit OTP inputs, password strength + toggle, countdown & passkeys" },
+  { t: "WebSocket Client (oniya-ws.js)", u: "ws.html", d: "Auto-reconnect, exponential backoff, heartbeat ping, offline queue & data-on-ws" },
     { t: "Database (@oniya-labs/ui/db)", u: "db.html", d: "SQLite, Turso, MongoDB, Postgres, Upstash & pure-Go oniya db CLI" },
     { t: "Plugins Marketplace", u: "plugins.html", d: "Router, Bind, Validate, Motion, Stream, Spec & DB micro-plugins" },
     { t: "Theme Builder (18 Presets)", u: "theme.html", d: "OKLCH palettes, custom hex colors & 18 signature theme presets" },
