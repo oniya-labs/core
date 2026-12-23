@@ -60,3 +60,11 @@ jobs:
           check embed/oniya-bind.js 6144
           check embed/oniya-stream.js 3072
           check embed/oniya-spec.js 3072
+          check embed/oniya-validate.js 2048
+          check embed/oniya-motion.js 2048
+          check embed/oniya-i18n.js 2048
+          check embed/oniya-date.js 4096
+          check embed/oniya-charts.js 8192
+          check embed/oniya-table.js 10240
+          check embed/oniya-qr.js 5120
+          check embed/oniya-editor.js 4608

@@ -42,6 +42,37 @@ func LoadManifest() (*Manifest, error) {
 	return &m, nil
 }
 
+type PluginInfo struct {
+	Name    string
+	File    string
+	Summary string
+}
+
+var KnownPlugins = []PluginInfo{
+	{Name: "router", File: "oniya-router.js", Summary: "Client-side hash & history SPA router"},
+	{Name: "bind", File: "oniya-bind.js", Summary: "Reactive data-on-* directives"},
+	{Name: "validate", File: "oniya-validate.js", Summary: "Declarative HTML5 form validator"},
+	{Name: "motion", File: "oniya-motion.js", Summary: "Scroll/hover/combo micro-animations"},
+	{Name: "i18n", File: "oniya-i18n.js", Summary: "Multi-locale translation switcher"},
+	{Name: "date", File: "oniya-date.js", Summary: "Date-time picker & Moment-like formatter"},
+	{Name: "charts", File: "oniya-charts.js", Summary: "21 zero-dep animated SVG charts"},
+	{Name: "table", File: "oniya-table.js", Summary: "Smart DataGrid (search, sort, filter, edit, export)"},
+	{Name: "qr", File: "oniya-qr.js", Summary: "SVG QR code (with icon) & Code 128-B barcode"},
+	{Name: "editor", File: "oniya-editor.js", Summary: "WYSIWYG rich text & Markdown editor"},
+	{Name: "stream", File: "oniya-stream.js", Summary: "Live SSE AI streaming runtime"},
+	{Name: "spec", File: "oniya-spec.js", Summary: "Safe JSON-to-UI (A2UI) renderer"},
+}
+
+func FindPlugin(name string) *PluginInfo {
+	target := strings.ToLower(strings.TrimSuffix(strings.TrimPrefix(strings.TrimSpace(name), "oniya-"), ".js"))
+	for i := range KnownPlugins {
+		if KnownPlugins[i].Name == target {
+			return &KnownPlugins[i]
+		}
+	}
+	return nil
+}
+
 func FindComponent(name string) (*Component, error) {
 	m, err := LoadManifest()
 	if err != nil {
@@ -79,6 +110,26 @@ func Run(args []string) error {
 				fmt.Printf("  %-12s %s\n", p.Name, p.Summary)
 			}
 		}
+		fmt.Println("\nPlugins:")
+		for _, p := range KnownPlugins {
+			fmt.Printf("  %-10s %-18s %s\n", p.Name, p.File, p.Summary)
+		}
+		return nil
+	}
+
+	if p := FindPlugin(fs.Arg(0)); p != nil {
+		if *out != "" {
+			data, err := embedassets.FS.ReadFile(p.File)
+			if err != nil {
+				return err
+			}
+			if err := os.WriteFile(*out, data, 0o644); err != nil {
+				return err
+			}
+			fmt.Printf("Wrote %s (%s) to %s\n", p.Name, p.File, *out)
+			return nil
+		}
+		fmt.Printf("<!-- Plugin: %s (%s) -->\n<script src=\"https://unpkg.com/@oniya-labs/ui/%s\" defer></script>\n\n# or in oniya.toml:\n[plugins]\n%s = true\n", p.Name, p.Summary, p.File, p.Name)
 		return nil
 	}
 

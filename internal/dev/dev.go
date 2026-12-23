@@ -12,6 +12,7 @@ import (
 	"os/exec"
 	"os/signal"
 	"path/filepath"
+	"sort"
 	"strings"
 	"syscall"
 
@@ -367,4 +368,42 @@ func LoadConfig(path string) (*Config, error) {
 		}
 	}
 	return cfg, scanner.Err()
+}
+
+// EnabledPlugins returns sorted plugin names enabled in [plugins].
+func EnabledPlugins(plugins map[string]bool) []string {
+	var out []string
+	for k, on := range plugins {
+		if on {
+			out = append(out, k)
+		}
+	}
+	sort.Strings(out)
+	return out
+}
+
+// InjectPlugins appends <script src="/oniya/oniya-<name>.js" defer> tags for enabled plugins before </body>.
+func InjectPlugins(html string, plugins map[string]bool) string {
+	names := EnabledPlugins(plugins)
+	if len(names) == 0 {
+		return html
+	}
+	var tags strings.Builder
+	for _, p := range names {
+		jsFile := "oniya-" + p + ".js"
+		if _, err := embedassets.FS.ReadFile(jsFile); err != nil {
+			continue
+		}
+		if strings.Contains(html, jsFile) {
+			continue
+		}
+		fmt.Fprintf(&tags, `<script src="/oniya/%s" defer></script>`+"\n", jsFile)
+	}
+	if tags.Len() == 0 {
+		return html
+	}
+	if idx := strings.LastIndex(strings.ToLower(html), "</body>"); idx >= 0 {
+		return html[:idx] + tags.String() + html[idx:]
+	}
+	return html + "\n" + tags.String()
 }

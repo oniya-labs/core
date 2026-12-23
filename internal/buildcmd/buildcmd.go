@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	embedassets "github.com/oniya-labs/core/embed"
 	"github.com/oniya-labs/core/internal/dev"
 	"github.com/oniya-labs/core/internal/render"
 )
@@ -85,7 +86,7 @@ func Run(args []string) error {
 			if base == "index" || base == "roadmap" {
 				routePath = "/"
 			}
-			html := render.RenderMarkdown(string(raw))
+			html := dev.InjectPlugins(render.RenderMarkdown(string(raw)), cfg.Plugins)
 			routes[routePath] = map[string]string{
 				"title": cfg.Name,
 				"html":  html,
@@ -103,6 +104,16 @@ func Run(args []string) error {
 		if b, err := os.ReadFile(filepath.Join(srcDir, name)); err == nil {
 			_ = os.WriteFile(filepath.Join(outDir, name), b, 0644)
 			built = append(built, name)
+		}
+	}
+
+	// 3b. Copy enabled [plugins] JS files into <out>/oniya/
+	for _, pName := range dev.EnabledPlugins(cfg.Plugins) {
+		jsName := "oniya-" + pName + ".js"
+		if b, err := embedassets.FS.ReadFile(jsName); err == nil {
+			_ = os.MkdirAll(filepath.Join(outDir, "oniya"), 0755)
+			_ = os.WriteFile(filepath.Join(outDir, "oniya", jsName), b, 0644)
+			built = append(built, "oniya/"+jsName)
 		}
 	}
 
