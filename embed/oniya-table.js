@@ -1,8 +1,8 @@
 /*
  * Oniya Table — Zero-dependency Best-in-Class Smart DataGrid for <table data-on-table>.
  * Features: custom colors/backgrounds/themes, striped/bordered/hover/sticky-header, density switcher,
- * global search, per-column filters, smart sorting, column visibility toggle, inline editing,
- * pagination + page-size selector, row selection, CSV/JSON export & print.
+ * global + field-specific search, toggleable per-column filters, SVG sort indicators,
+ * column visibility toggle, inline editing, pagination + page-size selector, row selection, CSV/JSON/Print.
  */
 (() => {
   const escCsv = (v) => {
@@ -19,6 +19,12 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
 
+  const SVG_SORT_NONE = `<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.45;flex-shrink:0"><path d="M5 6l3-3 3 3"/><path d="M5 10l3 3 3-3"/></svg>`;
+  const SVG_SORT_ASC = `<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M4.5 9.5L8 6l3.5 3.5"/></svg>`;
+  const SVG_SORT_DESC = `<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M4.5 6.5L8 10l3.5-3.5"/></svg>`;
+  const SVG_FILTER = `<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h12l-4.5 5.2v4.3l-3 1.5V8.2L2 3z"/></svg>`;
+  const SVG_SEARCH = `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>`;
+
   const ensureStyles = () => {
     if (document.getElementById("on-table-pro-style")) return;
     const style = document.createElement("style");
@@ -29,28 +35,71 @@
         color: var(--on-tbl-fg, inherit);
         border-radius: var(--on-tbl-radius, var(--on-radius-md));
       }
-      .on-tbl-host .on-table { color: var(--on-tbl-fg, inherit); background: transparent; }
+      .on-tbl-host .on-table-wrap {
+        background: transparent;
+        border-color: var(--on-tbl-border, var(--on-border));
+      }
+      .on-tbl-host .on-table {
+        color: var(--on-tbl-fg, inherit);
+        background: transparent;
+      }
       .on-tbl-host .on-table th,
       .on-tbl-host .on-table td {
         padding: var(--on-tbl-pad, 0.65rem 0.85rem);
         border-color: var(--on-tbl-border, var(--on-border));
+        color: inherit;
       }
       .on-tbl-host .on-table thead th {
         background: var(--on-tbl-head-bg, var(--on-surface-muted));
         color: var(--on-tbl-head-fg, var(--on-fg));
       }
+      .on-tbl-host .on-table tbody tr { background: transparent; color: var(--on-tbl-fg, inherit); }
       .on-tbl-host[data-sticky="true"] .on-table-wrap { overflow-y: auto; max-height: var(--on-tbl-max-h, 24rem); }
       .on-tbl-host[data-sticky="true"] .on-table thead th { position: sticky; top: 0; z-index: 2; }
-      .on-tbl-host[data-striped="true"] .on-table tbody tr:nth-child(even) { background: var(--on-tbl-stripe, color-mix(in oklch, var(--on-fg) 4%, transparent)); }
-      .on-tbl-host[data-hover="true"] .on-table tbody tr:hover { background: var(--on-tbl-hover, color-mix(in oklch, var(--on-tbl-accent, var(--on-accent)) 9%, transparent)); }
+      .on-tbl-host[data-striped="true"] .on-table tbody tr:nth-child(even) { background: var(--on-tbl-stripe, color-mix(in oklch, var(--on-tbl-fg, var(--on-fg)) 5%, transparent)); }
+      .on-tbl-host[data-hover="true"] .on-table tbody tr:hover { background: var(--on-tbl-hover, color-mix(in oklch, var(--on-tbl-accent, var(--on-accent)) 10%, transparent)); }
       .on-tbl-host[data-bordered="true"] .on-table th,
       .on-tbl-host[data-bordered="true"] .on-table td { border: 1px solid var(--on-tbl-border, var(--on-border)); }
-      .on-tbl-host .on-table tbody tr[data-selected="true"] { background: color-mix(in oklch, var(--on-tbl-accent, var(--on-accent)) 14%, transparent); }
-      .on-tbl-host[data-density="compact"] { --on-tbl-pad: 0.32rem 0.6rem; }
+      .on-tbl-host .on-table tbody tr[data-selected="true"] { background: color-mix(in oklch, var(--on-tbl-accent, var(--on-accent)) 16%, transparent); }
+      .on-tbl-host[data-density="compact"] { --on-tbl-pad: 0.35rem 0.65rem; }
       .on-tbl-host[data-density="normal"]  { --on-tbl-pad: 0.65rem 0.85rem; }
       .on-tbl-host[data-density="relaxed"] { --on-tbl-pad: 0.95rem 1.1rem; }
-      .on-tbl-col-filter { width: 100%; min-width: 4.5rem; padding: 0.25rem 0.45rem; font-size: 0.75rem; border: 1px solid var(--on-border); border-radius: var(--on-radius-sm); background: var(--on-surface); color: var(--on-fg); }
-      .on-tbl-editing { outline: 2px solid var(--on-tbl-accent, var(--on-accent)); outline-offset: -2px; background: var(--on-surface); }
+      .on-tbl-th-inner { display: inline-flex; align-items: center; justify-content: space-between; gap: 0.4rem; width: 100%; }
+      .on-tbl-search-box {
+        display: inline-flex; align-items: center; gap: 0.4rem;
+        border: 1px solid var(--on-tbl-border, var(--on-border));
+        border-radius: var(--on-radius-sm);
+        background: color-mix(in oklch, var(--on-tbl-fg, var(--on-fg)) 5%, var(--on-surface));
+        padding: 0 0.55rem; height: 2rem;
+      }
+      .on-tbl-search-box input {
+        border: 0; outline: none; background: transparent; color: var(--on-fg);
+        font-size: 0.82rem; min-width: 9rem; width: 11rem;
+      }
+      .on-tbl-col-filter {
+        width: 100%; min-width: 4.5rem; padding: 0.28rem 0.5rem; font-size: 0.75rem;
+        border: 1px solid color-mix(in oklch, var(--on-tbl-head-fg, var(--on-fg)) 20%, transparent);
+        border-radius: var(--on-radius-sm);
+        background: color-mix(in oklch, var(--on-tbl-head-fg, var(--on-fg)) 8%, transparent);
+        color: var(--on-tbl-head-fg, var(--on-fg));
+        outline: none;
+      }
+      .on-tbl-col-filter::placeholder { color: color-mix(in oklch, var(--on-tbl-head-fg, var(--on-fg)) 55%, transparent); }
+      .on-tbl-col-filter:focus { border-color: var(--on-tbl-accent, var(--on-accent)); }
+      .on-tbl-pager { color: var(--on-tbl-fg, var(--on-fg-muted)); opacity: 0.85; font-size: 0.78rem; }
+      .on-tbl-sel-badge {
+        display: inline-flex; align-items: center; padding: 0.2rem 0.55rem;
+        border-radius: 9999px; font-size: 0.75rem; font-weight: 500;
+        border: 1px solid var(--on-tbl-border, var(--on-border));
+        color: var(--on-tbl-fg, var(--on-fg-muted));
+        background: color-mix(in oklch, var(--on-tbl-fg, var(--on-fg)) 6%, transparent);
+        white-space: nowrap;
+      }
+      .on-tbl-sel-badge[data-active="true"] {
+        background: var(--on-tbl-accent, var(--on-accent));
+        color: #fff; border-color: transparent;
+      }
+      .on-tbl-editing { outline: 2px solid var(--on-tbl-accent, var(--on-accent)); outline-offset: -2px; }
     `;
     document.head.appendChild(style);
   };
@@ -75,6 +124,11 @@
       if (val) host.style.setProperty(cssVar, val);
       else host.style.removeProperty(cssVar);
     });
+    const hasBg = Boolean(table.getAttribute("data-bg"));
+    host.style.padding = hasBg ? "0.9rem" : "";
+    if (!table.getAttribute("data-border-color") && hasBg) {
+      host.style.setProperty("--on-tbl-border", "color-mix(in oklch, var(--on-tbl-fg, var(--on-fg)) 15%, transparent)");
+    }
     host.setAttribute("data-striped", table.getAttribute("data-striped") === "true" ? "true" : "false");
     host.setAttribute("data-hover", table.getAttribute("data-hover") !== "false" ? "true" : "false");
     host.setAttribute("data-bordered", table.getAttribute("data-bordered") === "true" ? "true" : "false");
@@ -85,7 +139,7 @@
   const tableToRows = (table) => {
     const headers = Array.from(table.querySelectorAll("thead tr:first-child th"))
       .filter((th) => !th.hasAttribute("data-on-sel-col"))
-      .map((th) => th.getAttribute("data-label") || th.textContent.replace(/[▲▼⇅]/g, "").trim());
+      .map((th) => th.getAttribute("data-label") || th.textContent.trim());
     const rows = Array.from(table.querySelectorAll("tbody tr")).map((tr) => {
       const cells = Array.from(tr.children).filter((td) => !td.hasAttribute("data-on-sel-col"));
       return cells.map((td) => td.textContent.trim());
@@ -136,6 +190,7 @@
     const pageSizes = (table.getAttribute("data-page-sizes") || "").split(",").map((n) => parseInt(n.trim(), 10)).filter((n) => n > 0);
 
     let query = "";
+    let filterField = "all";
     const colQueries = {};
     const hiddenCols = new Set();
     let sortCol = -1;
@@ -186,39 +241,94 @@
     const wrap = table.closest(".on-table-wrap") || table;
     const host = document.createElement("div");
     host.className = "on-tbl-host on-stack on-gap-3";
-    if (table.getAttribute("data-bg")) host.style.padding = "0.85rem";
     wrap.parentNode.insertBefore(host, wrap);
 
     const toolbar = document.createElement("div");
     toolbar.className = "on-between on-wrap on-gap-2";
     const leftBar = document.createElement("div");
     leftBar.className = "on-row on-wrap on-gap-2";
+    leftBar.style.alignItems = "center";
     const rightBar = document.createElement("div");
     rightBar.className = "on-row on-wrap on-gap-2";
+    rightBar.style.alignItems = "center";
 
-    let selBadge = null;
-    if (hasSelect) {
-      selBadge = document.createElement("span");
-      selBadge.className = "on-badge";
-      selBadge.textContent = "0 selected";
-      leftBar.appendChild(selBadge);
-    }
+    const ths = Array.from(table.querySelectorAll("thead tr:first-child th"));
 
     if (hasSearch) {
+      const fieldSel = document.createElement("select");
+      fieldSel.className = "on-select";
+      fieldSel.setAttribute("aria-label", "Filter field");
+      fieldSel.style.width = "auto";
+      fieldSel.style.height = "2rem";
+      fieldSel.style.fontSize = "0.78rem";
+      const allOpt = document.createElement("option");
+      allOpt.value = "all"; allOpt.textContent = "All fields";
+      fieldSel.appendChild(allOpt);
+      ths.forEach((th, idx) => {
+        if (th.hasAttribute("data-on-sel-col")) return;
+        const o = document.createElement("option");
+        o.value = String(idx);
+        o.textContent = th.getAttribute("data-label") || th.textContent.trim();
+        fieldSel.appendChild(o);
+      });
+      fieldSel.addEventListener("change", () => { filterField = fieldSel.value; page = 1; render(); });
+
+      const sBox = document.createElement("label");
+      sBox.className = "on-tbl-search-box";
+      sBox.innerHTML = SVG_SEARCH;
       const inp = document.createElement("input");
       inp.type = "search";
-      inp.className = "on-input";
       inp.placeholder = table.getAttribute("data-search-placeholder") || "Filter rows...";
-      inp.style.maxWidth = "15rem";
       inp.addEventListener("input", () => {
         query = inp.value.trim().toLowerCase();
         page = 1;
         render();
       });
-      leftBar.appendChild(inp);
+      sBox.appendChild(inp);
+      leftBar.append(fieldSel, sBox);
     }
 
-    const ths = Array.from(table.querySelectorAll("thead tr:first-child th"));
+    let selBadge = null;
+    if (hasSelect) {
+      selBadge = document.createElement("span");
+      selBadge.className = "on-tbl-sel-badge";
+      selBadge.textContent = "0 selected";
+      leftBar.appendChild(selBadge);
+    }
+
+    let fRow = null;
+    if (hasColFilters && table.tHead) {
+      fRow = document.createElement("tr");
+      fRow.hidden = table.getAttribute("data-col-filters-open") !== "true";
+      ths.forEach((th, idx) => {
+        const cell = document.createElement("th");
+        if (th.hasAttribute("data-on-sel-col")) { fRow.appendChild(cell); return; }
+        const inp = document.createElement("input");
+        inp.type = "search";
+        inp.className = "on-tbl-col-filter";
+        inp.placeholder = `Filter ${th.getAttribute("data-label") || th.textContent.trim()}...`;
+        inp.addEventListener("input", () => {
+          colQueries[idx] = inp.value.trim().toLowerCase();
+          page = 1;
+          render();
+        });
+        cell.appendChild(inp);
+        fRow.appendChild(cell);
+      });
+      table.tHead.appendChild(fRow);
+
+      const fBtn = document.createElement("button");
+      fBtn.type = "button";
+      fBtn.className = "on-btn";
+      fBtn.setAttribute("data-size", "sm");
+      fBtn.innerHTML = `${SVG_FILTER} <span>Filters</span>`;
+      fBtn.addEventListener("click", () => {
+        fRow.hidden = !fRow.hidden;
+        fBtn.setAttribute("data-variant", fRow.hidden ? "" : "primary");
+      });
+      rightBar.appendChild(fBtn);
+    }
+
     if (hasColToggle) {
       const det = document.createElement("details");
       det.className = "on-menu";
@@ -244,7 +354,7 @@
           applyColVisibility();
         });
         const span = document.createElement("span");
-        span.textContent = th.getAttribute("data-label") || th.textContent.replace(/[▲▼⇅]/g, "").trim();
+        span.textContent = th.getAttribute("data-label") || th.textContent.trim();
         lbl.append(cb, span);
         panel.appendChild(lbl);
       });
@@ -257,6 +367,7 @@
       sel.className = "on-select";
       sel.setAttribute("aria-label", "Row density");
       sel.style.width = "auto";
+      sel.style.height = "2rem";
       sel.style.fontSize = "0.78rem";
       [["normal", "Normal"], ["compact", "Compact"], ["relaxed", "Relaxed"]].forEach(([v, t]) => {
         const o = document.createElement("option");
@@ -292,26 +403,6 @@
     }
     host.appendChild(wrap);
 
-    if (hasColFilters && table.tHead) {
-      const fRow = document.createElement("tr");
-      ths.forEach((th, idx) => {
-        const cell = document.createElement("th");
-        if (th.hasAttribute("data-on-sel-col")) { fRow.appendChild(cell); return; }
-        const inp = document.createElement("input");
-        inp.type = "search";
-        inp.className = "on-tbl-col-filter";
-        inp.placeholder = "Filter...";
-        inp.addEventListener("input", () => {
-          colQueries[idx] = inp.value.trim().toLowerCase();
-          page = 1;
-          render();
-        });
-        cell.appendChild(inp);
-        fRow.appendChild(cell);
-      });
-      table.tHead.appendChild(fRow);
-    }
-
     if (isEditable) {
       tbody.addEventListener("dblclick", (e) => {
         const td = e.target?.closest("td");
@@ -338,7 +429,7 @@
     if (pageSize > 0 || pageSizes.length) {
       if (!pageSize && pageSizes.length) pageSize = pageSizes[0];
       pager = document.createElement("div");
-      pager.className = "on-between on-wrap on-gap-2 on-text-xs on-muted";
+      pager.className = "on-between on-wrap on-gap-2 on-tbl-pager";
       infoEl = document.createElement("span");
       const btns = document.createElement("div");
       btns.className = "on-row on-gap-1";
@@ -347,6 +438,7 @@
         pSel.className = "on-select";
         pSel.setAttribute("aria-label", "Rows per page");
         pSel.style.width = "auto";
+        pSel.style.height = "2rem";
         pSel.style.fontSize = "0.75rem";
         pageSizes.forEach((n) => {
           const o = document.createElement("option");
@@ -372,7 +464,7 @@
       if (!selBadge) return;
       const count = allRows.filter((tr) => tr.querySelector('input[data-on-row-cb="1"]')?.checked).length;
       selBadge.textContent = `${count} selected`;
-      selBadge.setAttribute("data-variant", count > 0 ? "accent" : "");
+      selBadge.setAttribute("data-active", count > 0 ? "true" : "false");
     }
 
     function applyColVisibility() {
@@ -388,19 +480,15 @@
         if (th.hasAttribute("data-on-sel-col") || th.getAttribute("data-sort") === "false") return;
         th.style.cursor = "pointer";
         th.style.userSelect = "none";
-        if (!th.hasAttribute("data-label")) th.setAttribute("data-label", th.textContent.trim());
-        const ind = document.createElement("span");
-        ind.className = "on-muted";
-        ind.style.marginLeft = "0.3rem";
-        ind.style.fontSize = "0.7em";
-        ind.textContent = "⇅";
-        th.appendChild(ind);
+        const label = th.getAttribute("data-label") || th.textContent.trim();
+        th.setAttribute("data-label", label);
+        th.innerHTML = `<span class="on-tbl-th-inner"><span>${label}</span><span class="on-tbl-sort-icon" style="display:inline-flex">${SVG_SORT_NONE}</span></span>`;
         th.addEventListener("click", () => {
           if (sortCol === idx) sortDir *= -1;
           else { sortCol = idx; sortDir = 1; }
           ths.forEach((h2, j) => {
-            const s = h2.querySelector("span.on-muted");
-            if (s) s.textContent = j === sortCol ? (sortDir === 1 ? "▲" : "▼") : "⇅";
+            const ic = h2.querySelector(".on-tbl-sort-icon");
+            if (ic) ic.innerHTML = j === sortCol ? (sortDir === 1 ? SVG_SORT_ASC : SVG_SORT_DESC) : SVG_SORT_NONE;
           });
           page = 1;
           render();
@@ -410,7 +498,14 @@
 
     function render() {
       const matched = allRows.filter((tr) => {
-        if (query && !tr.textContent.toLowerCase().includes(query)) return false;
+        if (query) {
+          if (filterField === "all") {
+            if (!tr.textContent.toLowerCase().includes(query)) return false;
+          } else {
+            const ci = parseInt(filterField, 10);
+            if (!(tr.children[ci]?.textContent || "").toLowerCase().includes(query)) return false;
+          }
+        }
         for (const [ci, q] of Object.entries(colQueries)) {
           if (q && !(tr.children[ci]?.textContent || "").toLowerCase().includes(q)) return false;
         }
