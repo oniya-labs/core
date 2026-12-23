@@ -83,6 +83,7 @@
     "oniya-motion.js",
     "oniya-i18n.js",
     "oniya-date.js",
+    "oniya-charts.js",
     "manifest.json",
     "mobile.json",
     "icons.json",
