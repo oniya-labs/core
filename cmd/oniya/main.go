@@ -18,7 +18,7 @@ import (
 	"github.com/oniya-labs/core/internal/wrap"
 )
 
-const version = "0.6.0"
+const version = "0.6.1"
 
 func main() {
 	if len(os.Args) < 2 {
@@ -83,7 +83,7 @@ Commands:
   init       Scaffold a new Oniya project (UI + Backend + Agent MCP configs)
   add        List or emit Oniya component snippets (use --list or --out <file>)
   dev        Start unified polyglot dev server & reverse proxy from oniya.toml
-  db         Inspect or verify [db] configuration & Turso connectivity (check | env)
+  db         Manage [db] config & storage (check | migrate | inspect | seed | env)
   render     Compile a Markdown UI file (.oniya.md) into standalone Oniya HTML
   watch      Watch pages/*.oniya.md and auto-compile to HTML on save
   mock       Start zero-config mock REST/form API server (/api/<resource>)

@@ -714,6 +714,18 @@
         "Do not hide essential information inside tooltips alone; pair with visible labels or aria-label."
       ],
       "example": "<span class=\"on-tip\" data-tip=\"Copy snippet\"><button class=\"on-btn\" data-size=\"sm\" type=\"button\">Hover me</button></span>"
+    },
+    {
+      "name": "collapse",
+      "group": "Layout",
+      "class": "on-collapse",
+      "parts": ["on-collapse-body"],
+      "summary": "Zero-JS collapsible section/card using native <details> and <summary>.",
+      "variants": [],
+      "a11y": [
+        "Use a clear descriptive heading or label inside <summary>."
+      ],
+      "example": "<details class=\"on-collapse\" open><summary><span>Section Title</span></summary><div class=\"on-collapse-body on-stack on-gap-3\"><p class=\"on-muted\">Collapsible content.</p></div></details>"
     }
   ],
   "patterns": [
