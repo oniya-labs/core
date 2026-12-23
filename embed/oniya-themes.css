@@ -2,7 +2,7 @@
  * Oniya Signature Themes (opt-in) — v0.5.3
  * Distinct visual personalities via data-on-preset="<name>" on <html> or any container.
  * Uses only existing --on-* tokens so every core + mobile component transforms automatically.
- * Presets: minimal | classic | arcade | comic | cyberpunk | glass | pastel | terminal | nordic | obsidian | swiss | espresso | matcha | ocean | brutal | blueprint | clay | newspaper
+ * Presets: minimal | classic | arcade | comic | cyberpunk | glass | pastel | terminal | nordic | obsidian | swiss | espresso | matcha | ocean | brutal | blueprint | platinum | newspaper
  */
 
 @layer oniya.tokens {
@@ -322,23 +322,23 @@
     --on-font-sans: var(--on-font-mono);
   }
 
-  /* 17. Clay — tactile 3D puffy claymorphism with squishy corners & dual depth */
-  [data-on-preset="clay"] {
-    --on-bg: oklch(0.935 0.018 72);
-    --on-surface: oklch(0.975 0.01 72);
-    --on-surface-muted: oklch(0.91 0.024 72);
-    --on-border: oklch(0.88 0.02 72);
-    --on-fg: oklch(0.24 0.025 35);
-    --on-fg-muted: oklch(0.48 0.025 45);
-    --on-accent: oklch(0.66 0.19 30);
-    --on-accent-fg: oklch(0.99 0.005 72);
-    --on-accent-hover: oklch(0.6 0.2 30);
-    --on-brand: oklch(0.66 0.19 30);
-    --on-radius-sm: 0.75rem;
-    --on-radius-md: 1.05rem;
-    --on-radius-lg: 1.45rem;
-    --on-shadow-sm: inset 0 -3px 6px oklch(0.65 0.04 55 / 0.18), inset 0 2px 4px oklch(1 0 0 / 0.9), 0 8px 18px oklch(0.5 0.04 55 / 0.14);
-    --on-shadow-md: inset 0 -4px 8px oklch(0.65 0.04 55 / 0.22), inset 0 3px 6px oklch(1 0 0 / 0.95), 0 14px 28px oklch(0.5 0.04 55 / 0.18);
+  /* 17. Platinum — classic desktop OS beveled window chrome & 0px corners */
+  [data-on-preset="platinum"] {
+    --on-bg: oklch(0.87 0.005 260);
+    --on-surface: oklch(0.95 0.004 260);
+    --on-surface-muted: oklch(0.9 0.005 260);
+    --on-border: oklch(0.45 0.01 260);
+    --on-fg: oklch(0.14 0.01 260);
+    --on-fg-muted: oklch(0.38 0.01 260);
+    --on-accent: oklch(0.45 0.16 258);
+    --on-accent-fg: oklch(0.99 0 0);
+    --on-accent-hover: oklch(0.39 0.17 258);
+    --on-brand: oklch(0.45 0.16 258);
+    --on-radius-sm: 0px;
+    --on-radius-md: 0px;
+    --on-radius-lg: 0px;
+    --on-shadow-sm: inset 1.5px 1.5px 0 #fff, inset -1.5px -1.5px 0 oklch(0.6 0.01 260);
+    --on-shadow-md: inset 1.5px 1.5px 0 #fff, inset -1.5px -1.5px 0 oklch(0.55 0.01 260), 2px 2px 0 oklch(0.2 0 0 / 0.25);
   }
 
   /* 18. Newspaper — broadsheet print paper, serif ink & crimson masthead */
@@ -407,12 +407,12 @@
   [data-on-preset="blueprint"] :is(.on-card, .on-stat, .on-collapse) {
     border: 1px dashed var(--on-border);
   }
-  [data-on-preset="clay"] :is(.on-card, .on-btn, .on-stat, .on-collapse) {
-    border: 0;
+  [data-on-preset="platinum"] :is(.on-card, .on-btn, .on-stat, .on-collapse) {
+    border: 1px solid var(--on-border);
     box-shadow: var(--on-shadow-sm);
   }
-  [data-on-preset="clay"] .on-btn[data-variant="primary"] {
-    box-shadow: inset 0 -3px 6px oklch(0.4 0.15 30 / 0.35), inset 0 2px 4px oklch(1 0 0 / 0.45), 0 8px 16px oklch(0.5 0.15 30 / 0.25);
+  [data-on-preset="platinum"] .on-btn:active {
+    box-shadow: inset 1.5px 1.5px 0 oklch(0.55 0.01 260), inset -1.5px -1.5px 0 #fff;
   }
   [data-on-preset="newspaper"] {
     font-family: "Georgia", "Times New Roman", serif;
