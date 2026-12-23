@@ -278,7 +278,38 @@ func RenderMarkdown(src string) string {
 				if attrs["checked"] == "true" {
 					checked = " checked"
 				}
-				out.WriteString(fmt.Sprintf(`<label class="on-row" style="cursor:pointer"><input type="checkbox" role="switch" class="on-switch" name="%s"%s /><span class="on-text-sm">%s</span></label>`+"\n", html.EscapeString(attrs["name"]), checked, html.EscapeString(attrs["label"])))
+				swId := ""
+				if attrs["id"] != "" {
+					swId = fmt.Sprintf(` id="%s"`, html.EscapeString(attrs["id"]))
+				}
+				out.WriteString(fmt.Sprintf(`<label class="on-between on-text-xs" style="cursor:pointer;padding:0.15rem 0.25rem"><span class="on-muted">%s</span><input%s type="checkbox" role="switch" class="on-switch" name="%s"%s /></label>`+"\n", html.EscapeString(attrs["label"]), swId, html.EscapeString(attrs["name"]), checked))
+			case "shell":
+				idAttr := ""
+				if attrs["id"] != "" {
+					idAttr = fmt.Sprintf(` id="%s"`, html.EscapeString(attrs["id"]))
+				}
+				out.WriteString(fmt.Sprintf(`<div class="app-shell"%s>`+"\n", idAttr))
+				openBlocks = append(openBlocks, "</div>")
+			case "sidebar":
+				idAttr := ""
+				if attrs["id"] != "" {
+					idAttr = fmt.Sprintf(` id="%s"`, html.EscapeString(attrs["id"]))
+				}
+				out.WriteString(fmt.Sprintf(`<aside class="app-sidebar"%s>`+"\n", idAttr))
+				openBlocks = append(openBlocks, "</aside>")
+			case "drawer":
+				idAttr := ""
+				if attrs["id"] != "" {
+					idAttr = fmt.Sprintf(` id="%s"`, html.EscapeString(attrs["id"]))
+				}
+				out.WriteString(fmt.Sprintf(`<div class="sb-drawer"%s>`+"\n", idAttr))
+				openBlocks = append(openBlocks, "</div>")
+			case "router-view":
+				rvId := attrs["id"]
+				if rvId == "" {
+					rvId = "router-view"
+				}
+				out.WriteString(fmt.Sprintf(`<div class="app-content"><main id="%s" class="app-main"></main></div>`+"\n", html.EscapeString(rvId)))
 			case "progress":
 				val := html.EscapeString(attrs["value"])
 				if val == "" {

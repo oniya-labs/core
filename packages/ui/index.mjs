@@ -199,7 +199,8 @@ export function renderMarkdown(src, options = {}) {
         const elId = escapeHtml(attrs.id || nm);
         out.push(`<div class="on-field"><label class="on-label" for="${elId}">${escapeHtml(attrs.label || nm)}</label><textarea id="${elId}" name="${nm}" class="on-textarea" placeholder="${escapeHtml(attrs.placeholder || "")}"></textarea></div>`);
       } else if (name === "switch") {
-        out.push(`<label class="on-row" style="cursor:pointer"><input type="checkbox" role="switch" class="on-switch" name="${escapeHtml(attrs.name || "")}"${attrs.checked === "true" ? " checked" : ""} /><span class="on-text-sm">${escapeHtml(attrs.label || "")}</span></label>`);
+        const swId = attrs.id ? ` id="${escapeHtml(attrs.id)}"` : "";
+        out.push(`<label class="on-between on-text-xs" style="cursor:pointer;padding:0.15rem 0.25rem"><span class="on-muted">${escapeHtml(attrs.label || "")}</span><input${swId} type="checkbox" role="switch" class="on-switch" name="${escapeHtml(attrs.name || "")}"${attrs.checked === "true" ? " checked" : ""} /></label>`);
       } else if (name === "progress") {
         const val = escapeHtml(attrs.value || "0");
         const max = escapeHtml(attrs.max || "100");
@@ -214,9 +215,62 @@ export function renderMarkdown(src, options = {}) {
       } else if (name === "badge") {
         out.push(`<span class="on-badge"${v}${idAttr}>${escapeHtml(attrs.label || "")}</span>`);
       } else if (name === "button") {
-        out.push(attrs.href ? `<a class="on-btn"${v}${szAttr}${idAttr} href="${escapeHtml(safeURL(attrs.href))}">${escapeHtml(attrs.label || "Button")}</a>` : `<button class="on-btn"${v}${szAttr}${idAttr} type="${escapeHtml(attrs.type || "button")}">${escapeHtml(attrs.label || "Button")}</button>`);
+        const ic = attrs.icon ? `<i class="on-icon on-icon-${escapeHtml(attrs.icon)}" aria-hidden="true"></i>` : "";
+        const lbl = attrs.label !== undefined ? escapeHtml(attrs.label) : (ic ? "" : "Button");
+        const content = ic && lbl ? `${ic} ${lbl}` : `${ic}${lbl}`;
+        out.push(attrs.href ? `<a class="on-btn"${v}${szAttr}${idAttr} href="${escapeHtml(safeURL(attrs.href))}">${content}</a>` : `<button class="on-btn"${v}${szAttr}${idAttr} type="${escapeHtml(attrs.type || "button")}">${content}</button>`);
       } else if (name === "mount") {
         out.push(`<div${idAttr} class="on-stack on-gap-2">${attrs.placeholder ? `<p class="on-muted on-text-sm">${escapeHtml(attrs.placeholder)}</p>` : ""}</div>`);
+      } else if (name === "shell") {
+        out.push(`<div class="app-shell"${idAttr}>`);
+        stack.push("</div>");
+      } else if (name === "sidebar") {
+        out.push(`<aside class="app-sidebar"${idAttr}>`);
+        stack.push("</aside>");
+      } else if (name === "drawer") {
+        out.push(`<div class="sb-drawer"${idAttr}>`);
+        stack.push("</div>");
+      } else if (name === "nav") {
+        out.push(`<nav class="app-nav"${idAttr} aria-label="${escapeHtml(attrs.label || "Navigation")}">`);
+        stack.push("</nav>");
+      } else if (name === "nav-item") {
+        const ic = attrs.icon ? `<i class="on-icon on-icon-${escapeHtml(attrs.icon)}" aria-hidden="true"></i>` : "";
+        const badge = attrs.badge || attrs["badge-id"]
+          ? `<span${attrs["badge-id"] ? ` id="${escapeHtml(attrs["badge-id"])}"` : ""} class="on-badge"${attrs["badge-variant"] ? ` data-variant="${escapeHtml(attrs["badge-variant"])}"` : ""}>${escapeHtml(attrs.badge || "")}</span>`
+          : "";
+        const inner = `<span class="on-row on-gap-2">${ic}${escapeHtml(attrs.label || "")}</span>${badge}`;
+        if (attrs.href) {
+          const linkAttr = attrs.link ? ` data-on-link="${escapeHtml(attrs.link)}"` : "";
+          out.push(`<a class="on-btn" data-variant="ghost" data-size="sm" href="${escapeHtml(safeURL(attrs.href))}"${linkAttr}${idAttr}>${inner}</a>`);
+        } else {
+          const qvAttr = attrs["quick-view"] ? ` data-quick-view="${escapeHtml(attrs["quick-view"])}"` : "";
+          out.push(`<button class="on-btn" data-variant="ghost" data-size="sm" type="button"${qvAttr}${idAttr}>${inner}</button>`);
+        }
+      } else if (name === "tabbar") {
+        out.push(`<nav class="on-tabbar mobile-tabbar"${idAttr} aria-label="${escapeHtml(attrs.label || "Mobile Navigation")}">`);
+        stack.push("</nav>");
+      } else if (name === "tab") {
+        const ic = attrs.icon ? `<i class="on-icon on-icon-${escapeHtml(attrs.icon)}" aria-hidden="true"></i>` : "";
+        const linkAttr = attrs.link ? ` data-on-link="${escapeHtml(attrs.link)}"` : "";
+        out.push(`<a class="on-tabbar-item" href="${escapeHtml(safeURL(attrs.href || "#/") )}"${linkAttr}${idAttr}>${ic}<span>${escapeHtml(attrs.label || "")}</span></a>`);
+      } else if (name === "fab") {
+        const ic = `<i class="on-icon on-icon-${escapeHtml(attrs.icon || "plus")}" aria-hidden="true"></i>`;
+        out.push(`<button class="on-fab mobile-fab"${idAttr} type="button" aria-label="${escapeHtml(attrs.label || "Action")}">${ic}</button>`);
+      } else if (name === "router-view") {
+        out.push(`<div class="app-content"><main${idAttr || ' id="router-view"'} class="app-main"></main></div>`);
+      } else if (name === "each") {
+        out.push(`<div${idAttr} class="on-stack on-gap-2" data-on-each="${escapeHtml(attrs.items || "")}"></div>`);
+      } else if (name === "icon") {
+        const sz = attrs.size ? ` style="--on-icon-size:${escapeHtml(attrs.size)}"` : "";
+        out.push(`<i class="on-icon on-icon-${escapeHtml(attrs.name || "sparkles")}"${sz}${idAttr} aria-hidden="true"></i>`);
+      } else if (name === "kbd") {
+        out.push(`<kbd class="on-kbd"${idAttr}>${escapeHtml(attrs.key || "")}</kbd>`);
+      } else if (name === "preset-select") {
+        const presets = ["default", "minimal", "swiss", "obsidian", "nordic", "classic", "platinum", "espresso", "matcha", "ocean", "brutal", "blueprint", "newspaper", "glass", "pastel", "arcade", "comic", "cyberpunk", "terminal"];
+        const opts = presets.map((p) => `<option value="${p}">${p[0].toUpperCase() + p.slice(1)}</option>`).join("");
+        out.push(`<select${idAttr || ' id="preset-select"'} class="on-select" aria-label="Preset" style="flex:1;height:2rem;padding:0 1.75rem 0 0.6rem;font-size:0.8125rem" onchange="Oniya.setPreset(this.value);try{localStorage.setItem('on-preset',this.value);}catch(e){}">${opts}</select>`);
+      } else if (name === "theme-toggle") {
+        out.push(`<button class="on-btn" data-size="sm" data-on-theme-toggle${idAttr} type="button">${escapeHtml(attrs.label || "Theme")}</button>`);
       } else if (name === "sep") {
         out.push('<hr class="on-sep" />');
       } else if (name === "endpoint" || name === "use") {
