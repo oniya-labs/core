@@ -196,6 +196,60 @@
       </div>
       <div id="sub-table-wrap" class="on-table-wrap"></div>
     </section>
+
+    <!-- VALIDATION GUIDE & LIVE DEMO -->
+    <section class="on-card on-stack on-gap-4" id="validation">
+      <div class="on-between on-wrap on-gap-2">
+        <div>
+          <h2 class="on-card-title">Field Validation (<code>oniya-validate.js</code> &amp; <code>api.oniya.md</code>) <span class="on-badge" data-variant="accent">v0.7.4</span></h2>
+          <p class="on-card-desc">Validate inputs live in the browser with <code>data-on-validate</code> + <code>data-on-rule</code>, and enforce matching types on the server with <code>schema:</code>.</p>
+        </div>
+        <a class="on-btn" data-size="sm" href="./plugins.html">Plugins</a>
+      </div>
+
+      <div class="on-grid on-md-grid-2 on-gap-4">
+        <form class="on-card on-stack on-gap-2" data-on-validate novalidate onsubmit="event.preventDefault(); window.Oniya?.toast('Form valid!', { variant: 'success' });">
+          <strong class="on-text-sm">Live Validation Demo (try submitting empty or invalid)</strong>
+          <div class="on-field">
+            <label class="on-label" for="val-name">Full Name (<code>required|min:3</code>)</label>
+            <input id="val-name" class="on-input" data-on-rule="required|min:3" placeholder="Ada Lovelace" />
+          </div>
+          <div class="on-field">
+            <label class="on-label" for="val-email">Work Email (<code>required|email</code>)</label>
+            <input id="val-email" class="on-input" type="email" data-on-rule="required|email" placeholder="ada@analytical.io" />
+          </div>
+          <div class="on-field">
+            <label class="on-label" for="val-seats">Seats (<code>required|number</code>)</label>
+            <input id="val-seats" class="on-input" data-on-rule="required|number" placeholder="5" />
+          </div>
+          <button class="on-btn" data-variant="primary" data-size="sm" type="submit">Validate &amp; Submit</button>
+        </form>
+
+        <div class="on-stack on-gap-2">
+          <div class="on-table-wrap">
+            <table class="on-table">
+              <thead>
+                <tr><th scope="col">Rule</th><th scope="col">Behavior</th></tr>
+              </thead>
+              <tbody>
+                <tr><td class="on-mono">required</td><td>Non-empty value (also checked for native <code>required</code>).</td></tr>
+                <tr><td class="on-mono">email</td><td>Valid email format (<code>name@domain.tld</code>).</td></tr>
+                <tr><td class="on-mono">number</td><td>Valid numeric value (<code>!Number.isNaN(Number(val))</code>).</td></tr>
+                <tr><td class="on-mono">min:N / max:N</td><td>Minimum / maximum character length; chain with <code>|</code>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <pre class="on-code on-text-xs on-m-0"><code>&lt;!-- 1. Client plugin (unpkg) --&gt;
+&lt;script src="https://unpkg.com/@oniya-labs/ui@0.7.4/oniya-validate.js" defer&gt;&lt;/script&gt;
+&lt;form data-on-validate&gt;
+  &lt;input class="on-input" data-on-rule="required|email" /&gt;
+&lt;/form&gt;
+
+&lt;!-- 2. Server schema in api.oniya.md --&gt;
+:::endpoint method="POST" path="/leads" store="leads" schema="name:string!,email:string!,seats:number"</code></pre>
+        </div>
+      </div>
+    </section>
   </main>
 
   
@@ -214,6 +268,7 @@
   </footer>
 
   <script src="./assets/oniya.js" defer></script>
+  <script src="./assets/oniya-validate.js" defer></script>
   <script>
     const KEY = "oniya_form_builder_subs_v1";
     const PRESETS = {
