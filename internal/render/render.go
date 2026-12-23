@@ -231,6 +231,17 @@ func RenderMarkdown(src string) string {
 				}
 				out.WriteString(fmt.Sprintf(`<details class="on-collapse"%s><summary>%s</summary><div class="on-collapse-body on-stack on-gap-3">`+"\n", openAttr, html.EscapeString(title)))
 				openBlocks = append(openBlocks, "</div></details>")
+			case "dialog":
+				idAttr := ""
+				if attrs["id"] != "" {
+					idAttr = fmt.Sprintf(` id="%s"`, html.EscapeString(attrs["id"]))
+				}
+				title := attrs["title"]
+				if title == "" {
+					title = "Details"
+				}
+				out.WriteString(fmt.Sprintf(`<dialog class="on-dialog"%s style="max-width:36rem;width:calc(100vw - 2rem)"><div class="on-stack on-gap-3"><div class="on-between"><strong class="on-text-lg">%s</strong><button class="on-btn" data-size="sm" data-variant="ghost" type="button" onclick="this.closest('dialog').close()" aria-label="Close">✕</button></div>`+"\n", idAttr, html.EscapeString(title)))
+				openBlocks = append(openBlocks, "</div></dialog>")
 			case "form":
 				action := html.EscapeString(safeURL(attrs["action"]))
 				method := strings.ToLower(attrs["method"])
