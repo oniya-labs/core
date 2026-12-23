@@ -66,6 +66,8 @@ var KnownPlugins = []PluginInfo{
 	{Name: "calendar", File: "oniya-calendar.js", Summary: "Month & Week event calendar"},
 	{Name: "auth", File: "oniya-auth.js", Summary: "OTP inputs, password strength, countdown & passkeys"},
 	{Name: "ws", File: "oniya-ws.js", Summary: "WebSocket client with auto-reconnect, heartbeat & offline queue"},
+	{Name: "virtual", File: "oniya-virtual.js", Summary: "Virtualized 100k+ row scroller at 60fps"},
+	{Name: "pdf", File: "oniya-pdf.js", Summary: "Zero-dep A4/Letter invoice & report PDF/print exporter"},
 	{Name: "stream", File: "oniya-stream.js", Summary: "Live SSE AI streaming runtime"},
 	{Name: "spec", File: "oniya-spec.js", Summary: "Safe JSON-to-UI (A2UI) renderer"},
 }

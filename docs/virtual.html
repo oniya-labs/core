@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Virtual Scroller (oniya-virtual.js) — Oniya UI</title>
+  <meta name="description" content="Zero-dependency virtualized scroller for rendering 100,000+ rows at 60fps without DOM bloat." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <link rel="stylesheet" href="./assets/oniya.css" />
+  <link rel="stylesheet" href="./assets/oniya-themes.css" />
+  <link rel="stylesheet" href="./assets/oniya-icons-line.css" />
+  <style>
+    .site-header { position: sticky; top: 0; z-index: 50; border-bottom: 1px solid var(--on-border); background: color-mix(in oklch, var(--on-bg) 85%, transparent); backdrop-filter: blur(12px); }
+    .header-inner { max-width: 80rem; margin: 0 auto; padding: 0 1.25rem; height: 3.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .brand { display: inline-flex; align-items: center; gap: 0.55rem; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; }
+    .nav-links { display: flex; align-items: center; gap: 0.25rem; }
+    .nav-links a { padding: 0.35rem 0.65rem; border-radius: var(--on-radius-sm); font-size: 0.875rem; color: var(--on-fg-muted); white-space: nowrap; }
+    .nav-links a:hover { color: var(--on-fg); background: var(--on-surface-muted); }
+    .nav-links summary { list-style: none; padding: 0.35rem 0.65rem; border-radius: var(--on-radius-sm); font-size: 0.875rem; color: var(--on-fg-muted); cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 0.3rem; }
+    .nav-links summary::-webkit-details-marker { display: none; }
+    .nav-links summary:hover, .nav-links details[open] > summary { color: var(--on-fg); background: var(--on-surface-muted); }
+    .nav-links .on-menu-panel a { padding: 0.45rem 0.65rem; border-radius: var(--on-radius-sm); font-size: 0.85rem; color: var(--on-fg-muted); white-space: nowrap; }
+    .nav-links .on-menu-panel a:hover { color: var(--on-fg); background: var(--on-surface-muted); }
+    .mobile-nav { display: none; }
+    @media (max-width: 820px) { .nav-links { display: none; } .mobile-nav { display: inline-block; } .header-gh { display: none; } }
+    .page-wrap { max-width: 80rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    body { min-height: 100dvh; display: flex; flex-direction: column; }
+    body > main { flex: 1; width: 100%; }
+  </style>
+  <script>try{var t=localStorage.getItem("on-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-on-theme",t);var p=localStorage.getItem("on-preset");if(p&&p!=="default")document.documentElement.setAttribute("data-on-preset",p)}catch(e){}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./index.html"><img src="./assets/favicon.svg" alt="" width="24" height="24" style="border-radius:6px" /><span>Oniya</span><span class="on-badge">v0.7.5</span></a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="./components.html">Components</a>
+        <a href="./templates.html">Templates</a>
+        <details class="on-menu"><summary>Build <i class="on-icon on-icon-chevron-down" aria-hidden="true"></i></summary><div class="on-menu-panel"><a class="on-menu-item" href="./plugins.html">Plugins</a><a class="on-menu-item" href="./charts.html">Charts</a><a class="on-menu-item" href="./table.html">DataGrid</a></div></details>
+        <details class="on-menu"><summary>Docs <i class="on-icon on-icon-chevron-down" aria-hidden="true"></i></summary><div class="on-menu-panel"><a class="on-menu-item" href="./start.html">Get Started</a><a class="on-menu-item" href="./config.html">oniya.toml</a></div></details>
+      </nav>
+      <div class="on-row">
+        <button class="on-btn" data-size="sm" data-on-theme-toggle type="button" aria-label="Toggle theme" title="Toggle theme"><i class="on-icon on-icon-moon" aria-hidden="true"></i></button>
+        <a class="on-btn header-gh" data-variant="primary" data-size="sm" href="https://github.com/oniya-labs/core">GitHub</a>
+        <details class="on-menu mobile-nav"><summary class="on-btn" data-size="sm" aria-label="Open menu"><i class="on-icon on-icon-menu" aria-hidden="true"></i></summary></details>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-wrap on-stack on-gap-6">
+    <div>
+      <nav class="on-breadcrumb" aria-label="Breadcrumb"><a href="./index.html">Home</a><span aria-hidden="true">/</span><a href="./plugins.html">Plugins</a><span aria-hidden="true">/</span><span>Virtual Scroller</span></nav>
+      <h1 class="on-heading" style="margin-top:0.5rem;font-size:2rem">Oniya Virtual Scroller (<code>oniya-virtual.js</code>) <span class="on-badge" data-variant="accent">100k+ Rows · 60fps</span></h1>
+      <p class="on-muted on-text" style="margin-top:0.35rem;max-width:48rem">Render 100,000+ rows smoothly by mounting only the visible viewport slice + overscan buffer.</p>
+    </div>
+
+    <section class="on-card on-stack on-gap-4">
+      <div class="on-between on-wrap on-gap-2"><h2 class="on-card-title">1. Quick Install (<code>unpkg</code>)</h2><button class="on-btn" data-size="sm" type="button" onclick="copyEl('v-cdn')">Copy</button></div>
+      <pre class="on-code on-text-xs on-m-0"><code id="v-cdn">&lt;script src="https://unpkg.com/@oniya-labs/ui/oniya-virtual.js" defer&gt;&lt;/script&gt;</code></pre>
+    </section>
+
+    <section class="on-card on-stack on-gap-4">
+      <div class="on-between on-wrap on-gap-2">
+        <div><h2 class="on-card-title">2. Live 100,000-Row Demo</h2><p class="on-card-desc">Only ~20 DOM nodes are mounted at any moment.</p></div>
+        <span id="v-range" class="on-badge" data-variant="accent">0 - 20 / 100,000</span>
+      </div>
+      <div class="on-row on-wrap on-gap-2">
+        <input id="v-jump" class="on-input" type="number" min="0" max="99999" value="50000" style="width:9rem" aria-label="Jump to row index" />
+        <button class="on-btn" data-variant="primary" data-size="sm" type="button" onclick="jumpTo()">Jump to Index</button>
+        <button class="on-btn" data-size="sm" type="button" onclick="setDataset(100000)">100,000 Rows</button>
+        <button class="on-btn" data-size="sm" type="button" onclick="setDataset(1000)">1,000 Rows</button>
+      </div>
+      <div id="v-list" style="height:340px;border:1px solid var(--on-border);border-radius:var(--on-radius-md)"></div>
+    </section>
+
+    <section class="on-grid on-md-grid-2 on-gap-4">
+      <article class="on-card on-stack on-gap-2">
+        <div class="on-between"><strong>3. Declarative HTML</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('v-html')">Copy</button></div>
+        <pre class="on-code on-text-xs on-m-0"><code id="v-html">&lt;template id="row-tpl"&gt;
+  &lt;div class="on-row on-between" style="padding:0 12px"&gt;
+    &lt;span&gt;{{name}}&lt;/span&gt;&lt;span class="on-muted"&gt;#{{index1}}&lt;/span&gt;
+  &lt;/div&gt;
+&lt;/template&gt;
+&lt;div data-on-virtual data-count="10000" data-height="360"
+     data-item-height="44" data-template="#row-tpl"&gt;&lt;/div&gt;</code></pre>
+      </article>
+      <article class="on-card on-stack on-gap-2">
+        <div class="on-between"><strong>4. JavaScript API</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('v-js')">Copy</button></div>
+        <pre class="on-code on-text-xs on-m-0"><code id="v-js">const list = OniyaVirtual.create("#v-list", {
+  items: largeArray,
+  itemHeight: 44,
+  overscan: 6,
+  renderItem: (item, i) =&gt; `&lt;div&gt;${i}: ${item.name}&lt;/div&gt;`
+});
+list.scrollToIndex(50000, "smooth");</code></pre>
+      </article>
+    </section>
+  </main>
+
+  <footer class="on-footer"><div class="on-footer-inner"><span>© 2026 Oniya Labs · MIT License</span><nav class="on-footer-links" aria-label="Footer"><a href="./plugins.html">Plugins</a><a href="./charts.html">Charts</a><a href="https://github.com/oniya-labs/core">GitHub</a></nav></div></footer>
+  <script src="./assets/oniya.js" defer></script>
+  <script src="./assets/oniya-virtual.js" defer></script>
+  <script src="./docs-search.js" defer></script>
+  <script>
+    function copyEl(id){const el=document.getElementById(id);if(!el)return;navigator.clipboard?.writeText(el.textContent.trim());window.Oniya?.toast("Copied to clipboard",{variant:"success"});}
+    let ctrl = null;
+    function makeItems(n){
+      const arr = new Array(n);
+      const roles = ["Engineer","Designer","PM","Analyst","SRE"];
+      for(let i=0;i<n;i++) arr[i] = { id: i+1, name: "Record " + (i+1).toLocaleString(), role: roles[i % roles.length], latency: (12 + (i % 85)) + "ms" };
+      return arr;
+    }
+    window.addEventListener("DOMContentLoaded", () => {
+      const el = document.getElementById("v-list");
+      el.addEventListener("on:virtual:range", (e) => {
+        const { start, end, total } = e.detail;
+        document.getElementById("v-range").textContent = `${start.toLocaleString()} - ${end.toLocaleString()} / ${total.toLocaleString()}`;
+      });
+      ctrl = window.OniyaVirtual.create(el, {
+        items: makeItems(100000),
+        itemHeight: 44,
+        renderItem: (it) => `<div class="on-row on-between" style="height:100%;padding:0 0.75rem;border-bottom:1px solid var(--on-border);align-items:center"><span class="on-text-sm"><strong>${it.name}</strong> <span class="on-muted">· ${it.role}</span></span><span class="on-badge">${it.latency}</span></div>`
+      });
+    });
+    function jumpTo(){ ctrl?.scrollToIndex(document.getElementById("v-jump").value, "smooth"); }
+    function setDataset(n){ ctrl?.setItems(makeItems(n)); }
+  </script>
+</body>
+</html>
