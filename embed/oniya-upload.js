@@ -82,6 +82,7 @@
             clearInterval(t);
             entry.status = "done";
             if (entry.badge) { entry.badge.textContent = "Ready"; entry.badge.setAttribute("data-variant", "success"); }
+            setTimeout(() => entry.bar?.remove(), 220);
             host.dispatchEvent(new CustomEvent("on:upload:done", { detail: entry }));
           }
         }, 80);
@@ -103,10 +104,12 @@
           entry.badge.textContent = ok ? "Uploaded" : `HTTP ${xhr.status}`;
           entry.badge.setAttribute("data-variant", ok ? "success" : "danger");
         }
+        setTimeout(() => entry.bar?.remove(), 220);
         host.dispatchEvent(new CustomEvent("on:upload:done", { detail: entry }));
       };
       xhr.onerror = () => {
         entry.status = "error";
+        entry.bar?.remove();
         if (entry.badge) { entry.badge.textContent = "Failed"; entry.badge.setAttribute("data-variant", "danger"); }
       };
       xhr.open("POST", url);
@@ -131,7 +134,9 @@
       const meta = document.createElement("div");
       meta.className = "on-up-meta";
       meta.innerHTML = `<div class="on-up-name">${esc(entry.file.name)}</div><div class="on-text-xs on-muted">${fmtSize(entry.file.size)}</div><div class="on-up-bar"><div class="on-up-fill"></div></div>`;
+      entry.bar = meta.querySelector(".on-up-bar");
       entry.fill = meta.querySelector(".on-up-fill");
+      if (entry.error) entry.bar?.remove();
       const badge = document.createElement("span");
       badge.className = "on-badge";
       badge.textContent = entry.error || "Uploading";
