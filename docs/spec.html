@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Full Specification — Oniya UI</title>
-  <meta name="description" content="Complete reference spec for all Oniya Core Web (52), Mobile UI (72), Icons (300/1,000), CSS asset budgets, CLI commands, and MCP tools." />
+  <meta name="description" content="Complete reference spec for all Oniya Core Web (72), Mobile UI (72), Icons (300/1,000), CSS asset budgets, CLI commands, and MCP tools." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&display=swap" rel="stylesheet" />
@@ -122,10 +122,10 @@
     </div>
 
     <section class="on-grid-4 on-gap-4" aria-label="Spec totals">
-      <div class="on-stat"><span class="on-stat-label">Core Web</span><span class="on-stat-value" id="cnt-core">38</span><span class="on-badge">manifest.json</span></div>
-      <div class="on-stat"><span class="on-stat-label">Mobile UI</span><span class="on-stat-value" id="cnt-mobile">46</span><span class="on-badge" data-variant="accent">mobile.json</span></div>
+      <div class="on-stat"><span class="on-stat-label">Core Web</span><span class="on-stat-value" id="cnt-core">72</span><span class="on-badge">manifest.json</span></div>
+      <div class="on-stat"><span class="on-stat-label">Mobile UI</span><span class="on-stat-value" id="cnt-mobile">72</span><span class="on-badge" data-variant="accent">mobile.json</span></div>
       <div class="on-stat"><span class="on-stat-label">Icons (Lite / Full)</span><span class="on-stat-value">300 / 1K</span><span class="on-badge" data-variant="success">3 Styles</span></div>
-      <div class="on-stat"><span class="on-stat-label">Core CSS (gz)</span><span class="on-stat-value">7.8 KB</span><span class="on-badge">Budget 8 KB</span></div>
+      <div class="on-stat"><span class="on-stat-label">Core CSS (gz)</span><span class="on-stat-value">10 KB</span><span class="on-badge">Budget 10 KB</span></div>
     </section>
 
     <section class="on-card on-stack on-gap-4" id="core-spec">
@@ -160,8 +160,8 @@
         <table class="on-table">
           <thead><tr><th scope="col">File</th><th scope="col">Purpose</th><th scope="col">CI Budget (gz)</th></tr></thead>
           <tbody>
-            <tr><td class="on-mono">oniya.css</td><td>72 core components, grid, tokens &amp; motion</td><td class="on-mono">&le; 8 KB</td></tr>
-            <tr><td class="on-mono">oniya-mobile.css</td><td>72 opt-in mobile-app components &amp; press states</td><td class="on-mono">&le; 4 KB</td></tr>
+            <tr><td class="on-mono">oniya.css</td><td>72 core components, grid, tokens &amp; motion</td><td class="on-mono">&le; 10 KB</td></tr>
+            <tr><td class="on-mono">oniya-mobile.css</td><td>72 opt-in mobile-app components &amp; press states</td><td class="on-mono">&le; 5 KB</td></tr>
             <tr><td class="on-mono">oniya-widget.css</td><td>Host-safe scoped embed CSS (no resets)</td><td class="on-mono">&le; 3 KB</td></tr>
             <tr><td class="on-mono">oniya-lite.css</td><td>IoT / Termux / ESP32 minimal CSS</td><td class="on-mono">&le; 1 KB</td></tr>
             <tr><td class="on-mono">oniya-icons-line.css</td><td>300 Lite Single-Tone icons (1.55px)</td><td class="on-mono">&le; 14 KB</td></tr>
