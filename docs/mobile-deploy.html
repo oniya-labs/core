@@ -19,13 +19,16 @@
     .nav-links { display: flex; align-items: center; gap: 0.25rem; }
     .nav-links a { padding: 0.35rem 0.65rem; border-radius: var(--on-radius-sm); font-size: 0.875rem; color: var(--on-fg-muted); white-space: nowrap; }
     .nav-links a:hover, .nav-links a[aria-current="page"] { color: var(--on-fg); background: var(--on-surface-muted); }
-    .page-wrap { max-width: 72rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    .page-wrap { max-width: 80rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
 
     .nav-links summary { list-style: none; padding: 0.35rem 0.65rem; border-radius: var(--on-radius-sm); font-size: 0.875rem; color: var(--on-fg-muted); cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 0.3rem; }
     .nav-links summary::-webkit-details-marker { display: none; }
     .nav-links summary:hover, .nav-links details[open] > summary { color: var(--on-fg); background: var(--on-surface-muted); }
     .nav-links .on-menu-panel a { padding: 0.45rem 0.65rem; border-radius: var(--on-radius-sm); font-size: 0.85rem; color: var(--on-fg-muted); white-space: nowrap; }
     .nav-links .on-menu-panel a:hover { color: var(--on-fg); background: var(--on-surface-muted); }
+
+    body { min-height: 100dvh; display: flex; flex-direction: column; }
+    body > main { flex: 1; width: 100%; }
   </style>
 </head>
 <body>
@@ -237,9 +240,12 @@ npx cap open ios       # Product -&gt; Archive for TestFlight / App Store</code>
     <div class="on-footer-inner">
       <span>© 2026 Oniya Labs · MIT License</span>
       <nav class="on-footer-links" aria-label="Footer">
-        <a href="./guides.html">Guides</a>
+        <a href="./components.html">Components</a>
         <a href="./mobile.html">Mobile UI</a>
-        <a href="./deploy.html">Web Deploy</a>
+        <a href="./plugins.html">Plugins</a>
+        <a href="./theme.html">Themes</a>
+        <a href="./ai.html">AI &amp; MCP</a>
+        <a href="./llms.txt">llms.txt</a>
         <a href="https://github.com/oniya-labs/core">GitHub</a>
       </nav>
     </div>

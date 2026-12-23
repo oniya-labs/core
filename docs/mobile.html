@@ -38,6 +38,9 @@
       .mobile-nav { display: inline-block; }
       .header-gh { display: none; }
     }
+
+    body { min-height: 100dvh; display: flex; flex-direction: column; }
+    body > main { flex: 1; width: 100%; }
   </style>
   <script>try{var t=localStorage.getItem("on-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-on-theme",t);var p=localStorage.getItem("on-preset");if(p&&p!=="default")document.documentElement.setAttribute("data-on-preset",p)}catch(e){}</script>
 </head>
@@ -153,8 +156,11 @@ npx @oniya-labs/ui tauri --dir dist       # or: capacitor</code></pre>
       <span>© 2026 Oniya Labs · MIT License</span>
       <nav class="on-footer-links" aria-label="Footer">
         <a href="./components.html">Components</a>
-        <a href="./icons.html">Icons</a>
-        <a href="./guides.html">Apps &amp; Mobile</a>
+        <a href="./mobile.html">Mobile UI</a>
+        <a href="./plugins.html">Plugins</a>
+        <a href="./theme.html">Themes</a>
+        <a href="./ai.html">AI &amp; MCP</a>
+        <a href="./llms.txt">llms.txt</a>
         <a href="https://github.com/oniya-labs/core">GitHub</a>
       </nav>
     </div>
