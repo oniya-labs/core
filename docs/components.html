@@ -52,12 +52,15 @@
     .group-heading { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 1rem; font-size: 1.25rem; letter-spacing: -0.02em; padding-bottom: 0.5rem; border-bottom: 1px solid var(--on-border); }
 
     .comp-card { scroll-margin-top: 4.75rem; padding: 0; overflow: hidden; }
-    .comp-head { padding: 1rem 1.2rem; border-bottom: 1px solid var(--on-border); display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
-    .comp-preview { padding: 1.35rem 1.2rem; background: var(--on-bg); border-bottom: 1px solid var(--on-border); overflow: hidden; }
+    .comp-head { padding: 0.9rem 1.15rem; border-bottom: 1px solid var(--on-border); display: flex; flex-wrap: nowrap; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
+    .comp-head > div:first-child { min-width: 0; flex: 1; }
+    .comp-preview { padding: 1.1rem 1.15rem; background: var(--on-bg); border-bottom: 1px solid var(--on-border); overflow: hidden; transform: translateZ(0); }
+    .comp-preview .on-tabbar, .comp-preview .on-appbar { position: static; }
+    #catalog .on-grid { align-items: start; }
     .comp-preview .on-shell { min-height: 7rem; grid-template-columns: 110px 1fr; border: 1px solid var(--on-border); border-radius: var(--on-radius-md); overflow: hidden; }
     .comp-preview .on-sidebar { position: static; height: auto; padding: 0.75rem; font-size: 0.8rem; }
     .comp-preview .on-main { padding: 0.75rem; font-size: 0.8rem; }
-    .comp-code-wrap { padding: 0.75rem 1.2rem 0.9rem; background: var(--on-surface-muted); border-bottom: 1px solid var(--on-border); display: flex; flex-direction: column; gap: 0.45rem; }
+    .comp-code-wrap { padding: 0.5rem 1.15rem; background: var(--on-surface-muted); border-bottom: 1px solid var(--on-border); display: flex; flex-direction: column; gap: 0.45rem; }
     .comp-code-bar { display: flex; align-items: center; justify-content: space-between; font-size: 0.7rem; color: var(--on-fg-muted); text-transform: uppercase; letter-spacing: 0.04em; }
     .comp-code { margin: 0; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 0.78rem; line-height: 1.55; scrollbar-width: thin; }
     .comp-foot { padding: 0.65rem 1.2rem; font-size: 0.78rem; color: var(--on-fg-muted); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
@@ -599,7 +602,7 @@ off();</code></pre>
 
   <script src="./assets/oniya.js" defer></script>
   <script>
-    const GROUP_ORDER = ["Agentic", "Forms", "Layout", "Navigation", "Data & Display", "Feedback"];
+    const GROUP_ORDER = ["Agentic", "Forms", "Layout", "Typography", "Motion", "Navigation", "Data & Display", "Feedback"];
     let allComponents = [];
     let activeGroup = "All";
     let query = "";
