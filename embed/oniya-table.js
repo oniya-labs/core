@@ -86,16 +86,24 @@
         border: 0; outline: none; background: transparent; color: var(--on-fg);
         font-size: 0.8rem; min-width: 9rem; width: 11rem; height: 100%;
       }
-      .on-tbl-col-filter {
-        width: 100%; min-width: 4.5rem; padding: 0.28rem 0.5rem; font-size: 0.75rem;
+      .on-tbl-filter-group {
+        display: flex; align-items: center; width: 100%; min-width: 6.5rem;
         border: 1px solid color-mix(in oklch, var(--on-tbl-head-fg, var(--on-fg)) 20%, transparent);
         border-radius: var(--on-radius-sm);
-        background: color-mix(in oklch, var(--on-tbl-head-fg, var(--on-fg)) 8%, transparent);
-        color: var(--on-tbl-head-fg, var(--on-fg));
-        outline: none;
+        background: color-mix(in oklch, var(--on-tbl-head-fg, var(--on-fg)) 6%, var(--on-surface));
+        overflow: hidden; height: 1.85rem;
       }
-      .on-tbl-col-filter::placeholder { color: color-mix(in oklch, var(--on-tbl-head-fg, var(--on-fg)) 55%, transparent); }
-      .on-tbl-col-filter:focus { border-color: var(--on-tbl-accent, var(--on-accent)); }
+      .on-tbl-filter-group:focus-within { border-color: var(--on-tbl-accent, var(--on-accent)); }
+      .on-tbl-op {
+        border: 0; border-right: 1px solid color-mix(in oklch, var(--on-tbl-head-fg, var(--on-fg)) 15%, transparent);
+        background: transparent; color: var(--on-fg-muted);
+        font-size: 0.72rem; font-weight: 600; padding: 0 0.25rem; height: 100%; cursor: pointer; outline: none;
+      }
+      .on-tbl-col-filter {
+        flex: 1; min-width: 3rem; border: 0; padding: 0 0.45rem; font-size: 0.75rem;
+        background: transparent; color: var(--on-fg); outline: none; height: 100%;
+      }
+      .on-tbl-col-filter::placeholder { color: var(--on-fg-muted); opacity: 0.75; }
       .on-tbl-pager { color: var(--on-tbl-fg, var(--on-fg-muted)); opacity: 0.85; font-size: 0.78rem; }
       .on-tbl-sel-badge {
         display: inline-flex; align-items: center; padding: 0.2rem 0.55rem;
@@ -212,11 +220,57 @@
 
     let query = "";
     let filterField = "all";
-    const colQueries = {};
+    const colFilters = {}; // { colIdx: { op: "~", val: "" } }
+    const colInputs = [];
     const hiddenCols = new Set();
     let sortCol = -1;
     let sortDir = 1;
     let page = 1;
+
+    const parseNum = (s) => {
+      const m = String(s || "").replace(/,/g, "").match(/-?\d+(?:\.\d+)?/);
+      return m ? parseFloat(m[0]) : NaN;
+    };
+
+    const matchCell = (cellText, op, rawVal) => {
+      let val = String(rawVal || "").trim();
+      if (!val && op !== "empty") return true;
+      const text = String(cellText || "").trim();
+      const low = text.toLowerCase();
+
+      // Shorthand parsing inside value (e.g. >20, <=50, !=Down, 10..50)
+      if (op === "~") {
+        const rangeM = val.match(/^(-?\d+(?:\.\d+)?)\s*\.\.\s*(-?\d+(?:\.\d+)?)$/);
+        if (rangeM) {
+          const n = parseNum(text);
+          return !Number.isNaN(n) && n >= parseFloat(rangeM[1]) && n <= parseFloat(rangeM[2]);
+        }
+        const cmpM = val.match(/^(>=|<=|!=|>|<|=)\s*(.+)$/);
+        if (cmpM) {
+          op = { ">=": "gte", "<=": "lte", "!=": "neq", ">": "gt", "<": "lt", "=": "eq" }[cmpM[1]];
+          val = cmpM[2].trim();
+        }
+      }
+
+      const vLow = val.toLowerCase();
+      if (op === "empty") return text === "";
+      if (op === "eq") return low === vLow;
+      if (op === "neq") return low !== vLow;
+      if (op === "range") {
+        const m = val.match(/^(-?\d+(?:\.\d+)?)\s*(?:\.\.|-|,)\s*(-?\d+(?:\.\d+)?)$/);
+        const n = parseNum(text);
+        return m ? (!Number.isNaN(n) && n >= parseFloat(m[1]) && n <= parseFloat(m[2])) : true;
+      }
+      if (op === "gt" || op === "gte" || op === "lt" || op === "lte") {
+        const n = parseNum(text), target = parseNum(val);
+        if (Number.isNaN(n) || Number.isNaN(target)) return false;
+        if (op === "gt") return n > target;
+        if (op === "gte") return n >= target;
+        if (op === "lt") return n < target;
+        return n <= target;
+      }
+      return low.includes(vLow);
+    };
 
     if (hasSelect) {
       const headTr = table.tHead?.rows[0];
@@ -303,6 +357,7 @@
       inp.addEventListener("input", () => {
         query = inp.value.trim().toLowerCase();
         page = 1;
+        updateFilterState();
         render();
       });
       sBox.appendChild(inp);
@@ -318,36 +373,100 @@
     }
 
     let fRow = null;
+    let fBtn = null;
+    let clearBtn = null;
+    const updateFilterState = () => {
+      const activeCnt = Object.values(colFilters).filter((f) => f && (f.val || f.op === "empty")).length;
+      if (fBtn) {
+        fBtn.querySelector("span").textContent = activeCnt > 0 ? `Filters (${activeCnt})` : "Filters";
+        fBtn.setAttribute("data-variant", activeCnt > 0 || (fRow && !fRow.hidden) ? "primary" : "");
+      }
+      if (clearBtn) clearBtn.hidden = !(query || activeCnt > 0);
+    };
+
     if (hasColFilters && table.tHead) {
       fRow = document.createElement("tr");
       fRow.hidden = table.getAttribute("data-col-filters-open") !== "true";
+      const uid = Math.random().toString(36).slice(2, 7);
       ths.forEach((th, idx) => {
         const cell = document.createElement("th");
         if (th.hasAttribute("data-on-sel-col")) { fRow.appendChild(cell); return; }
+        const label = th.getAttribute("data-label") || th.textContent.trim();
+        const uniqueVals = Array.from(new Set(allRows.map((tr) => (tr.children[idx]?.textContent || "").trim()).filter(Boolean))).slice(0, 30);
+
+        const grp = document.createElement("div");
+        grp.className = "on-tbl-filter-group";
+
+        const opSel = document.createElement("select");
+        opSel.className = "on-tbl-op";
+        opSel.setAttribute("aria-label", `${label} operator`);
+        [["~", "~"], ["eq", "="], ["neq", "≠"], ["gt", ">"], ["gte", "≥"], ["lt", "<"], ["lte", "≤"], ["range", ".."], ["empty", "∅"]].forEach(([v, t]) => {
+          const o = document.createElement("option");
+          o.value = v; o.textContent = t;
+          opSel.appendChild(o);
+        });
+
         const inp = document.createElement("input");
         inp.type = "search";
         inp.className = "on-tbl-col-filter";
-        inp.placeholder = `Filter ${th.getAttribute("data-label") || th.textContent.trim()}...`;
-        inp.addEventListener("input", () => {
-          colQueries[idx] = inp.value.trim().toLowerCase();
-          page = 1;
-          render();
+        inp.placeholder = `${label}...`;
+        const dlId = `on-dl-${uid}-${idx}`;
+        inp.setAttribute("list", dlId);
+        const dl = document.createElement("datalist");
+        dl.id = dlId;
+        uniqueVals.forEach((uv) => {
+          const opt = document.createElement("option");
+          opt.value = uv;
+          dl.appendChild(opt);
         });
-        cell.appendChild(inp);
+
+        const onChg = () => {
+          colFilters[idx] = { op: opSel.value, val: inp.value.trim() };
+          page = 1;
+          updateFilterState();
+          render();
+        };
+        opSel.addEventListener("change", onChg);
+        inp.addEventListener("input", onChg);
+        colInputs.push({ opSel, inp, idx });
+
+        grp.append(opSel, inp, dl);
+        cell.appendChild(grp);
         fRow.appendChild(cell);
       });
       table.tHead.appendChild(fRow);
 
-      const fBtn = document.createElement("button");
+      fBtn = document.createElement("button");
       fBtn.type = "button";
       fBtn.className = "on-btn";
       fBtn.setAttribute("data-size", "sm");
       fBtn.innerHTML = `${SVG_FILTER} <span>Filters</span>`;
       fBtn.addEventListener("click", () => {
         fRow.hidden = !fRow.hidden;
-        fBtn.setAttribute("data-variant", fRow.hidden ? "" : "primary");
+        updateFilterState();
       });
-      rightBar.appendChild(fBtn);
+
+      clearBtn = document.createElement("button");
+      clearBtn.type = "button";
+      clearBtn.className = "on-btn";
+      clearBtn.setAttribute("data-size", "sm");
+      clearBtn.textContent = "Clear";
+      clearBtn.hidden = true;
+      clearBtn.addEventListener("click", () => {
+        query = "";
+        const gInp = leftBar.querySelector('input[type="search"]');
+        if (gInp) gInp.value = "";
+        colInputs.forEach(({ opSel, inp, idx }) => {
+          opSel.value = "~";
+          inp.value = "";
+          delete colFilters[idx];
+        });
+        page = 1;
+        updateFilterState();
+        render();
+      });
+
+      rightBar.append(clearBtn, fBtn);
     }
 
     if (hasColToggle) {
@@ -574,8 +693,10 @@
             if (!(tr.children[ci]?.textContent || "").toLowerCase().includes(query)) return false;
           }
         }
-        for (const [ci, q] of Object.entries(colQueries)) {
-          if (q && !(tr.children[ci]?.textContent || "").toLowerCase().includes(q)) return false;
+        for (const [ci, f] of Object.entries(colFilters)) {
+          if (f && (f.val || f.op === "empty")) {
+            if (!matchCell(tr.children[ci]?.textContent || "", f.op, f.val)) return false;
+          }
         }
         return true;
       });
