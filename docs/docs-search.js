@@ -39,6 +39,8 @@
   { t: "PDF & Print Export (oniya-pdf.js)", u: "pdf.html", d: "Zero-dep A4/Letter invoice & report PDF/print builder with data-on-pdf" },
   { t: "Media Player (oniya-media.js)", u: "media.html", d: "Custom Audio & Video player with speed, seek, chapters & PiP" },
   { t: "Kanban Board (oniya-kanban.js)", u: "kanban.html", d: "Drag-and-drop Kanban board with WIP limits, inline add & JSON state" },
+  { t: "Searchable Select (oniya-select.js)", u: "select.html", d: "Multi-select combobox, creatable tags, async options & data-on-select" },
+  { t: "Input Mask (oniya-mask.js)", u: "mask.html", d: "Cursor-safe phone, card, currency & custom pattern input masking" },
     { t: "Database (@oniya-labs/ui/db)", u: "db.html", d: "SQLite, Turso, MongoDB, Postgres, Upstash & pure-Go oniya db CLI" },
     { t: "Plugins Marketplace", u: "plugins.html", d: "Router, Bind, Validate, Motion, Stream, Spec & DB micro-plugins" },
     { t: "Theme Builder (18 Presets)", u: "theme.html", d: "OKLCH palettes, custom hex colors & 18 signature theme presets" },

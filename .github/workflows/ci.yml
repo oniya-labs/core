@@ -79,3 +79,5 @@ jobs:
           check embed/oniya-pdf.js 3072
           check embed/oniya-media.js 3072
           check embed/oniya-kanban.js 3584
+          check embed/oniya-select.js 4096
+          check embed/oniya-mask.js 2048

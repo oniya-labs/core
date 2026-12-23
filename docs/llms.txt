@@ -68,6 +68,8 @@
 - `oniya-pdf.js` (`pdf`): Print & PDF export builder (`OniyaPDF.print`, `data-on-pdf`) with A4/Letter sizing, margins, and headers/footers
 - `oniya-media.js` (`media`): Custom Audio & Video player (`OniyaMedia.create`, `data-on-media`) with playback speed, chapters, and Picture-in-Picture
 - `oniya-kanban.js` (`kanban`): Drag-and-drop Kanban board (`OniyaKanban.create`, `data-on-kanban`) with WIP limits and localStorage persistence
+- `oniya-select.js` (`select`): Searchable single/multi-select combobox (`OniyaSelect.create`, `data-on-select`) with creatable tags and async search
+- `oniya-mask.js` (`mask`): Cursor-safe input masking (`OniyaMask.attach`, `data-on-mask`) for phone, credit card, date, currency, and custom patterns
 - `oniya-date.js` (`date`): Moment-style formatter + date-time picker (`data-on-picker`)
 - `oniya-i18n.js` (`i18n`): Localization & RTL (`data-on-i18n`, `OniyaI18n.setLocale()`)
 - `oniya-motion.js` (`motion`): Scroll reveals & stagger (`data-on-reveal`, `data-on-stagger`)

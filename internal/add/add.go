@@ -70,6 +70,8 @@ var KnownPlugins = []PluginInfo{
 	{Name: "pdf", File: "oniya-pdf.js", Summary: "Zero-dep A4/Letter invoice & report PDF/print exporter"},
 	{Name: "media", File: "oniya-media.js", Summary: "Custom Audio & Video player with speed, chapters & PiP"},
 	{Name: "kanban", File: "oniya-kanban.js", Summary: "Drag-and-drop Kanban board with WIP limits"},
+	{Name: "select", File: "oniya-select.js", Summary: "Searchable multi-select, creatable tags & async combobox"},
+	{Name: "mask", File: "oniya-mask.js", Summary: "Cursor-safe phone, card, currency & pattern input masking"},
 	{Name: "stream", File: "oniya-stream.js", Summary: "Live SSE AI streaming runtime"},
 	{Name: "spec", File: "oniya-spec.js", Summary: "Safe JSON-to-UI (A2UI) renderer"},
 }
