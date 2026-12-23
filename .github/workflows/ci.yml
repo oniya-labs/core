@@ -69,3 +69,6 @@ jobs:
           check embed/oniya-qr.js 5120
           check embed/oniya-editor.js 4608
           check embed/oniya-markdown.js 4096
+          check embed/oniya-upload.js 3072
+          check embed/oniya-crop.js 3072
+          check embed/oniya-split.js 2048
