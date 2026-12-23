@@ -189,9 +189,9 @@
       </article>
 
       <article class="on-card chart-card">
-        <div class="on-between on-gap-2"><div class="on-row on-gap-2"><strong>14. Activity Heatmap</strong><span class="on-badge">heatmap</span></div><button class="on-btn" data-size="sm" type="button" onclick="randomize('ch-heat', 20)">Randomize</button></div>
-        <div class="chart-stage"><div id="ch-heat" data-on-chart="heatmap" data-values="2,6,12,4,18,9,3,8,14,19,5,11,7,1,4,10,16,12,8,15,6,9,3,13,17,10,4,11"></div></div>
-        <div class="on-accordion"><details class="on-accordion-item"><summary>Code &amp; Spec</summary><div class="on-accordion-body on-stack on-gap-2"><div class="on-text-xs on-muted">Values: <code>n1,n2,...</code> (7-col grid) · Opt: <code>data-labels</code> (tooltips) · Anim: cell wave</div><pre class="on-code on-text-xs on-m-0"><code data-code-for="ch-heat"></code></pre><button class="on-btn" data-size="sm" type="button" onclick="copyCode(this)">Copy HTML</button></div></details></div>
+        <div class="on-between on-gap-2"><div class="on-row on-gap-2"><strong>14. Activity Heatmap</strong><span class="on-badge">heatmap</span></div><div class="on-row on-gap-1"><button class="on-btn" data-size="sm" type="button" onclick="cycleHeatScale()">Colors</button><button class="on-btn" data-size="sm" type="button" onclick="randomize('ch-heat', 20)">Randomize</button></div></div>
+        <div class="chart-stage"><div id="ch-heat" data-on-chart="heatmap" data-values="2,6,12,4,18,9,3,8,14,19,5,11,7,1,4,10,16,12,8,15,6,9,3,13,17,10,4,11" data-colors="#ebedf0,#9be9a8,#40c463,#30a14e,#216e39" data-cols="7"></div></div>
+        <div class="on-accordion"><details class="on-accordion-item"><summary>Code &amp; Spec</summary><div class="on-accordion-body on-stack on-gap-2"><div class="on-text-xs on-muted">Values: <code>n1,n2,...</code> · Opt: <code>data-colors</code> (ramp or 1 color), <code>data-cols</code>, <code>data-gap</code>, <code>data-max</code></div><pre class="on-code on-text-xs on-m-0"><code data-code-for="ch-heat"></code></pre><button class="on-btn" data-size="sm" type="button" onclick="copyCode(this)">Copy HTML</button></div></details></div>
       </article>
     </section>
 
@@ -207,8 +207,13 @@
             <tr><td class="on-mono">data-on-chart</td><td><code>bar | hbar | stacked-bar | grouped-bar | line | step-line | sparkline | donut | pie | gauge | radial | radar | funnel | heatmap</code></td><td class="on-mono">bar</td><td>All charts</td></tr>
             <tr><td class="on-mono">data-values</td><td>Comma-separated numbers (<code>14,28,22</code>) or semicolon groups (<code>18,12;24,16</code>)</td><td>Required</td><td>All charts (<code>;</code> for stacked/grouped)</td></tr>
             <tr><td class="on-mono">data-labels</td><td>Comma-separated labels (<code>Jan,Feb,Mar</code>)</td><td class="on-mono">""</td><td>All except <code>sparkline</code>, <code>gauge</code></td></tr>
+            <tr><td class="on-mono">data-colors</td><td>Comma-separated CSS colors/tokens (<code>#ebedf0,#9be9a8,#40c463,#216e39</code>)</td><td class="on-mono">Oniya palette</td><td>All charts (color ramp on <code>heatmap</code>/<code>gauge</code>)</td></tr>
+            <tr><td class="on-mono">data-unit</td><td>Suffix string for values &amp; tooltips (<code>%</code>, <code>ms</code>, <code>k</code>)</td><td class="on-mono">""</td><td>All charts</td></tr>
+            <tr><td class="on-mono">data-show-values</td><td><code>"true"</code> or <code>"false"</code> (value labels above bars/points)</td><td class="on-mono">"false"</td><td><code>bar</code>, <code>line</code>, <code>step-line</code></td></tr>
             <tr><td class="on-mono">data-height</td><td>Integer px (min <code>36</code>)</td><td class="on-mono">150</td><td><code>bar</code>, <code>hbar</code>, <code>stacked-bar</code>, <code>grouped-bar</code>, <code>line</code>, <code>step-line</code>, <code>sparkline</code></td></tr>
-            <tr><td class="on-mono">data-max</td><td>Number (upper bound for percentage)</td><td class="on-mono">100</td><td><code>gauge</code></td></tr>
+            <tr><td class="on-mono">data-max</td><td>Number (fixed upper scale bound)</td><td class="on-mono">auto / 100</td><td>All single-series &amp; <code>gauge</code>, <code>radial</code>, <code>heatmap</code></td></tr>
+            <tr><td class="on-mono">data-cols / data-gap</td><td>Grid columns (integer) / CSS gap (e.g. <code>4px</code>)</td><td class="on-mono">7 / 0.25rem</td><td><code>heatmap</code></td></tr>
+            <tr><td class="on-mono">data-stroke / data-fill</td><td>Stroke width px / <code>"false"</code> to hide area fill</td><td class="on-mono">auto / "true"</td><td><code>line</code>, <code>step-line</code>, <code>sparkline</code>, <code>donut</code>, <code>gauge</code>, <code>radial</code>, <code>radar</code></td></tr>
             <tr><td class="on-mono">data-animate</td><td><code>"true"</code> or <code>"false"</code></td><td class="on-mono">"true"</td><td>All charts (set <code>"false"</code> to disable)</td></tr>
             <tr><td class="on-mono">data-duration</td><td>Animation duration in ms (min <code>100</code>)</td><td class="on-mono">450</td><td>All animated charts</td></tr>
           </tbody>
@@ -244,7 +249,7 @@ window.OniyaCharts.types;            // array of all 14 supported chart type str
       if (!el || !el.id) return;
       const codeEl = document.querySelector(`[data-code-for="${el.id}"]`);
       if (!codeEl) return;
-      const attrs = ["data-on-chart", "data-values", "data-labels", "data-height", "data-max", "data-animate"]
+      const attrs = ["data-on-chart", "data-values", "data-labels", "data-colors", "data-cols", "data-gap", "data-unit", "data-show-values", "data-height", "data-max", "data-stroke", "data-fill", "data-animate", "data-duration"]
         .map((a) => el.hasAttribute(a) ? `${a}="${el.getAttribute(a)}"` : "")
         .filter(Boolean)
         .join(" ");
@@ -286,6 +291,21 @@ window.OniyaCharts.types;            // array of all 14 supported chart type str
         const next = Array.from({ length: n }, () => Math.floor(8 + Math.random() * (maxVal - 8)));
         el.setAttribute("data-values", next.join(","));
       }
+      window.OniyaCharts?.render(el);
+      syncCode(el);
+    }
+    const HEAT_SCALES = [
+      "#ebedf0,#9be9a8,#40c463,#30a14e,#216e39",
+      "var(--on-surface-muted),var(--on-success),var(--on-warning),var(--on-danger)",
+      "#0ea5e9",
+      "#f43f5e"
+    ];
+    let heatIdx = 0;
+    function cycleHeatScale() {
+      const el = document.getElementById("ch-heat");
+      if (!el) return;
+      heatIdx = (heatIdx + 1) % HEAT_SCALES.length;
+      el.setAttribute("data-colors", HEAT_SCALES[heatIdx]);
       window.OniyaCharts?.render(el);
       syncCode(el);
     }
