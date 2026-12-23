@@ -199,6 +199,9 @@ func staticOrMarkdownHandler(absDir string, router RouterConfig) http.Handler {
 		clean := strings.TrimPrefix(filepath.Clean("/"+r.URL.Path), "/")
 		if clean != "" {
 			if info, err := os.Stat(filepath.Join(absDir, clean)); err == nil && !info.IsDir() {
+				if strings.HasSuffix(strings.ToLower(clean), ".wasm") {
+					w.Header().Set("Content-Type", "application/wasm")
+				}
 				fileServer.ServeHTTP(w, r)
 				return
 			}

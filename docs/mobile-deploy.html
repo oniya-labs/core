@@ -25,7 +25,7 @@
 <body>
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="./index.html"><img src="./assets/favicon.svg" alt="" width="24" height="24" style="border-radius:6px" /><span>Oniya</span><span class="on-badge">v0.5.3</span></a>
+      <a class="brand" href="./index.html"><img src="./assets/favicon.svg" alt="" width="24" height="24" style="border-radius:6px" /><span>Oniya</span><span class="on-badge">v0.7.2</span></a>
       <nav class="nav-links" aria-label="Primary">
         <a href="./components.html">Components</a>
         <a href="./templates.html">Templates</a>
@@ -67,16 +67,23 @@
         </div>
         <button class="on-btn" data-size="sm" type="button" onclick="copyEl('mb-prep')">Copy</button>
       </div>
-      <pre class="on-code on-text-xs" style="margin:0"><code id="mb-prep"># Scaffold a mobile-ready starter app
-npx @oniya-labs/ui init --name my-app --template mobile
+      <pre class="on-code on-text-xs" style="margin:0"><code id="mb-prep"># Scaffold a mobile-ready starter app (pure Go CLI, zero Node required)
+oniya init --name my-app --template mobile
 
 # Stage local assets into dist/ (avoid remote CDN links in mobile builds)
 mkdir -p dist/oniya
 cp oniya/oniya.css oniya/oniya-mobile.css oniya/oniya.js oniya/oniya-icons-line.css dist/oniya/
 cp web/index.html dist/
 
+# Optional: compile Go/Oniya logic to WebAssembly (oniya.wasm + wasm_exec.js + wasm-loader.js)
+oniya build --wasm --out dist
+
 # Validate markup, ARIA, icons, and variants before packaging
-npx @oniya-labs/ui validate dist</code></pre>
+oniya validate dist</code></pre>
+      <div class="on-callout">
+        <span class="on-callout-title">WebAssembly in Mobile WebViews (iOS &amp; Android)</span>
+        <span class="on-muted on-text-sm"><code>oniya build --wasm</code> emits <code>wasm-loader.js</code> using <code>fetch("./oniya.wasm").then(r =&gt; r.arrayBuffer())</code> + <code>WebAssembly.instantiate</code> so it runs offline in Capacitor (<code>capacitor://localhost</code>), Tauri WebViews, and GitHub Pages without MIME issues. Never embed API secrets or DB tokens inside client-side WASM.</span>
+      </div>
       <div class="on-callout">
         <span class="on-callout-title">Viewport &amp; Safe-Area Setup</span>
         <span class="on-muted on-text-sm">Include <code>viewport-fit=cover</code> in your <code>&lt;meta name="viewport"&gt;</code> tag and use <code>.on-safe-top</code> / <code>.on-safe-bottom</code> so app bars and tab bars clear iOS notches and Android gesture bars.</span>
@@ -110,20 +117,21 @@ npx @oniya-labs/ui dev --host 0.0.0.0 --port 3000
         </div>
         <button class="on-btn" data-size="sm" type="button" onclick="copyEl('mb-tauri')">Copy</button>
       </div>
-      <pre class="on-code on-text-xs" style="margin:0"><code id="mb-tauri"># 1. Scaffold src-tauri/ pointing to dist/
-npx @oniya-labs/ui tauri --dir dist
+      <pre class="on-code on-text-xs" style="margin:0"><code id="mb-tauri"># 1. Build dist/ (optionally with --wasm) &amp; scaffold src-tauri/
+oniya build --wasm --out dist
+oniya tauri --dir dist
 
-# 2. Initialize Android / iOS native projects (requires Rust + Android SDK / Xcode)
-npx @tauri-apps/cli android init
-npx @tauri-apps/cli ios init        # macOS only
+# 2. Initialize Android &amp; iOS native projects (requires Rust + Android SDK / Xcode on macOS)
+cargo tauri android init
+cargo tauri ios init        # macOS only
 
-# 3. Development with live reload
-npx @tauri-apps/cli android dev
-npx @tauri-apps/cli ios dev
+# 3. Development on emulator or connected device
+cargo tauri android dev
+cargo tauri ios dev
 
-# 4. Signed production builds for Play Store / App Store
-npx @tauri-apps/cli android build --apk --aab
-npx @tauri-apps/cli ios build --export-method app-store-connect</code></pre>
+# 4. Signed production builds for Google Play / App Store
+cargo tauri android build --apk --aab
+cargo tauri ios build --export-method app-store-connect</code></pre>
     </section>
 
     <!-- Step 4: Capacitor -->
@@ -135,18 +143,20 @@ npx @tauri-apps/cli ios build --export-method app-store-connect</code></pre>
         </div>
         <button class="on-btn" data-size="sm" type="button" onclick="copyEl('mb-cap')">Copy</button>
       </div>
-      <pre class="on-code on-text-xs" style="margin:0"><code id="mb-cap"># 1. Generate capacitor.config.json pointing to dist/
-npx @oniya-labs/ui capacitor --dir dist
+      <pre class="on-code on-text-xs" style="margin:0"><code id="mb-cap"># 1. Build dist/ (optionally with --wasm) &amp; generate capacitor.config.json
+oniya build --wasm --out dist
+oniya capacitor --dir dist
 
-# 2. Install Capacitor &amp; add native platforms
+# 2. Install Capacitor &amp; add Android / iOS platforms
 npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/ios
 npx cap add android
-npx cap add ios        # macOS only
+npx cap add ios        # macOS + Xcode only
 
-# 3. Sync your latest dist/ into native projects
+# 3. Sync your latest dist/ (HTML, CSS, oniya.wasm) into native projects
 npx cap sync
 
-# 4. Build, sign &amp; archive in native IDEs
+# 4. Run on device/emulator or open in Android Studio / Xcode for signing
+npx cap run android
 npx cap open android   # Generate Signed App Bundle (AAB) for Google Play
 npx cap open ios       # Product -&gt; Archive for TestFlight / App Store</code></pre>
     </section>

@@ -33,7 +33,9 @@ jobs:
           CGO_ENABLED=0 GOOS=darwin  GOARCH=amd64          go build -ldflags="-s -w" -o dist/oniya-darwin-amd64 ./cmd/oniya
           CGO_ENABLED=0 GOOS=darwin  GOARCH=arm64          go build -ldflags="-s -w" -o dist/oniya-darwin-arm64 ./cmd/oniya
           CGO_ENABLED=0 GOOS=windows GOARCH=amd64          go build -ldflags="-s -w" -o dist/oniya-windows-amd64.exe ./cmd/oniya
-          (cd dist && sha256sum oniya-* > checksums.txt)
+          GOOS=js GOARCH=wasm                              go build -ldflags="-s -w" -o dist/oniya.wasm ./cmd/oniya-wasm
+          cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" dist/wasm_exec.js
+          (cd dist && sha256sum oniya-* oniya.wasm > checksums.txt)
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
