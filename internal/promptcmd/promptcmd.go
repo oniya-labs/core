@@ -75,12 +75,13 @@ func Build(opts Options) string {
 		opts.Platform = "web"
 	}
 
-	var projName, cfgDB string
+	var projName, cfgDB, cfgPlatform string
 	var stores []string
 	if opts.IncludeProject {
 		if cfg, err := dev.LoadConfig("oniya.toml"); err == nil {
 			projName = cfg.Name
 			cfgDB = cfg.DB.Driver
+			cfgPlatform = cfg.UI.Platform
 		}
 		for _, p := range []string{"src/api.oniya.md", "api.oniya.md"} {
 			if b, err := os.ReadFile(p); err == nil {
@@ -125,7 +126,11 @@ func Build(opts Options) string {
 	fmt.Fprintf(&b, "- **UI Mode:** `%s` (use `@oniya-labs/ui` via `unpkg` ESM or local `oniya/` assets — no heavy frameworks unless requested)\n", opts.UI)
 	fmt.Fprintf(&b, "- **Theme Preset:** `data-on-preset=%q` (from `oniya-themes.css`)\n", preset)
 	fmt.Fprintf(&b, "- **Database:** `%s` (via `@oniya-labs/ui/db` and pure-Go `oniya db` CLI; fallback to local SQLite `oniya.db` when remote URL env is unset)\n", db)
-	fmt.Fprintf(&b, "- **Platform:** `%s`\n", opts.Platform)
+	fmt.Fprintf(&b, "- **Platform:** `%s`", opts.Platform)
+	if cfgPlatform != "" && cfgPlatform != "auto" {
+		fmt.Fprintf(&b, " (mobile UI: `data-on-platform=%q` from `oniya.toml`)", cfgPlatform)
+	}
+	b.WriteString("\n")
 	if len(stores) > 0 {
 		fmt.Fprintf(&b, "- **Existing Markdown API Stores:** `%s`\n", strings.Join(stores, "`, `"))
 	}

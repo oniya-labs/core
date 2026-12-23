@@ -123,6 +123,11 @@
           <p class="on-header-desc"><span id="mob-count">72</span> opt-in, zero-JS mobile-app primitives in <code>oniya-mobile.css</code> — loading, popup spinner, toggles, modals, toast, cards, avatars, thumbnails, timelines &amp; ripple.</p>
         </div>
         <div class="on-header-actions">
+          <div class="on-row on-gap-1" id="plat-bar" role="group" aria-label="Preview platform">
+            <button class="on-btn" data-variant="primary" data-size="sm" type="button" data-plat="auto">Auto</button>
+            <button class="on-btn" data-size="sm" type="button" data-plat="ios">iOS</button>
+            <button class="on-btn" data-size="sm" type="button" data-plat="android">Android</button>
+          </div>
           <button class="on-btn" data-size="sm" type="button" onclick="copyText('<link rel=&quot;stylesheet&quot; href=&quot;https://oniya-labs.github.io/core/assets/oniya-mobile.css&quot; />')">Copy CDN link</button>
           <a class="on-btn" data-variant="primary" data-size="sm" href="./guides.html">PWA / Tauri / Cap</a>
         </div>
@@ -135,9 +140,9 @@
 &lt;link rel="stylesheet" href="https://oniya-labs.github.io/core/assets/oniya-mobile.css" /&gt;
 &lt;link rel="stylesheet" href="https://oniya-labs.github.io/core/assets/oniya-icons-line.css" /&gt;
 
-&lt;!-- Pair with one-command packaging --&gt;
-npx @oniya-labs/ui pwa --dir dist --name "My App"
-npx @oniya-labs/ui tauri --dir dist       # or: capacitor</code></pre>
+&lt;!-- Pair with oniya.toml [ui].platform = "auto" | "ios" | "android" or data-on-platform="ios" --&gt;
+oniya pwa --dir dist --name "My App"
+oniya tauri --dir dist       # or: oniya capacitor --dir dist</code></pre>
       <p class="on-text-xs on-muted" style="margin:0.35rem 0 0"><strong>Moving between pages:</strong> link to separate HTML routes (<code>&lt;a href="./settings.html"&gt;</code>) or hide/show <code>&lt;main data-view="..."&gt;</code> sections and add <code>.on-m-page-enter</code> for a crisp slide-in transition.</p>
     </section>
 
@@ -257,6 +262,13 @@ npx @oniya-labs/ui tauri --dir dist       # or: capacitor</code></pre>
       });
 
     document.getElementById("search").addEventListener("input", render);
+    document.getElementById("plat-bar")?.addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-plat]");
+      if (!b) return;
+      document.querySelectorAll("#plat-bar button").forEach((x) => x.removeAttribute("data-variant"));
+      b.setAttribute("data-variant", "primary");
+      window.Oniya?.setPlatform(b.dataset.plat);
+    });
   </script>
   <script src="./docs-search.js" defer></script>
 </body>

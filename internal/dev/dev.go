@@ -46,8 +46,13 @@ type DBConfig struct {
 	TokenEnv string
 }
 
+type UIConfig struct {
+	Platform string
+}
+
 type Config struct {
 	Name     string
+	UI       UIConfig
 	Router   RouterConfig
 	Build    BuildConfig
 	DB       DBConfig
@@ -294,6 +299,10 @@ func LoadConfig(path string) (*Config, error) {
 		case "project":
 			if key == "name" {
 				cfg.Name = val
+			}
+		case "ui":
+			if key == "platform" {
+				cfg.UI.Platform = strings.ToLower(val)
 			}
 		case "router":
 			switch key {

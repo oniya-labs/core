@@ -445,6 +445,14 @@
   .on-m-promo { border-radius: var(--on-radius-lg); padding: 1.1rem; background: linear-gradient(135deg, var(--on-accent), color-mix(in oklch, var(--on-accent) 70%, black)); color: var(--on-accent-fg); display: flex; flex-direction: column; gap: 0.45rem; }
   .on-m-safe-bar { position: sticky; bottom: 0; display: flex; gap: 0.65rem; padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--on-border); background: var(--on-surface); }
 
+  /* Platform Modes: data-on-platform="ios" | "android" */
+  [data-on-platform="ios"] .on-appbar, [data-on-platform="ios"] .on-tabbar { background: color-mix(in oklch, var(--on-surface) 82%, transparent); backdrop-filter: saturate(180%) blur(12px); }
+  [data-on-platform="ios"] .on-appbar-title { text-align: center; }
+  [data-on-platform="ios"] .on-m-toggle:checked { background: oklch(0.65 0.2 145); border-color: oklch(0.65 0.2 145); }
+  [data-on-platform="android"] .on-appbar-title { text-align: left; }
+  [data-on-platform="android"] .on-tabbar-item[aria-current="page"] { background: color-mix(in oklch, var(--on-accent) 14%, transparent); border-radius: 9999px; }
+  [data-on-platform="android"] .on-fab { border-radius: var(--on-radius-lg); }
+
   @media (prefers-reduced-motion: reduce) {
     .on-m-modal, .on-m-card, .on-m-feed, .on-m-media, .on-m-empty,
     .on-m-profile, .on-m-tip, .on-m-dot, .on-m-spinner, .on-m-page-enter,

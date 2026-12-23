@@ -206,7 +206,7 @@ func buildConfig(name, ui, backend, db string, lite bool) string {
 	}
 	var b strings.Builder
 	fmt.Fprintf(&b, "[project]\nname = %q\n\n", name)
-	fmt.Fprintf(&b, "[ui]\ncss = %q\ntheme = \"oniya/theme.css\"\nmanifest = \"oniya/manifest.json\"\n\n", cssFile)
+	fmt.Fprintf(&b, "[ui]\ncss = %q\ntheme = \"oniya/theme.css\"\nmanifest = \"oniya/manifest.json\"\nplatform = \"auto\"\n\n", cssFile)
 	svcType := ui
 	if ui == "md" || ui == "markdown" {
 		svcType = "html"

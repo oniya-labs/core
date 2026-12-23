@@ -119,6 +119,16 @@
         try { localStorage.setItem("on-preset", preset); } catch {}
       }
     },
+    getPlatform() {
+      return document.documentElement.getAttribute("data-on-platform") || "auto";
+    },
+    setPlatform(plat) {
+      if (!plat || plat === "auto") {
+        document.documentElement.removeAttribute("data-on-platform");
+      } else {
+        document.documentElement.setAttribute("data-on-platform", plat);
+      }
+    },
     on(eventName, selector, handler) {
       const listener = (event) => {
         const target = event.target && event.target.closest ? event.target.closest(selector) : null;
@@ -215,6 +225,12 @@
     if (pin && e.key === "Backspace" && !pin.value) {
       const prev = pin.previousElementSibling;
       if (prev && prev.tagName === "INPUT") prev.focus();
+    }
+    // Auto-detect mobile platform if not explicitly set
+    if (!document.documentElement.hasAttribute("data-on-platform")) {
+      const ua = navigator.userAgent || "";
+      if (/iPhone|iPad|iPod/i.test(ua)) document.documentElement.setAttribute("data-on-platform", "ios");
+      else if (/Android/i.test(ua)) document.documentElement.setAttribute("data-on-platform", "android");
     }
     // Cmd/Ctrl + K opens first command palette on the page
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
