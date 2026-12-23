@@ -251,6 +251,66 @@ Reference: https://oniya-labs.github.io/core/llms.txt
         </div>
       </div>
     </section>
+    <section class="on-card on-stack on-gap-4" id="prompt-builder">
+      <div class="on-between on-wrap on-gap-2">
+        <div>
+          <h2 class="on-card-title">7. Coding Agent Prompt Builder <span class="on-badge" data-variant="accent">v0.7.3</span></h2>
+          <p class="on-card-desc">Generate a grounded, hallucination-proof prompt for AGY, Codex, Claude Code, or Mink — or run <code>oniya prompt --task "..."</code> in your repo.</p>
+        </div>
+        <button class="on-btn" data-variant="primary" data-size="sm" type="button" onclick="copyEl('pb-output')">Copy Prompt</button>
+      </div>
+      <div class="on-grid on-sm-grid-2 on-md-grid-4 on-gap-4">
+        <div class="on-field" style="grid-column:1 / -1">
+          <label class="on-label" for="pb-task">Task / Goal</label>
+          <input id="pb-task" class="on-input" value="Build a customer changelog &amp; voting portal" />
+        </div>
+        <div class="on-field">
+          <label class="on-label" for="pb-ui">UI Stack</label>
+          <select id="pb-ui" class="on-select">
+            <option value="md" selected>Markdown UI (.oniya.md)</option>
+            <option value="html">Static HTML (oniya.css)</option>
+            <option value="api">Markdown API (api.oniya.md)</option>
+            <option value="react">React / Next.js</option>
+            <option value="vue">Vue 3</option>
+            <option value="svelte">Svelte</option>
+          </select>
+        </div>
+        <div class="on-field">
+          <label class="on-label" for="pb-preset">Theme Preset</label>
+          <select id="pb-preset" class="on-select">
+            <option value="minimal" selected>Minimal</option>
+            <option value="nordic">Nordic</option>
+            <option value="swiss">Swiss</option>
+            <option value="obsidian">Obsidian</option>
+            <option value="cyberpunk">Cyberpunk</option>
+            <option value="glass">Glass</option>
+            <option value="brutal">Brutal</option>
+            <option value="blueprint">Blueprint</option>
+          </select>
+        </div>
+        <div class="on-field">
+          <label class="on-label" for="pb-db">Database</label>
+          <select id="pb-db" class="on-select">
+            <option value="sqlite" selected>SQLite (oniya.db, pure Go)</option>
+            <option value="turso">Turso (libSQL HTTP)</option>
+            <option value="mongodb">MongoDB Atlas</option>
+            <option value="postgres">PostgreSQL / Neon</option>
+            <option value="upstash">Upstash Redis</option>
+          </select>
+        </div>
+        <div class="on-field">
+          <label class="on-label" for="pb-platform">Target Platform</label>
+          <select id="pb-platform" class="on-select">
+            <option value="web" selected>Web (Pure Go + unpkg)</option>
+            <option value="pwa">Installable PWA</option>
+            <option value="capacitor">Capacitor (iOS &amp; Android)</option>
+            <option value="tauri">Tauri v2 (Desktop &amp; Mobile)</option>
+            <option value="wasm">Web + WASM (oniya build --wasm)</option>
+          </select>
+        </div>
+      </div>
+      <pre class="on-code on-text-xs on-m-0" style="max-height:22rem;overflow:auto"><code id="pb-output">Loading manifest.json...</code></pre>
+    </section>
   </main>
 
   
@@ -276,6 +336,67 @@ Reference: https://oniya-labs.github.io/core/llms.txt
       navigator.clipboard?.writeText(el.textContent.trim());
       window.Oniya?.toast("Copied to clipboard", { variant: "success" });
     }
+
+    (function initPromptBuilder() {
+      let coreClasses = [];
+      let mobileClasses = [];
+      const els = ["pb-task", "pb-ui", "pb-preset", "pb-db", "pb-platform"].map((id) => document.getElementById(id));
+      const out = document.getElementById("pb-output");
+      if (!out) return;
+
+      function renderPrompt() {
+        const task = (document.getElementById("pb-task")?.value || "").trim() || "Build an interactive Oniya app";
+        const ui = document.getElementById("pb-ui")?.value || "md";
+        const preset = document.getElementById("pb-preset")?.value || "minimal";
+        const db = document.getElementById("pb-db")?.value || "sqlite";
+        const platformRaw = document.getElementById("pb-platform")?.value || "web";
+        const isWasm = platformRaw === "wasm";
+        const platform = isWasm ? "web" : platformRaw;
+        const isMobile = ["pwa", "capacitor", "tauri"].includes(platform);
+
+        const lines = [
+          "# Coding Agent Prompt — Oniya UI v0.7.3",
+          "",
+          "## Goal",
+          task,
+          "",
+          "## Target Stack & Constraints",
+          `- UI Mode: ${ui} (use @oniya-labs/ui via unpkg ESM — zero Node/npm required for runtime)`,
+          `- Theme Preset: data-on-preset="${preset}" (from oniya-themes.css)`,
+          `- Database: ${db} (@oniya-labs/ui/db + pure-Go oniya db CLI; falls back to local SQLite oniya.db)`,
+          `- Platform: ${platform}`,
+          ...(isWasm ? ["- WebAssembly: Bundle offline Go/Oniya logic via `oniya build --wasm` (never embed secrets in .wasm)."] : []),
+          "",
+          "## Oniya Rules (Follow Strictly)",
+          "- Use only documented on-* classes from manifest.json (oniya.css).",
+          ...(ui === "md" || ui === "api" ? ["- Use .oniya.md directives (:::card, :::stat, :::form, :::table, :::dialog, :::endpoint) with store:, schema:, index:, ?q=, and ?sort=."] : []),
+          "- Load third-party browser ESM via unpkg (:::use pkg=\"...\" or <script type=\"importmap\">).",
+          ...(coreClasses.length ? [`- Core classes: ${coreClasses.join(", ")}`] : []),
+          ...(isMobile && mobileClasses.length ? [`- Mobile classes (oniya-mobile.css): ${mobileClasses.join(", ")}`] : []),
+          "",
+          "## Verification Commands",
+          "oniya validate .",
+          "oniya db check",
+          ...(isWasm ? ["oniya build --wasm --out dist"] : []),
+          ...(platform === "capacitor" ? ["oniya capacitor --dir dist && npx cap sync"] : []),
+          ...(platform === "tauri" ? ["oniya tauri --dir dist"] : []),
+          "oniya dev",
+        ];
+        out.textContent = lines.join("\n");
+      }
+
+      els.forEach((el) => el?.addEventListener("input", renderPrompt));
+      els.forEach((el) => el?.addEventListener("change", renderPrompt));
+
+      Promise.all([
+        fetch("./assets/manifest.json").then((r) => r.json()).catch(() => ({ components: [] })),
+        fetch("./assets/mobile.json").then((r) => r.json()).catch(() => ({ components: [] })),
+      ]).then(([core, mob]) => {
+        coreClasses = (core.components || []).map((c) => c.class).filter(Boolean);
+        mobileClasses = (mob.components || []).map((c) => c.class).filter(Boolean);
+        renderPrompt();
+      });
+    })();
   </script>
 </body>
 </html>

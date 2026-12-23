@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	embedassets "github.com/oniya-labs/core/embed"
+	"github.com/oniya-labs/core/internal/promptcmd"
 	"github.com/oniya-labs/core/internal/render"
 	"github.com/oniya-labs/core/internal/validate"
 )
@@ -202,6 +203,23 @@ func handle(req rpcRequest, version string) rpcResponse {
 							"properties": map[string]any{"markdown": map[string]any{"type": "string"}},
 						},
 					},
+					{
+						"name":        "build_prompt",
+						"description": "Generate a grounded, project-aware coding-agent prompt from Oniya manifests and project config.",
+						"inputSchema": map[string]any{
+							"type":     "object",
+							"required": []string{"task"},
+							"properties": map[string]any{
+								"task":     map[string]any{"type": "string"},
+								"ui":       map[string]any{"type": "string"},
+								"preset":   map[string]any{"type": "string"},
+								"db":       map[string]any{"type": "string"},
+								"platform": map[string]any{"type": "string"},
+								"mobile":   map[string]any{"type": "boolean"},
+								"wasm":     map[string]any{"type": "boolean"},
+							},
+						},
+					},
 				},
 			},
 		}
@@ -209,6 +227,27 @@ func handle(req rpcRequest, version string) rpcResponse {
 		var p toolCallParams
 		if err := json.Unmarshal(req.Params, &p); err != nil {
 			return rpcResponse{JSONRPC: "2.0", ID: req.ID, Error: &rpcError{Code: -32602, Message: "invalid params"}}
+		}
+		if p.Name == "build_prompt" {
+			str := func(k string) string { v, _ := p.Arguments[k].(string); return v }
+			boolv := func(k string) bool { v, _ := p.Arguments[k].(bool); return v }
+			prompt := promptcmd.Build(promptcmd.Options{
+				Task:           str("task"),
+				UI:             str("ui"),
+				Preset:         str("preset"),
+				DB:             str("db"),
+				Platform:       str("platform"),
+				Mobile:         boolv("mobile"),
+				Wasm:           boolv("wasm"),
+				IncludeProject: true,
+			})
+			return rpcResponse{
+				JSONRPC: "2.0",
+				ID:      req.ID,
+				Result: map[string]any{
+					"content": []map[string]any{{"type": "text", "text": prompt}},
+				},
+			}
 		}
 		if p.Name == "preview_ui" {
 			md, _ := p.Arguments["markdown"].(string)

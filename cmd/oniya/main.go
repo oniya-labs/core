@@ -12,6 +12,7 @@ import (
 	"github.com/oniya-labs/core/internal/initcmd"
 	"github.com/oniya-labs/core/internal/mcp"
 	"github.com/oniya-labs/core/internal/mock"
+	"github.com/oniya-labs/core/internal/promptcmd"
 	"github.com/oniya-labs/core/internal/pwa"
 	"github.com/oniya-labs/core/internal/render"
 	"github.com/oniya-labs/core/internal/validate"
@@ -19,7 +20,7 @@ import (
 	"github.com/oniya-labs/core/internal/wrap"
 )
 
-const version = "0.7.2"
+const version = "0.7.3"
 
 func main() {
 	if len(os.Args) < 2 {
@@ -56,6 +57,8 @@ func main() {
 		err = wrap.RunCapacitor(args)
 	case "mcp":
 		err = mcp.RunStdio(version)
+	case "prompt":
+		err = promptcmd.Run(args)
 	case "doctor":
 		doctor.Run()
 	case "validate":
@@ -94,6 +97,7 @@ Commands:
   pwa        Generate manifest.webmanifest, sw.js & icon for offline PWA support
   tauri      Scaffold a Tauri v2 desktop/mobile wrapper (src-tauri/)
   capacitor  Generate capacitor.config.json for iOS & Android packaging
+  prompt     Generate a grounded coding-agent prompt from project + manifests
   mcp        Run the built-in stdio MCP server (AGY, Codex, Claude, etc.)
   validate   Validate HTML/template files against Oniya manifest & tokens
   doctor     Detect local toolchains (Go, Rust, Node, Bun, PHP, Termux/ARM)
