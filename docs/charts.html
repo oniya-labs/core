@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>14 SVG Charts &amp; Sparklines (oniya-charts.js) — Oniya UI</title>
-  <meta name="description" content="14 zero-dependency SVG charts: bar, hbar, stacked-bar, grouped-bar, line, step-line, sparkline, donut, pie, gauge, radial, radar, funnel & heatmap." />
+  <title>21 SVG Charts &amp; Sparklines (oniya-charts.js) — Oniya UI</title>
+  <meta name="description" content="21 zero-dependency SVG charts: bar, hbar, stacked-bar, grouped-bar, line, step-line, sparkline, donut, pie, gauge, radial, radar, funnel, heatmap, spline, scatter, bubble, bullet, waterfall, lollipop & combo." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&display=swap" rel="stylesheet" />
@@ -87,8 +87,8 @@
           <a href="./plugins.html">Plugins</a><span aria-hidden="true">/</span>
           <span>Charts</span>
         </nav>
-        <h1 class="on-heading" style="margin-top:0.5rem;font-size:2rem">Oniya Charts (<code>oniya-charts.js</code>) <span class="on-badge" data-variant="accent">14 Chart Types · Animated SVG</span></h1>
-        <p class="on-muted on-text" style="margin-top:0.35rem;max-width:48rem">14 responsive, animated SVG chart types with hover/click tooltips, custom <code>data-colors</code>, units, value labels, and per-chart config specs.</p>
+        <h1 class="on-heading" style="margin-top:0.5rem;font-size:2rem">Oniya Charts (<code>oniya-charts.js</code>) <span class="on-badge" data-variant="accent">21 Chart Types · Animated SVG</span></h1>
+        <p class="on-muted on-text" style="margin-top:0.35rem;max-width:48rem">21 responsive, animated SVG chart types with hover/click tooltips, custom <code>data-colors</code>, units, value labels, and per-chart config specs.</p>
       </div>
       <div class="on-row on-gap-2">
         <button class="on-btn" data-variant="primary" data-size="sm" type="button" onclick="window.OniyaCharts?.refresh()">Replay All Animations</button>
@@ -191,6 +191,48 @@
         <div class="chart-stage"><div id="ch-heat" data-on-chart="heatmap" data-values="2,6,12,4,18,9,3,8,14,19,5,11,7,1,4,10,16,12,8,15,6,9,3,13,17,10,4,11" data-colors="#ebedf0,#9be9a8,#40c463,#30a14e,#216e39" data-cols="7"></div></div>
         <div class="chart-foot"><span class="on-text-xs on-muted">Hover or click cells</span><button class="on-btn" data-size="sm" type="button" onclick="openSpec('ch-heat', '14. Activity Heatmap')">Code &amp; Spec</button></div>
       </article>
+
+      <article class="on-card chart-card">
+        <div class="on-between on-gap-2"><div class="on-row on-gap-2"><strong>15. Smooth Spline</strong><span class="on-badge">spline</span></div><div class="on-row on-gap-1"><button class="on-btn" data-size="sm" type="button" onclick="cycleColors('ch-spline')">Colors</button><button class="on-btn" data-size="sm" type="button" onclick="randomize('ch-spline')">Randomize</button></div></div>
+        <div class="chart-stage"><div id="ch-spline" data-on-chart="spline" data-values="14,28,19,36,24,44,38" data-labels="M,T,W,T,F,S,S" data-height="135"></div></div>
+        <div class="chart-foot"><span class="on-text-xs on-muted">Hover or click points</span><button class="on-btn" data-size="sm" type="button" onclick="openSpec('ch-spline', '15. Smooth Spline')">Code &amp; Spec</button></div>
+      </article>
+
+      <article class="on-card chart-card">
+        <div class="on-between on-gap-2"><div class="on-row on-gap-2"><strong>16. Scatter Plot</strong><span class="on-badge">scatter</span></div><div class="on-row on-gap-1"><button class="on-btn" data-size="sm" type="button" onclick="cycleColors('ch-scatter')">Colors</button><button class="on-btn" data-size="sm" type="button" onclick="randomize('ch-scatter', 95)">Randomize</button></div></div>
+        <div class="chart-stage"><div id="ch-scatter" data-on-chart="scatter" data-values="12,24;25,58;38,42;52,78;68,62;82,91" data-labels="A,B,C,D,E,F" data-height="135"></div></div>
+        <div class="chart-foot"><span class="on-text-xs on-muted">Hover or click dots</span><button class="on-btn" data-size="sm" type="button" onclick="openSpec('ch-scatter', '16. Scatter Plot')">Code &amp; Spec</button></div>
+      </article>
+
+      <article class="on-card chart-card">
+        <div class="on-between on-gap-2"><div class="on-row on-gap-2"><strong>17. Bubble Chart</strong><span class="on-badge">bubble</span></div><div class="on-row on-gap-1"><button class="on-btn" data-size="sm" type="button" onclick="cycleColors('ch-bubble')">Colors</button><button class="on-btn" data-size="sm" type="button" onclick="randomize('ch-bubble', 90)">Randomize</button></div></div>
+        <div class="chart-stage"><div id="ch-bubble" data-on-chart="bubble" data-values="18,32,12;36,68,20;58,44,16;76,78,24;88,28,14" data-labels="US,EU,APAC,LATAM,MEA" data-height="135"></div></div>
+        <div class="chart-foot"><span class="on-text-xs on-muted">Hover or click bubbles</span><button class="on-btn" data-size="sm" type="button" onclick="openSpec('ch-bubble', '17. Bubble Chart')">Code &amp; Spec</button></div>
+      </article>
+
+      <article class="on-card chart-card">
+        <div class="on-between on-gap-2"><div class="on-row on-gap-2"><strong>18. Bullet KPI</strong><span class="on-badge">bullet</span></div><div class="on-row on-gap-1"><button class="on-btn" data-size="sm" type="button" onclick="cycleColors('ch-bullet')">Colors</button><button class="on-btn" data-size="sm" type="button" onclick="randomize('ch-bullet', 100)">Randomize</button></div></div>
+        <div class="chart-stage"><div id="ch-bullet" data-on-chart="bullet" data-values="76,85,100;54,70,100;92,80,100" data-labels="Revenue,NPS,Uptime"></div></div>
+        <div class="chart-foot"><span class="on-text-xs on-muted">Hover or click bars</span><button class="on-btn" data-size="sm" type="button" onclick="openSpec('ch-bullet', '18. Bullet KPI')">Code &amp; Spec</button></div>
+      </article>
+
+      <article class="on-card chart-card">
+        <div class="on-between on-gap-2"><div class="on-row on-gap-2"><strong>19. Waterfall</strong><span class="on-badge">waterfall</span></div><div class="on-row on-gap-1"><button class="on-btn" data-size="sm" type="button" onclick="cycleColors('ch-waterfall')">Colors</button><button class="on-btn" data-size="sm" type="button" onclick="randomize('ch-waterfall', 60)">Randomize</button></div></div>
+        <div class="chart-stage"><div id="ch-waterfall" data-on-chart="waterfall" data-values="100,45,-22,38,-14" data-labels="Start,Sales,Refunds,Upsell,Churn" data-height="135"></div></div>
+        <div class="chart-foot"><span class="on-text-xs on-muted">Hover or click steps</span><button class="on-btn" data-size="sm" type="button" onclick="openSpec('ch-waterfall', '19. Waterfall')">Code &amp; Spec</button></div>
+      </article>
+
+      <article class="on-card chart-card">
+        <div class="on-between on-gap-2"><div class="on-row on-gap-2"><strong>20. Lollipop</strong><span class="on-badge">lollipop</span></div><div class="on-row on-gap-1"><button class="on-btn" data-size="sm" type="button" onclick="cycleColors('ch-lollipop')">Colors</button><button class="on-btn" data-size="sm" type="button" onclick="randomize('ch-lollipop', 60)">Randomize</button></div></div>
+        <div class="chart-stage"><div id="ch-lollipop" data-on-chart="lollipop" data-values="24,42,18,56,38,48" data-labels="Mon,Tue,Wed,Thu,Fri,Sat" data-height="135"></div></div>
+        <div class="chart-foot"><span class="on-text-xs on-muted">Hover or click heads</span><button class="on-btn" data-size="sm" type="button" onclick="openSpec('ch-lollipop', '20. Lollipop')">Code &amp; Spec</button></div>
+      </article>
+
+      <article class="on-card chart-card">
+        <div class="on-between on-gap-2"><div class="on-row on-gap-2"><strong>21. Bar + Line Combo</strong><span class="on-badge" data-variant="accent">combo</span></div><div class="on-row on-gap-1"><button class="on-btn" data-size="sm" type="button" onclick="cycleColors('ch-combo')">Colors</button><button class="on-btn" data-size="sm" type="button" onclick="randomize('ch-combo', 55)">Randomize</button></div></div>
+        <div class="chart-stage"><div id="ch-combo" data-on-chart="combo" data-values="22,34,28,44,38,52;18,26,32,36,44,48" data-labels="Jan,Feb,Mar,Apr,May,Jun" data-height="135"></div></div>
+        <div class="chart-foot"><span class="on-text-xs on-muted">Hover or click bar &amp; line</span><button class="on-btn" data-size="sm" type="button" onclick="openSpec('ch-combo', '21. Bar + Line Combo')">Code &amp; Spec</button></div>
+      </article>
     </section>
 
     <section id="chart-spec" class="on-card on-stack on-gap-4">
@@ -202,7 +244,7 @@
         <table class="on-table">
           <thead><tr><th scope="col">Attribute</th><th scope="col">Type / Format</th><th scope="col">Default</th><th scope="col">Applies To</th></tr></thead>
           <tbody>
-            <tr><td class="on-mono">data-on-chart</td><td><code>bar | hbar | stacked-bar | grouped-bar | line | step-line | sparkline | donut | pie | gauge | radial | radar | funnel | heatmap</code></td><td class="on-mono">bar</td><td>All charts</td></tr>
+            <tr><td class="on-mono">data-on-chart</td><td><code>bar | hbar | stacked-bar | grouped-bar | line | step-line | sparkline | donut | pie | gauge | radial | radar | funnel | heatmap | spline | scatter | bubble | bullet | waterfall | lollipop | combo</code></td><td class="on-mono">bar</td><td>All 21 charts</td></tr>
             <tr><td class="on-mono">data-values</td><td>Comma-separated numbers (<code>14,28,22</code>) or semicolon groups (<code>18,12;24,16</code>)</td><td>Required</td><td>All charts (<code>;</code> for stacked/grouped)</td></tr>
             <tr><td class="on-mono">data-labels</td><td>Comma-separated labels (<code>Jan,Feb,Mar</code>)</td><td class="on-mono">""</td><td>All except <code>sparkline</code>, <code>gauge</code></td></tr>
             <tr><td class="on-mono">data-colors</td><td>Comma-separated CSS colors/tokens (<code>#ebedf0,#9be9a8,#40c463,#216e39</code>)</td><td class="on-mono">Oniya palette</td><td>All charts (color ramp on <code>heatmap</code>/<code>gauge</code>)</td></tr>
@@ -220,7 +262,7 @@
       <pre class="on-code on-text-xs on-m-0"><code>// JS API
 window.OniyaCharts.render(el);       // re-render &amp; animate a single chart element
 window.OniyaCharts.refresh(root);    // re-render all [data-on-chart] inside root (default: document)
-window.OniyaCharts.types;            // array of all 14 supported chart type strings</code></pre>
+window.OniyaCharts.types;            // array of all 21 supported chart type strings</code></pre>
     </section>
   </main>
 
@@ -368,6 +410,55 @@ window.OniyaCharts.types;            // array of all 14 supported chart type str
         ["data-cols / data-gap", "7 columns / 0.25rem gap"],
         ["data-max / data-labels", "auto / cell tooltips"],
         ["data-unit / data-animate", "suffix / \"true\" (cell wave)"]
+      ],
+      "spline": [
+        ["data-values", "n1,n2,... (smooth curve)"],
+        ["data-labels", "M,T,W,... (x-axis)"],
+        ["data-colors", "Curve & area tint color"],
+        ["data-stroke / data-fill", "2.5 (px) / \"false\" hides area"],
+        ["data-height / data-max", "150 (px) / auto scale"]
+      ],
+      "scatter": [
+        ["data-values", "x,y;x,y;... (coordinate pairs)"],
+        ["data-labels", "A,B,C,... (dot tooltips)"],
+        ["data-colors", "Dot colors (comma list)"],
+        ["data-height / data-max", "150 (px) / Y max scale"],
+        ["data-unit / data-animate", "Y suffix / \"true\" (pop)"]
+      ],
+      "bubble": [
+        ["data-values", "x,y,r;x,y,r;... (x, y, radius)"],
+        ["data-labels", "US,EU,... (bubble tooltips)"],
+        ["data-colors", "Bubble colors (comma list)"],
+        ["data-height / data-max", "150 (px) / Y max scale"],
+        ["data-unit / data-animate", "size suffix / \"true\" (pop)"]
+      ],
+      "bullet": [
+        ["data-values", "actual,target,max;... (KPI rows)"],
+        ["data-labels", "Revenue,NPS,... (KPI names)"],
+        ["data-colors", "Bar colors (comma list)"],
+        ["data-max / data-unit", "fallback max / suffix"],
+        ["data-animate", "\"true\" (bar slide-right)"]
+      ],
+      "waterfall": [
+        ["data-values", "start,+delta,-delta,..."],
+        ["data-labels", "Start,Sales,Refunds,..."],
+        ["data-colors", "start,positive,negative"],
+        ["data-height / data-unit", "150 (px) / suffix"],
+        ["data-animate", "\"true\" (step grow-up)"]
+      ],
+      "lollipop": [
+        ["data-values", "n1,n2,... (stem + head)"],
+        ["data-labels", "Mon,Tue,... (x-axis)"],
+        ["data-colors", "1 color or comma list"],
+        ["data-height / data-max", "150 (px) / auto scale"],
+        ["data-unit / data-animate", "suffix / \"true\" (pop)"]
+      ],
+      "combo": [
+        ["data-values", "bars...;line... (2 series via ;)"],
+        ["data-labels", "Jan,Feb,... (shared x-axis)"],
+        ["data-colors", "barColor,lineColor (comma list)"],
+        ["data-stroke / data-height", "2.5 (line px) / 150 (px)"],
+        ["data-max / data-unit", "shared scale / suffix"]
       ]
     };
 
@@ -406,7 +497,7 @@ window.OniyaCharts.types;            // array of all 14 supported chart type str
       const kind = el.getAttribute("data-on-chart");
       const list = kind === "heatmap" ? HEAT_PALETTES
         : kind === "gauge" ? GAUGE_PALETTES
-        : ["hbar", "stacked-bar", "grouped-bar", "donut", "pie", "radial", "funnel"].includes(kind) ? MULTI_PALETTES
+        : ["hbar", "stacked-bar", "grouped-bar", "donut", "pie", "radial", "funnel", "scatter", "bubble", "waterfall", "combo"].includes(kind) ? MULTI_PALETTES
         : SINGLE_PALETTES;
       colorIdx[id] = ((colorIdx[id] || 0) + 1) % list.length;
       const val = list[colorIdx[id]];
@@ -420,7 +511,25 @@ window.OniyaCharts.types;            // array of all 14 supported chart type str
       if (!el) return;
       const raw = el.getAttribute("data-values") || "";
       const kind = el.getAttribute("data-on-chart");
-      if (raw.includes(";")) {
+      if (kind === "bullet") {
+        const groups = raw.split(";").map(() => {
+          const a = Math.floor(35 + Math.random() * 60);
+          const t = Math.floor(55 + Math.random() * 40);
+          return `${a},${t},100`;
+        });
+        el.setAttribute("data-values", groups.join(";"));
+      } else if (kind === "waterfall") {
+        const n = raw.split(",").length || 5;
+        const next = Array.from({ length: n }, (_, i) => {
+          if (i === 0) return Math.floor(60 + Math.random() * 60);
+          const sign = i % 2 === 1 ? 1 : -1;
+          return sign * Math.floor(10 + Math.random() * (maxVal - 10));
+        });
+        el.setAttribute("data-values", next.join(","));
+      } else if (kind === "bubble") {
+        const groups = raw.split(";").map(() => `${Math.floor(12 + Math.random() * 78)},${Math.floor(18 + Math.random() * 72)},${Math.floor(8 + Math.random() * 18)}`);
+        el.setAttribute("data-values", groups.join(";"));
+      } else if (raw.includes(";")) {
         const groups = raw.split(";").map((g) => {
           const n = g.split(",").length || 2;
           return Array.from({ length: n }, () => Math.floor(6 + Math.random() * (maxVal - 6))).join(",");

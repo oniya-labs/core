@@ -22,7 +22,7 @@
     { t: "Motion (oniya-motion.js)", u: "motion.html", d: "Scroll reveals (data-on-reveal), stagger delays & CSS keyframes" },
     { t: "i18n (oniya-i18n.js)", u: "i18n.html", d: "Declarative localization, RTL support & localStorage persistence" },
     { t: "Date & Time (oniya-date.js)", u: "date.html", d: "Moment-style date helpers, relative time & date/time picker" },
-    { t: "Charts (oniya-charts.js)", u: "charts.html", d: "Zero-dep 14 SVG chart types (bar, hbar, stacked, grouped, line, step, sparkline, donut, pie, gauge, radial, radar, funnel, heatmap)" },
+    { t: "Charts (oniya-charts.js)", u: "charts.html", d: "Zero-dep 21 SVG chart types including bar, line, spline, donut, gauge, radar, heatmap, scatter, bubble, bullet, waterfall, lollipop & combo" },
     { t: "Database (@oniya-labs/ui/db)", u: "db.html", d: "SQLite, Turso, MongoDB, Postgres, Upstash & pure-Go oniya db CLI" },
     { t: "Plugins Marketplace", u: "plugins.html", d: "Router, Bind, Validate, Motion, Stream, Spec & DB micro-plugins" },
     { t: "Theme Builder (18 Presets)", u: "theme.html", d: "OKLCH palettes, custom hex colors & 18 signature theme presets" },

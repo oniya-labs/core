@@ -1,9 +1,13 @@
 /*
- * Oniya Charts — Zero-dependency 14-in-1 SVG charts styled with Oniya OKLCH tokens.
- * Types: bar | hbar | stacked-bar | grouped-bar | line | step-line | sparkline | donut | pie | gauge | radial | radar | funnel | heatmap
+ * Oniya Charts — Zero-dependency 21-in-1 SVG charts styled with Oniya OKLCH tokens.
+ * Types: bar | hbar | stacked-bar | grouped-bar | line | step-line | sparkline | donut | pie | gauge | radial | radar | funnel | heatmap | spline | scatter | bubble | bullet | waterfall | lollipop | combo
  */
 (() => {
-  const TYPES = ["bar", "hbar", "stacked-bar", "grouped-bar", "line", "step-line", "sparkline", "donut", "pie", "gauge", "radial", "radar", "funnel", "heatmap"];
+  const TYPES = [
+    "bar", "hbar", "stacked-bar", "grouped-bar", "line", "step-line", "sparkline",
+    "donut", "pie", "gauge", "radial", "radar", "funnel", "heatmap",
+    "spline", "scatter", "bubble", "bullet", "waterfall", "lollipop", "combo"
+  ];
   const DEFAULT_COLORS = ["var(--on-accent)", "var(--on-success)", "var(--on-warning)", "var(--on-danger)", "var(--on-brand, var(--on-accent))"];
   const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const parseNums = (s) => String(s || "").split(",").map((v) => parseFloat(v.trim())).filter((n) => !Number.isNaN(n));
@@ -117,6 +121,17 @@
     return `M ${cx} ${cy} L ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 ${large} 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z`;
   };
 
+  const smoothPath = (pts) => {
+    if (pts.length < 2) return pts.length ? `M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}` : "";
+    let d = `M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [x0, y0] = pts[i], [x1, y1] = pts[i + 1];
+      const cx = ((x0 + x1) / 2).toFixed(1);
+      d += ` C ${cx} ${y0.toFixed(1)}, ${cx} ${y1.toFixed(1)}, ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+    }
+    return d;
+  };
+
   const renderEl = (el) => {
     ensureStyles();
     const kind = (el.getAttribute("data-on-chart") || "bar").toLowerCase();
@@ -171,6 +186,67 @@
       return;
     }
 
+    if (kind === "scatter" || kind === "bubble") {
+      const pts = parseSeries(rawVals);
+      if (!pts.length) return;
+      const maxX = Math.max(...pts.map((p) => p[0] || 0), 100);
+      const maxY = !Number.isNaN(maxAttr) && maxAttr > 0 ? maxAttr : Math.max(...pts.map((p) => p[1] || 0), 100);
+      const pad = 16, cw = w - pad * 2, ch = h - pad * 2;
+      const grid = [0.25, 0.5, 0.75].map((f) => `<line x1="${pad}" y1="${(pad + ch * f).toFixed(1)}" x2="${w - pad}" y2="${(pad + ch * f).toFixed(1)}" stroke="var(--on-border)" stroke-dasharray="3 3" stroke-width="1" />`).join("");
+      const dots = pts.map((p, i) => {
+        const cx = pad + Math.min(1, Math.max(0, (p[0] || 0) / maxX)) * cw;
+        const cy = pad + ch - Math.min(1, Math.max(0, (p[1] || 0) / maxY)) * ch;
+        const r = kind === "bubble" ? Math.max(5, Math.min(24, p[2] || 10)) : 5;
+        const col = customColors.length ? customColors[i % customColors.length] : palette[i % palette.length];
+        const tip = kind === "bubble"
+          ? `${labels[i] || `#${i + 1}`}: (${p[0]}, ${p[1]}) · size ${fmt(p[2] || 0)}`
+          : `${labels[i] || `#${i + 1}`}: (${p[0]}, ${fmt(p[1])})`;
+        return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r}" fill="${col}" fill-opacity="${kind === "bubble" ? "0.65" : "0.9"}" stroke="${col}" stroke-width="1.5" data-tip="${esc(tip)}"${animPop(i * 40)}><title>${esc(tip)}</title></circle>`;
+      }).join("");
+      el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" role="img" style="display:block">${grid}${dots}</svg>`;
+      return;
+    }
+
+    if (kind === "bullet") {
+      const rows = parseSeries(rawVals);
+      if (!rows.length) return;
+      const html = rows.map((r, i) => {
+        const actual = r[0] || 0, target = r[1] ?? actual, maxB = r[2] || maxAttr || Math.max(actual, target, 100);
+        const aPct = Math.max(0, Math.min(100, (actual / maxB) * 100));
+        const tPct = Math.max(0, Math.min(100, (target / maxB) * 100));
+        const col = customColors.length ? customColors[i % customColors.length] : "var(--on-accent)";
+        const tip = `${labels[i] || `KPI ${i + 1}`}: ${fmt(actual)} (target ${fmt(target)})`;
+        return `<div class="on-stack on-gap-1" data-tip="${esc(tip)}" style="margin-bottom:0.45rem"><div class="on-between on-text-xs"><span>${esc(labels[i] || `KPI ${i + 1}`)}</span><strong>${esc(fmt(actual))} / ${esc(fmt(target))}</strong></div><div style="position:relative;height:0.75rem;border-radius:4px;background:var(--on-surface-muted);overflow:hidden"><div style="width:75%;height:100%;background:var(--on-border);opacity:0.45"></div><div style="position:absolute;top:2px;bottom:2px;left:0;width:${aPct.toFixed(1)}%;background:${col};border-radius:3px;${animRight(i)}"></div><div style="position:absolute;top:0;bottom:0;left:${tPct.toFixed(1)}%;width:2px;background:var(--on-fg)"></div></div></div>`;
+      }).join("");
+      el.innerHTML = `<div>${html}</div>`;
+      return;
+    }
+
+    if (kind === "combo") {
+      const groups = parseSeries(rawVals);
+      if (groups.length < 2) return;
+      const bars = groups[0], line = groups[1];
+      const maxC = !Number.isNaN(maxAttr) && maxAttr > 0 ? maxAttr : Math.max(...bars, ...line, 1);
+      const padB = labels.some(Boolean) ? 20 : 6, padT = 10, ch = h - padB - padT, slot = w / bars.length, bw = Math.max(8, slot * 0.54);
+      const barCol = customColors[0] || "var(--on-accent)";
+      const lineCol = customColors[1] || "var(--on-success)";
+      const barEls = bars.map((v, i) => {
+        const bh = Math.max(2, (v / maxC) * ch), x = i * slot + (slot - bw) / 2, y = padT + ch - bh;
+        const tip = `${labels[i] || `#${i + 1}`} (Bar): ${fmt(v)}`;
+        const lbl = labels[i] ? `<text x="${(x + bw / 2).toFixed(1)}" y="${h - 4}" text-anchor="middle" font-size="10" fill="var(--on-fg-muted)">${esc(labels[i])}</text>` : "";
+        return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${barCol}" opacity="0.85" data-tip="${esc(tip)}"${animUp(i)}><title>${esc(tip)}</title></rect>${lbl}`;
+      }).join("");
+      const lPts = line.map((v, i) => [(i + 0.5) * (w / line.length), padT + ch - (v / maxC) * ch, v]);
+      const poly = lPts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+      const lineStyle = anim ? ` stroke-dasharray="1000" style="animation:onChartDraw ${dur + 180}ms ease-out both"` : "";
+      const dots = lPts.map(([x, y, v], i) => {
+        const tip = `${labels[i] || `#${i + 1}`} (Line): ${fmt(v)}`;
+        return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="var(--on-surface)" stroke="${lineCol}" stroke-width="2" data-tip="${esc(tip)}"${animPop(i * 45)}><title>${esc(tip)}</title></circle>`;
+      }).join("");
+      el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" role="img" style="display:block">${barEls}<polyline fill="none" stroke="${lineCol}" stroke-width="${strokeW || 2.5}" stroke-linecap="round" stroke-linejoin="round" points="${poly}"${lineStyle} />${dots}</svg>`;
+      return;
+    }
+
     if (!vals.length) { el.innerHTML = ""; return; }
     const max = !Number.isNaN(maxAttr) && maxAttr > 0 ? maxAttr : Math.max(...vals, 1);
 
@@ -188,6 +264,43 @@
       return;
     }
 
+    if (kind === "lollipop") {
+      const padT = 12, padB = labels.some(Boolean) ? 20 : 6, ch = h - padB - padT, slot = w / vals.length;
+      const col = customColors[0] || "var(--on-accent)";
+      const items = vals.map((v, i) => {
+        const x = i * slot + slot / 2, y = padT + ch - Math.min(1, v / max) * ch, base = padT + ch;
+        const tip = `${labels[i] || `#${i + 1}`}: ${fmt(v)}`;
+        const lbl = labels[i] ? `<text x="${x.toFixed(1)}" y="${h - 4}" text-anchor="middle" font-size="10" fill="var(--on-fg-muted)">${esc(labels[i])}</text>` : "";
+        return `<line x1="${x.toFixed(1)}" y1="${base}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${customColors.length ? customColors[i % customColors.length] : col}" stroke-width="2.5"${animUp(i)} /><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.5" fill="${customColors.length ? customColors[i % customColors.length] : col}" data-tip="${esc(tip)}"${animPop(i * 40)}><title>${esc(tip)}</title></circle>${lbl}`;
+      }).join("");
+      el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" role="img" style="display:block">${items}</svg>`;
+      return;
+    }
+
+    if (kind === "waterfall") {
+      let run = 0, minW = 0, maxW = 0;
+      const segs = vals.map((v) => {
+        const start = run;
+        run += v;
+        minW = Math.min(minW, start, run);
+        maxW = Math.max(maxW, start, run);
+        return [start, run, v];
+      });
+      const span = Math.max(maxW - minW, 1), padT = 10, padB = labels.some(Boolean) ? 20 : 6, ch = h - padB - padT, slot = w / segs.length, bw = Math.max(10, slot * 0.58);
+      const bars = segs.map(([s, e, v], i) => {
+        const top = Math.max(s, e), bot = Math.min(s, e);
+        const y = padT + ch - ((top - minW) / span) * ch;
+        const bh = Math.max(3, ((top - bot) / span) * ch);
+        const x = i * slot + (slot - bw) / 2;
+        const fill = i === 0 ? (customColors[0] || "var(--on-accent)") : v >= 0 ? (customColors[1] || "var(--on-success)") : (customColors[2] || "var(--on-danger)");
+        const tip = `${labels[i] || `Step ${i + 1}`}: ${v >= 0 && i > 0 ? "+" : ""}${fmt(v)} (Total: ${fmt(e)})`;
+        const lbl = labels[i] ? `<text x="${(x + bw / 2).toFixed(1)}" y="${h - 4}" text-anchor="middle" font-size="10" fill="var(--on-fg-muted)">${esc(labels[i])}</text>` : "";
+        return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${fill}" data-tip="${esc(tip)}"${animUp(i)}><title>${esc(tip)}</title></rect>${lbl}`;
+      }).join("");
+      el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" role="img" style="display:block">${bars}</svg>`;
+      return;
+    }
+
     if (kind === "hbar") {
       const rowH = Math.max(20, Math.floor(h / vals.length));
       const rows = vals.map((v, i) => {
@@ -199,26 +312,33 @@
       return;
     }
 
-    if (kind === "line" || kind === "step-line" || kind === "sparkline") {
+    if (kind === "line" || kind === "step-line" || kind === "sparkline" || kind === "spline") {
       const isSpark = kind === "sparkline";
       const padX = isSpark ? 4 : 10, padY = isSpark ? 4 : (showVals ? 18 : 12), padB = isSpark ? 4 : (labels.some(Boolean) ? 18 : 6);
       const cw = w - padX * 2, ch = h - padY - padB;
       const lineColor = customColors[0] || "var(--on-accent)";
       const sw = strokeW || 2.5;
       const pts = vals.map((v, i) => [vals.length === 1 ? w / 2 : padX + (i / (vals.length - 1)) * cw, padY + ch - Math.min(1, v / max) * ch, v]);
-      let polyPts = pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`);
-      if (kind === "step-line" && pts.length > 1) {
-        const stepped = [`${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`];
-        for (let i = 1; i < pts.length; i++) {
-          stepped.push(`${pts[i][0].toFixed(1)},${pts[i - 1][1].toFixed(1)}`);
-          stepped.push(`${pts[i][0].toFixed(1)},${pts[i][1].toFixed(1)}`);
-        }
-        polyPts = stepped;
-      }
-      const poly = polyPts.join(" ");
-      const area = `${padX},${padY + ch} ${poly} ${(pts[pts.length - 1][0]).toFixed(1)},${padY + ch}`;
-      const areaEl = showFill ? `<polygon points="${area}" fill="${lineColor}" fill-opacity="0.12"${animPop(120)} />` : "";
       const lineStyle = anim ? ` stroke-dasharray="1000" style="animation:onChartDraw ${dur + 180}ms ease-out both"` : "";
+      let shape = "";
+      if (kind === "spline") {
+        const d = smoothPath(pts);
+        const areaD = `${d} L ${pts[pts.length - 1][0].toFixed(1)} ${(padY + ch).toFixed(1)} L ${pts[0][0].toFixed(1)} ${(padY + ch).toFixed(1)} Z`;
+        shape = `${showFill ? `<path d="${areaD}" fill="${lineColor}" fill-opacity="0.12"${animPop(120)} />` : ""}<path d="${d}" fill="none" stroke="${lineColor}" stroke-width="${sw}" stroke-linecap="round"${lineStyle} />`;
+      } else {
+        let polyPts = pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`);
+        if (kind === "step-line" && pts.length > 1) {
+          const stepped = [`${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`];
+          for (let i = 1; i < pts.length; i++) {
+            stepped.push(`${pts[i][0].toFixed(1)},${pts[i - 1][1].toFixed(1)}`);
+            stepped.push(`${pts[i][0].toFixed(1)},${pts[i][1].toFixed(1)}`);
+          }
+          polyPts = stepped;
+        }
+        const poly = polyPts.join(" ");
+        const area = `${padX},${padY + ch} ${poly} ${(pts[pts.length - 1][0]).toFixed(1)},${padY + ch}`;
+        shape = `${showFill ? `<polygon points="${area}" fill="${lineColor}" fill-opacity="0.12"${animPop(120)} />` : ""}<polyline fill="none" stroke="${lineColor}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" points="${poly}"${lineStyle} />`;
+      }
       const dots = pts.map(([x, y, v], i) => {
         const tip = `${labels[i] || `#${i + 1}`}: ${fmt(v)}`;
         return isSpark
@@ -227,7 +347,7 @@
       }).join("");
       const valLbls = !isSpark && showVals ? pts.map(([x, y, v]) => `<text x="${x.toFixed(1)}" y="${(y - 7).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="600" fill="var(--on-fg)">${esc(fmt(v))}</text>`).join("") : "";
       const lbls = !isSpark && labels.some(Boolean) ? pts.map(([x], i) => labels[i] ? `<text x="${x.toFixed(1)}" y="${h - 2}" text-anchor="middle" font-size="10" fill="var(--on-fg-muted)">${esc(labels[i])}</text>` : "").join("") : "";
-      el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" role="img" style="display:block">${areaEl}<polyline fill="none" stroke="${lineColor}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" points="${poly}"${lineStyle} />${dots}${valLbls}${lbls}</svg>`;
+      el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" role="img" style="display:block">${shape}${dots}${valLbls}${lbls}</svg>`;
       return;
     }
 
