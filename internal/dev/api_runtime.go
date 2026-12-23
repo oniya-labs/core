@@ -334,6 +334,14 @@ func newMarkdownAPIHandler(cfg *Config) (http.Handler, string, int) {
 			}
 
 			if ep.Store == "" {
+				if ep.Path == "/api/health" || ep.Path == "/health" {
+					writeJSON(w, http.StatusOK, map[string]any{
+						"ok":       true,
+						"serverDb": true,
+						"driver":   store.driver(),
+					})
+					return
+				}
 				var parsed any
 				if strings.HasPrefix(ep.Response, "{") || strings.HasPrefix(ep.Response, "[") {
 					if json.Unmarshal([]byte(ep.Response), &parsed) == nil {

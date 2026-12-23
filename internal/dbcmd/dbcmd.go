@@ -2,18 +2,21 @@ package dbcmd
 
 import (
 	"bytes"
+	"context"
 	"database/sql"
 	"encoding/json"
 	"fmt"
 	"net/http"
 	"os"
-	"os/exec"
-	"path/filepath"
 	"strings"
 	"time"
 
+	_ "github.com/lib/pq"
 	"github.com/oniya-labs/core/internal/dev"
 	"github.com/oniya-labs/core/internal/render"
+	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/mongo"
+	"go.mongodb.org/mongo-driver/mongo/options"
 	_ "modernc.org/sqlite"
 )
 
@@ -126,7 +129,7 @@ func runCheck(appName string, t dbTarget) error {
 			path = "oniya.db"
 		}
 		fmt.Printf("  storage   : local SQLite (%s)\n", path)
-		if err := runSQLiteOp("check", path, nil, nil); err != nil {
+		if err := runSQLOp("sqlite", path, "check", nil, nil); err != nil {
 			return err
 		}
 		fmt.Println("  status    : connected (SQLite OK, pure Go)")
@@ -159,11 +162,17 @@ func runCheck(appName string, t dbTarget) error {
 		}
 		fmt.Println("  status    : connected (Upstash REST OK)")
 		return nil
-	case "postgres", "mongodb":
-		if err := runNodeOp("check", t, nil, nil); err != nil {
+	case "postgres":
+		if err := runSQLOp("postgres", t.urlVal, "check", nil, nil); err != nil {
 			return err
 		}
-		fmt.Printf("  status    : connected (%s OK)\n", t.driver)
+		fmt.Println("  status    : connected (Postgres OK, pure Go)")
+		return nil
+	case "mongodb":
+		if err := runMongoOp("check", t.urlVal, appName, nil, nil); err != nil {
+			return err
+		}
+		fmt.Println("  status    : connected (MongoDB OK, pure Go)")
 		return nil
 	default:
 		return fmt.Errorf("unsupported driver %q", t.driver)
@@ -207,19 +216,27 @@ func runMigrate(t dbTarget) error {
 		if path == "" {
 			path = "oniya.db"
 		}
-		if err := runSQLiteOp("migrate", path, stores, nil); err != nil {
+		if err := runSQLOp("sqlite", path, "migrate", stores, nil); err != nil {
 			return err
 		}
 		for _, tbl := range stores {
 			fmt.Printf("Migrated sqlite collection: %s\n", tbl)
 		}
 		return nil
-	case "postgres", "mongodb":
-		if err := runNodeOp("migrate", t, stores, nil); err != nil {
+	case "postgres":
+		if err := runSQLOp("postgres", t.urlVal, "migrate", stores, nil); err != nil {
 			return err
 		}
 		for _, tbl := range stores {
-			fmt.Printf("Migrated %s collection: %s\n", t.driver, tbl)
+			fmt.Printf("Migrated postgres collection: %s\n", tbl)
+		}
+		return nil
+	case "mongodb":
+		if err := runMongoOp("migrate", t.urlVal, "", stores, nil); err != nil {
+			return err
+		}
+		for _, tbl := range stores {
+			fmt.Printf("Migrated mongodb collection: %s\n", tbl)
 		}
 		return nil
 	default:
@@ -261,9 +278,11 @@ func runInspect(t dbTarget) error {
 		if path == "" {
 			path = "oniya.db"
 		}
-		return runSQLiteOp("inspect", path, stores, nil)
-	case "postgres", "mongodb":
-		return runNodeOp("inspect", t, stores, nil)
+		return runSQLOp("sqlite", path, "inspect", stores, nil)
+	case "postgres":
+		return runSQLOp("postgres", t.urlVal, "inspect", stores, nil)
+	case "mongodb":
+		return runMongoOp("inspect", t.urlVal, "", stores, nil)
 	default:
 		return fmt.Errorf("unsupported driver %q", t.driver)
 	}
@@ -347,9 +366,11 @@ func runSeed(t dbTarget, args []string) error {
 		if path == "" {
 			path = "oniya.db"
 		}
-		return runSQLiteOp("seed", path, nil, payload)
-	case "postgres", "mongodb":
-		return runNodeOp("seed", t, nil, payload)
+		return runSQLOp("sqlite", path, "seed", nil, payload)
+	case "postgres":
+		return runSQLOp("postgres", t.urlVal, "seed", nil, payload)
+	case "mongodb":
+		return runMongoOp("seed", t.urlVal, "", nil, payload)
 	default:
 		return fmt.Errorf("unsupported driver %q", t.driver)
 	}
@@ -396,46 +417,37 @@ func findStores() []string {
 	return out
 }
 
-func findOniyaDBModule() string {
-	candidates := []string{
-		filepath.Join("node_modules", "@oniya-labs", "ui", "db.mjs"),
-		filepath.Join("packages", "ui", "db.mjs"),
-	}
-	if p := os.Getenv("ONIYA_UI_DB_PATH"); p != "" {
-		candidates = append([]string{p}, candidates...)
-	}
-	for _, c := range candidates {
-		if _, err := os.Stat(c); err == nil {
-			abs, err := filepath.Abs(c)
-			if err == nil {
-				return abs
-			}
-			return c
-		}
-	}
-	return ""
-}
-
-func runSQLiteOp(op, file string, stores []string, seedData map[string][]map[string]any) error {
-	db, err := sql.Open("sqlite", file)
+func runSQLOp(driver, dsn, op string, stores []string, seedData map[string][]map[string]any) error {
+	db, err := sql.Open(driver, dsn)
 	if err != nil {
 		return err
 	}
 	defer db.Close()
+
+	dataColType := "TEXT"
+	upsertSQL := func(col string) string {
+		return fmt.Sprintf(`INSERT OR REPLACE INTO "%s" (id, data) VALUES (?, ?)`, col)
+	}
+	if driver == "postgres" {
+		dataColType = "JSONB"
+		upsertSQL = func(col string) string {
+			return fmt.Sprintf(`INSERT INTO "%s" (id, data) VALUES ($1, $2) ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data`, col)
+		}
+	}
 
 	switch op {
 	case "check":
 		return db.Ping()
 	case "migrate":
 		for _, s := range stores {
-			if _, err := db.Exec(fmt.Sprintf(`CREATE TABLE IF NOT EXISTS "%s" (id TEXT PRIMARY KEY, data TEXT NOT NULL)`, s)); err != nil {
+			if _, err := db.Exec(fmt.Sprintf(`CREATE TABLE IF NOT EXISTS "%s" (id TEXT PRIMARY KEY, data %s NOT NULL)`, s, dataColType)); err != nil {
 				return err
 			}
 		}
 		return nil
 	case "inspect":
 		for _, s := range stores {
-			if _, err := db.Exec(fmt.Sprintf(`CREATE TABLE IF NOT EXISTS "%s" (id TEXT PRIMARY KEY, data TEXT NOT NULL)`, s)); err != nil {
+			if _, err := db.Exec(fmt.Sprintf(`CREATE TABLE IF NOT EXISTS "%s" (id TEXT PRIMARY KEY, data %s NOT NULL)`, s, dataColType)); err != nil {
 				return err
 			}
 			var cnt int
@@ -447,7 +459,7 @@ func runSQLiteOp(op, file string, stores []string, seedData map[string][]map[str
 		return nil
 	case "seed":
 		for col, docs := range seedData {
-			if _, err := db.Exec(fmt.Sprintf(`CREATE TABLE IF NOT EXISTS "%s" (id TEXT PRIMARY KEY, data TEXT NOT NULL)`, col)); err != nil {
+			if _, err := db.Exec(fmt.Sprintf(`CREATE TABLE IF NOT EXISTS "%s" (id TEXT PRIMARY KEY, data %s NOT NULL)`, col, dataColType)); err != nil {
 				return err
 			}
 			for _, doc := range docs {
@@ -457,7 +469,7 @@ func runSQLiteOp(op, file string, stores []string, seedData map[string][]map[str
 					doc["id"] = id
 				}
 				b, _ := json.Marshal(doc)
-				if _, err := db.Exec(fmt.Sprintf(`INSERT OR REPLACE INTO "%s" (id, data) VALUES (?, ?)`, col), id, string(b)); err != nil {
+				if _, err := db.Exec(upsertSQL(col), id, string(b)); err != nil {
 					return err
 				}
 			}
@@ -465,63 +477,60 @@ func runSQLiteOp(op, file string, stores []string, seedData map[string][]map[str
 		}
 		return nil
 	default:
-		return fmt.Errorf("unknown sqlite op %q", op)
+		return fmt.Errorf("unknown SQL op %q", op)
 	}
 }
 
-func runNodeOp(op string, t dbTarget, stores []string, seedData map[string][]map[string]any) error {
-	modPath := findOniyaDBModule()
-	if modPath == "" {
-		return fmt.Errorf("%s CLI operations require @oniya-labs/ui installed (run: npm install @oniya-labs/ui)", t.driver)
+func runMongoOp(op, uri, dbName string, stores []string, seedData map[string][]map[string]any) error {
+	if dbName == "" {
+		dbName = "oniya"
 	}
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	client, err := mongo.Connect(ctx, options.Client().ApplyURI(uri))
+	if err != nil {
+		return err
+	}
+	defer func() { _ = client.Disconnect(context.Background()) }()
+	db := client.Database(dbName)
 
-	storesJSON, _ := json.Marshal(stores)
-	seedJSON, _ := json.Marshal(seedData)
-
-	script := fmt.Sprintf(`
-import { createDB } from %q;
-const op = process.env.ONIYA_DB_OP;
-const driver = process.env.ONIYA_DB_DRIVER;
-const url = process.env.ONIYA_DB_URL || undefined;
-const stores = JSON.parse(process.env.ONIYA_DB_STORES || "[]");
-const seedData = JSON.parse(process.env.ONIYA_DB_SEED || "null");
-const db = createDB({ driver, url });
-try {
-  if (op === "check") {
-    await db.client();
-  } else if (op === "migrate") {
-    for (const s of stores) await db.collection(s).count();
-  } else if (op === "inspect") {
-    for (const s of stores) {
-      const n = await db.collection(s).count();
-      console.log("  " + s.padEnd(18) + ": " + n + " record(s)");
-    }
-  } else if (op === "seed" && seedData) {
-    for (const [col, docs] of Object.entries(seedData)) {
-      const c = db.collection(col);
-      for (const doc of docs) {
-        if (doc.id && (await c.get(doc.id))) await c.update(doc.id, doc);
-        else await c.insert(doc);
-      }
-      console.log("Seeded " + col + ": " + docs.length + " record(s)");
-    }
-  }
-} finally {
-  await db.close();
-}
-`, modPath)
-
-	cmd := exec.Command("node", "--input-type=module", "-e", script)
-	cmd.Stdout = os.Stdout
-	cmd.Stderr = os.Stderr
-	cmd.Env = append(os.Environ(),
-		"ONIYA_DB_OP="+op,
-		"ONIYA_DB_DRIVER="+t.driver,
-		"ONIYA_DB_URL="+t.urlVal,
-		"ONIYA_DB_STORES="+string(storesJSON),
-		"ONIYA_DB_SEED="+string(seedJSON),
-	)
-	return cmd.Run()
+	switch op {
+	case "check":
+		return client.Ping(ctx, nil)
+	case "migrate":
+		for _, s := range stores {
+			_ = db.CreateCollection(ctx, s)
+		}
+		return nil
+	case "inspect":
+		for _, s := range stores {
+			n, err := db.Collection(s).CountDocuments(ctx, bson.M{})
+			if err != nil {
+				return err
+			}
+			fmt.Printf("  %-18s: %d record(s)\n", s, n)
+		}
+		return nil
+	case "seed":
+		for col, docs := range seedData {
+			c := db.Collection(col)
+			for _, doc := range docs {
+				id, _ := doc["id"].(string)
+				if id == "" {
+					id = fmt.Sprintf("seed-%d", time.Now().UnixNano())
+					doc["id"] = id
+				}
+				_, err := c.UpdateOne(ctx, bson.M{"id": id}, bson.M{"$set": doc}, options.Update().SetUpsert(true))
+				if err != nil {
+					return err
+				}
+			}
+			fmt.Printf("Seeded %s: %d record(s)\n", col, len(docs))
+		}
+		return nil
+	default:
+		return fmt.Errorf("unknown MongoDB op %q", op)
+	}
 }
 
 func execTursoArgs(rawURL, token, sql string, args ...string) error {

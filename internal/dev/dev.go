@@ -36,6 +36,8 @@ type RouterConfig struct {
 
 type BuildConfig struct {
 	Command string
+	Src     string
+	Out     string
 }
 
 type DBConfig struct {
@@ -300,8 +302,13 @@ func LoadConfig(path string) (*Config, error) {
 				cfg.Router.NotFound = val
 			}
 		case "build":
-			if key == "command" {
+			switch key {
+			case "command":
 				cfg.Build.Command = val
+			case "src":
+				cfg.Build.Src = val
+			case "out":
+				cfg.Build.Out = val
 			}
 		case "db":
 			switch key {

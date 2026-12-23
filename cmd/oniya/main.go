@@ -5,6 +5,7 @@ import (
 	"os"
 
 	"github.com/oniya-labs/core/internal/add"
+	"github.com/oniya-labs/core/internal/buildcmd"
 	"github.com/oniya-labs/core/internal/dbcmd"
 	"github.com/oniya-labs/core/internal/dev"
 	"github.com/oniya-labs/core/internal/doctor"
@@ -35,6 +36,8 @@ func main() {
 		err = initcmd.Run(args)
 	case "add":
 		err = add.Run(args)
+	case "build":
+		err = buildcmd.Run(args)
 	case "dev":
 		err = dev.Run(args)
 	case "db":
@@ -82,6 +85,7 @@ Usage:
 Commands:
   init       Scaffold a new Oniya project (UI + Backend + Agent MCP configs)
   add        List or emit Oniya component snippets (use --list or --out <file>)
+  build      Compile src/*.oniya.md (pages + Markdown API) into dist/ in pure Go
   dev        Start unified polyglot dev server & reverse proxy from oniya.toml
   db         Manage [db] config & storage (check | migrate | inspect | seed | env)
   render     Compile a Markdown UI file (.oniya.md) into standalone Oniya HTML
