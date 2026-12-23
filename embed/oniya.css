@@ -608,6 +608,44 @@
   .on-accordion-item[open] > summary::after { content: "−"; }
   .on-accordion-body { padding: 0 1rem 0.9rem; font-size: 0.875rem; color: var(--on-fg-muted); }
 
+  /* Collapsible Section / Card (zero-JS <details>) */
+  .on-collapse {
+    border: 1px solid var(--on-border);
+    border-radius: var(--on-radius-lg);
+    background: var(--on-surface);
+    box-shadow: var(--on-shadow-sm);
+    overflow: hidden;
+  }
+  .on-collapse > summary {
+    padding: 0.95rem 1.15rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    user-select: none;
+  }
+  .on-collapse > summary::-webkit-details-marker { display: none; }
+  .on-collapse > summary::after {
+    content: "+";
+    color: var(--on-fg-muted);
+    font-size: 1.05rem;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .on-collapse[open] > summary::after { content: "−"; }
+  .on-collapse-body { padding: 0 1.15rem 1.15rem; }
+
+  /* Compact density modifier */
+  [data-on-density="compact"] .on-card { padding: 0.75rem; }
+  [data-on-density="compact"] .on-stat { padding: 0.65rem 0.8rem; }
+  [data-on-density="compact"] .on-btn { padding: 0.35rem 0.65rem; font-size: 0.8125rem; }
+  [data-on-density="compact"] .on-collapse > summary { padding: 0.65rem 0.85rem; font-size: 0.875rem; }
+  [data-on-density="compact"] .on-collapse-body { padding: 0 0.85rem 0.85rem; }
+
   /* Agentic: Prompt Composer Bar */
   .on-prompt {
     display: flex;

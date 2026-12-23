@@ -163,6 +163,10 @@ export function renderMarkdown(src, options = {}) {
       } else if (name === "card") {
         out.push(`<section class="on-card on-stack on-gap-2">${attrs.title ? `<h2 class="on-card-title">${escapeHtml(attrs.title)}</h2>` : ""}${attrs.desc ? `<p class="on-card-desc">${escapeHtml(attrs.desc)}</p>` : ""}`);
         stack.push("</section>");
+      } else if (name === "collapse") {
+        const isOpen = attrs.open === "true" || attrs.open === "";
+        out.push(`<details class="on-collapse"${isOpen ? " open" : ""}><summary>${escapeHtml(attrs.title || "Details")}</summary><div class="on-collapse-body on-stack on-gap-3">`);
+        stack.push("</div></details>");
       } else if (name === "form") {
         out.push(`<form class="on-card on-stack on-gap-4" action="${escapeHtml(safeURL(attrs.action))}" method="${attrs.method === "get" ? "get" : "post"}">`);
         stack.push("</form>");

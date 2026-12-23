@@ -220,6 +220,17 @@ func RenderMarkdown(src string) string {
 					out.WriteString(fmt.Sprintf(`<p class="on-card-desc">%s</p>`+"\n", html.EscapeString(d)))
 				}
 				openBlocks = append(openBlocks, "</section>")
+			case "collapse":
+				openAttr := ""
+				if v, ok := attrs["open"]; ok && (v == "true" || v == "") {
+					openAttr = " open"
+				}
+				title := attrs["title"]
+				if title == "" {
+					title = "Details"
+				}
+				out.WriteString(fmt.Sprintf(`<details class="on-collapse"%s><summary>%s</summary><div class="on-collapse-body on-stack on-gap-3">`+"\n", openAttr, html.EscapeString(title)))
+				openBlocks = append(openBlocks, "</div></details>")
 			case "form":
 				action := html.EscapeString(safeURL(attrs["action"]))
 				method := strings.ToLower(attrs["method"])

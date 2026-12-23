@@ -183,6 +183,65 @@
     --on-shadow-sm: 0 2px 6px oklch(0.24 0.03 245 / 0.05);
     --on-shadow-md: 0 8px 20px oklch(0.24 0.03 245 / 0.08);
   }
+
+  /* 10. Obsidian — dark-first SaaS & developer hairline (Linear/Vercel vibe) */
+  [data-on-preset="obsidian"],
+  :root[data-on-theme="light"][data-on-preset="obsidian"] {
+    --on-bg: oklch(0.13 0.008 265);
+    --on-surface: oklch(0.165 0.01 265);
+    --on-surface-muted: oklch(0.21 0.012 265);
+    --on-border: oklch(0.27 0.014 265);
+    --on-fg: oklch(0.95 0.006 265);
+    --on-fg-muted: oklch(0.67 0.012 265);
+    --on-accent: oklch(0.66 0.19 272);
+    --on-accent-fg: oklch(0.98 0.005 265);
+    --on-accent-hover: oklch(0.72 0.19 272);
+    --on-brand: oklch(0.66 0.19 272);
+    --on-radius-sm: 0.25rem;
+    --on-radius-md: 0.45rem;
+    --on-radius-lg: 0.7rem;
+    --on-shadow-sm: inset 0 1px 0 oklch(1 0 0 / 0.06), 0 2px 8px oklch(0 0 0 / 0.35);
+    --on-shadow-md: inset 0 1px 0 oklch(1 0 0 / 0.08), 0 12px 32px oklch(0 0 0 / 0.5);
+  }
+
+  /* 11. Swiss — high-contrast monochrome editorial & international typographic grid */
+  [data-on-preset="swiss"] {
+    --on-bg: oklch(0.985 0.002 90);
+    --on-surface: oklch(1 0 0);
+    --on-surface-muted: oklch(0.945 0.003 90);
+    --on-border: oklch(0.2 0 0);
+    --on-fg: oklch(0.12 0 0);
+    --on-fg-muted: oklch(0.42 0 0);
+    --on-accent: oklch(0.56 0.22 28);
+    --on-accent-fg: oklch(0.99 0 0);
+    --on-accent-hover: oklch(0.5 0.23 28);
+    --on-brand: oklch(0.56 0.22 28);
+    --on-radius-sm: 0.125rem;
+    --on-radius-md: 0.2rem;
+    --on-radius-lg: 0.25rem;
+    --on-shadow-sm: none;
+    --on-shadow-md: none;
+  }
+
+  /* 12. Espresso — warm dark editorial counterpart to Classic */
+  [data-on-preset="espresso"],
+  :root[data-on-theme="light"][data-on-preset="espresso"] {
+    --on-bg: oklch(0.16 0.018 48);
+    --on-surface: oklch(0.205 0.02 48);
+    --on-surface-muted: oklch(0.25 0.022 48);
+    --on-border: oklch(0.32 0.024 48);
+    --on-fg: oklch(0.93 0.018 75);
+    --on-fg-muted: oklch(0.71 0.024 65);
+    --on-accent: oklch(0.72 0.13 62);
+    --on-accent-fg: oklch(0.16 0.02 48);
+    --on-accent-hover: oklch(0.78 0.13 62);
+    --on-brand: oklch(0.72 0.13 62);
+    --on-radius-sm: 0.2rem;
+    --on-radius-md: 0.35rem;
+    --on-radius-lg: 0.5rem;
+    --on-shadow-sm: 0 2px 6px oklch(0.08 0.02 48 / 0.35);
+    --on-shadow-md: 0 10px 26px oklch(0.08 0.02 48 / 0.45);
+  }
 }
 
 @layer oniya.components {
