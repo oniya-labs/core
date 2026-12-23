@@ -385,9 +385,15 @@
   [data-on-preset="cyberpunk"] :is(.on-card, .on-btn[data-variant="primary"], .on-banner) {
     box-shadow: var(--on-shadow-sm);
   }
-  [data-on-preset="glass"] :is(.on-card, .on-stat, .on-banner) {
+  [data-on-preset="glass"] :is(.on-card, .on-stat, .on-banner, .on-collapse) {
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
+  }
+  [data-on-preset="glass"] :is(.on-menu-list, .on-dialog, .on-toast) {
+    background: oklch(1 0 0 / 0.88);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    border-color: oklch(0.84 0.02 260 / 0.65);
   }
   [data-on-preset="brutal"] :is(.on-card, .on-btn, .on-input, .on-select, .on-stat, .on-badge, .on-banner, .on-collapse) {
     border: 2px solid #111;
