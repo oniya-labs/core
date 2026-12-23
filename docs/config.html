@@ -149,6 +149,12 @@
             <tr><td class="on-mono">[ui].bind</td><td>bool</td><td class="on-mono">false</td><td>Auto-include opt-in <code>oniya-bind.js</code> (reactive directives).</td></tr>
             <tr><td class="on-mono">[ui].icons</td><td>string</td><td class="on-mono">"line"</td><td>Icon pack variant: <code>lite</code>, <code>line</code>, <code>light</code>, <code>full</code>, or <code>none</code>.</td></tr>
             <tr><td class="on-mono">[ui].manifest</td><td>string</td><td class="on-mono">"oniya/manifest.json"</td><td>Machine-readable manifest used by CLI &amp; MCP tools.</td></tr>
+            <tr><td class="on-mono">[plugins].enable</td><td>string[]</td><td class="on-mono">[]</td><td>Opt-in <a href="./plugins.html">plugins</a> to bundle/load: <code>["charts", "motion", "i18n", "date", "bind", "router", "db", "alpine"]</code>.</td></tr>
+            <tr><td class="on-mono">[plugins].charts</td><td>bool</td><td class="on-mono">false</td><td>Enable <a href="./charts.html"><code>oniya-charts.js</code></a> (21 zero-dep animated SVG charts).</td></tr>
+            <tr><td class="on-mono">[plugins].motion</td><td>bool</td><td class="on-mono">false</td><td>Enable <code>oniya-motion.js</code> (scroll/hover/combo micro-animations).</td></tr>
+            <tr><td class="on-mono">[plugins].i18n</td><td>bool</td><td class="on-mono">false</td><td>Enable <code>oniya-i18n.js</code> (zero-dep translation &amp; locale switcher).</td></tr>
+            <tr><td class="on-mono">[plugins].date</td><td>bool</td><td class="on-mono">false</td><td>Enable <code>oniya-date.js</code> (date-time picker &amp; Moment-like formatter).</td></tr>
+            <tr><td class="on-mono">[plugins].db</td><td>bool</td><td class="on-mono">false</td><td>Enable <code>@oniya-labs/ui/db</code> (Turso, MongoDB, SQLite, Postgres, Memory).</td></tr>
             <tr><td class="on-mono">[router].mode</td><td>string</td><td class="on-mono">"hash"</td><td><code>"hash"</code> (static-host safe) or <code>"history"</code> (clean URLs + SPA fallback).</td></tr>
             <tr><td class="on-mono">[router].transition</td><td>string</td><td class="on-mono">"push"</td><td>Default route animation (<code>push</code>, <code>slide</code>, <code>fade</code>, <code>zoom</code>, <code>sheet</code>, <code>none</code>). Can still be overridden per link via <code>data-on-transition</code> or per call via <code>OniyaRouter.go(path, { transition })</code>.</td></tr>
             <tr><td class="on-mono">[router].fallback</td><td>string</td><td class="on-mono">"index.html"</td><td>Shell HTML served for unmatched extensionless paths in <code>history</code> mode.</td></tr>
@@ -191,6 +197,13 @@ mobile = true
 bind = true
 icons = "line"
 manifest = "oniya/manifest.json"
+
+[plugins]
+charts = true             # 21 zero-dep SVG charts (oniya-charts.js)
+motion = true             # Scroll/hover/combo animations (oniya-motion.js)
+i18n = false              # Multi-locale switcher (oniya-i18n.js)
+date = true               # Date-time picker & formatter (oniya-date.js)
+# or list shorthand: enable = ["charts", "motion", "date", "db"]
 
 [router]
 mode = "history"
@@ -240,6 +253,13 @@ mobile = true
 bind = true
 icons = "line"
 manifest = "oniya/manifest.json"
+
+[plugins]
+charts = true             # 21 zero-dep SVG charts (oniya-charts.js)
+motion = true             # Scroll/hover/combo animations (oniya-motion.js)
+i18n = false              # Multi-locale switcher (oniya-i18n.js)
+date = true               # Date-time picker & formatter (oniya-date.js)
+# or list shorthand: enable = ["charts", "motion", "date", "db"]
 
 [router]
 mode = "history"

@@ -53,6 +53,7 @@ type UIConfig struct {
 type Config struct {
 	Name     string
 	UI       UIConfig
+	Plugins  map[string]bool
 	Router   RouterConfig
 	Build    BuildConfig
 	DB       DBConfig
@@ -303,6 +304,20 @@ func LoadConfig(path string) (*Config, error) {
 		case "ui":
 			if key == "platform" {
 				cfg.UI.Platform = strings.ToLower(val)
+			}
+		case "plugins":
+			if cfg.Plugins == nil {
+				cfg.Plugins = map[string]bool{}
+			}
+			if key == "enable" {
+				for _, item := range strings.Split(strings.Trim(val, "[]"), ",") {
+					name := strings.ToLower(strings.Trim(strings.TrimSpace(item), `"'`))
+					if name != "" {
+						cfg.Plugins[name] = true
+					}
+				}
+			} else if strings.EqualFold(val, "true") || strings.EqualFold(val, "false") {
+				cfg.Plugins[strings.ToLower(key)] = strings.EqualFold(val, "true")
 			}
 		case "router":
 			switch key {
