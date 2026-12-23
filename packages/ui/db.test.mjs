@@ -43,6 +43,7 @@ test("createDB infers drivers from connection URLs cleanly", () => {
   assert.equal(createDB({ url: "mongodb+srv://user:pass@cluster.mongodb.net/app" }).driver, "mongodb");
   assert.equal(createDB({ url: "libsql://my-db.turso.io", token: "tok" }).driver, "turso");
   assert.equal(createDB({ url: "postgres://user:pass@localhost:5432/app" }).driver, "postgres");
+  assert.equal(createDB({ url: "niodb://127.0.0.1:7432" }).driver, "niodb");
   assert.equal(createDB({ d1: {} }).driver, "d1");
   assert.throws(() => createDB({ driver: "unknown" }), /Unsupported Oniya DB driver/);
 });

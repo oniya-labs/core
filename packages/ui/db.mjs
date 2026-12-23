@@ -1,6 +1,6 @@
 /**
  * @oniya-labs/ui/db — Universal database adapter for Oniya normal APIs & Markdown APIs.
- * Supports: memory | sqlite (node:sqlite) | turso (HTTP) | mongodb (Atlas URI) | postgres (pg / Neon) | d1 | upstash
+ * Supports: memory | sqlite (node:sqlite) | turso (HTTP) | mongodb (Atlas URI) | postgres (pg / Neon) | d1 | upstash | niodb (HTTP)
  */
 
 const safeIdent = (name) => {
@@ -66,7 +66,8 @@ function inferDriver(cfg = {}) {
   if (cfg.d1) return "d1";
   const env = typeof process !== "undefined" ? process.env : {};
   if (env.ONIYA_DB) return env.ONIYA_DB.toLowerCase();
-  const url = cfg.url || env.MONGODB_URI || env.TURSO_DATABASE_URL || env.DATABASE_URL || env.UPSTASH_REDIS_REST_URL || "";
+  const url = cfg.url || env.MONGODB_URI || env.TURSO_DATABASE_URL || env.DATABASE_URL || env.UPSTASH_REDIS_REST_URL || env.NIODB_URL || "";
+  if (url.startsWith("niodb://") || url.startsWith("niodbs://") || (env.NIODB_URL && !cfg.url)) return "niodb";
   if (url.startsWith("mongodb://") || url.startsWith("mongodb+srv://")) return "mongodb";
   if (url.startsWith("libsql://") || env.TURSO_DATABASE_URL) return "turso";
   if (url.startsWith("postgres://") || url.startsWith("postgresql://")) return "postgres";
@@ -647,6 +648,60 @@ function wrapDB(raw) {
   return db;
 }
 
+function createNioDBAdapter(cfg = {}) {
+  const env = typeof process !== "undefined" ? process.env : {};
+  const rawUrl = cfg.url || env.NIODB_URL || "http://127.0.0.1:7432";
+  const base = rawUrl.replace(/^niodbs:\/\//i, "https://").replace(/^niodb:\/\//i, "http://").replace(/\/+$/, "");
+  const token = cfg.token || cfg.authToken || env.NIODB_TOKEN || "";
+  const req = async (path, opts = {}) => {
+    const headers = { "content-type": "application/json", ...(opts.headers || {}) };
+    if (token) headers.authorization = `Bearer ${token}`;
+    const res = await fetch(`${base}${path}`, { ...opts, headers });
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error(`NioDB HTTP ${res.status}`);
+    return res.json();
+  };
+  const toDoc = (rec) => (rec ? { ...(rec.data || {}), id: rec.id } : null);
+  return {
+    driver: "niodb",
+    async client() { return { url: base, req }; },
+    async query(sql, parameters = []) {
+      const out = await req("/api/v1/query", { method: "POST", body: JSON.stringify({ sql, parameters }) });
+      return out?.items || [];
+    },
+    async close() {},
+    collection(name) {
+      const col = safeIdent(name);
+      return {
+        async list(q = {}) {
+          const out = await req(`/api/v1/records?collection=${encodeURIComponent(col)}&limit=200`);
+          return filterAndSortDocs((out?.items || []).map(toDoc), q);
+        },
+        async get(id) {
+          return toDoc(await req(`/api/v1/records/${encodeURIComponent(String(id))}`));
+        },
+        async insert(doc) {
+          const rec = await req("/api/v1/records", { method: "POST", body: JSON.stringify({ collection: col, data: doc || {} }) });
+          return toDoc(rec);
+        },
+        async update(id, patch) {
+          const rec = await req(`/api/v1/records/${encodeURIComponent(String(id))}`, { method: "PATCH", body: JSON.stringify({ data: patch || {} }) });
+          return toDoc(rec);
+        },
+        async remove(id) {
+          const out = await req(`/api/v1/records/${encodeURIComponent(String(id))}`, { method: "DELETE" });
+          return Boolean(out);
+        },
+        async count(q = {}) { return (await this.list({ ...q, limit: 0, offset: 0 })).length; },
+        async clear() {
+          const items = await this.list({ limit: 0, offset: 0 });
+          for (const it of items) if (it?.id) await this.remove(it.id);
+        },
+      };
+    },
+  };
+}
+
 export function createDB(config = {}) {
   const driver = inferDriver(config);
   if (driver === "memory") return wrapDB(createMemoryAdapter(config));
@@ -656,5 +711,6 @@ export function createDB(config = {}) {
   if (driver === "postgres") return wrapDB(createPostgresAdapter(config));
   if (driver === "d1") return wrapDB(createD1Adapter(config));
   if (driver === "upstash") return wrapDB(createUpstashAdapter(config));
+  if (driver === "niodb") return wrapDB(createNioDBAdapter(config));
   throw new Error(`Unsupported Oniya DB driver: ${driver}`);
 }

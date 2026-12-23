@@ -83,7 +83,7 @@
         <span>Database</span>
       </nav>
       <h1 class="on-heading" style="margin-top:0.5rem;font-size:2rem">Universal Database (<code>@oniya-labs/ui/db</code> &amp; <code>oniya db</code>) <span class="on-badge" data-variant="success">Pure Go + ESM</span></h1>
-      <p class="on-muted on-text" style="margin-top:0.35rem;max-width:50rem">One collection API across SQLite, Turso, MongoDB Atlas, PostgreSQL/Neon, Upstash Redis, and Cloudflare D1 — works in both normal JS/TS APIs and Markdown APIs (<code>api.oniya.md</code>).</p>
+      <p class="on-muted on-text" style="margin-top:0.35rem;max-width:50rem">One collection API across SQLite, Turso, NioDB, MongoDB Atlas, PostgreSQL/Neon, Upstash Redis, and Cloudflare D1 — works in both normal JS/TS APIs and Markdown APIs (<code>api.oniya.md</code>).</p>
     </div>
 
     <section class="on-card on-stack on-gap-4">
@@ -96,6 +96,7 @@
           <tbody>
             <tr><td class="on-mono">sqlite</td><td class="on-mono">ONIYA_SQLITE_PATH</td><td>Yes (<code>modernc.org/sqlite</code>)</td><td>Zero-config local fallback (<code>oniya.db</code>) when cloud URLs are unset.</td></tr>
             <tr><td class="on-mono">turso</td><td class="on-mono">TURSO_DATABASE_URL, TURSO_AUTH_TOKEN</td><td>Yes (HTTP <code>/v2/pipeline</code>)</td><td>Zero-dep libSQL cloud edge database.</td></tr>
+            <tr><td class="on-mono">niodb</td><td class="on-mono">NIODB_URL, NIODB_TOKEN</td><td>Yes (HTTP <code>/api/v1/*</code>)</td><td>Standalone Rust agentic DB (<code>http://127.0.0.1:7432</code>).</td></tr>
             <tr><td class="on-mono">mongodb</td><td class="on-mono">MONGODB_URI</td><td>Yes (<code>mongo-driver</code>)</td><td>Atlas connection strings (<code>mongodb+srv://...</code>).</td></tr>
             <tr><td class="on-mono">postgres</td><td class="on-mono">DATABASE_URL</td><td>Yes (<code>lib/pq</code>)</td><td>PostgreSQL &amp; Neon JSONB storage.</td></tr>
             <tr><td class="on-mono">upstash</td><td class="on-mono">UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN</td><td>Yes (HTTP REST)</td><td>Serverless Redis hash store (<code>oniya:&lt;col&gt;</code>).</td></tr>

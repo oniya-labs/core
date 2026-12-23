@@ -74,6 +74,8 @@ func resolveTarget(cfg *dev.Config) dbTarget {
 			driver = "postgres"
 		case os.Getenv("UPSTASH_REDIS_REST_URL") != "":
 			driver = "upstash"
+		case os.Getenv("NIODB_URL") != "":
+			driver = "niodb"
 		default:
 			driver = "sqlite"
 		}
@@ -103,6 +105,13 @@ func resolveTarget(cfg *dev.Config) dbTarget {
 		}
 		if tokEnv == "" {
 			tokEnv = "UPSTASH_REDIS_REST_TOKEN"
+		}
+	case "niodb":
+		if urlEnv == "" {
+			urlEnv = "NIODB_URL"
+		}
+		if tokEnv == "" {
+			tokEnv = "NIODB_TOKEN"
 		}
 	case "sqlite":
 		if urlEnv == "" {
@@ -173,6 +182,12 @@ func runCheck(appName string, t dbTarget) error {
 			return err
 		}
 		fmt.Println("  status    : connected (MongoDB OK, pure Go)")
+		return nil
+	case "niodb":
+		if err := pingNioDB(t.urlVal, t.tokVal); err != nil {
+			return err
+		}
+		fmt.Println("  status    : connected (NioDB HTTP OK)")
 		return nil
 	default:
 		return fmt.Errorf("unsupported driver %q", t.driver)
@@ -389,6 +404,8 @@ func runEnv(t dbTarget) error {
 		tpl = "# Oniya DB Configuration (Postgres)\nONIYA_DB=postgres\nDATABASE_URL=postgres://user:pass@host:5432/oniya\n"
 	case "upstash":
 		tpl = "# Oniya DB Configuration (Upstash Redis)\nONIYA_DB=upstash\nUPSTASH_REDIS_REST_URL=https://your-db.upstash.io\nUPSTASH_REDIS_REST_TOKEN=your-upstash-token\n"
+	case "niodb":
+		tpl = "# Oniya DB Configuration (NioDB)\nONIYA_DB=niodb\nNIODB_URL=http://127.0.0.1:7432\nNIODB_TOKEN=your-niodb-bearer-token\n"
 	default:
 		tpl = "# Oniya DB Configuration (Turso)\nTURSO_DATABASE_URL=libsql://your-db-your-org.turso.io\nTURSO_AUTH_TOKEN=your-turso-auth-token\n"
 	}
@@ -662,4 +679,27 @@ func execUpstash(rawURL, token string, cmdArgs ...string) (any, error) {
 		return nil, fmt.Errorf("upstash error: %s", out.Error)
 	}
 	return out.Result, nil
+}
+
+func pingNioDB(rawURL, token string) error {
+	if rawURL == "" {
+		rawURL = "http://127.0.0.1:7432"
+	}
+	base := strings.TrimRight(strings.Replace(strings.Replace(rawURL, "niodbs://", "https://", 1), "niodb://", "http://", 1), "/")
+	req, err := http.NewRequest("GET", base+"/api/v1/status", nil)
+	if err != nil {
+		return err
+	}
+	if token != "" {
+		req.Header.Set("authorization", "Bearer "+token)
+	}
+	resp, err := (&http.Client{Timeout: 8 * time.Second}).Do(req)
+	if err != nil {
+		return fmt.Errorf("niodb connection failed: %w", err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode >= 300 {
+		return fmt.Errorf("niodb HTTP %d", resp.StatusCode)
+	}
+	return nil
 }

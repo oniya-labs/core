@@ -18,7 +18,7 @@ func Run(args []string) error {
 	ui := fs.String("ui", "", "UI recipe: html | md | react | vue | svelte | blade")
 	template := fs.String("template", "", "Ready-built runnable template: mobile | saas | admin | cms | kanban | todo | listing | chat | docs | router | ecommerce | landing")
 	backend := fs.String("backend", "", "Backend recipe: none | go | rust | node | bun | python | nio-js | rails")
-	db := fs.String("db", "", "Database driver: none | turso | mongodb | postgres | sqlite | upstash")
+	db := fs.String("db", "", "Database driver: none | turso | mongodb | postgres | sqlite | upstash | niodb")
 	lite := fs.Bool("lite", false, "Use oniya-lite.css note for IoT/Termux projects")
 	if err := fs.Parse(args); err != nil {
 		return err
@@ -256,6 +256,8 @@ func buildConfig(name, ui, backend, db string, lite bool) string {
 			b.WriteString("url_env = \"DATABASE_URL\"\n")
 		case "upstash":
 			b.WriteString("url_env = \"UPSTASH_REDIS_REST_URL\"\ntoken_env = \"UPSTASH_REDIS_REST_TOKEN\"\n")
+		case "niodb":
+			b.WriteString("url_env = \"NIODB_URL\"\ntoken_env = \"NIODB_TOKEN\"\n")
 		}
 	}
 	return b.String()
@@ -271,6 +273,8 @@ func buildEnvExample(db string) string {
 		return "DATABASE_URL=postgres://user:pass@localhost:5432/app\n"
 	case "upstash":
 		return "UPSTASH_REDIS_REST_URL=https://...\nUPSTASH_REDIS_REST_TOKEN=...\n"
+	case "niodb":
+		return "NIODB_URL=http://127.0.0.1:7432\nNIODB_TOKEN=your-niodb-bearer-token\n"
 	default:
 		return ""
 	}
