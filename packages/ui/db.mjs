@@ -261,9 +261,12 @@ function createMongoAdapter(cfg = {}) {
   let clientPromise;
   const getClient = async () => {
     if (!clientPromise) {
-      const mod = await import("mongodb").catch(() => {
-        throw new Error('MongoDB driver requires "mongodb" package. Run: npm install mongodb');
-      });
+      const mod = await import("mongodb")
+        .catch(() => (typeof Deno !== "undefined" ? import("npm:mongodb@6") : Promise.reject()))
+        .catch(() => import("https://unpkg.com/mongodb@6?module"))
+        .catch(() => {
+          throw new Error('MongoDB driver requires "mongodb" package (npm install mongodb) or a runtime with unpkg/npm: ESM support');
+        });
       const client = new mod.MongoClient(uri);
       clientPromise = client.connect();
     }
@@ -347,13 +350,32 @@ function createMongoAdapter(cfg = {}) {
 function createPostgresAdapter(cfg = {}) {
   const env = typeof process !== "undefined" ? process.env : {};
   const url = cfg.url || env.DATABASE_URL || "";
-  if (!url) throw new Error("Postgres requires url or DATABASE_URL");
+  const neonHttp = cfg.httpUrl || env.NEON_HTTP_URL || "";
+  if (!url && !neonHttp) throw new Error("Postgres requires url, DATABASE_URL, or NEON_HTTP_URL");
   let poolPromise;
+  const useHttpOnly = Boolean(neonHttp);
+  const neonExec = async (sql, params = []) => {
+    const endpoint = neonHttp || `https://${new URL(url).hostname}/sql`;
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers: { "content-type": "application/json", "neon-connection-string": url },
+      body: JSON.stringify({ query: sql, params }),
+    });
+    if (!res.ok) throw new Error(`Postgres HTTP ${res.status}: ${await res.text()}`);
+    const data = await res.json();
+    return { rows: data.rows || [], rowCount: data.rowCount ?? (data.rows?.length || 0) };
+  };
   const getPool = async () => {
+    if (useHttpOnly) return { query: neonExec, end: async () => {} };
     if (!poolPromise) {
-      poolPromise = import("pg").then((m) => new (m.default?.Pool || m.Pool)({ connectionString: url })).catch(() => {
-        throw new Error('Postgres driver requires "pg" package. Run: npm install pg');
-      });
+      poolPromise = import("pg")
+        .then((m) => new (m.default?.Pool || m.Pool)({ connectionString: url }))
+        .catch(() => (typeof Deno !== "undefined" ? import("npm:pg@8").then((m) => new (m.default?.Pool || m.Pool)({ connectionString: url })) : Promise.reject()))
+        .catch(() => import("https://unpkg.com/pg@8?module").then((m) => new (m.default?.Pool || m.Pool)({ connectionString: url })))
+        .catch(() => {
+          if (/neon\.tech/i.test(url)) return { query: neonExec, end: async () => {} };
+          throw new Error('Postgres driver requires "pg" (npm install pg), NEON_HTTP_URL, or a runtime with unpkg/npm: ESM support');
+        });
     }
     return poolPromise;
   };
