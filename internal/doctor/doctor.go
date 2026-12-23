@@ -6,6 +6,8 @@ import (
 	"os/exec"
 	"runtime"
 	"strings"
+
+	"github.com/oniya-labs/core/internal/dev"
 )
 
 type tool struct {
@@ -45,6 +47,19 @@ func Run() {
 			ver = line
 		}
 		fmt.Printf("  [x] %-10s %s\n", t.name, ver)
+	}
+
+	dev.LoadDotEnv(".env")
+	if cfg, err := dev.LoadConfig("oniya.toml"); err == nil && cfg.DB.Driver != "" {
+		fmt.Println("\nDatabase:")
+		fmt.Printf("  driver     : %s\n", cfg.DB.Driver)
+		if cfg.DB.UrlEnv != "" {
+			st := "not set"
+			if os.Getenv(cfg.DB.UrlEnv) != "" {
+				st = "set"
+			}
+			fmt.Printf("  %-11s: %s\n", cfg.DB.UrlEnv, st)
+		}
 	}
 }
 

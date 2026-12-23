@@ -18,6 +18,7 @@ func Run(args []string) error {
 	ui := fs.String("ui", "", "UI recipe: html | md | react | vue | svelte | blade")
 	template := fs.String("template", "", "Ready-built runnable template: mobile | saas | admin | cms | kanban | todo | listing | chat | docs | router | ecommerce | landing")
 	backend := fs.String("backend", "", "Backend recipe: none | go | rust | node | bun | python")
+	db := fs.String("db", "", "Database driver: none | turso | mongodb | postgres | sqlite | upstash")
 	lite := fs.Bool("lite", false, "Use oniya-lite.css note for IoT/Termux projects")
 	if err := fs.Parse(args); err != nil {
 		return err
@@ -40,6 +41,7 @@ func Run(args []string) error {
 	*ui = strings.ToLower(strings.TrimSpace(*ui))
 	*template = strings.ToLower(strings.TrimSpace(*template))
 	*backend = strings.ToLower(strings.TrimSpace(*backend))
+	*db = strings.ToLower(strings.TrimSpace(*db))
 
 	if err := os.MkdirAll(*name, 0o755); err != nil {
 		return err
@@ -96,10 +98,15 @@ func Run(args []string) error {
 		return err
 	}
 
-	// 5. Write oniya.toml
-	toml := buildConfig(*name, *ui, *backend, *lite)
+	// 5. Write oniya.toml (+ optional .env.example)
+	toml := buildConfig(*name, *ui, *backend, *db, *lite)
 	if err := os.WriteFile(filepath.Join(*name, "oniya.toml"), []byte(toml), 0o644); err != nil {
 		return err
+	}
+	if *db != "" && *db != "none" {
+		if envTpl := buildEnvExample(*db); envTpl != "" {
+			_ = os.WriteFile(filepath.Join(*name, ".env.example"), []byte(envTpl), 0o644)
+		}
 	}
 
 	if *template != "" {
@@ -192,7 +199,7 @@ func writeTemplate(src, dst, projectName string) error {
 	return os.WriteFile(dst, []byte(rendered), 0o644)
 }
 
-func buildConfig(name, ui, backend string, lite bool) string {
+func buildConfig(name, ui, backend, db string, lite bool) string {
 	cssFile := "oniya/oniya.css"
 	if lite {
 		cssFile = "oniya/oniya-lite.css"
@@ -228,7 +235,35 @@ func buildConfig(name, ui, backend string, lite bool) string {
 			fmt.Fprintf(&b, "dev = %q\n", devCmd)
 		}
 	}
+	if db != "" && db != "none" {
+		fmt.Fprintf(&b, "\n[db]\ndriver = %q\n", db)
+		switch db {
+		case "turso":
+			b.WriteString("url_env = \"TURSO_DATABASE_URL\"\ntoken_env = \"TURSO_AUTH_TOKEN\"\n")
+		case "mongodb":
+			b.WriteString("url_env = \"MONGODB_URI\"\n")
+		case "postgres":
+			b.WriteString("url_env = \"DATABASE_URL\"\n")
+		case "upstash":
+			b.WriteString("url_env = \"UPSTASH_REDIS_REST_URL\"\ntoken_env = \"UPSTASH_REDIS_REST_TOKEN\"\n")
+		}
+	}
 	return b.String()
+}
+
+func buildEnvExample(db string) string {
+	switch db {
+	case "turso":
+		return "TURSO_DATABASE_URL=libsql://your-db-your-org.turso.io\nTURSO_AUTH_TOKEN=your-turso-auth-token\n"
+	case "mongodb":
+		return "MONGODB_URI=mongodb+srv://user:pass@cluster.mongodb.net/app\n"
+	case "postgres":
+		return "DATABASE_URL=postgres://user:pass@localhost:5432/app\n"
+	case "upstash":
+		return "UPSTASH_REDIS_REST_URL=https://...\nUPSTASH_REDIS_REST_TOKEN=...\n"
+	default:
+		return ""
+	}
 }
 
 func prompt(r *bufio.Reader, label, def string) string {

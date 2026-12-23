@@ -51,6 +51,8 @@ docker compose up
 
 ---
 
+- **Universal Database Adapter (`@oniya-labs/ui/db`):** Works for both normal JS/TS APIs and `api.oniya.md` (`db: auto | turso | mongodb | postgres | sqlite | d1 | upstash`) with `oniya db check`, `oniya db migrate`, and `oniya init --db`.
+
 ## Quick Start
 
 ### via `npx` (JS/TS developers)
