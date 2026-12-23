@@ -64,17 +64,27 @@
       .on-tbl-host[data-density="compact"] { --on-tbl-pad: 0.35rem 0.65rem; }
       .on-tbl-host[data-density="normal"]  { --on-tbl-pad: 0.65rem 0.85rem; }
       .on-tbl-host[data-density="relaxed"] { --on-tbl-pad: 0.95rem 1.1rem; }
+      .on-tbl-host .on-tbl-ctrl,
+      .on-tbl-host .on-btn[data-size="sm"],
+      .on-tbl-host .on-select,
+      .on-tbl-host .on-tbl-search-box {
+        height: 2rem; min-height: 2rem; box-sizing: border-box;
+        padding-top: 0; padding-bottom: 0;
+        font-size: 0.8rem; line-height: 1;
+      }
+      .on-tbl-host .on-select { padding: 0 1.85rem 0 0.65rem; }
+      .on-tbl-host .on-btn[data-size="sm"] { display: inline-flex; align-items: center; gap: 0.35rem; }
       .on-tbl-th-inner { display: inline-flex; align-items: center; justify-content: space-between; gap: 0.4rem; width: 100%; }
       .on-tbl-search-box {
         display: inline-flex; align-items: center; gap: 0.4rem;
         border: 1px solid var(--on-tbl-border, var(--on-border));
         border-radius: var(--on-radius-sm);
         background: color-mix(in oklch, var(--on-tbl-fg, var(--on-fg)) 5%, var(--on-surface));
-        padding: 0 0.55rem; height: 2rem;
+        padding: 0 0.55rem;
       }
       .on-tbl-search-box input {
         border: 0; outline: none; background: transparent; color: var(--on-fg);
-        font-size: 0.82rem; min-width: 9rem; width: 11rem;
+        font-size: 0.8rem; min-width: 9rem; width: 11rem; height: 100%;
       }
       .on-tbl-col-filter {
         width: 100%; min-width: 4.5rem; padding: 0.28rem 0.5rem; font-size: 0.75rem;
@@ -99,7 +109,18 @@
         background: var(--on-tbl-accent, var(--on-accent));
         color: #fff; border-color: transparent;
       }
-      .on-tbl-editing { outline: 2px solid var(--on-tbl-accent, var(--on-accent)); outline-offset: -2px; }
+      .on-tbl-editing { padding: 0.25rem 0.45rem !important; }
+      .on-tbl-cell-input {
+        width: 100%; min-width: 4rem; box-sizing: border-box;
+        padding: 0.3rem 0.45rem; font: inherit; font-size: inherit;
+        color: var(--on-fg); background: var(--on-surface);
+        border: 2px solid var(--on-tbl-accent, var(--on-accent));
+        border-radius: var(--on-radius-sm); outline: none;
+      }
+      .on-tbl-editable td:not([data-on-sel-col]) { cursor: cell; }
+      .on-tbl-editable td:not([data-on-sel-col]):hover { box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--on-tbl-accent, var(--on-accent)) 35%, transparent); }
+      @keyframes onTblSaved { from { background: color-mix(in oklch, var(--on-success) 24%, transparent); } to { background: transparent; } }
+      .on-tbl-saved { animation: onTblSaved 0.65s ease-out; }
     `;
     document.head.appendChild(style);
   };
@@ -404,25 +425,72 @@
     host.appendChild(wrap);
 
     if (isEditable) {
-      tbody.addEventListener("dblclick", (e) => {
-        const td = e.target?.closest("td");
+      table.classList.add("on-tbl-editable");
+      const startEdit = (td) => {
         if (!td || td.hasAttribute("data-on-sel-col") || td.querySelector("input,button,select")) return;
-        const prev = td.textContent;
-        td.contentEditable = "true";
+        const badge = td.querySelector(".on-badge");
+        const prev = (badge ? badge.textContent : td.textContent).trim();
+        const prevHtml = td.innerHTML;
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.className = "on-tbl-cell-input";
+        inp.value = prev;
         td.classList.add("on-tbl-editing");
-        td.focus();
-        const done = (save) => {
-          td.contentEditable = "false";
+        td.innerHTML = "";
+        td.appendChild(inp);
+        inp.focus();
+        inp.select();
+
+        let finished = false;
+        const commit = (save, moveDir = 0) => {
+          if (finished) return;
+          finished = true;
           td.classList.remove("on-tbl-editing");
-          if (!save) td.textContent = prev;
-          else table.dispatchEvent(new CustomEvent("on:table:edit", { detail: { td, value: td.textContent.trim(), prev } }));
+          const nextVal = inp.value.trim();
+          if (!save) {
+            td.innerHTML = prevHtml;
+            return;
+          }
+          if (badge) {
+            badge.textContent = nextVal || prev;
+            const low = badge.textContent.toLowerCase();
+            if (/healthy|active|ok|paid|done|success/.test(low)) badge.setAttribute("data-variant", "success");
+            else if (/down|fail|error|danger|critical/.test(low)) badge.setAttribute("data-variant", "danger");
+            else if (/degraded|warn|pending|hold/.test(low)) badge.setAttribute("data-variant", "accent");
+            td.innerHTML = "";
+            td.appendChild(badge);
+          } else {
+            td.textContent = nextVal;
+          }
+          if (nextVal !== prev) {
+            td.classList.remove("on-tbl-saved");
+            void td.offsetWidth;
+            td.classList.add("on-tbl-saved");
+            table.dispatchEvent(new CustomEvent("on:table:edit", { detail: { td, value: nextVal, prev } }));
+          }
+          if (moveDir === 1) {
+            const nextTd = td.nextElementSibling;
+            if (nextTd && nextTd.style.display !== "none") startEdit(nextTd);
+          } else if (moveDir === -1) {
+            const prevTd = td.previousElementSibling;
+            if (prevTd && !prevTd.hasAttribute("data-on-sel-col") && prevTd.style.display !== "none") startEdit(prevTd);
+          } else if (moveDir === 2) {
+            const ci = Array.from(td.parentElement.children).indexOf(td);
+            let nextTr = td.parentElement.nextElementSibling;
+            while (nextTr && nextTr.style.display === "none") nextTr = nextTr.nextElementSibling;
+            if (nextTr?.children[ci]) startEdit(nextTr.children[ci]);
+          }
         };
-        td.onblur = () => done(true);
-        td.onkeydown = (ev) => {
-          if (ev.key === "Enter") { ev.preventDefault(); done(true); }
-          if (ev.key === "Escape") { ev.preventDefault(); done(false); }
-        };
-      });
+
+        inp.addEventListener("blur", () => commit(true, 0));
+        inp.addEventListener("keydown", (ev) => {
+          if (ev.key === "Enter") { ev.preventDefault(); commit(true, 2); }
+          else if (ev.key === "Tab") { ev.preventDefault(); commit(true, ev.shiftKey ? -1 : 1); }
+          else if (ev.key === "Escape") { ev.preventDefault(); commit(false, 0); }
+        });
+      };
+
+      tbody.addEventListener("dblclick", (e) => startEdit(e.target?.closest("td")));
     }
 
     let pager = null, infoEl = null, prevBtn = null, nextBtn = null;
