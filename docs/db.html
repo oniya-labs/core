@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Universal Database (@oniya-labs/ui/db &amp; oniya db) — Oniya UI</title>
-  <meta name="description" content="Unified database adapter & pure-Go CLI for SQLite, Turso, MongoDB Atlas, Postgres/Neon, Upstash Redis & D1 with search, relations & schemas." />
+  <meta name="description" content="Unified database adapter & pure-Go CLI for SQLite, Turso, NioDB, MongoDB Atlas, Postgres/Neon, Upstash Redis & D1 with .env setup, search, relations & schemas." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&display=swap" rel="stylesheet" />
@@ -83,66 +83,169 @@
         <span>Database</span>
       </nav>
       <h1 class="on-heading" style="margin-top:0.5rem;font-size:2rem">Universal Database (<code>@oniya-labs/ui/db</code> &amp; <code>oniya db</code>) <span class="on-badge" data-variant="success">Pure Go + ESM</span></h1>
-      <p class="on-muted on-text" style="margin-top:0.35rem;max-width:50rem">One collection API across SQLite, Turso, NioDB, MongoDB Atlas, PostgreSQL/Neon, Upstash Redis, and Cloudflare D1 — works in both normal JS/TS APIs and Markdown APIs (<code>api.oniya.md</code>).</p>
+      <p class="on-muted on-text" style="margin-top:0.35rem;max-width:54rem">One collection API across SQLite, Turso, NioDB, MongoDB Atlas, PostgreSQL/Neon, Upstash Redis, and Cloudflare D1 — works in pure-Go Markdown APIs (<code>api.oniya.md</code>), Node/Bun/Edge backends, and browser apps.</p>
     </div>
 
     <section class="on-card on-stack on-gap-4">
-      <h2 class="on-card-title">1. Supported Drivers &amp; Environment Variables</h2>
+      <div>
+        <h2 class="on-card-title">1. Supported Drivers &amp; Auto-Detection</h2>
+        <p class="on-card-desc">Driver resolution order: <code>ONIYA_DB</code> env → <code>oniya.toml [db].driver</code> → provider URL env var → automatic local <code>sqlite</code> (<code>oniya.db</code>) fallback.</p>
+      </div>
       <div class="on-table-wrap">
         <table class="on-table">
           <thead>
-            <tr><th scope="col">Driver</th><th scope="col">Env Variable(s)</th><th scope="col">Pure-Go CLI Support</th><th scope="col">Notes</th></tr>
+            <tr><th scope="col">Driver</th><th scope="col">Env Variable(s)</th><th scope="col">Pure-Go CLI</th><th scope="col">Browser</th><th scope="col">Notes</th></tr>
           </thead>
           <tbody>
-            <tr><td class="on-mono">sqlite</td><td class="on-mono">ONIYA_SQLITE_PATH</td><td>Yes (<code>modernc.org/sqlite</code>)</td><td>Zero-config local fallback (<code>oniya.db</code>) when cloud URLs are unset.</td></tr>
-            <tr><td class="on-mono">turso</td><td class="on-mono">TURSO_DATABASE_URL, TURSO_AUTH_TOKEN</td><td>Yes (HTTP <code>/v2/pipeline</code>)</td><td>Zero-dep libSQL cloud edge database.</td></tr>
-            <tr><td class="on-mono">niodb</td><td class="on-mono">NIODB_URL, NIODB_TOKEN</td><td>Yes (HTTP <code>/api/v1/*</code>)</td><td>Standalone Rust agentic DB (<code>http://127.0.0.1:7432</code>).</td></tr>
-            <tr><td class="on-mono">mongodb</td><td class="on-mono">MONGODB_URI</td><td>Yes (<code>mongo-driver</code>)</td><td>Atlas connection strings (<code>mongodb+srv://...</code>).</td></tr>
-            <tr><td class="on-mono">postgres</td><td class="on-mono">DATABASE_URL</td><td>Yes (<code>lib/pq</code>)</td><td>PostgreSQL &amp; Neon JSONB storage.</td></tr>
-            <tr><td class="on-mono">upstash</td><td class="on-mono">UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN</td><td>Yes (HTTP REST)</td><td>Serverless Redis hash store (<code>oniya:&lt;col&gt;</code>).</td></tr>
-            <tr><td class="on-mono">d1 / memory</td><td class="on-mono">d1 binding / :memory:</td><td>In-runtime</td><td>Cloudflare Workers D1 &amp; in-memory tests.</td></tr>
+            <tr><td class="on-mono">sqlite</td><td class="on-mono">ONIYA_SQLITE_PATH</td><td>Yes (<code>modernc.org/sqlite</code>)</td><td>No</td><td>Zero-config local fallback (<code>oniya.db</code>) when cloud URLs are unset.</td></tr>
+            <tr><td class="on-mono">turso</td><td class="on-mono">TURSO_DATABASE_URL, TURSO_AUTH_TOKEN</td><td>Yes (HTTP <code>/v2/pipeline</code>)</td><td>No (server/edge)</td><td>Zero-dep libSQL cloud edge database.</td></tr>
+            <tr><td class="on-mono">niodb</td><td class="on-mono">NIODB_URL, NIODB_TOKEN</td><td>Yes (HTTP <code>/api/v1/*</code>)</td><td>Yes (<code>fetch</code>)</td><td>Standalone Rust agentic DB (local or cloud).</td></tr>
+            <tr><td class="on-mono">mongodb</td><td class="on-mono">MONGODB_URI</td><td>Yes (<code>mongo-driver</code>)</td><td>No</td><td>Atlas connection strings (<code>mongodb+srv://...</code>).</td></tr>
+            <tr><td class="on-mono">postgres</td><td class="on-mono">DATABASE_URL</td><td>Yes (<code>lib/pq</code>)</td><td>No</td><td>PostgreSQL &amp; Neon JSONB storage.</td></tr>
+            <tr><td class="on-mono">upstash</td><td class="on-mono">UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN</td><td>Yes (HTTP REST)</td><td>No (server/edge)</td><td>Serverless Redis hash store (<code>oniya:&lt;col&gt;</code>).</td></tr>
+            <tr><td class="on-mono">d1 / memory</td><td class="on-mono">d1 binding / :memory:</td><td>In-runtime</td><td>memory: Yes</td><td>Cloudflare Workers D1 &amp; in-memory testing.</td></tr>
           </tbody>
         </table>
+      </div>
+    </section>
+
+    <section class="on-card on-stack on-gap-4">
+      <div class="on-between on-wrap on-gap-2">
+        <div>
+          <h2 class="on-card-title">2. Environment Setup (<code>.env</code> &amp; <code>oniya.toml</code>)</h2>
+          <p class="on-card-desc"><code>oniya dev</code> and <code>oniya db</code> automatically load <code>.env</code> without overwriting existing shell variables. Run <code>oniya db init</code> to generate <code>.env.example</code>.</p>
+        </div>
+        <span class="on-badge" data-variant="accent">Auto-loaded by CLI</span>
+      </div>
+
+      <div class="on-grid on-md-grid-2 on-gap-4">
+        <article class="on-stack on-gap-2">
+          <div class="on-between"><strong class="on-text-xs on-muted">Turso (libSQL Edge)</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('env-turso')">Copy</button></div>
+          <pre class="on-code on-text-xs on-m-0"><code id="env-turso">ONIYA_DB=turso
+TURSO_DATABASE_URL=libsql://my-db-org.turso.io
+TURSO_AUTH_TOKEN=eyJhbGciOi...</code></pre>
+        </article>
+
+        <article class="on-stack on-gap-2">
+          <div class="on-between"><strong class="on-text-xs on-muted">NioDB (Local or Cloud Rust DB)</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('env-niodb')">Copy</button></div>
+          <pre class="on-code on-text-xs on-m-0"><code id="env-niodb">ONIYA_DB=niodb
+NIODB_URL=http://127.0.0.1:7432
+NIODB_TOKEN=your-niodb-bearer-token</code></pre>
+        </article>
+
+        <article class="on-stack on-gap-2">
+          <div class="on-between"><strong class="on-text-xs on-muted">MongoDB Atlas</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('env-mongo')">Copy</button></div>
+          <pre class="on-code on-text-xs on-m-0"><code id="env-mongo">ONIYA_DB=mongodb
+MONGODB_URI=mongodb+srv://user:pass@cluster.mongodb.net/oniya</code></pre>
+        </article>
+
+        <article class="on-stack on-gap-2">
+          <div class="on-between"><strong class="on-text-xs on-muted">PostgreSQL / Neon &amp; Upstash Redis</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('env-pg')">Copy</button></div>
+          <pre class="on-code on-text-xs on-m-0"><code id="env-pg"># PostgreSQL / Neon
+DATABASE_URL=postgres://user:pass@ep-cool-sky.neon.tech/neondb?sslmode=require
+
+# Or Upstash Redis REST
+UPSTASH_REDIS_REST_URL=https://us1-example.upstash.io
+UPSTASH_REDIS_REST_TOKEN=AX...</code></pre>
+        </article>
+      </div>
+
+      <div class="on-stack on-gap-2">
+        <div class="on-between"><strong class="on-text-xs on-muted"><code>oniya.toml</code> — Pin driver &amp; custom env var names</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('env-toml')">Copy</button></div>
+        <pre class="on-code on-text-xs on-m-0"><code id="env-toml">[db]
+driver = "turso"                  # sqlite | turso | niodb | mongodb | postgres | upstash
+url_env = "TURSO_DATABASE_URL"    # env var holding the connection URL
+token_env = "TURSO_AUTH_TOKEN"    # env var holding the auth token (when needed)</code></pre>
+      </div>
+    </section>
+
+    <section class="on-stack on-gap-4">
+      <h2 class="on-subheading">3. How to Integrate (3 Patterns)</h2>
+      <div class="on-grid on-md-grid-3 on-gap-4">
+        <article class="on-card on-stack on-gap-2">
+          <div class="on-between"><strong>A. Markdown API (Zero Backend Code)</strong><span class="on-badge" data-variant="success">Pure Go</span></div>
+          <p class="on-text-xs on-muted on-m-0">Declare <code>store:</code> and <code>:::endpoint</code> in <code>api.oniya.md</code>. <code>oniya dev</code> serves live CRUD, search (<code>?q=</code>), and validation directly against your DB.</p>
+          <pre class="on-code on-text-xs on-m-0"><code id="int-md">---
+title: Tasks API
+db: turso
+---
+:::endpoint method="GET" path="/api/tasks" store="tasks" index="status"
+:::endpoint method="POST" path="/api/tasks" store="tasks" schema="title:string!,done:boolean"</code></pre>
+          <button class="on-btn" data-size="sm" type="button" onclick="copyEl('int-md')">Copy</button>
+        </article>
+
+        <article class="on-card on-stack on-gap-2">
+          <div class="on-between"><strong>B. Server / Edge JS &amp; TS</strong><span class="on-badge">ESM</span></div>
+          <p class="on-text-xs on-muted on-m-0">Import <code>createDB</code> in Node, Bun, Deno, NioJS, or Cloudflare Workers (<code>{ d1: env.DB }</code>). Same API across every driver.</p>
+          <pre class="on-code on-text-xs on-m-0"><code id="int-js">import { createDB } from "https://unpkg.com/@oniya-labs/ui/db.mjs";
+
+const db = createDB(); // reads .env automatically
+const posts = db.collection("posts");
+
+await posts.ensureIndex("status");
+await posts.insert({ title: "Hello", status: "published", authorId: "u1" });
+const hits = await posts.search("hello", { include: "author" });</code></pre>
+          <button class="on-btn" data-size="sm" type="button" onclick="copyEl('int-js')">Copy</button>
+        </article>
+
+        <article class="on-card on-stack on-gap-2">
+          <div class="on-between"><strong>C. Browser + NioDB (Proxy or Cloud)</strong><span class="on-badge" data-variant="accent">Browser</span></div>
+          <p class="on-text-xs on-muted on-m-0">Proxy <code>/api/v1</code> through <code>oniya dev</code> (zero CORS) or connect directly to a hosted NioDB URL with a user JWT.</p>
+          <pre class="on-code on-text-xs on-m-0"><code id="int-br">&lt;script type="module"&gt;
+  import { createDB } from "https://unpkg.com/@oniya-labs/ui/db.mjs";
+  const db = createDB({
+    driver: "niodb",
+    url: window.location.origin, // proxied /api/v1
+    token: localStorage.getItem("jwt")
+  });
+  const items = await db.collection("tasks").list();
+&lt;/script&gt;</code></pre>
+          <button class="on-btn" data-size="sm" type="button" onclick="copyEl('int-br')">Copy</button>
+        </article>
       </div>
     </section>
 
     <section class="on-grid on-md-grid-2 on-gap-4">
       <article class="on-card on-stack on-gap-4">
         <div class="on-between">
-          <h2 class="on-card-title">2. JS / TS Adapter (CRUD, Search, Relations, Indexes)</h2>
-          <button class="on-btn" data-size="sm" type="button" onclick="copyEl('db-sdk')">Copy</button>
+          <h2 class="on-card-title">4. Pure-Go CLI Workflow (<code>oniya db</code>)</h2>
+          <button class="on-btn" data-size="sm" type="button" onclick="copyEl('db-cli')">Copy</button>
         </div>
-        <pre class="on-code on-text-xs on-m-0"><code id="db-sdk">import { createDB } from "https://unpkg.com/@oniya-labs/ui@0.7.5/db.mjs";
+        <pre class="on-code on-text-xs on-m-0"><code id="db-cli"># 1. Scaffold project with DB config &amp; .env.example
+oniya init --name my-app --ui md --db niodb
 
-const db = createDB(); // auto-infers from env, or { driver: "turso" }
-const posts = db.collection("posts");
+# 2. Generate .env.example if missing
+oniya db init
 
-await posts.ensureIndex("status");
-await posts.insert({ title: "Launch v0.7", status: "published", authorId: "u1" });
+# 3. Verify connectivity (falls back to SQLite if cloud env unset)
+oniya db check
 
-// Full-text search + relation join (authorId -&gt; authors.get("u1"))
-const hits = await posts.search("launch", { include: "author", sort: "-title" });
-const one = await posts.get(hits[0].id, { include: "author" });</code></pre>
+# 4. Create store tables &amp; indexes from api.oniya.md
+oniya db migrate
+
+# 5. Upsert records from seed.json or db/seed.json
+oniya db seed
+
+# 6. Print collection record counts
+oniya db inspect</code></pre>
       </article>
 
       <article class="on-card on-stack on-gap-4">
-        <div class="on-between">
-          <h2 class="on-card-title">3. Pure-Go CLI &amp; Markdown API</h2>
-          <button class="on-btn" data-size="sm" type="button" onclick="copyEl('db-cli')">Copy</button>
+        <h2 class="on-card-title">5. Collection API Reference</h2>
+        <div class="on-table-wrap">
+          <table class="on-table">
+            <thead><tr><th scope="col">Method</th><th scope="col">Description</th></tr></thead>
+            <tbody>
+              <tr><td class="on-mono">list(query?)</td><td>Filter by fields, <code>q</code> search, <code>sort: "-createdAt"</code>, <code>limit</code>, <code>offset</code>, <code>include</code>.</td></tr>
+              <tr><td class="on-mono">get(id, opts?)</td><td>Fetch a single record by ID (supports <code>{ include: "author" }</code>).</td></tr>
+              <tr><td class="on-mono">insert(doc)</td><td>Insert a record (auto-generates <code>id</code> if omitted).</td></tr>
+              <tr><td class="on-mono">update(id, patch)</td><td>Merge <code>patch</code> into an existing record.</td></tr>
+              <tr><td class="on-mono">remove(id)</td><td>Delete a record by ID; returns boolean.</td></tr>
+              <tr><td class="on-mono">search(q, opts?)</td><td>Full-text search across all nested fields.</td></tr>
+              <tr><td class="on-mono">ensureIndex(field)</td><td>Create secondary index (SQLite, Turso, Postgres, MongoDB).</td></tr>
+            </tbody>
+          </table>
         </div>
-        <pre class="on-code on-text-xs on-m-0"><code id="db-cli"># Scaffold project with DB config &amp; .env.example
-oniya init --name my-app --ui md --db turso
-
-# Pure-Go DB lifecycle (no Node.js required)
-oniya db check      # Verify connectivity (falls back to SQLite if unset)
-oniya db migrate    # Create store tables &amp; indexes from api.oniya.md
-oniya db seed       # Upsert records from seed.json or db/seed.json
-oniya db inspect    # Print collection record counts
-oniya dev           # Serve Markdown UI + pure-Go Markdown API
-
-# In api.oniya.md:
-:::endpoint method="GET" path="/items" store="items" index="status"
-:::endpoint method="POST" path="/items" store="items" schema="title:string!,votes:number"</code></pre>
       </article>
     </section>
   </main>
