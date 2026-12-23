@@ -81,12 +81,21 @@
       : `<div class="on-empty on-text-xs">No matching docs or components.</div>`;
   }
 
+  function syncActive(links) {
+    links.forEach((a, i) => {
+      const active = i === idx;
+      a.setAttribute("aria-selected", active ? "true" : "false");
+      a.style.background = active ? "var(--on-surface-muted)" : "";
+    });
+    links[idx]?.scrollIntoView({ block: "nearest" });
+  }
+
   function openSearch() {
     idx = 0;
     input.value = "";
     render("");
     if (typeof dlg.showModal === "function" && !dlg.open) dlg.showModal();
-    input.focus();
+    requestAnimationFrame(() => input.focus());
   }
 
   btn.addEventListener("click", openSearch);
@@ -95,8 +104,8 @@
   input.addEventListener("keydown", (e) => {
     const links = list.querySelectorAll("a.on-cmd-item");
     if (!links.length) return;
-    if (e.key === "ArrowDown") { e.preventDefault(); idx = (idx + 1) % links.length; render(input.value); }
-    else if (e.key === "ArrowUp") { e.preventDefault(); idx = (idx - 1 + links.length) % links.length; render(input.value); }
+    if (e.key === "ArrowDown") { e.preventDefault(); idx = (idx + 1) % links.length; syncActive(links); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); idx = (idx - 1 + links.length) % links.length; syncActive(links); }
     else if (e.key === "Enter") { e.preventDefault(); links[idx]?.click(); }
   });
 
