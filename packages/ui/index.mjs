@@ -200,7 +200,7 @@ export function renderMarkdown(src, options = {}) {
       } else if (name === "progress") {
         const val = escapeHtml(attrs.value || "0");
         const max = escapeHtml(attrs.max || "100");
-        out.push(`<div class="on-stack on-gap-1"><div class="on-between on-text-xs"><span>${escapeHtml(attrs.label || "")}</span><span class="on-mono">${val}%</span></div><progress class="on-progress" value="${val}" max="${max}"></progress></div>`);
+        out.push(`<div class="on-stack on-gap-1"${idAttr}><div class="on-between on-text-xs"><span>${escapeHtml(attrs.label || "")}</span><span class="on-mono">${val}%</span></div><progress class="on-progress" value="${val}" max="${max}"></progress></div>`);
       } else if (name === "callout") {
         out.push(`<div class="on-callout"${v}${idAttr}>${attrs.title ? `<span class="on-callout-title">${escapeHtml(attrs.title)}</span>` : ""}`);
         stack.push("</div>");
