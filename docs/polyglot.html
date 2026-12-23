@@ -121,7 +121,7 @@
         <span>Polyglot</span>
       </nav>
       <h1 class="on-heading" style="margin-top:0.5rem;font-size:2rem">Polyglot Integration Hub <span class="on-badge" data-variant="accent">10 Stacks</span></h1>
-      <p class="on-muted on-text" style="margin-top:0.35rem;max-width:46rem">One CSS/JS design system across <strong>Go, Python, Rust, Node, PHP/Laravel Blade, HTMX, Plain HTML, React, Vue, and Svelte</strong>. Same classes, same 9 presets, same SSE streaming contract.</p>
+      <p class="on-muted on-text" style="margin-top:0.35rem;max-width:46rem">One CSS/JS design system across <strong>Go, Python, Rust, Node.js, NioJS, Ruby on Rails, PHP/Laravel Blade, HTMX, Plain HTML, React, Vue, and Svelte</strong>. Same classes, same 9 presets, same SSE streaming contract.</p>
     </div>
 
     <section class="on-stack on-gap-4">
@@ -238,6 +238,21 @@ export const { OnCard, OnButton, OnBanner, OnPagination } = createOniyaVue(h);</
 &lt;div use:oniyaTheme={{ theme: "light", palette: "emerald" }}&gt;
   &lt;button class={oniyaBtnClass()} data-variant="primary"&gt;Save&lt;/button&gt;
 &lt;/div&gt;</code></pre>
+        </article>
+
+        <article class="on-card on-stack on-gap-2">
+          <div class="on-between"><strong>NioJS (Zero-Node TS + Rust)</strong><div class="on-row on-gap-2"><a class="on-btn" data-size="sm" href="./stacks/nio-js.html">Full Guide <i class="on-icon on-icon-arrow-right" aria-hidden="true"></i></a><button class="on-btn" data-size="sm" type="button" onclick="copyEl('pg-niojs')">Copy</button></div></div>
+          <pre class="on-code on-text-xs on-m-0"><code id="pg-niojs">import { get, post } from "nio.js";
+get("/api/health", () =&gt; ({ ok: true, runtime: "nio-js" }));
+// run: nio-js run ./api/app.ts</code></pre>
+        </article>
+
+        <article class="on-card on-stack on-gap-2">
+          <div class="on-between"><strong>Ruby on Rails (ERB + Live SSE)</strong><div class="on-row on-gap-2"><a class="on-btn" data-size="sm" href="./stacks/rails.html">Full Guide <i class="on-icon on-icon-arrow-right" aria-hidden="true"></i></a><button class="on-btn" data-size="sm" type="button" onclick="copyEl('pg-rails')">Copy</button></div></div>
+          <pre class="on-code on-text-xs on-m-0"><code id="pg-rails">&lt;%= stylesheet_link_tag "https://oniya-labs.github.io/core/assets/oniya.css" %&gt;
+class ChatController &lt; ApplicationController
+  include ActionController::Live
+end</code></pre>
         </article>
       </div>
     </section>

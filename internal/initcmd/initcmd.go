@@ -17,7 +17,7 @@ func Run(args []string) error {
 	name := fs.String("name", "", "Project name and target directory")
 	ui := fs.String("ui", "", "UI recipe: html | md | react | vue | svelte | blade")
 	template := fs.String("template", "", "Ready-built runnable template: mobile | saas | admin | cms | kanban | todo | listing | chat | docs | router | ecommerce | landing")
-	backend := fs.String("backend", "", "Backend recipe: none | go | rust | node | bun | python")
+	backend := fs.String("backend", "", "Backend recipe: none | go | rust | node | bun | python | nio-js | rails")
 	db := fs.String("db", "", "Database driver: none | turso | mongodb | postgres | sqlite | upstash")
 	lite := fs.Bool("lite", false, "Use oniya-lite.css note for IoT/Termux projects")
 	if err := fs.Parse(args); err != nil {
@@ -35,7 +35,7 @@ func Run(args []string) error {
 		*ui = "html"
 	}
 	if *backend == "" {
-		*backend = promptChoice(reader, "Backend recipe", []string{"none", "go", "rust", "node", "bun", "python"}, "none")
+		*backend = promptChoice(reader, "Backend recipe", []string{"none", "go", "rust", "node", "bun", "python", "nio-js", "rails"}, "none")
 	}
 
 	*ui = strings.ToLower(strings.TrimSpace(*ui))
@@ -185,8 +185,12 @@ func writeBackendRecipe(project, backend string) error {
 		return writeTemplate("recipes/backend/node/server.mjs", filepath.Join(dir, "server.mjs"), project)
 	case "python":
 		return writeTemplate("recipes/backend/python/server.py", filepath.Join(dir, "server.py"), project)
+	case "nio-js", "niojs":
+		return writeTemplate("recipes/backend/nio-js/app.ts", filepath.Join(dir, "app.ts"), project)
+	case "rails", "ruby":
+		return writeTemplate("recipes/backend/rails/chat_controller.rb", filepath.Join(dir, "chat_controller.rb"), project)
 	default:
-		return fmt.Errorf("unknown backend recipe %q (supported: none, go, rust, node, bun, python)", backend)
+		return fmt.Errorf("unknown backend recipe %q (supported: none, go, rust, node, bun, python, nio-js, rails)", backend)
 	}
 }
 
@@ -229,6 +233,12 @@ func buildConfig(name, ui, backend, db string, lite bool) string {
 		case "python":
 			devCmd = "python3 ./api/server.py"
 			proxyURL = "http://127.0.0.1:4004"
+		case "nio-js", "niojs":
+			devCmd = "nio-js run ./api/app.ts"
+			proxyURL = "http://127.0.0.1:4005"
+		case "rails", "ruby":
+			devCmd = "bin/rails server -p 4006"
+			proxyURL = "http://127.0.0.1:4006"
 		}
 		fmt.Fprintf(&b, "\n[[service]]\nname = \"api\"\ntype = %q\nmount = \"/api\"\ndir = \"./api\"\nproxy = %q\n", backend, proxyURL)
 		if devCmd != "" {
