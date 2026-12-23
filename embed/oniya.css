@@ -1171,10 +1171,10 @@
   .on-timeline-body { font-size: 0.875rem; color: var(--on-fg); }
 
   .on-banner { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; padding: 0.65rem 1rem; border: 1px solid var(--on-border); border-radius: var(--on-radius-md); background: var(--on-surface-muted); color: var(--on-fg); font-size: 0.8125rem; }
-  .on-banner[data-variant="info"] { border-color: color-mix(in oklch, var(--on-brand) 40%, var(--on-border)); background: color-mix(in oklch, var(--on-brand) 9%, var(--on-surface)); }
-  .on-banner[data-variant="success"] { border-color: color-mix(in oklch, var(--on-success) 40%, var(--on-border)); background: color-mix(in oklch, var(--on-success) 9%, var(--on-surface)); }
-  .on-banner[data-variant="warning"] { border-color: color-mix(in oklch, var(--on-warning) 45%, var(--on-border)); background: color-mix(in oklch, var(--on-warning) 10%, var(--on-surface)); }
-  .on-banner[data-variant="danger"] { border-color: color-mix(in oklch, var(--on-danger) 40%, var(--on-border)); background: color-mix(in oklch, var(--on-danger) 9%, var(--on-surface)); }
+  .on-banner[data-variant="info"] { border-color: color-mix(in oklch, var(--on-brand) 38%, transparent); background: color-mix(in oklch, var(--on-brand) 8%, transparent); }
+  .on-banner[data-variant="success"] { border-color: color-mix(in oklch, var(--on-success) 38%, transparent); background: color-mix(in oklch, var(--on-success) 8%, transparent); }
+  .on-banner[data-variant="warning"] { border-color: color-mix(in oklch, var(--on-warning) 42%, transparent); background: color-mix(in oklch, var(--on-warning) 9%, transparent); }
+  .on-banner[data-variant="danger"] { border-color: color-mix(in oklch, var(--on-danger) 38%, transparent); background: color-mix(in oklch, var(--on-danger) 8%, transparent); }
   .on-banner-actions { display: inline-flex; align-items: center; gap: 0.45rem; }
 
   .on-diff { border: 1px solid var(--on-border); border-radius: var(--on-radius-md); background: var(--on-surface); overflow: hidden; font-family: var(--on-font-mono); font-size: 0.78rem; }

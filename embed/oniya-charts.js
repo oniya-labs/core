@@ -124,7 +124,7 @@
       const lineStyle = anim ? ` stroke-dasharray="1000" style="animation:onChartDraw ${dur + 180}ms ease-out both"` : "";
       const dots = isSpark ? "" : pts.map(([x, y, v], i) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="var(--on-surface)" stroke="var(--on-accent)" stroke-width="2"${animPop(i * 45)}><title>${esc(labels[i] || `#${i + 1}`)}: ${v}</title></circle>`).join("");
       const lbls = !isSpark && labels.some(Boolean) ? pts.map(([x], i) => labels[i] ? `<text x="${x.toFixed(1)}" y="${h - 2}" text-anchor="middle" font-size="10" fill="var(--on-fg-muted)">${esc(labels[i])}</text>` : "").join("") : "";
-      el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" role="img" style="display:block"><polygon points="${area}" fill="var(--on-accent)" opacity="0.12"${animPop(120)} /><polyline fill="none" stroke="var(--on-accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${poly}"${lineStyle} />${dots}${lbls}</svg>`;
+      el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" role="img" style="display:block"><polygon points="${area}" fill="var(--on-accent)" fill-opacity="0.12"${animPop(120)} /><polyline fill="none" stroke="var(--on-accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${poly}"${lineStyle} />${dots}${lbls}</svg>`;
       return;
     }
 
