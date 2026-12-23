@@ -70,15 +70,30 @@
       if (!inp.placeholder) inp.placeholder = mode === "datetime" ? "YYYY-MM-DD HH:mm" : mode === "time" ? "HH:mm" : "YYYY-MM-DD";
 
       const wrap = document.createElement("div");
-      wrap.style.position = "relative";
+      wrap.style.cssText = "position:relative;display:flex;align-items:center";
       inp.parentNode.insertBefore(wrap, inp);
       wrap.appendChild(inp);
+      inp.style.paddingRight = "2.25rem";
+
+      const ico = document.createElement("i");
+      ico.className = `on-icon ${mode === "time" ? "on-icon-clock" : "on-icon-calendar"}`;
+      ico.setAttribute("aria-hidden", "true");
+      ico.style.cssText = "position:absolute;right:0.75rem;pointer-events:none;color:var(--on-fg-muted)";
+      wrap.appendChild(ico);
 
       const pop = document.createElement("div");
       pop.className = "on-card on-stack on-gap-2";
       pop.hidden = true;
-      pop.style.cssText = "position:absolute;top:calc(100% + 0.35rem);left:0;z-index:60;width:18.5rem;padding:0.8rem;box-shadow:var(--on-shadow-md)";
-      wrap.appendChild(pop);
+      pop.style.cssText = "position:fixed;z-index:90;width:18.5rem;padding:0.8rem;background:var(--on-surface);box-shadow:var(--on-shadow-md)";
+      document.body.appendChild(pop);
+
+      const positionPop = () => {
+        const r = inp.getBoundingClientRect();
+        const ph = pop.offsetHeight || 290;
+        const top = (r.bottom + ph + 8 > window.innerHeight && r.top > ph + 8) ? r.top - ph - 6 : r.bottom + 6;
+        pop.style.top = `${Math.max(8, top)}px`;
+        pop.style.left = `${Math.max(8, Math.min(r.left, window.innerWidth - 304))}px`;
+      };
 
       let sel = inp.value ? toDate(inp.value) : new Date();
       if (Number.isNaN(sel.getTime())) sel = new Date();
@@ -161,7 +176,7 @@
         if (openPop && openPop !== pop) closePop();
         pop.hidden = !pop.hidden;
         openPop = pop.hidden ? null : pop;
-        if (!pop.hidden) renderPop();
+        if (!pop.hidden) { renderPop(); positionPop(); }
       });
     });
   };
