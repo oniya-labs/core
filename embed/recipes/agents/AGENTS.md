@@ -1,6 +1,6 @@
 # Agent Instructions ({{NAME}})
 
-This project uses **Oniya UI v0.5.3** (`@oniya-labs/ui`) — a polyglot, low-RAM, agent-native UI framework.
+This project uses **Oniya UI v0.7.3** (`@oniya-labs/ui`) — a polyglot, low-RAM, agent-native UI framework.
 
 ## Reference
 - Compact LLM cheat sheet: `https://oniya-labs.github.io/core/llms.txt`
