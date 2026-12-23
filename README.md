@@ -69,20 +69,26 @@ oniya init --name my-app --ui md --db turso
 cd my-app && oniya db check && oniya db migrate && oniya dev
 ```
 
-### via `npx` (Optional for JS/TS projects)
+### via `install.sh` (Zero Node — Recommended)
 
 ```sh
+# macOS / Linux / Termux
+curl -fsSL https://oniya-labs.github.io/core/install.sh | sh
+
+# Windows PowerShell:
+# irm https://oniya-labs.github.io/core/install.ps1 | iex
+
 # Interactive scaffold (UI + Backend + .mcp.json + AGENTS.md)
-npx @oniya-labs/ui init
+oniya init
 
 # Start with a Markdown UI app + Go backend
-npx @oniya-labs/ui init --name my-app --ui md --backend go
+oniya init --name my-app --ui md --backend go
 
 # Start with a full-page runnable template
-npx @oniya-labs/ui init --name my-saas --template saas --backend go
+oniya init --name my-saas --template saas --backend go
 
 # Run unified dev server & reverse proxy from oniya.toml
-cd my-app && npx @oniya-labs/ui dev
+cd my-app && oniya dev
 ```
 
 ### Other CLI Commands

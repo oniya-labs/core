@@ -219,8 +219,8 @@
         and a single-binary Go CLI + MCP server for <strong>web apps, PWA, mobile, docs, and IoT</strong>.
       </p>
       <div class="cmd-pill">
-        <span>$ npx @oniya-labs/ui init</span>
-        <button class="on-btn" data-size="sm" type="button" onclick="copyText('npx @oniya-labs/ui init')">Copy</button>
+        <span>$ curl -fsSL https://oniya-labs.github.io/core/install.sh | sh</span>
+        <button class="on-btn" data-size="sm" type="button" onclick="copyText('curl -fsSL https://oniya-labs.github.io/core/install.sh | sh')">Copy</button>
       </div>
       <div class="hero-ctas">
         <a class="on-btn" data-variant="primary" data-size="lg" href="./components.html">Browse 72 Components</a>
@@ -392,7 +392,7 @@
         <div id="p-empty" data-on-tabpanel="preview" hidden>
           <div class="on-empty">
             <p style="margin:0 0 0.85rem">No deployed projects yet. Initialize one in seconds.</p>
-            <button class="on-btn" data-variant="primary" type="button" onclick="copyText('npx @oniya-labs/ui init')">Copy init command</button>
+            <button class="on-btn" data-variant="primary" type="button" onclick="copyText('oniya init')">Copy init command</button>
           </div>
         </div>
       </div>
@@ -484,23 +484,23 @@
             <div class="on-between on-gap-2 on-bg-muted on-p-2 on-rounded-sm">
               <div class="on-stack" style="min-width:0;gap:0.1rem">
                 <span class="on-caption">Scaffold a starter app</span>
-                <code class="on-mono on-text-xs on-truncate">npx @oniya-labs/ui init --name my-app --template landing</code>
+                <code class="on-mono on-text-xs on-truncate">oniya init --name my-app --template landing</code>
               </div>
-              <button class="on-btn" data-size="sm" type="button" onclick="copyText('npx @oniya-labs/ui init --name my-app --template landing')">Copy</button>
+              <button class="on-btn" data-size="sm" type="button" onclick="copyText('oniya init --name my-app --template landing')">Copy</button>
             </div>
             <div class="on-between on-gap-2 on-bg-muted on-p-2 on-rounded-sm">
               <div class="on-stack" style="min-width:0;gap:0.1rem">
                 <span class="on-caption">Compile Markdown UI</span>
-                <code class="on-mono on-text-xs on-truncate">npx @oniya-labs/ui render -o dist/index.html page.oniya.md</code>
+                <code class="on-mono on-text-xs on-truncate">oniya render -o dist/index.html page.oniya.md</code>
               </div>
-              <button class="on-btn" data-size="sm" type="button" onclick="copyText('npx @oniya-labs/ui render -o dist/index.html page.oniya.md')">Copy</button>
+              <button class="on-btn" data-size="sm" type="button" onclick="copyText('oniya render -o dist/index.html page.oniya.md')">Copy</button>
             </div>
             <div class="on-between on-gap-2 on-bg-muted on-p-2 on-rounded-sm">
               <div class="on-stack" style="min-width:0;gap:0.1rem">
                 <span class="on-caption">Validate classes &amp; ARIA</span>
-                <code class="on-mono on-text-xs on-truncate">npx @oniya-labs/ui validate dist</code>
+                <code class="on-mono on-text-xs on-truncate">oniya validate dist</code>
               </div>
-              <button class="on-btn" data-size="sm" type="button" onclick="copyText('npx @oniya-labs/ui validate dist')">Copy</button>
+              <button class="on-btn" data-size="sm" type="button" onclick="copyText('oniya validate dist')">Copy</button>
             </div>
           </div>
         </article>

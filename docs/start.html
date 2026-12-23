@@ -169,20 +169,26 @@
     <section class="on-card on-stack on-gap-4" id="cli">
       <div class="on-between">
         <div>
-          <h2 class="on-card-title">2. Scaffold with CLI (<code>npx @oniya-labs/ui</code>)</h2>
-          <p class="on-card-desc">The npm launcher downloads the verified static Go binary for your OS &amp; architecture automatically.</p>
+          <h2 class="on-card-title">2. Install &amp; Scaffold with CLI (Zero Node)</h2>
+          <p class="on-card-desc">Install the static Go binary via <code>install.sh</code> (macOS / Linux / Termux) or <code>install.ps1</code> (Windows) with zero Node.js required.</p>
         </div>
         <button class="on-btn" data-size="sm" type="button" onclick="copyEl('cmd-cli')">Copy</button>
       </div>
-      <pre class="on-code" style="margin:0"><code id="cmd-cli"># Interactive setup (pick Go/Rust/Node/Bun/Python + HTML/MD/React/Vue/Svelte/Blade)
-npx @oniya-labs/ui init
+      <pre class="on-code" style="margin:0"><code id="cmd-cli"># macOS / Linux / Termux (zero Node)
+curl -fsSL https://oniya-labs.github.io/core/install.sh | sh
+
+# Windows PowerShell
+irm https://oniya-labs.github.io/core/install.ps1 | iex
+
+# Interactive setup (pick Go/Rust/Node/Bun/Python + HTML/MD/React/Vue/Svelte/Blade)
+oniya init
 
 # Or non-interactive Markdown UI project
-npx @oniya-labs/ui init --name my-app --ui md --backend none
+oniya init --name my-app --ui md --backend none
 cd my-app
 
 # Inspect environment &amp; local toolchains (Termux / ARM / Chromebook supported)
-npx @oniya-labs/ui doctor</code></pre>
+oniya doctor</code></pre>
     </section>
 
     <!-- Step 3: Everyday Commands -->
