@@ -112,12 +112,12 @@
   <main class="page-wrap on-stack on-gap-6">
     <div>
       <h1 class="on-heading">OKLCH Theme Builder &amp; Signature Presets</h1>
-      <p class="on-text on-muted">Try 15 opt-in personality themes (<code>oniya-themes.css</code>) or tune accent lightness, chroma, hue, and corner radius. Export CSS variables, a Tailwind v4 <code>@theme</code> preset, or <code>oniya.toml</code> settings.</p>
+      <p class="on-text on-muted">Try 18 opt-in personality themes (<code>oniya-themes.css</code>) or tune accent lightness, chroma, hue, and corner radius. Export CSS variables, a Tailwind v4 <code>@theme</code> preset, or <code>oniya.toml</code> settings.</p>
     </div>
 
     <details class="on-collapse" id="presets-gallery" open>
       <summary>
-        <span>Signature Themes (<code>data-on-preset</code>) — 15 Presets</span>
+        <span>Signature Themes (<code>data-on-preset</code>) — 18 Presets</span>
         <span class="on-badge" data-variant="accent">Collapsible</span>
       </summary>
       <div class="on-collapse-body on-stack on-gap-4">
@@ -201,6 +201,21 @@
           <p class="on-text-xs on-muted on-m-0">Stark white, 2px black ink borders &amp; bold yellow punch.</p>
           <button class="on-btn" data-variant="primary" data-size="sm" type="button" onclick="Oniya.setPreset('brutal')">Apply Brutal</button>
         </div>
+        <div class="on-card on-stack on-gap-2" data-on-preset="blueprint">
+          <div class="on-between"><strong>Blueprint</strong><span class="on-badge">CAD Grid</span></div>
+          <p class="on-text-xs on-muted on-m-0">Architectural cobalt grid lines, dashed rules &amp; monospace.</p>
+          <button class="on-btn" data-variant="primary" data-size="sm" type="button" onclick="Oniya.setPreset('blueprint')">Apply Blueprint</button>
+        </div>
+        <div class="on-card on-stack on-gap-2" data-on-preset="clay">
+          <div class="on-between"><strong>Clay</strong><span class="on-badge">3D Puffy</span></div>
+          <p class="on-text-xs on-muted on-m-0">Tactile 3D claymorphic shadows, squishy corners &amp; coral.</p>
+          <button class="on-btn" data-variant="primary" data-size="sm" type="button" onclick="Oniya.setPreset('clay')">Apply Clay</button>
+        </div>
+        <div class="on-card on-stack on-gap-2" data-on-preset="newspaper">
+          <div class="on-between"><strong>Newspaper</strong><span class="on-badge">Broadsheet</span></div>
+          <p class="on-text-xs on-muted on-m-0">Newsprint paper, Georgia serif ink &amp; crimson masthead.</p>
+          <button class="on-btn" data-variant="primary" data-size="sm" type="button" onclick="Oniya.setPreset('newspaper')">Apply Newspaper</button>
+        </div>
       </div>
       </div>
     </details>
@@ -237,7 +252,7 @@ import "@oniya-labs/ui/oniya-themes.css";</code></pre>
         </div>
         <div class="on-stack on-gap-2">
           <div class="on-between"><span class="on-label">4. JavaScript API (Persisted in localStorage)</span><button class="on-btn" data-size="sm" type="button" onclick="copyText(document.getElementById('th-js').textContent)">Copy</button></div>
-          <pre class="on-code on-text-xs on-m-0"><code id="th-js">Oniya.setPreset("cyberpunk"); // minimal | classic | arcade | comic | cyberpunk | glass | pastel | terminal | nordic | obsidian | swiss | espresso | matcha | ocean | brutal
+          <pre class="on-code on-text-xs on-m-0"><code id="th-js">Oniya.setPreset("cyberpunk"); // minimal | classic | arcade | comic | cyberpunk | glass | pastel | terminal | nordic | obsidian | swiss | espresso | matcha | ocean | brutal | blueprint | clay | newspaper
 Oniya.getPreset();            // returns active preset name
 Oniya.setPreset("default");   // reset back to default</code></pre>
         </div>
