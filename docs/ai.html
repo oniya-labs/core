@@ -184,6 +184,7 @@ Reference: https://oniya-labs.github.io/core/llms.txt
           <tbody>
             <tr><td class="on-mono">get_manifest</td><td>Tool</td><td>Returns full component catalog (classes, parts, variants, a11y notes, examples).</td></tr>
             <tr><td class="on-mono">get_tokens</td><td>Tool</td><td>Returns semantic OKLCH light/dark design tokens.</td></tr>
+            <tr><td class="on-mono">get_plugins</td><td>Tool</td><td>Returns all opt-in plugins with <code>unpkg</code> URLs, <code>oniya add</code> commands &amp; summaries.</td></tr>
             <tr><td class="on-mono">get_css</td><td>Tool</td><td>Returns embedded Oniya CSS (core, lite, mobile, or widget).</td></tr>
             <tr><td class="on-mono">validate_ui</td><td>Tool</td><td>Validates HTML/JSX markup for unknown <code>on-*</code> classes, invalid variants &amp; a11y rules.</td></tr>
             <tr><td class="on-mono">fix_ui</td><td>Tool</td><td>Auto-repairs common mistakes (invalid <code>on-alert</code> variants, missing <code>th scope</code>, missing <code>img alt</code>) and re-validates.</td></tr>
@@ -312,6 +313,24 @@ Reference: https://oniya-labs.github.io/core/llms.txt
             <option value="wasm">Web + WASM (oniya build --wasm)</option>
           </select>
         </div>
+        <div class="on-field" style="grid-column:1 / -1">
+          <span class="on-label">Opt-In Plugins (auto-included in prompt)</span>
+          <div class="on-row on-wrap on-gap-2" id="pb-plugins">
+            <label class="on-chip" style="cursor:pointer"><input type="checkbox" value="charts" /> charts</label>
+            <label class="on-chip" style="cursor:pointer"><input type="checkbox" value="table" /> table</label>
+            <label class="on-chip" style="cursor:pointer"><input type="checkbox" value="qr" /> qr</label>
+            <label class="on-chip" style="cursor:pointer"><input type="checkbox" value="editor" /> editor</label>
+            <label class="on-chip" style="cursor:pointer"><input type="checkbox" value="markdown" /> markdown</label>
+            <label class="on-chip" style="cursor:pointer"><input type="checkbox" value="upload" /> upload</label>
+            <label class="on-chip" style="cursor:pointer"><input type="checkbox" value="crop" /> crop</label>
+            <label class="on-chip" style="cursor:pointer"><input type="checkbox" value="split" /> split</label>
+            <label class="on-chip" style="cursor:pointer"><input type="checkbox" value="date" /> date</label>
+            <label class="on-chip" style="cursor:pointer"><input type="checkbox" value="i18n" /> i18n</label>
+            <label class="on-chip" style="cursor:pointer"><input type="checkbox" value="motion" /> motion</label>
+            <label class="on-chip" style="cursor:pointer"><input type="checkbox" value="bind" /> bind</label>
+            <label class="on-chip" style="cursor:pointer"><input type="checkbox" value="router" /> router</label>
+          </div>
+        </div>
       </div>
       <pre class="on-code on-text-xs on-m-0" style="max-height:22rem;overflow:auto"><code id="pb-output">Loading manifest.json...</code></pre>
     </section>
@@ -358,6 +377,7 @@ Reference: https://oniya-labs.github.io/core/llms.txt
         const isWasm = platformRaw === "wasm";
         const platform = isWasm ? "web" : platformRaw;
         const isMobile = ["pwa", "capacitor", "tauri"].includes(platform);
+        const plugins = [...document.querySelectorAll("#pb-plugins input:checked")].map((c) => c.value);
 
         const lines = [
           "# Coding Agent Prompt — Oniya UI v0.7.5",
@@ -370,6 +390,7 @@ Reference: https://oniya-labs.github.io/core/llms.txt
           `- Theme Preset: data-on-preset="${preset}" (from oniya-themes.css)`,
           `- Database: ${db} (@oniya-labs/ui/db + pure-Go oniya db CLI; falls back to local SQLite oniya.db)`,
           `- Platform: ${platform}`,
+          ...(plugins.length ? [`- Plugins: ${plugins.join(", ")} (load via .oniya.md \`plugins: ${plugins.join(", ")}\`, oniya.toml \`[plugins]\`, or https://unpkg.com/@oniya-labs/ui/oniya-<name>.js)`] : []),
           ...(isWasm ? ["- WebAssembly: Bundle offline Go/Oniya logic via `oniya build --wasm` (never embed secrets in .wasm)."] : []),
           "",
           "## Oniya Rules (Follow Strictly)",
@@ -392,6 +413,7 @@ Reference: https://oniya-labs.github.io/core/llms.txt
 
       els.forEach((el) => el?.addEventListener("input", renderPrompt));
       els.forEach((el) => el?.addEventListener("change", renderPrompt));
+      document.getElementById("pb-plugins")?.addEventListener("change", renderPrompt);
 
       Promise.all([
         fetch("./assets/manifest.json").then((r) => r.json()).catch(() => ({ components: [] })),

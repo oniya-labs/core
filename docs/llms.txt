@@ -20,7 +20,8 @@
 - Mobile Components (48): https://oniya-labs.github.io/core/assets/mobile.json
 - Design Tokens (OKLCH): https://oniya-labs.github.io/core/assets/tokens.json
 - Icons (Lite): https://oniya-labs.github.io/core/assets/icons.json
-- Polyglot Hub (10 stacks): https://oniya-labs.github.io/core/polyglot.html
+- Polyglot Hub (12 stacks): https://oniya-labs.github.io/core/polyglot.html
+- Plugins Marketplace (17+ opt-in plugins): https://oniya-labs.github.io/core/plugins.html
 - Markdown API (`:::use` + `:::endpoint` -> universal fetch `api.js` + OpenAPI 3.1): https://oniya-labs.github.io/core/api.html
 - AI & MCP Hub: https://oniya-labs.github.io/core/ai.html
 
@@ -50,8 +51,24 @@
 - Override order: `OniyaRouter.go(path, { transition })` > `<a data-on-link data-on-transition="...">` > `<main data-on-view data-on-transition="...">` > `[router].transition` in `oniya.toml`.
 - Helpers: `OniyaRouter.register(path, handler)`, `OniyaRouter.back()`, `OniyaRouter.currentPath()`.
 
-## MCP Server (`npx @oniya-labs/ui mcp`)
-- Tools: `get_manifest`, `get_tokens`, `get_css`, `validate_ui`, `fix_ui`, `render_md`, `render_api`, `preview_ui`
+## Opt-In Plugins (`oniya.toml [plugins]`, `.oniya.md` `plugins: ...`, or `unpkg`)
+- Docs: https://oniya-labs.github.io/core/plugins.html (CLI: `oniya add <name>`)
+- `oniya-charts.js` (`charts`): 21 animated SVG charts (`data-on-chart`, `data-colors`, `data-font-size`, `data-unit`)
+- `oniya-table.js` (`table`): Smart DataGrid (`data-on-table`, `data-col-filters`, `data-editable`, `data-bulk-actions`, `data-bg`)
+- `oniya-qr.js` (`qr`): SVG QR codes V1–V10 + center icon (`data-on-qr`, `data-icon`) & Code 128-B (`data-on-barcode`)
+- `oniya-editor.js` (`editor`): WYSIWYG rich text & Markdown editor (`data-on-editor`, `data-toolbar`)
+- `oniya-markdown.js` (`markdown`): Live Markdown renderer + syntax highlight (`data-on-md`, `data-target`)
+- `oniya-upload.js` (`upload`): Multi-file drag-drop queue & previews (`data-on-upload`, `data-accept`, `data-max-size`)
+- `oniya-crop.js` (`crop`): Pointer image cropper & avatar editor (`data-on-crop`, `data-shape="circle"`)
+- `oniya-split.js` (`split`): Resizable split panes (`data-on-split="horizontal|vertical"`, `data-persist`)
+- `oniya-date.js` (`date`): Moment-style formatter + date-time picker (`data-on-picker`)
+- `oniya-i18n.js` (`i18n`): Localization & RTL (`data-on-i18n`, `OniyaI18n.setLocale()`)
+- `oniya-motion.js` (`motion`): Scroll reveals & stagger (`data-on-reveal`, `data-on-stagger`)
+- `oniya-validate.js` (`validate`): Form validator (`data-on-validate`, `data-on-rule`)
+- `oniya-router.js`, `oniya-bind.js`, `oniya-stream.js`, `oniya-spec.js`
+
+## MCP Server (`oniya mcp`)
+- Tools: `get_manifest`, `get_tokens`, `get_css`, `get_plugins`, `validate_ui`, `fix_ui`, `render_md`, `render_api`, `preview_ui`, `build_prompt`
 - Resources: `Oniya UI Live Preview`, `Oniya Component Manifest`, `Oniya Design Tokens`
 
 ## Mobile UI Highlights (`oniya-mobile.css`)

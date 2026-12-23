@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	embedassets "github.com/oniya-labs/core/embed"
+	"github.com/oniya-labs/core/internal/add"
 	"github.com/oniya-labs/core/internal/promptcmd"
 	"github.com/oniya-labs/core/internal/render"
 	"github.com/oniya-labs/core/internal/validate"
@@ -146,6 +147,11 @@ func handle(req rpcRequest, version string) rpcResponse {
 					{
 						"name":        "get_tokens",
 						"description": "Return Oniya OKLCH semantic design tokens JSON.",
+						"inputSchema": map[string]any{"type": "object", "properties": map[string]any{}},
+					},
+					{
+						"name":        "get_plugins",
+						"description": "Return all Oniya opt-in JS plugins (charts, table, qr, editor, markdown, upload, crop, split, etc.) with CDN URLs and summaries.",
 						"inputSchema": map[string]any{"type": "object", "properties": map[string]any{}},
 					},
 					{
@@ -303,6 +309,26 @@ func callTool(p toolCallParams) (string, error) {
 		return string(b), err
 	case "get_tokens":
 		b, err := embedassets.FS.ReadFile("tokens.json")
+		return string(b), err
+	case "get_plugins":
+		type item struct {
+			Name    string `json:"name"`
+			File    string `json:"file"`
+			CDN     string `json:"cdn"`
+			CLI     string `json:"cli"`
+			Summary string `json:"summary"`
+		}
+		var out []item
+		for _, pl := range add.KnownPlugins {
+			out = append(out, item{
+				Name:    pl.Name,
+				File:    pl.File,
+				CDN:     "https://unpkg.com/@oniya-labs/ui/" + pl.File,
+				CLI:     "oniya add " + pl.Name,
+				Summary: pl.Summary,
+			})
+		}
+		b, err := json.MarshalIndent(out, "", "  ")
 		return string(b), err
 	case "get_css":
 		variant, _ := p.Arguments["variant"].(string)
