@@ -18,6 +18,7 @@
     { t: "Markdown API (api.oniya.md)", u: "api.html", d: "Universal fetch API, store:, schema:, index:, ?q=, OpenAPI 3.1" },
     { t: "Router (oniya-router.js)", u: "router.html", d: "Client-side hash/history router with native view transitions" },
     { t: "Bind (oniya-bind.js)", u: "bind.html", d: "Opt-in reactive directives: data-on-let, model, for, persist, fetch" },
+    { t: "Plugins Marketplace", u: "plugins.html", d: "Router, Bind, Validate, Motion, Stream, Spec & DB micro-plugins" },
     { t: "Theme Builder (18 Presets)", u: "theme.html", d: "OKLCH palettes, custom hex colors & 18 signature theme presets" },
     { t: "Forms & Validation", u: "forms.html", d: "Inputs, selects, switches, dropzones, input groups & validation" },
     { t: "Config (oniya.toml)", u: "config.html", d: "Project configuration, [db], [router], [build], [ui] & services" },
