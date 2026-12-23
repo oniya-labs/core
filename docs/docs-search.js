@@ -47,7 +47,7 @@
   const headerActions = document.querySelector(".site-header .on-row, .site-header .nav-bar");
   const themeBtn = document.querySelector("[data-on-theme-toggle]");
   if (themeBtn) {
-    themeBtn.style.cssText = "width:2.1rem;height:2.1rem;padding:0;display:inline-flex;align-items:center;justify-content:center;--on-icon-size:1.15rem";
+    themeBtn.style.cssText = "width:2rem;height:2rem;padding:0;display:inline-flex;align-items:center;justify-content:center;--on-icon-size:1rem";
     const syncThemeIcon = () => {
       const dark = document.documentElement.getAttribute("data-on-theme") === "dark" ||
         (!document.documentElement.getAttribute("data-on-theme") && window.matchMedia?.("(prefers-color-scheme: dark)").matches);
@@ -63,6 +63,7 @@
   btn.className = "on-btn";
   btn.setAttribute("data-size", "sm");
   btn.setAttribute("aria-label", "Search documentation");
+  btn.style.cssText = "height:2rem";
   btn.innerHTML = `<i class="on-icon on-icon-search" aria-hidden="true"></i><span class="on-search-label">Search</span><kbd class="on-kbd on-search-kbd">Ctrl+K</kbd>`;
   if (themeBtn && themeBtn.parentElement) {
     themeBtn.parentElement.insertBefore(btn, themeBtn);
