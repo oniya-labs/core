@@ -254,6 +254,7 @@
             <tr><td class="on-mono">data-max</td><td>Number (fixed upper scale bound)</td><td class="on-mono">auto / 100</td><td>All single-series &amp; <code>gauge</code>, <code>radial</code>, <code>heatmap</code></td></tr>
             <tr><td class="on-mono">data-cols / data-gap</td><td>Grid columns (integer) / CSS gap (e.g. <code>4px</code>)</td><td class="on-mono">7 / 0.25rem</td><td><code>heatmap</code></td></tr>
             <tr><td class="on-mono">data-stroke / data-fill</td><td>Stroke width px / <code>"false"</code> to hide area fill</td><td class="on-mono">auto / "true"</td><td><code>line</code>, <code>step-line</code>, <code>sparkline</code>, <code>donut</code>, <code>gauge</code>, <code>radial</code>, <code>radar</code></td></tr>
+            <tr><td class="on-mono">data-font-size</td><td>Number (px) or CSS size (<code>12</code>, <code>0.85rem</code>)</td><td class="on-mono">10 / 0.75rem</td><td>All charts (labels, values, legends)</td></tr>
             <tr><td class="on-mono">data-animate</td><td><code>"true"</code> or <code>"false"</code></td><td class="on-mono">"true"</td><td>All charts (set <code>"false"</code> to disable)</td></tr>
             <tr><td class="on-mono">data-duration</td><td>Animation duration in ms (min <code>100</code>)</td><td class="on-mono">450</td><td>All animated charts</td></tr>
           </tbody>
@@ -463,7 +464,7 @@ window.OniyaCharts.types;            // array of all 21 supported chart type str
     };
 
     function buildMarkup(el) {
-      const attrs = ["data-on-chart", "data-values", "data-labels", "data-colors", "data-cols", "data-gap", "data-unit", "data-show-values", "data-height", "data-max", "data-stroke", "data-fill", "data-animate", "data-duration"]
+      const attrs = ["data-on-chart", "data-values", "data-labels", "data-colors", "data-cols", "data-gap", "data-unit", "data-show-values", "data-height", "data-max", "data-stroke", "data-fill", "data-font-size", "data-animate", "data-duration"]
         .map((a) => el.hasAttribute(a) ? `${a}="${el.getAttribute(a)}"` : "")
         .filter(Boolean)
         .join(" ");

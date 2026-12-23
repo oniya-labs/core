@@ -15,6 +15,7 @@
   const parseList = (s) => String(s || "").split(",").map((v) => v.trim()).filter(Boolean);
 
   let pinnedTipEl = null;
+  let activeTipEl = null;
 
   const ensureStyles = () => {
     if (document.getElementById("on-chart-anim-style")) return;
@@ -25,18 +26,16 @@
       @keyframes onChartBarRight { from { transform: scaleX(0); opacity: 0.35; } to { transform: scaleX(1); opacity: 1; } }
       @keyframes onChartDraw { from { stroke-dashoffset: 1000; } to { stroke-dashoffset: 0; } }
       @keyframes onChartFadePop { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
-      [data-on-chart] [data-tip] { cursor: pointer; transition: filter 0.14s ease, opacity 0.14s ease; }
-      [data-on-chart] [data-tip]:hover { filter: brightness(1.12); }
+      [data-on-chart] [data-tip] { cursor: pointer; }
       #on-chart-tooltip {
-        position: fixed; z-index: 9999; pointer-events: none; opacity: 0;
+        position: fixed; left: 0; top: 0; z-index: 9999; pointer-events: none;
+        visibility: hidden; will-change: transform;
         padding: 0.35rem 0.6rem; border-radius: var(--on-radius-sm, 6px);
         background: var(--on-fg, #111); color: var(--on-bg, #fff);
         font-size: 0.75rem; font-weight: 500; line-height: 1.3;
         box-shadow: 0 4px 14px rgba(0,0,0,0.18); white-space: nowrap;
-        transform: translate(-50%, -100%) translateY(-8px);
-        transition: opacity 0.12s ease;
       }
-      #on-chart-tooltip.is-visible { opacity: 1; }
+      #on-chart-tooltip.is-visible { visibility: visible; }
       @media (prefers-reduced-motion: reduce) {
         [data-on-chart] * { animation: none !important; transition: none !important; }
       }
@@ -55,23 +54,29 @@
     return tip;
   };
 
+  const moveTip = (clientX, clientY) => {
+    const tip = getTooltip();
+    const x = Math.max(56, Math.min(window.innerWidth - 56, clientX));
+    const y = Math.max(40, clientY - 10);
+    tip.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-100%)`;
+  };
+
   const showTip = (target, clientX, clientY) => {
     const text = target?.getAttribute("data-tip");
     if (!text) return;
     const tip = getTooltip();
-    tip.textContent = text;
-    let x = clientX, y = clientY;
-    if (!x && !y) {
+    if (tip.textContent !== text) tip.textContent = text;
+    if (!clientX && !clientY) {
       const r = target.getBoundingClientRect();
-      x = r.left + r.width / 2;
-      y = r.top;
+      clientX = r.left + r.width / 2;
+      clientY = r.top;
     }
-    tip.style.left = `${Math.max(48, Math.min(window.innerWidth - 48, x))}px`;
-    tip.style.top = `${Math.max(36, y)}px`;
+    moveTip(clientX, clientY);
     tip.classList.add("is-visible");
   };
 
   const hideTip = () => {
+    activeTipEl = null;
     const tip = document.getElementById("on-chart-tooltip");
     if (tip) tip.classList.remove("is-visible");
   };
@@ -79,19 +84,21 @@
   if (!window.__onChartTipBound) {
     window.__onChartTipBound = true;
     document.addEventListener("pointerover", (e) => {
+      if (pinnedTipEl) return;
       const t = e.target?.closest?.("[data-on-chart] [data-tip]");
-      if (t) showTip(t, e.clientX, e.clientY);
-    });
+      if (t) {
+        activeTipEl = t;
+        showTip(t, e.clientX, e.clientY);
+      }
+    }, { passive: true });
     document.addEventListener("pointermove", (e) => {
-      if (pinnedTipEl) return;
-      const t = e.target?.closest?.("[data-on-chart] [data-tip]");
-      if (t) showTip(t, e.clientX, e.clientY);
-    });
+      if (!activeTipEl || pinnedTipEl) return;
+      moveTip(e.clientX, e.clientY);
+    }, { passive: true });
     document.addEventListener("pointerout", (e) => {
-      if (pinnedTipEl) return;
-      const t = e.target?.closest?.("[data-on-chart] [data-tip]");
-      if (t && !t.contains(e.relatedTarget)) hideTip();
-    });
+      if (pinnedTipEl || !activeTipEl) return;
+      if (!e.relatedTarget || !activeTipEl.contains(e.relatedTarget)) hideTip();
+    }, { passive: true });
     document.addEventListener("click", (e) => {
       const t = e.target?.closest?.("[data-on-chart] [data-tip]");
       if (!t) {
@@ -104,6 +111,7 @@
         hideTip();
       } else {
         pinnedTipEl = t;
+        activeTipEl = t;
         showTip(t, e.clientX, e.clientY);
       }
     });
@@ -148,6 +156,9 @@
     const showFill = el.getAttribute("data-fill") !== "false";
     const strokeW = parseFloat(el.getAttribute("data-stroke") || "") || 0;
     const maxAttr = parseFloat(el.getAttribute("data-max") || "");
+    const fsAttr = el.getAttribute("data-font-size") || "";
+    const fsNum = Math.max(7, parseFloat(fsAttr) || 10);
+    const fsCss = fsAttr ? (/[a-z%]+$/i.test(fsAttr) ? fsAttr : `${fsNum}px`) : "0.75rem";
     const fmt = (v) => `${v}${unit}`;
     const w = 360;
 
@@ -159,7 +170,7 @@
       const groups = parseSeries(rawVals);
       if (!groups.length) return;
       const maxS = !Number.isNaN(maxAttr) && maxAttr > 0 ? maxAttr : Math.max(...groups.map((g) => (kind === "stacked-bar" ? g.reduce((a, b) => a + b, 0) : Math.max(...g))), 1);
-      const padB = labels.some(Boolean) ? 20 : 4, ch = h - padB - 8, slot = w / groups.length;
+      const padB = labels.some(Boolean) ? Math.round(fsNum + 10) : 4, ch = h - padB - 8, slot = w / groups.length;
       const body = groups.map((g, gi) => {
         let out = "";
         if (kind === "stacked-bar") {
@@ -179,7 +190,7 @@
             out += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(bw - 1).toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="${palette[si % palette.length]}" data-tip="${esc(tip)}"${animUp(gi * g.length + si)}><title>${esc(tip)}</title></rect>`;
           });
         }
-        if (labels[gi]) out += `<text x="${(gi * slot + slot / 2).toFixed(1)}" y="${h - 4}" text-anchor="middle" font-size="10" fill="var(--on-fg-muted)">${esc(labels[gi])}</text>`;
+        if (labels[gi]) out += `<text x="${(gi * slot + slot / 2).toFixed(1)}" y="${h - 4}" text-anchor="middle" font-size="${fsNum}" fill="var(--on-fg-muted)">${esc(labels[gi])}</text>`;
         return out;
       }).join("");
       el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" role="img" style="display:block">${body}</svg>`;
@@ -216,7 +227,7 @@
         const tPct = Math.max(0, Math.min(100, (target / maxB) * 100));
         const col = customColors.length ? customColors[i % customColors.length] : "var(--on-accent)";
         const tip = `${labels[i] || `KPI ${i + 1}`}: ${fmt(actual)} (target ${fmt(target)})`;
-        return `<div class="on-stack on-gap-1" data-tip="${esc(tip)}" style="margin-bottom:0.45rem"><div class="on-between on-text-xs"><span>${esc(labels[i] || `KPI ${i + 1}`)}</span><strong>${esc(fmt(actual))} / ${esc(fmt(target))}</strong></div><div style="position:relative;height:0.75rem;border-radius:4px;background:var(--on-surface-muted);overflow:hidden"><div style="width:75%;height:100%;background:var(--on-border);opacity:0.45"></div><div style="position:absolute;top:2px;bottom:2px;left:0;width:${aPct.toFixed(1)}%;background:${col};border-radius:3px;${animRight(i)}"></div><div style="position:absolute;top:0;bottom:0;left:${tPct.toFixed(1)}%;width:2px;background:var(--on-fg)"></div></div></div>`;
+        return `<div class="on-stack on-gap-1" data-tip="${esc(tip)}" style="margin-bottom:0.45rem;font-size:${esc(fsCss)}"><div class="on-between"><span>${esc(labels[i] || `KPI ${i + 1}`)}</span><strong>${esc(fmt(actual))} / ${esc(fmt(target))}</strong></div><div style="position:relative;height:0.75rem;border-radius:4px;background:var(--on-surface-muted);overflow:hidden"><div style="width:75%;height:100%;background:var(--on-border);opacity:0.45"></div><div style="position:absolute;top:2px;bottom:2px;left:0;width:${aPct.toFixed(1)}%;background:${col};border-radius:3px;${animRight(i)}"></div><div style="position:absolute;top:0;bottom:0;left:${tPct.toFixed(1)}%;width:2px;background:var(--on-fg)"></div></div></div>`;
       }).join("");
       el.innerHTML = `<div>${html}</div>`;
       return;
@@ -227,13 +238,13 @@
       if (groups.length < 2) return;
       const bars = groups[0], line = groups[1];
       const maxC = !Number.isNaN(maxAttr) && maxAttr > 0 ? maxAttr : Math.max(...bars, ...line, 1);
-      const padB = labels.some(Boolean) ? 20 : 6, padT = 10, ch = h - padB - padT, slot = w / bars.length, bw = Math.max(8, slot * 0.54);
+      const padB = labels.some(Boolean) ? Math.round(fsNum + 10) : 6, padT = 10, ch = h - padB - padT, slot = w / bars.length, bw = Math.max(8, slot * 0.54);
       const barCol = customColors[0] || "var(--on-accent)";
       const lineCol = customColors[1] || "var(--on-success)";
       const barEls = bars.map((v, i) => {
         const bh = Math.max(2, (v / maxC) * ch), x = i * slot + (slot - bw) / 2, y = padT + ch - bh;
         const tip = `${labels[i] || `#${i + 1}`} (Bar): ${fmt(v)}`;
-        const lbl = labels[i] ? `<text x="${(x + bw / 2).toFixed(1)}" y="${h - 4}" text-anchor="middle" font-size="10" fill="var(--on-fg-muted)">${esc(labels[i])}</text>` : "";
+        const lbl = labels[i] ? `<text x="${(x + bw / 2).toFixed(1)}" y="${h - 4}" text-anchor="middle" font-size="${fsNum}" fill="var(--on-fg-muted)">${esc(labels[i])}</text>` : "";
         return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${barCol}" opacity="0.85" data-tip="${esc(tip)}"${animUp(i)}><title>${esc(tip)}</title></rect>${lbl}`;
       }).join("");
       const lPts = line.map((v, i) => [(i + 0.5) * (w / line.length), padT + ch - (v / maxC) * ch, v]);
@@ -251,13 +262,13 @@
     const max = !Number.isNaN(maxAttr) && maxAttr > 0 ? maxAttr : Math.max(...vals, 1);
 
     if (kind === "bar") {
-      const padT = showVals ? 18 : 8, padB = labels.some(Boolean) ? 20 : 4, ch = h - padB - padT, slot = w / vals.length, bw = Math.max(8, slot * 0.62);
+      const padT = showVals ? Math.round(fsNum + 8) : 8, padB = labels.some(Boolean) ? Math.round(fsNum + 10) : 4, ch = h - padB - padT, slot = w / vals.length, bw = Math.max(8, slot * 0.62);
       const bars = vals.map((v, i) => {
         const bh = Math.max(2, Math.min(ch, (v / max) * ch)), x = i * slot + (slot - bw) / 2, y = padT + ch - bh;
         const fill = customColors.length ? customColors[i % customColors.length] : "var(--on-accent)";
         const tip = `${labels[i] || `#${i + 1}`}: ${fmt(v)}`;
-        const lbl = labels[i] ? `<text x="${x + bw / 2}" y="${h - 4}" text-anchor="middle" font-size="10" fill="var(--on-fg-muted)">${esc(labels[i])}</text>` : "";
-        const valLbl = showVals ? `<text x="${(x + bw / 2).toFixed(1)}" y="${(y - 4).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--on-fg)">${esc(fmt(v))}</text>` : "";
+        const lbl = labels[i] ? `<text x="${x + bw / 2}" y="${h - 4}" text-anchor="middle" font-size="${fsNum}" fill="var(--on-fg-muted)">${esc(labels[i])}</text>` : "";
+        const valLbl = showVals ? `<text x="${(x + bw / 2).toFixed(1)}" y="${(y - 4).toFixed(1)}" text-anchor="middle" font-size="${Math.max(8, fsNum - 0.5)}" font-weight="600" fill="var(--on-fg)">${esc(fmt(v))}</text>` : "";
         return `<g><rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="4" fill="${fill}" opacity="0.9" data-tip="${esc(tip)}"${animUp(i)}><title>${esc(tip)}</title></rect>${valLbl}${lbl}</g>`;
       }).join("");
       el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" role="img" style="display:block">${bars}</svg>`;
@@ -265,12 +276,12 @@
     }
 
     if (kind === "lollipop") {
-      const padT = 12, padB = labels.some(Boolean) ? 20 : 6, ch = h - padB - padT, slot = w / vals.length;
+      const padT = 12, padB = labels.some(Boolean) ? Math.round(fsNum + 10) : 6, ch = h - padB - padT, slot = w / vals.length;
       const col = customColors[0] || "var(--on-accent)";
       const items = vals.map((v, i) => {
         const x = i * slot + slot / 2, y = padT + ch - Math.min(1, v / max) * ch, base = padT + ch;
         const tip = `${labels[i] || `#${i + 1}`}: ${fmt(v)}`;
-        const lbl = labels[i] ? `<text x="${x.toFixed(1)}" y="${h - 4}" text-anchor="middle" font-size="10" fill="var(--on-fg-muted)">${esc(labels[i])}</text>` : "";
+        const lbl = labels[i] ? `<text x="${x.toFixed(1)}" y="${h - 4}" text-anchor="middle" font-size="${fsNum}" fill="var(--on-fg-muted)">${esc(labels[i])}</text>` : "";
         return `<line x1="${x.toFixed(1)}" y1="${base}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${customColors.length ? customColors[i % customColors.length] : col}" stroke-width="2.5"${animUp(i)} /><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.5" fill="${customColors.length ? customColors[i % customColors.length] : col}" data-tip="${esc(tip)}"${animPop(i * 40)}><title>${esc(tip)}</title></circle>${lbl}`;
       }).join("");
       el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" role="img" style="display:block">${items}</svg>`;
@@ -286,7 +297,7 @@
         maxW = Math.max(maxW, start, run);
         return [start, run, v];
       });
-      const span = Math.max(maxW - minW, 1), padT = 10, padB = labels.some(Boolean) ? 20 : 6, ch = h - padB - padT, slot = w / segs.length, bw = Math.max(10, slot * 0.58);
+      const span = Math.max(maxW - minW, 1), padT = 10, padB = labels.some(Boolean) ? Math.round(fsNum + 10) : 6, ch = h - padB - padT, slot = w / segs.length, bw = Math.max(10, slot * 0.58);
       const bars = segs.map(([s, e, v], i) => {
         const top = Math.max(s, e), bot = Math.min(s, e);
         const y = padT + ch - ((top - minW) / span) * ch;
@@ -294,7 +305,7 @@
         const x = i * slot + (slot - bw) / 2;
         const fill = i === 0 ? (customColors[0] || "var(--on-accent)") : v >= 0 ? (customColors[1] || "var(--on-success)") : (customColors[2] || "var(--on-danger)");
         const tip = `${labels[i] || `Step ${i + 1}`}: ${v >= 0 && i > 0 ? "+" : ""}${fmt(v)} (Total: ${fmt(e)})`;
-        const lbl = labels[i] ? `<text x="${(x + bw / 2).toFixed(1)}" y="${h - 4}" text-anchor="middle" font-size="10" fill="var(--on-fg-muted)">${esc(labels[i])}</text>` : "";
+        const lbl = labels[i] ? `<text x="${(x + bw / 2).toFixed(1)}" y="${h - 4}" text-anchor="middle" font-size="${fsNum}" fill="var(--on-fg-muted)">${esc(labels[i])}</text>` : "";
         return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${fill}" data-tip="${esc(tip)}"${animUp(i)}><title>${esc(tip)}</title></rect>${lbl}`;
       }).join("");
       el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" role="img" style="display:block">${bars}</svg>`;
@@ -306,7 +317,7 @@
       const rows = vals.map((v, i) => {
         const pct = Math.max(4, Math.min(100, (v / max) * 100));
         const tip = `${labels[i] || `Item ${i + 1}`}: ${fmt(v)}`;
-        return `<div class="on-stack on-gap-1" data-tip="${esc(tip)}" style="margin-bottom:0.35rem"><div class="on-between on-text-xs"><span>${esc(labels[i] || `Item ${i + 1}`)}</span><strong>${esc(fmt(v))}</strong></div><div style="height:0.5rem;border-radius:9999px;background:var(--on-surface-muted);overflow:hidden"><div style="width:${pct.toFixed(1)}%;height:100%;background:${palette[i % palette.length]};border-radius:9999px;${animRight(i)}"></div></div></div>`;
+        return `<div class="on-stack on-gap-1" data-tip="${esc(tip)}" style="margin-bottom:0.35rem;font-size:${esc(fsCss)}"><div class="on-between"><span>${esc(labels[i] || `Item ${i + 1}`)}</span><strong>${esc(fmt(v))}</strong></div><div style="height:0.5rem;border-radius:9999px;background:var(--on-surface-muted);overflow:hidden"><div style="width:${pct.toFixed(1)}%;height:100%;background:${palette[i % palette.length]};border-radius:9999px;${animRight(i)}"></div></div></div>`;
       }).join("");
       el.innerHTML = `<div style="min-height:${Math.min(h, rowH * vals.length)}px">${rows}</div>`;
       return;
@@ -314,7 +325,7 @@
 
     if (kind === "line" || kind === "step-line" || kind === "sparkline" || kind === "spline") {
       const isSpark = kind === "sparkline";
-      const padX = isSpark ? 4 : 10, padY = isSpark ? 4 : (showVals ? 18 : 12), padB = isSpark ? 4 : (labels.some(Boolean) ? 18 : 6);
+      const padX = isSpark ? 4 : 10, padY = isSpark ? 4 : (showVals ? Math.round(fsNum + 8) : 12), padB = isSpark ? 4 : (labels.some(Boolean) ? Math.round(fsNum + 8) : 6);
       const cw = w - padX * 2, ch = h - padY - padB;
       const lineColor = customColors[0] || "var(--on-accent)";
       const sw = strokeW || 2.5;
@@ -345,8 +356,8 @@
           ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="transparent" data-tip="${esc(tip)}"><title>${esc(tip)}</title></circle>`
           : `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="var(--on-surface)" stroke="${lineColor}" stroke-width="2" data-tip="${esc(tip)}"${animPop(i * 45)}><title>${esc(tip)}</title></circle>`;
       }).join("");
-      const valLbls = !isSpark && showVals ? pts.map(([x, y, v]) => `<text x="${x.toFixed(1)}" y="${(y - 7).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="600" fill="var(--on-fg)">${esc(fmt(v))}</text>`).join("") : "";
-      const lbls = !isSpark && labels.some(Boolean) ? pts.map(([x], i) => labels[i] ? `<text x="${x.toFixed(1)}" y="${h - 2}" text-anchor="middle" font-size="10" fill="var(--on-fg-muted)">${esc(labels[i])}</text>` : "").join("") : "";
+      const valLbls = !isSpark && showVals ? pts.map(([x, y, v]) => `<text x="${x.toFixed(1)}" y="${(y - 7).toFixed(1)}" text-anchor="middle" font-size="${Math.max(8, fsNum - 1)}" font-weight="600" fill="var(--on-fg)">${esc(fmt(v))}</text>`).join("") : "";
+      const lbls = !isSpark && labels.some(Boolean) ? pts.map(([x], i) => labels[i] ? `<text x="${x.toFixed(1)}" y="${h - 2}" text-anchor="middle" font-size="${fsNum}" fill="var(--on-fg-muted)">${esc(labels[i])}</text>` : "").join("") : "";
       el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" role="img" style="display:block">${shape}${dots}${valLbls}${lbls}</svg>`;
       return;
     }
@@ -365,7 +376,7 @@
           const seg = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${palette[i % palette.length]}" stroke-width="${sw}" stroke-dasharray="${len.toFixed(2)} ${(circ - len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})" data-tip="${esc(tip)}"><title>${esc(tip)}</title></circle>`;
           off += len;
           return seg;
-        }).join("") + `<text x="${cx}" y="${cy + 5}" text-anchor="middle" font-size="16" font-weight="700" fill="var(--on-fg)">${esc(fmt(total))}</text>`;
+        }).join("") + `<text x="${cx}" y="${cy + 5}" text-anchor="middle" font-size="${Math.round(fsNum * 1.55)}" font-weight="700" fill="var(--on-fg)">${esc(fmt(total))}</text>`;
       } else {
         let ang = 0;
         svgBody = vals.map((v, i) => {
@@ -377,7 +388,7 @@
           return `<path d="${d}" fill="${palette[i % palette.length]}" data-tip="${esc(tip)}"><title>${esc(tip)}</title></path>`;
         }).join("");
       }
-      const legend = vals.map((v, i) => `<span class="on-row on-gap-1" style="font-size:0.75rem"><span style="width:0.55rem;height:0.55rem;border-radius:9999px;background:${palette[i % palette.length]};display:inline-block"></span><span>${esc(labels[i] || `#${i + 1}`)} (${esc(fmt(v))})</span></span>`).join("");
+      const legend = vals.map((v, i) => `<span class="on-row on-gap-1" style="font-size:${esc(fsCss)}"><span style="width:0.55rem;height:0.55rem;border-radius:9999px;background:${palette[i % palette.length]};display:inline-block"></span><span>${esc(labels[i] || `#${i + 1}`)} (${esc(fmt(v))})</span></span>`).join("");
       el.innerHTML = `<div class="on-row on-wrap on-gap-4" style="align-items:center"><svg viewBox="0 0 128 128" width="128" height="128" role="img"${animPop(0)}>${svgBody}</svg><div class="on-stack on-gap-1">${legend}</div></div>`;
       return;
     }
@@ -391,7 +402,7 @@
         : (customColors[0] || "var(--on-accent)");
       const centerText = unit ? fmt(val) : `${Math.round(pct * 100)}%`;
       const tip = `${fmt(val)} / ${fmt(maxG)} (${Math.round(pct * 100)}%)`;
-      el.innerHTML = `<svg viewBox="0 0 160 88" width="160" height="88" role="img" style="display:block;margin:0 auto"${animPop(0)}><path d="M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}" fill="none" stroke="var(--on-surface-muted)" stroke-width="${sw}" stroke-linecap="round" /><path d="M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}" fill="none" stroke="${gaugeColor}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${(pct * circ).toFixed(1)} ${circ.toFixed(1)}" data-tip="${esc(tip)}"><title>${esc(tip)}</title></path><text x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="18" font-weight="700" fill="var(--on-fg)">${esc(centerText)}</text></svg>`;
+      el.innerHTML = `<svg viewBox="0 0 160 88" width="160" height="88" role="img" style="display:block;margin:0 auto"${animPop(0)}><path d="M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}" fill="none" stroke="var(--on-surface-muted)" stroke-width="${sw}" stroke-linecap="round" /><path d="M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}" fill="none" stroke="${gaugeColor}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${(pct * circ).toFixed(1)} ${circ.toFixed(1)}" data-tip="${esc(tip)}"><title>${esc(tip)}</title></path><text x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="${Math.round(fsNum * 1.75)}" font-weight="700" fill="var(--on-fg)">${esc(centerText)}</text></svg>`;
       return;
     }
 
@@ -402,7 +413,7 @@
         const tip = `${labels[i] || `Ring ${i + 1}`}: ${fmt(v)}${unit ? "" : "%"}`;
         return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--on-surface-muted)" stroke-width="${sw}" /><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${palette[i % palette.length]}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${(pct * circ).toFixed(1)} ${circ.toFixed(1)}" transform="rotate(-90 ${cx} ${cy})" data-tip="${esc(tip)}"><title>${esc(tip)}</title></circle>`;
       }).join("");
-      const legend = vals.slice(0, 4).map((v, i) => `<span class="on-row on-gap-1" style="font-size:0.75rem"><span style="width:0.55rem;height:0.55rem;border-radius:9999px;background:${palette[i % palette.length]};display:inline-block"></span><span>${esc(labels[i] || `Ring ${i + 1}`)} (${esc(fmt(v))}${unit ? "" : "%"})</span></span>`).join("");
+      const legend = vals.slice(0, 4).map((v, i) => `<span class="on-row on-gap-1" style="font-size:${esc(fsCss)}"><span style="width:0.55rem;height:0.55rem;border-radius:9999px;background:${palette[i % palette.length]};display:inline-block"></span><span>${esc(labels[i] || `Ring ${i + 1}`)} (${esc(fmt(v))}${unit ? "" : "%"})</span></span>`).join("");
       el.innerHTML = `<div class="on-row on-wrap on-gap-4" style="align-items:center"><svg viewBox="0 0 128 128" width="128" height="128" role="img"${animPop(0)}>${rings}</svg><div class="on-stack on-gap-1">${legend}</div></div>`;
       return;
     }
@@ -422,7 +433,7 @@
       }).join("");
       const lbls = vals.map((_, i) => {
         const [lx, ly] = polar(cx, cy, r + 13, (i * 360) / n);
-        return `<text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="middle" font-size="9" fill="var(--on-fg-muted)">${esc(labels[i] || `A${i + 1}`)}</text>`;
+        return `<text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="middle" font-size="${Math.max(8, fsNum - 1)}" fill="var(--on-fg-muted)">${esc(labels[i] || `A${i + 1}`)}</text>`;
       }).join("");
       el.innerHTML = `<svg viewBox="0 0 180 160" width="180" height="160" role="img" style="display:block;margin:0 auto">${grid}<polygon points="${dataPts}" fill="${radarColor}" fill-opacity="${showFill ? "0.22" : "0"}" stroke="${radarColor}" stroke-width="${strokeW || 2}"${animPop(0)} />${dots}${lbls}</svg>`;
       return;
@@ -432,7 +443,7 @@
       const rows = vals.map((v, i) => {
         const pct = Math.max(18, Math.min(100, (v / max) * 100));
         const tip = `${labels[i] || `Step ${i + 1}`}: ${fmt(v)}`;
-        return `<div style="display:flex;flex-direction:column;align-items:center;gap:0.15rem"><div data-tip="${esc(tip)}" style="width:${pct.toFixed(1)}%;padding:0.35rem 0.6rem;border-radius:var(--on-radius-sm);background:${palette[i % palette.length]};color:#fff;font-size:0.75rem;display:flex;justify-content:space-between;${animRight(i)}"><span>${esc(labels[i] || `Step ${i + 1}`)}</span><strong>${esc(fmt(v))}</strong></div></div>`;
+        return `<div style="display:flex;flex-direction:column;align-items:center;gap:0.15rem"><div data-tip="${esc(tip)}" style="width:${pct.toFixed(1)}%;padding:0.35rem 0.6rem;border-radius:var(--on-radius-sm);background:${palette[i % palette.length]};color:#fff;font-size:${esc(fsCss)};display:flex;justify-content:space-between;${animRight(i)}"><span>${esc(labels[i] || `Step ${i + 1}`)}</span><strong>${esc(fmt(v))}</strong></div></div>`;
       }).join("");
       el.innerHTML = `<div class="on-stack on-gap-1">${rows}</div>`;
       return;
