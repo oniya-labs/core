@@ -2,6 +2,7 @@ package dbcmd
 
 import (
 	"bytes"
+	"database/sql"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -13,6 +14,7 @@ import (
 
 	"github.com/oniya-labs/core/internal/dev"
 	"github.com/oniya-labs/core/internal/render"
+	_ "modernc.org/sqlite"
 )
 
 type dbTarget struct {
@@ -124,10 +126,10 @@ func runCheck(appName string, t dbTarget) error {
 			path = "oniya.db"
 		}
 		fmt.Printf("  storage   : local SQLite (%s)\n", path)
-		if err := runNodeOp("check", t, nil, nil); err != nil {
+		if err := runSQLiteOp("check", path, nil, nil); err != nil {
 			return err
 		}
-		fmt.Println("  status    : connected (SQLite OK)")
+		fmt.Println("  status    : connected (SQLite OK, pure Go)")
 		return nil
 	}
 
@@ -200,7 +202,19 @@ func runMigrate(t dbTarget) error {
 	case "upstash":
 		fmt.Printf("Upstash Redis uses hash keys (oniya:<collection>); no table migration needed (%v).\n", stores)
 		return nil
-	case "sqlite", "postgres", "mongodb":
+	case "sqlite":
+		path := t.urlVal
+		if path == "" {
+			path = "oniya.db"
+		}
+		if err := runSQLiteOp("migrate", path, stores, nil); err != nil {
+			return err
+		}
+		for _, tbl := range stores {
+			fmt.Printf("Migrated sqlite collection: %s\n", tbl)
+		}
+		return nil
+	case "postgres", "mongodb":
 		if err := runNodeOp("migrate", t, stores, nil); err != nil {
 			return err
 		}
@@ -242,7 +256,13 @@ func runInspect(t dbTarget) error {
 			fmt.Printf("  %-18s: %v record(s)\n", tbl, res)
 		}
 		return nil
-	case "sqlite", "postgres", "mongodb":
+	case "sqlite":
+		path := t.urlVal
+		if path == "" {
+			path = "oniya.db"
+		}
+		return runSQLiteOp("inspect", path, stores, nil)
+	case "postgres", "mongodb":
 		return runNodeOp("inspect", t, stores, nil)
 	default:
 		return fmt.Errorf("unsupported driver %q", t.driver)
@@ -322,7 +342,13 @@ func runSeed(t dbTarget, args []string) error {
 			fmt.Printf("Seeded %s: %d record(s)\n", col, len(docs))
 		}
 		return nil
-	case "sqlite", "postgres", "mongodb":
+	case "sqlite":
+		path := t.urlVal
+		if path == "" {
+			path = "oniya.db"
+		}
+		return runSQLiteOp("seed", path, nil, payload)
+	case "postgres", "mongodb":
 		return runNodeOp("seed", t, nil, payload)
 	default:
 		return fmt.Errorf("unsupported driver %q", t.driver)
@@ -390,18 +416,69 @@ func findOniyaDBModule() string {
 	return ""
 }
 
+func runSQLiteOp(op, file string, stores []string, seedData map[string][]map[string]any) error {
+	db, err := sql.Open("sqlite", file)
+	if err != nil {
+		return err
+	}
+	defer db.Close()
+
+	switch op {
+	case "check":
+		return db.Ping()
+	case "migrate":
+		for _, s := range stores {
+			if _, err := db.Exec(fmt.Sprintf(`CREATE TABLE IF NOT EXISTS "%s" (id TEXT PRIMARY KEY, data TEXT NOT NULL)`, s)); err != nil {
+				return err
+			}
+		}
+		return nil
+	case "inspect":
+		for _, s := range stores {
+			if _, err := db.Exec(fmt.Sprintf(`CREATE TABLE IF NOT EXISTS "%s" (id TEXT PRIMARY KEY, data TEXT NOT NULL)`, s)); err != nil {
+				return err
+			}
+			var cnt int
+			if err := db.QueryRow(fmt.Sprintf(`SELECT COUNT(*) FROM "%s"`, s)).Scan(&cnt); err != nil {
+				return err
+			}
+			fmt.Printf("  %-18s: %d record(s)\n", s, cnt)
+		}
+		return nil
+	case "seed":
+		for col, docs := range seedData {
+			if _, err := db.Exec(fmt.Sprintf(`CREATE TABLE IF NOT EXISTS "%s" (id TEXT PRIMARY KEY, data TEXT NOT NULL)`, col)); err != nil {
+				return err
+			}
+			for _, doc := range docs {
+				id, _ := doc["id"].(string)
+				if id == "" {
+					id = fmt.Sprintf("seed-%d", time.Now().UnixNano())
+					doc["id"] = id
+				}
+				b, _ := json.Marshal(doc)
+				if _, err := db.Exec(fmt.Sprintf(`INSERT OR REPLACE INTO "%s" (id, data) VALUES (?, ?)`, col), id, string(b)); err != nil {
+					return err
+				}
+			}
+			fmt.Printf("Seeded %s: %d record(s)\n", col, len(docs))
+		}
+		return nil
+	default:
+		return fmt.Errorf("unknown sqlite op %q", op)
+	}
+}
+
 func runNodeOp(op string, t dbTarget, stores []string, seedData map[string][]map[string]any) error {
 	modPath := findOniyaDBModule()
-	if modPath == "" && t.driver != "sqlite" {
+	if modPath == "" {
 		return fmt.Errorf("%s CLI operations require @oniya-labs/ui installed (run: npm install @oniya-labs/ui)", t.driver)
 	}
 
 	storesJSON, _ := json.Marshal(stores)
 	seedJSON, _ := json.Marshal(seedData)
 
-	var script string
-	if modPath != "" {
-		script = fmt.Sprintf(`
+	script := fmt.Sprintf(`
 import { createDB } from %q;
 const op = process.env.ONIYA_DB_OP;
 const driver = process.env.ONIYA_DB_DRIVER;
@@ -433,42 +510,6 @@ try {
   await db.close();
 }
 `, modPath)
-	} else {
-		// Built-in node:sqlite fallback when @oniya-labs/ui is not in node_modules
-		script = `
-import { DatabaseSync } from "node:sqlite";
-const op = process.env.ONIYA_DB_OP;
-const file = process.env.ONIYA_DB_URL || "oniya.db";
-const stores = JSON.parse(process.env.ONIYA_DB_STORES || "[]");
-const seedData = JSON.parse(process.env.ONIYA_DB_SEED || "null");
-const db = new DatabaseSync(file);
-try {
-  if (op === "check") {
-    db.prepare("SELECT 1").get();
-  } else if (op === "migrate") {
-    for (const s of stores) db.exec('CREATE TABLE IF NOT EXISTS "' + s + '" (id TEXT PRIMARY KEY, data TEXT NOT NULL)');
-  } else if (op === "inspect") {
-    for (const s of stores) {
-      db.exec('CREATE TABLE IF NOT EXISTS "' + s + '" (id TEXT PRIMARY KEY, data TEXT NOT NULL)');
-      const row = db.prepare('SELECT COUNT(*) AS c FROM "' + s + '"').get();
-      console.log("  " + s.padEnd(18) + ": " + (row?.c || 0) + " record(s)");
-    }
-  } else if (op === "seed" && seedData) {
-    for (const [col, docs] of Object.entries(seedData)) {
-      db.exec('CREATE TABLE IF NOT EXISTS "' + col + '" (id TEXT PRIMARY KEY, data TEXT NOT NULL)');
-      const stmt = db.prepare('INSERT OR REPLACE INTO "' + col + '" (id, data) VALUES (?, ?)');
-      for (const doc of docs) {
-        const id = String(doc.id || Math.random().toString(36).slice(2, 14));
-        stmt.run(id, JSON.stringify({ ...doc, id }));
-      }
-      console.log("Seeded " + col + ": " + docs.length + " record(s)");
-    }
-  }
-} finally {
-  db.close();
-}
-`
-	}
 
 	cmd := exec.Command("node", "--input-type=module", "-e", script)
 	cmd.Stdout = os.Stdout

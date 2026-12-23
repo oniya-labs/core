@@ -100,17 +100,6 @@ func Run(args []string) error {
 		}
 	}
 
-	if len(cfg.Services) == 0 {
-		if _, err := os.Stat("scripts/serve.mjs"); err == nil {
-			scmd := exec.Command("node", "scripts/serve.mjs")
-			scmd.Env = append(os.Environ(), "HOST="+*host, "PORT="+*port)
-			scmd.Stdout = os.Stdout
-			scmd.Stderr = os.Stderr
-			scmd.Stdin = os.Stdin
-			return scmd.Run()
-		}
-	}
-
 	mux := http.NewServeMux()
 
 	// Serve /oniya/* from local ./oniya directory if present, otherwise embedded assets.
@@ -118,6 +107,22 @@ func Run(args []string) error {
 		mux.Handle("/oniya/", http.StripPrefix("/oniya/", http.FileServer(http.Dir("oniya"))))
 	} else {
 		mux.Handle("/oniya/", http.StripPrefix("/oniya/", http.FileServer(http.FS(embedassets.FS))))
+	}
+
+	if len(cfg.Services) == 0 {
+		if apiHandler, dbDriver, epCount := newMarkdownAPIHandler(cfg); apiHandler != nil {
+			mux.Handle("/api/", apiHandler)
+			log.Printf("mounted pure-Go Markdown API (/api/, %d endpoints, db=%s)", epCount, dbDriver)
+		}
+		serveDir := "."
+		for _, cand := range []string{"dist", "web"} {
+			if info, err := os.Stat(cand); err == nil && info.IsDir() {
+				serveDir = cand
+				break
+			}
+		}
+		mux.Handle("/", staticOrMarkdownHandler(serveDir, cfg.Router))
+		log.Printf("mounted static/Markdown UI -> %s", serveDir)
 	}
 
 	var procs []*exec.Cmd
