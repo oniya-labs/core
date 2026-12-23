@@ -95,9 +95,41 @@
     </section>
 
     <section class="on-card on-stack on-gap-4">
+      <h2 class="on-card-title">2. How to Use</h2>
+      <div class="on-grid on-md-grid-2 on-gap-4">
+        <div class="on-stack on-gap-2">
+          <div class="on-between"><strong class="on-text-xs on-muted">A. Inline Element (<code>data-on-md</code>)</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('md-use-1')">Copy</button></div>
+          <pre class="on-code on-text-xs on-m-0"><code id="md-use-1">&lt;div data-on-md&gt;
+# Hello **Oniya**
+- Zero-dep Markdown
+- [Docs](https://oniya-labs.github.io/core)
+&lt;/div&gt;</code></pre>
+        </div>
+        <div class="on-stack on-gap-2">
+          <div class="on-between"><strong class="on-text-xs on-muted">B. Script Block (No HTML Escaping)</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('md-use-2')">Copy</button></div>
+          <pre class="on-code on-text-xs on-m-0"><code id="md-use-2">&lt;script type="text/markdown" data-on-md&gt;
+```html
+&lt;button class="on-btn"&gt;Click&lt;/button&gt;
+```
+&lt;/script&gt;</code></pre>
+        </div>
+        <div class="on-stack on-gap-2">
+          <div class="on-between"><strong class="on-text-xs on-muted">C. Live Textarea Preview</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('md-use-3')">Copy</button></div>
+          <pre class="on-code on-text-xs on-m-0"><code id="md-use-3">&lt;textarea data-on-md data-target="#out"&gt;&lt;/textarea&gt;
+&lt;div id="out"&gt;&lt;/div&gt;</code></pre>
+        </div>
+        <div class="on-stack on-gap-2">
+          <div class="on-between"><strong class="on-text-xs on-muted">D. JavaScript / AI Stream API</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('md-use-4')">Copy</button></div>
+          <pre class="on-code on-text-xs on-m-0"><code id="md-use-4">const html = OniyaMarkdown.parse(markdownText);
+OniyaMarkdown.render(document.getElementById("chat-msg"), streamText);</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="on-card on-stack on-gap-4">
       <div class="on-between on-wrap on-gap-2">
         <div>
-          <h2 class="on-card-title">2. Live Split-Pane Preview</h2>
+          <h2 class="on-card-title">3. Live Split-Pane Preview</h2>
           <p class="on-card-desc">Type Markdown on the left to see live Oniya-styled HTML + syntax highlighting on the right.</p>
         </div>
         <span class="on-badge" data-variant="success">GFM + Highlight</span>
@@ -130,7 +162,7 @@ export function greet(name: string) {
     </section>
 
     <section class="on-card on-stack on-gap-4">
-      <h2 class="on-card-title">3. Attribute &amp; API Specification</h2>
+      <h2 class="on-card-title">4. Attribute &amp; API Specification</h2>
       <div class="on-table-wrap">
         <table class="on-table">
           <thead><tr><th scope="col">Attribute / API</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead>
