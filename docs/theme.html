@@ -112,12 +112,12 @@
   <main class="page-wrap on-stack on-gap-6">
     <div>
       <h1 class="on-heading">OKLCH Theme Builder &amp; Signature Presets</h1>
-      <p class="on-text on-muted">Try 12 opt-in personality themes (<code>oniya-themes.css</code>) or tune accent lightness, chroma, hue, and corner radius. Export CSS variables, a Tailwind v4 <code>@theme</code> preset, or <code>oniya.toml</code> settings.</p>
+      <p class="on-text on-muted">Try 15 opt-in personality themes (<code>oniya-themes.css</code>) or tune accent lightness, chroma, hue, and corner radius. Export CSS variables, a Tailwind v4 <code>@theme</code> preset, or <code>oniya.toml</code> settings.</p>
     </div>
 
     <details class="on-collapse" id="presets-gallery" open>
       <summary>
-        <span>Signature Themes (<code>data-on-preset</code>) — 12 Presets</span>
+        <span>Signature Themes (<code>data-on-preset</code>) — 15 Presets</span>
         <span class="on-badge" data-variant="accent">Collapsible</span>
       </summary>
       <div class="on-collapse-body on-stack on-gap-4">
@@ -186,6 +186,21 @@
           <p class="on-text-xs on-muted on-m-0">Deep roasted umber surfaces with warm amber accent.</p>
           <button class="on-btn" data-variant="primary" data-size="sm" type="button" onclick="Oniya.setPreset('espresso')">Apply Espresso</button>
         </div>
+        <div class="on-card on-stack on-gap-2" data-on-preset="matcha">
+          <div class="on-between"><strong>Matcha</strong><span class="on-badge">Botanical</span></div>
+          <p class="on-text-xs on-muted on-m-0">Serene sage-green paper surfaces &amp; organic warmth.</p>
+          <button class="on-btn" data-variant="primary" data-size="sm" type="button" onclick="Oniya.setPreset('matcha')">Apply Matcha</button>
+        </div>
+        <div class="on-card on-stack on-gap-2" data-on-preset="ocean">
+          <div class="on-between"><strong>Ocean</strong><span class="on-badge">Marine</span></div>
+          <p class="on-text-xs on-muted on-m-0">Deep midnight marine navy with electric sky-cyan accent.</p>
+          <button class="on-btn" data-variant="primary" data-size="sm" type="button" onclick="Oniya.setPreset('ocean')">Apply Ocean</button>
+        </div>
+        <div class="on-card on-stack on-gap-2" data-on-preset="brutal">
+          <div class="on-between"><strong>Brutal</strong><span class="on-badge">Neo-Brutal</span></div>
+          <p class="on-text-xs on-muted on-m-0">Stark white, 2px black ink borders &amp; bold yellow punch.</p>
+          <button class="on-btn" data-variant="primary" data-size="sm" type="button" onclick="Oniya.setPreset('brutal')">Apply Brutal</button>
+        </div>
       </div>
       </div>
     </details>
@@ -222,7 +237,7 @@ import "@oniya-labs/ui/oniya-themes.css";</code></pre>
         </div>
         <div class="on-stack on-gap-2">
           <div class="on-between"><span class="on-label">4. JavaScript API (Persisted in localStorage)</span><button class="on-btn" data-size="sm" type="button" onclick="copyText(document.getElementById('th-js').textContent)">Copy</button></div>
-          <pre class="on-code on-text-xs on-m-0"><code id="th-js">Oniya.setPreset("cyberpunk"); // minimal | classic | arcade | comic | cyberpunk | glass | pastel | terminal | nordic | obsidian | swiss | espresso
+          <pre class="on-code on-text-xs on-m-0"><code id="th-js">Oniya.setPreset("cyberpunk"); // minimal | classic | arcade | comic | cyberpunk | glass | pastel | terminal | nordic | obsidian | swiss | espresso | matcha | ocean | brutal
 Oniya.getPreset();            // returns active preset name
 Oniya.setPreset("default");   // reset back to default</code></pre>
         </div>

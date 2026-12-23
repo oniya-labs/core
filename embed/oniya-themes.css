@@ -2,7 +2,7 @@
  * Oniya Signature Themes (opt-in) — v0.5.3
  * Distinct visual personalities via data-on-preset="<name>" on <html> or any container.
  * Uses only existing --on-* tokens so every core + mobile component transforms automatically.
- * Presets: minimal | classic | arcade | comic | cyberpunk | glass | pastel | terminal | nordic
+ * Presets: minimal | classic | arcade | comic | cyberpunk | glass | pastel | terminal | nordic | obsidian | swiss | espresso | matcha | ocean | brutal
  */
 
 @layer oniya.tokens {
@@ -242,6 +242,64 @@
     --on-shadow-sm: 0 2px 6px oklch(0.08 0.02 48 / 0.35);
     --on-shadow-md: 0 10px 26px oklch(0.08 0.02 48 / 0.45);
   }
+
+  /* 13. Matcha — serene sage-green paper & organic warmth */
+  [data-on-preset="matcha"] {
+    --on-bg: oklch(0.965 0.018 138);
+    --on-surface: oklch(0.99 0.01 138);
+    --on-surface-muted: oklch(0.93 0.022 138);
+    --on-border: oklch(0.84 0.032 138);
+    --on-fg: oklch(0.24 0.035 145);
+    --on-fg-muted: oklch(0.46 0.032 142);
+    --on-accent: oklch(0.54 0.125 142);
+    --on-accent-fg: oklch(0.99 0.008 138);
+    --on-accent-hover: oklch(0.48 0.135 142);
+    --on-brand: oklch(0.54 0.125 142);
+    --on-radius-sm: 0.35rem;
+    --on-radius-md: 0.65rem;
+    --on-radius-lg: 0.95rem;
+    --on-shadow-sm: 0 2px 8px oklch(0.32 0.04 142 / 0.06);
+    --on-shadow-md: 0 10px 24px oklch(0.32 0.04 142 / 0.09);
+  }
+
+  /* 14. Ocean — deep midnight marine navy with electric sky-cyan accent */
+  [data-on-preset="ocean"],
+  :root[data-on-theme="light"][data-on-preset="ocean"] {
+    --on-bg: oklch(0.16 0.035 248);
+    --on-surface: oklch(0.205 0.04 248);
+    --on-surface-muted: oklch(0.25 0.045 248);
+    --on-border: oklch(0.33 0.048 245);
+    --on-fg: oklch(0.95 0.015 230);
+    --on-fg-muted: oklch(0.72 0.035 235);
+    --on-accent: oklch(0.72 0.15 215);
+    --on-accent-fg: oklch(0.15 0.03 248);
+    --on-accent-hover: oklch(0.78 0.15 215);
+    --on-brand: oklch(0.72 0.15 215);
+    --on-radius-sm: 0.25rem;
+    --on-radius-md: 0.5rem;
+    --on-radius-lg: 0.85rem;
+    --on-shadow-sm: 0 2px 10px oklch(0.08 0.04 248 / 0.4);
+    --on-shadow-md: 0 12px 28px oklch(0.08 0.04 248 / 0.5);
+  }
+
+  /* 15. Brutal — stark neo-brutalist ink borders, 0px radius & bold yellow accent */
+  [data-on-preset="brutal"] {
+    --on-bg: oklch(0.985 0.004 95);
+    --on-surface: oklch(1 0 0);
+    --on-surface-muted: oklch(0.94 0.01 95);
+    --on-border: oklch(0.12 0 0);
+    --on-fg: oklch(0.12 0 0);
+    --on-fg-muted: oklch(0.36 0 0);
+    --on-accent: oklch(0.86 0.18 92);
+    --on-accent-fg: oklch(0.12 0 0);
+    --on-accent-hover: oklch(0.81 0.19 92);
+    --on-brand: oklch(0.86 0.18 92);
+    --on-radius-sm: 0px;
+    --on-radius-md: 0px;
+    --on-radius-lg: 0px;
+    --on-shadow-sm: 3px 3px 0 #111;
+    --on-shadow-md: 5px 5px 0 #111;
+  }
 }
 
 @layer oniya.components {
@@ -270,5 +328,13 @@
   [data-on-preset="glass"] :is(.on-card, .on-stat, .on-banner) {
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
+  }
+  [data-on-preset="brutal"] :is(.on-card, .on-btn, .on-input, .on-select, .on-stat, .on-badge, .on-banner, .on-collapse) {
+    border: 2px solid #111;
+    box-shadow: var(--on-shadow-sm);
+  }
+  [data-on-preset="brutal"] .on-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 #111;
   }
 }
