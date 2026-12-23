@@ -29,9 +29,12 @@
     .page-wrap { max-width: 80rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
     body { min-height: 100dvh; display: flex; flex-direction: column; }
     body > main { flex: 1; width: 100%; }
-    .chart-spec { font-size: 0.75rem; color: var(--on-fg-muted); margin: 0; line-height: 1.45; }
-    .chart-card .on-accordion-item > summary { padding: 0.5rem 0; font-size: 0.8rem; color: var(--on-fg-muted); }
-    .chart-card .on-accordion-body { padding: 0.25rem 0 0; }
+    .chart-card { display: flex; flex-direction: column; gap: 0.75rem; }
+    .chart-stage { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 0.25rem 0; }
+    .chart-card .on-accordion { margin-top: auto; background: var(--on-surface-muted); }
+    .chart-card .on-accordion-item > summary { padding: 0.55rem 0.85rem; font-size: 0.8rem; font-weight: 500; color: var(--on-fg-muted); }
+    .chart-card .on-accordion-item > summary:hover { color: var(--on-fg); }
+    .chart-card .on-accordion-body { padding: 0 0.85rem 0.85rem; }
   </style>
   <script>try{var t=localStorage.getItem("on-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-on-theme",t);var p=localStorage.getItem("on-preset");if(p&&p!=="default")document.documentElement.setAttribute("data-on-preset",p)}catch(e){}</script>
 </head>
@@ -104,103 +107,91 @@
     </section>
 
     <section class="on-grid on-md-grid-3 on-gap-4">
-      <article class="on-card chart-card on-stack on-gap-2">
-        <div class="on-between"><strong>1. Bar (<code>bar</code>)</strong><button class="on-btn" data-size="sm" type="button" onclick="randomize('ch-bar')">Randomize</button></div>
-        <p class="chart-spec">Values: <code>n1,n2,...</code> · Opt: <code>data-labels</code>, <code>data-height</code> · Anim: bar grow-up</p>
-        <div id="ch-bar" data-on-chart="bar" data-values="14,28,22,39,34,48" data-labels="Jan,Feb,Mar,Apr,May,Jun" data-height="135"></div>
-        <div class="on-accordion"><details class="on-accordion-item"><summary>Get Code</summary><div class="on-accordion-body on-stack on-gap-2"><pre class="on-code on-text-xs on-m-0"><code data-code-for="ch-bar"></code></pre><button class="on-btn" data-size="sm" type="button" onclick="copyCode(this)">Copy HTML</button></div></details></div>
+      <article class="on-card chart-card">
+        <div class="on-between on-gap-2"><div class="on-row on-gap-2"><strong>1. Bar</strong><span class="on-badge">bar</span></div><button class="on-btn" data-size="sm" type="button" onclick="randomize('ch-bar')">Randomize</button></div>
+        <div class="chart-stage"><div id="ch-bar" data-on-chart="bar" data-values="14,28,22,39,34,48" data-labels="Jan,Feb,Mar,Apr,May,Jun" data-height="135"></div></div>
+        <div class="on-accordion"><details class="on-accordion-item"><summary>Code &amp; Spec</summary><div class="on-accordion-body on-stack on-gap-2"><div class="on-text-xs on-muted">Values: <code>n1,n2,...</code> · Opt: <code>data-labels</code>, <code>data-height</code> · Anim: bar grow-up</div><pre class="on-code on-text-xs on-m-0"><code data-code-for="ch-bar"></code></pre><button class="on-btn" data-size="sm" type="button" onclick="copyCode(this)">Copy HTML</button></div></details></div>
       </article>
 
-      <article class="on-card chart-card on-stack on-gap-2">
-        <div class="on-between"><strong>2. Horizontal Bar (<code>hbar</code>)</strong><button class="on-btn" data-size="sm" type="button" onclick="randomize('ch-hbar', 100)">Randomize</button></div>
-        <p class="chart-spec">Values: <code>n1,n2,...</code> · Opt: <code>data-labels</code>, <code>data-height</code> · Anim: bar slide-right</p>
-        <div id="ch-hbar" data-on-chart="hbar" data-values="84,62,48,31" data-labels="Chrome,Safari,Firefox,Edge" data-height="135"></div>
-        <div class="on-accordion"><details class="on-accordion-item"><summary>Get Code</summary><div class="on-accordion-body on-stack on-gap-2"><pre class="on-code on-text-xs on-m-0"><code data-code-for="ch-hbar"></code></pre><button class="on-btn" data-size="sm" type="button" onclick="copyCode(this)">Copy HTML</button></div></details></div>
+      <article class="on-card chart-card">
+        <div class="on-between on-gap-2"><div class="on-row on-gap-2"><strong>2. Horizontal Bar</strong><span class="on-badge">hbar</span></div><button class="on-btn" data-size="sm" type="button" onclick="randomize('ch-hbar', 100)">Randomize</button></div>
+        <div class="chart-stage"><div id="ch-hbar" data-on-chart="hbar" data-values="84,62,48,31" data-labels="Chrome,Safari,Firefox,Edge" data-height="135"></div></div>
+        <div class="on-accordion"><details class="on-accordion-item"><summary>Code &amp; Spec</summary><div class="on-accordion-body on-stack on-gap-2"><div class="on-text-xs on-muted">Values: <code>n1,n2,...</code> · Opt: <code>data-labels</code>, <code>data-height</code> · Anim: slide-right</div><pre class="on-code on-text-xs on-m-0"><code data-code-for="ch-hbar"></code></pre><button class="on-btn" data-size="sm" type="button" onclick="copyCode(this)">Copy HTML</button></div></details></div>
       </article>
 
-      <article class="on-card chart-card on-stack on-gap-2">
-        <div class="on-between"><strong>3. Stacked Bar (<code>stacked-bar</code>)</strong><button class="on-btn" data-size="sm" type="button" onclick="randomize('ch-stacked', 30)">Randomize</button></div>
-        <p class="chart-spec">Values: <code>a,b;c,d</code> (groups via <code>;</code>) · Opt: <code>data-labels</code>, <code>data-height</code> · Anim: stacked grow-up</p>
-        <div id="ch-stacked" data-on-chart="stacked-bar" data-values="18,12,8;24,14,10;20,18,12;28,20,14" data-labels="Q1,Q2,Q3,Q4" data-height="135"></div>
-        <div class="on-accordion"><details class="on-accordion-item"><summary>Get Code</summary><div class="on-accordion-body on-stack on-gap-2"><pre class="on-code on-text-xs on-m-0"><code data-code-for="ch-stacked"></code></pre><button class="on-btn" data-size="sm" type="button" onclick="copyCode(this)">Copy HTML</button></div></details></div>
+      <article class="on-card chart-card">
+        <div class="on-between on-gap-2"><div class="on-row on-gap-2"><strong>3. Stacked Bar</strong><span class="on-badge">stacked-bar</span></div><button class="on-btn" data-size="sm" type="button" onclick="randomize('ch-stacked', 30)">Randomize</button></div>
+        <div class="chart-stage"><div id="ch-stacked" data-on-chart="stacked-bar" data-values="18,12,8;24,14,10;20,18,12;28,20,14" data-labels="Q1,Q2,Q3,Q4" data-height="135"></div></div>
+        <div class="on-accordion"><details class="on-accordion-item"><summary>Code &amp; Spec</summary><div class="on-accordion-body on-stack on-gap-2"><div class="on-text-xs on-muted">Values: <code>a,b;c,d</code> (groups via <code>;</code>) · Opt: <code>data-labels</code>, <code>data-height</code> · Anim: grow-up</div><pre class="on-code on-text-xs on-m-0"><code data-code-for="ch-stacked"></code></pre><button class="on-btn" data-size="sm" type="button" onclick="copyCode(this)">Copy HTML</button></div></details></div>
       </article>
 
-      <article class="on-card chart-card on-stack on-gap-2">
-        <div class="on-between"><strong>4. Grouped Bar (<code>grouped-bar</code>)</strong><button class="on-btn" data-size="sm" type="button" onclick="randomize('ch-grouped', 35)">Randomize</button></div>
-        <p class="chart-spec">Values: <code>a,b;c,d</code> (groups via <code>;</code>) · Opt: <code>data-labels</code>, <code>data-height</code> · Anim: staggered grow-up</p>
-        <div id="ch-grouped" data-on-chart="grouped-bar" data-values="18,12;24,16;20,22;30,24" data-labels="Q1,Q2,Q3,Q4" data-height="135"></div>
-        <div class="on-accordion"><details class="on-accordion-item"><summary>Get Code</summary><div class="on-accordion-body on-stack on-gap-2"><pre class="on-code on-text-xs on-m-0"><code data-code-for="ch-grouped"></code></pre><button class="on-btn" data-size="sm" type="button" onclick="copyCode(this)">Copy HTML</button></div></details></div>
+      <article class="on-card chart-card">
+        <div class="on-between on-gap-2"><div class="on-row on-gap-2"><strong>4. Grouped Bar</strong><span class="on-badge">grouped-bar</span></div><button class="on-btn" data-size="sm" type="button" onclick="randomize('ch-grouped', 35)">Randomize</button></div>
+        <div class="chart-stage"><div id="ch-grouped" data-on-chart="grouped-bar" data-values="18,12;24,16;20,22;30,24" data-labels="Q1,Q2,Q3,Q4" data-height="135"></div></div>
+        <div class="on-accordion"><details class="on-accordion-item"><summary>Code &amp; Spec</summary><div class="on-accordion-body on-stack on-gap-2"><div class="on-text-xs on-muted">Values: <code>a,b;c,d</code> (groups via <code>;</code>) · Opt: <code>data-labels</code>, <code>data-height</code> · Anim: staggered grow-up</div><pre class="on-code on-text-xs on-m-0"><code data-code-for="ch-grouped"></code></pre><button class="on-btn" data-size="sm" type="button" onclick="copyCode(this)">Copy HTML</button></div></details></div>
       </article>
 
-      <article class="on-card chart-card on-stack on-gap-2">
-        <div class="on-between"><strong>5. Line &amp; Area (<code>line</code>)</strong><button class="on-btn" data-size="sm" type="button" onclick="randomize('ch-line')">Randomize</button></div>
-        <p class="chart-spec">Values: <code>n1,n2,...</code> · Opt: <code>data-labels</code>, <code>data-height</code> · Anim: stroke draw + dots pop</p>
-        <div id="ch-line" data-on-chart="line" data-values="12,18,15,27,24,38,42" data-labels="M,T,W,T,F,S,S" data-height="135"></div>
-        <div class="on-accordion"><details class="on-accordion-item"><summary>Get Code</summary><div class="on-accordion-body on-stack on-gap-2"><pre class="on-code on-text-xs on-m-0"><code data-code-for="ch-line"></code></pre><button class="on-btn" data-size="sm" type="button" onclick="copyCode(this)">Copy HTML</button></div></details></div>
+      <article class="on-card chart-card">
+        <div class="on-between on-gap-2"><div class="on-row on-gap-2"><strong>5. Line &amp; Area</strong><span class="on-badge">line</span></div><button class="on-btn" data-size="sm" type="button" onclick="randomize('ch-line')">Randomize</button></div>
+        <div class="chart-stage"><div id="ch-line" data-on-chart="line" data-values="12,18,15,27,24,38,42" data-labels="M,T,W,T,F,S,S" data-height="135"></div></div>
+        <div class="on-accordion"><details class="on-accordion-item"><summary>Code &amp; Spec</summary><div class="on-accordion-body on-stack on-gap-2"><div class="on-text-xs on-muted">Values: <code>n1,n2,...</code> · Opt: <code>data-labels</code>, <code>data-height</code> · Anim: stroke draw + dots pop</div><pre class="on-code on-text-xs on-m-0"><code data-code-for="ch-line"></code></pre><button class="on-btn" data-size="sm" type="button" onclick="copyCode(this)">Copy HTML</button></div></details></div>
       </article>
 
-      <article class="on-card chart-card on-stack on-gap-2">
-        <div class="on-between"><strong>6. Step Line (<code>step-line</code>)</strong><button class="on-btn" data-size="sm" type="button" onclick="randomize('ch-step')">Randomize</button></div>
-        <p class="chart-spec">Values: <code>n1,n2,...</code> · Opt: <code>data-labels</code>, <code>data-height</code> · Anim: stepped stroke draw</p>
-        <div id="ch-step" data-on-chart="step-line" data-values="10,10,24,24,18,32,32" data-labels="M,T,W,T,F,S,S" data-height="135"></div>
-        <div class="on-accordion"><details class="on-accordion-item"><summary>Get Code</summary><div class="on-accordion-body on-stack on-gap-2"><pre class="on-code on-text-xs on-m-0"><code data-code-for="ch-step"></code></pre><button class="on-btn" data-size="sm" type="button" onclick="copyCode(this)">Copy HTML</button></div></details></div>
+      <article class="on-card chart-card">
+        <div class="on-between on-gap-2"><div class="on-row on-gap-2"><strong>6. Step Line</strong><span class="on-badge">step-line</span></div><button class="on-btn" data-size="sm" type="button" onclick="randomize('ch-step')">Randomize</button></div>
+        <div class="chart-stage"><div id="ch-step" data-on-chart="step-line" data-values="10,10,24,24,18,32,32" data-labels="M,T,W,T,F,S,S" data-height="135"></div></div>
+        <div class="on-accordion"><details class="on-accordion-item"><summary>Code &amp; Spec</summary><div class="on-accordion-body on-stack on-gap-2"><div class="on-text-xs on-muted">Values: <code>n1,n2,...</code> · Opt: <code>data-labels</code>, <code>data-height</code> · Anim: stepped stroke draw</div><pre class="on-code on-text-xs on-m-0"><code data-code-for="ch-step"></code></pre><button class="on-btn" data-size="sm" type="button" onclick="copyCode(this)">Copy HTML</button></div></details></div>
       </article>
 
-      <article class="on-card chart-card on-stack on-gap-2">
-        <div class="on-between"><strong>7. Sparkline (<code>sparkline</code>)</strong><button class="on-btn" data-size="sm" type="button" onclick="randomize('ch-spark')">Randomize</button></div>
-        <p class="chart-spec">Values: <code>n1,n2,...</code> · Opt: <code>data-height</code> (compact) · Anim: stroke draw</p>
-        <div class="on-between"><strong class="on-text-lg">$48,290</strong><span class="on-badge" data-variant="success">+18.4%</span></div>
-        <div id="ch-spark" data-on-chart="sparkline" data-values="14,19,16,24,21,29,34,31,42" data-height="56"></div>
-        <div class="on-accordion"><details class="on-accordion-item"><summary>Get Code</summary><div class="on-accordion-body on-stack on-gap-2"><pre class="on-code on-text-xs on-m-0"><code data-code-for="ch-spark"></code></pre><button class="on-btn" data-size="sm" type="button" onclick="copyCode(this)">Copy HTML</button></div></details></div>
+      <article class="on-card chart-card">
+        <div class="on-between on-gap-2"><div class="on-row on-gap-2"><strong>7. Sparkline</strong><span class="on-badge">sparkline</span></div><button class="on-btn" data-size="sm" type="button" onclick="randomize('ch-spark')">Randomize</button></div>
+        <div class="chart-stage on-stack on-gap-2">
+          <div class="on-between"><strong class="on-text-lg">$48,290</strong><span class="on-badge" data-variant="success">+18.4%</span></div>
+          <div id="ch-spark" data-on-chart="sparkline" data-values="14,19,16,24,21,29,34,31,42" data-height="56"></div>
+        </div>
+        <div class="on-accordion"><details class="on-accordion-item"><summary>Code &amp; Spec</summary><div class="on-accordion-body on-stack on-gap-2"><div class="on-text-xs on-muted">Values: <code>n1,n2,...</code> · Opt: <code>data-height</code> · Anim: stroke draw</div><pre class="on-code on-text-xs on-m-0"><code data-code-for="ch-spark"></code></pre><button class="on-btn" data-size="sm" type="button" onclick="copyCode(this)">Copy HTML</button></div></details></div>
       </article>
 
-      <article class="on-card chart-card on-stack on-gap-2">
-        <div class="on-between"><strong>8. Donut (<code>donut</code>)</strong><button class="on-btn" data-size="sm" type="button" onclick="randomize('ch-donut')">Randomize</button></div>
-        <p class="chart-spec">Values: <code>n1,n2,...</code> · Opt: <code>data-labels</code> (legend) · Anim: scale-pop</p>
-        <div id="ch-donut" data-on-chart="donut" data-values="42,28,18,12" data-labels="Web,Mobile,API,IoT"></div>
-        <div class="on-accordion"><details class="on-accordion-item"><summary>Get Code</summary><div class="on-accordion-body on-stack on-gap-2"><pre class="on-code on-text-xs on-m-0"><code data-code-for="ch-donut"></code></pre><button class="on-btn" data-size="sm" type="button" onclick="copyCode(this)">Copy HTML</button></div></details></div>
+      <article class="on-card chart-card">
+        <div class="on-between on-gap-2"><div class="on-row on-gap-2"><strong>8. Donut</strong><span class="on-badge">donut</span></div><button class="on-btn" data-size="sm" type="button" onclick="randomize('ch-donut')">Randomize</button></div>
+        <div class="chart-stage"><div id="ch-donut" data-on-chart="donut" data-values="42,28,18,12" data-labels="Web,Mobile,API,IoT"></div></div>
+        <div class="on-accordion"><details class="on-accordion-item"><summary>Code &amp; Spec</summary><div class="on-accordion-body on-stack on-gap-2"><div class="on-text-xs on-muted">Values: <code>n1,n2,...</code> · Opt: <code>data-labels</code> (legend) · Anim: scale-pop</div><pre class="on-code on-text-xs on-m-0"><code data-code-for="ch-donut"></code></pre><button class="on-btn" data-size="sm" type="button" onclick="copyCode(this)">Copy HTML</button></div></details></div>
       </article>
 
-      <article class="on-card chart-card on-stack on-gap-2">
-        <div class="on-between"><strong>9. Pie (<code>pie</code>)</strong><button class="on-btn" data-size="sm" type="button" onclick="randomize('ch-pie')">Randomize</button></div>
-        <p class="chart-spec">Values: <code>n1,n2,...</code> · Opt: <code>data-labels</code> (legend) · Anim: scale-pop</p>
-        <div id="ch-pie" data-on-chart="pie" data-values="48,32,20" data-labels="Pro,Team,Free"></div>
-        <div class="on-accordion"><details class="on-accordion-item"><summary>Get Code</summary><div class="on-accordion-body on-stack on-gap-2"><pre class="on-code on-text-xs on-m-0"><code data-code-for="ch-pie"></code></pre><button class="on-btn" data-size="sm" type="button" onclick="copyCode(this)">Copy HTML</button></div></details></div>
+      <article class="on-card chart-card">
+        <div class="on-between on-gap-2"><div class="on-row on-gap-2"><strong>9. Pie</strong><span class="on-badge">pie</span></div><button class="on-btn" data-size="sm" type="button" onclick="randomize('ch-pie')">Randomize</button></div>
+        <div class="chart-stage"><div id="ch-pie" data-on-chart="pie" data-values="48,32,20" data-labels="Pro,Team,Free"></div></div>
+        <div class="on-accordion"><details class="on-accordion-item"><summary>Code &amp; Spec</summary><div class="on-accordion-body on-stack on-gap-2"><div class="on-text-xs on-muted">Values: <code>n1,n2,...</code> · Opt: <code>data-labels</code> (legend) · Anim: scale-pop</div><pre class="on-code on-text-xs on-m-0"><code data-code-for="ch-pie"></code></pre><button class="on-btn" data-size="sm" type="button" onclick="copyCode(this)">Copy HTML</button></div></details></div>
       </article>
 
-      <article class="on-card chart-card on-stack on-gap-2">
-        <div class="on-between"><strong>10. KPI Gauge (<code>gauge</code>)</strong><button class="on-btn" data-size="sm" type="button" onclick="randomize('ch-gauge', 100)">Randomize</button></div>
-        <p class="chart-spec">Values: <code>n</code> (single) · Opt: <code>data-max="100"</code> · Anim: scale-pop</p>
-        <div id="ch-gauge" data-on-chart="gauge" data-values="78" data-max="100"></div>
-        <div class="on-accordion"><details class="on-accordion-item"><summary>Get Code</summary><div class="on-accordion-body on-stack on-gap-2"><pre class="on-code on-text-xs on-m-0"><code data-code-for="ch-gauge"></code></pre><button class="on-btn" data-size="sm" type="button" onclick="copyCode(this)">Copy HTML</button></div></details></div>
+      <article class="on-card chart-card">
+        <div class="on-between on-gap-2"><div class="on-row on-gap-2"><strong>10. KPI Gauge</strong><span class="on-badge">gauge</span></div><button class="on-btn" data-size="sm" type="button" onclick="randomize('ch-gauge', 100)">Randomize</button></div>
+        <div class="chart-stage"><div id="ch-gauge" data-on-chart="gauge" data-values="78" data-max="100"></div></div>
+        <div class="on-accordion"><details class="on-accordion-item"><summary>Code &amp; Spec</summary><div class="on-accordion-body on-stack on-gap-2"><div class="on-text-xs on-muted">Values: <code>n</code> (single) · Opt: <code>data-max="100"</code> · Anim: scale-pop</div><pre class="on-code on-text-xs on-m-0"><code data-code-for="ch-gauge"></code></pre><button class="on-btn" data-size="sm" type="button" onclick="copyCode(this)">Copy HTML</button></div></details></div>
       </article>
 
-      <article class="on-card chart-card on-stack on-gap-2">
-        <div class="on-between"><strong>11. Radial Rings (<code>radial</code>)</strong><button class="on-btn" data-size="sm" type="button" onclick="randomize('ch-radial', 100)">Randomize</button></div>
-        <p class="chart-spec">Values: <code>0-100,...</code> (up to 4) · Opt: <code>data-labels</code> · Anim: scale-pop</p>
-        <div id="ch-radial" data-on-chart="radial" data-values="88,72,54" data-labels="CPU,Memory,Disk"></div>
-        <div class="on-accordion"><details class="on-accordion-item"><summary>Get Code</summary><div class="on-accordion-body on-stack on-gap-2"><pre class="on-code on-text-xs on-m-0"><code data-code-for="ch-radial"></code></pre><button class="on-btn" data-size="sm" type="button" onclick="copyCode(this)">Copy HTML</button></div></details></div>
+      <article class="on-card chart-card">
+        <div class="on-between on-gap-2"><div class="on-row on-gap-2"><strong>11. Radial Rings</strong><span class="on-badge">radial</span></div><button class="on-btn" data-size="sm" type="button" onclick="randomize('ch-radial', 100)">Randomize</button></div>
+        <div class="chart-stage"><div id="ch-radial" data-on-chart="radial" data-values="88,72,54" data-labels="CPU,Memory,Disk"></div></div>
+        <div class="on-accordion"><details class="on-accordion-item"><summary>Code &amp; Spec</summary><div class="on-accordion-body on-stack on-gap-2"><div class="on-text-xs on-muted">Values: <code>0-100,...</code> (up to 4) · Opt: <code>data-labels</code> · Anim: scale-pop</div><pre class="on-code on-text-xs on-m-0"><code data-code-for="ch-radial"></code></pre><button class="on-btn" data-size="sm" type="button" onclick="copyCode(this)">Copy HTML</button></div></details></div>
       </article>
 
-      <article class="on-card chart-card on-stack on-gap-2">
-        <div class="on-between"><strong>12. Radar / Spider (<code>radar</code>)</strong><button class="on-btn" data-size="sm" type="button" onclick="randomize('ch-radar', 100)">Randomize</button></div>
-        <p class="chart-spec">Values: <code>n1,n2,n3,...</code> (3+ axes) · Opt: <code>data-labels</code> · Anim: polygon pop</p>
-        <div id="ch-radar" data-on-chart="radar" data-values="85,72,92,68,88" data-labels="Speed,RAM,A11y,DX,Size"></div>
-        <div class="on-accordion"><details class="on-accordion-item"><summary>Get Code</summary><div class="on-accordion-body on-stack on-gap-2"><pre class="on-code on-text-xs on-m-0"><code data-code-for="ch-radar"></code></pre><button class="on-btn" data-size="sm" type="button" onclick="copyCode(this)">Copy HTML</button></div></details></div>
+      <article class="on-card chart-card">
+        <div class="on-between on-gap-2"><div class="on-row on-gap-2"><strong>12. Radar / Spider</strong><span class="on-badge">radar</span></div><button class="on-btn" data-size="sm" type="button" onclick="randomize('ch-radar', 100)">Randomize</button></div>
+        <div class="chart-stage"><div id="ch-radar" data-on-chart="radar" data-values="85,72,92,68,88" data-labels="Speed,RAM,A11y,DX,Size"></div></div>
+        <div class="on-accordion"><details class="on-accordion-item"><summary>Code &amp; Spec</summary><div class="on-accordion-body on-stack on-gap-2"><div class="on-text-xs on-muted">Values: <code>n1,n2,n3,...</code> (3+ axes) · Opt: <code>data-labels</code> · Anim: polygon pop</div><pre class="on-code on-text-xs on-m-0"><code data-code-for="ch-radar"></code></pre><button class="on-btn" data-size="sm" type="button" onclick="copyCode(this)">Copy HTML</button></div></details></div>
       </article>
 
-      <article class="on-card chart-card on-stack on-gap-2">
-        <div class="on-between"><strong>13. Conversion Funnel (<code>funnel</code>)</strong><button class="on-btn" data-size="sm" type="button" onclick="randomize('ch-funnel', 1000)">Randomize</button></div>
-        <p class="chart-spec">Values: <code>n1,n2,...</code> (descending) · Opt: <code>data-labels</code> · Anim: stage slide-right</p>
-        <div id="ch-funnel" data-on-chart="funnel" data-values="1000,640,320,140" data-labels="Visitors,Signups,Trials,Paid"></div>
-        <div class="on-accordion"><details class="on-accordion-item"><summary>Get Code</summary><div class="on-accordion-body on-stack on-gap-2"><pre class="on-code on-text-xs on-m-0"><code data-code-for="ch-funnel"></code></pre><button class="on-btn" data-size="sm" type="button" onclick="copyCode(this)">Copy HTML</button></div></details></div>
+      <article class="on-card chart-card">
+        <div class="on-between on-gap-2"><div class="on-row on-gap-2"><strong>13. Conversion Funnel</strong><span class="on-badge">funnel</span></div><button class="on-btn" data-size="sm" type="button" onclick="randomize('ch-funnel', 1000)">Randomize</button></div>
+        <div class="chart-stage"><div id="ch-funnel" data-on-chart="funnel" data-values="1000,640,320,140" data-labels="Visitors,Signups,Trials,Paid"></div></div>
+        <div class="on-accordion"><details class="on-accordion-item"><summary>Code &amp; Spec</summary><div class="on-accordion-body on-stack on-gap-2"><div class="on-text-xs on-muted">Values: <code>n1,n2,...</code> (descending) · Opt: <code>data-labels</code> · Anim: slide-right</div><pre class="on-code on-text-xs on-m-0"><code data-code-for="ch-funnel"></code></pre><button class="on-btn" data-size="sm" type="button" onclick="copyCode(this)">Copy HTML</button></div></details></div>
       </article>
 
-      <article class="on-card chart-card on-stack on-gap-2">
-        <div class="on-between"><strong>14. Activity Heatmap (<code>heatmap</code>)</strong><button class="on-btn" data-size="sm" type="button" onclick="randomize('ch-heat', 20)">Randomize</button></div>
-        <p class="chart-spec">Values: <code>n1,n2,...</code> (7-col grid) · Opt: <code>data-labels</code> (tooltips) · Anim: cell wave</p>
-        <div id="ch-heat" data-on-chart="heatmap" data-values="2,6,12,4,18,9,3,8,14,19,5,11,7,1,4,10,16,12,8,15,6,9,3,13,17,10,4,11"></div>
-        <div class="on-accordion"><details class="on-accordion-item"><summary>Get Code</summary><div class="on-accordion-body on-stack on-gap-2"><pre class="on-code on-text-xs on-m-0"><code data-code-for="ch-heat"></code></pre><button class="on-btn" data-size="sm" type="button" onclick="copyCode(this)">Copy HTML</button></div></details></div>
+      <article class="on-card chart-card">
+        <div class="on-between on-gap-2"><div class="on-row on-gap-2"><strong>14. Activity Heatmap</strong><span class="on-badge">heatmap</span></div><button class="on-btn" data-size="sm" type="button" onclick="randomize('ch-heat', 20)">Randomize</button></div>
+        <div class="chart-stage"><div id="ch-heat" data-on-chart="heatmap" data-values="2,6,12,4,18,9,3,8,14,19,5,11,7,1,4,10,16,12,8,15,6,9,3,13,17,10,4,11"></div></div>
+        <div class="on-accordion"><details class="on-accordion-item"><summary>Code &amp; Spec</summary><div class="on-accordion-body on-stack on-gap-2"><div class="on-text-xs on-muted">Values: <code>n1,n2,...</code> (7-col grid) · Opt: <code>data-labels</code> (tooltips) · Anim: cell wave</div><pre class="on-code on-text-xs on-m-0"><code data-code-for="ch-heat"></code></pre><button class="on-btn" data-size="sm" type="button" onclick="copyCode(this)">Copy HTML</button></div></details></div>
       </article>
     </section>
 
