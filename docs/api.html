@@ -45,7 +45,7 @@
 <body>
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="./index.html"><img src="./assets/favicon.svg" alt="" width="24" height="24" style="border-radius:6px" /><span>Oniya</span><span class="on-badge">v0.7.4</span></a>
+      <a class="brand" href="./index.html"><img src="./assets/favicon.svg" alt="" width="24" height="24" style="border-radius:6px" /><span>Oniya</span><span class="on-badge">v0.7.5</span></a>
       <nav class="nav-links" aria-label="Primary">
         <a href="./components.html">Components</a>
         <a href="./templates.html">Templates</a>
@@ -95,7 +95,7 @@
             <a class="on-menu-item" href="./theme.html">Theme Builder</a>
             <a class="on-menu-item" href="./forms.html">Forms</a>
             <a class="on-menu-item" href="./icons.html">Icons (300 / 1,000)</a>
-            <a class="on-menu-item" href="./mobile.html">Mobile UI (48)</a>
+            <a class="on-menu-item" href="./mobile.html">Mobile UI (72)</a>
             <a class="on-menu-item" href="./ai.html#prompt-builder">Prompt Builder</a>
             <div class="mobile-nav-label">Docs</div>
             <a class="on-menu-item" href="./start.html">Get Started</a>
@@ -185,7 +185,7 @@
           <div class="on-grid on-sm-grid-2 on-gap-2">
             <div class="on-field">
               <label class="on-label" for="test-body">JSON Body (POST/PUT/PATCH)</label>
-              <input id="test-body" class="on-input on-mono on-text-xs" value='{"title":"Ship Oniya v0.7.4"}' />
+              <input id="test-body" class="on-input on-mono on-text-xs" value='{"title":"Ship Oniya v0.7.5"}' />
             </div>
             <div class="on-field">
               <label class="on-label" for="test-auth">Authorization Header (optional)</label>
@@ -591,7 +591,7 @@ return _json({ status: "done", echo: body.prompt, ts: Date.now() }, 200);
         if (ep.auth) op.security = [{ [ep.auth]: [] }];
         paths[oaPath][ep.method.toLowerCase()] = op;
       }
-      const openapi = JSON.stringify({ openapi: "3.1.0", info: { title: "Oniya API", version: "0.7.4" }, paths }, null, 2);
+      const openapi = JSON.stringify({ openapi: "3.1.0", info: { title: "Oniya API", version: "0.7.5" }, paths }, null, 2);
 
       const used = Object.create(null);
       const clientLines = [

@@ -9,7 +9,7 @@
     { t: "Home", u: "index.html", d: "Oniya UI overview, metrics, quick start & live demos" },
     { t: "Get Started", u: "start.html", d: "Install Oniya CLI, scaffold projects, and quick start" },
     { t: "Components (52)", u: "components.html", d: "Browse all 52 core web components & live previews" },
-    { t: "Mobile UI (48)", u: "mobile.html", d: "Appbar, tabbar, bottom sheet, swipe row, PIN input, toggles" },
+    { t: "Mobile UI (72)", u: "mobile.html", d: "Appbar, tabbar, bottom sheet, swipe row, PIN input, toggles" },
     { t: "Icons (300 / 1,000)", u: "icons.html", d: "CSS SVG mask icons in Single-Tone, Light/Slim & Duotone" },
     { t: "Templates (12)", u: "templates.html", d: "Runnable full-page SaaS, Kanban, Admin, Chat, CMS templates" },
     { t: "Examples", u: "examples.html", d: "Copy-paste recipes, dashboards & component patterns" },
@@ -164,7 +164,7 @@
               ["Alpine.js", "alpine.html"], ["Motion", "motion.html"],
               ["Database (DB)", "db.html"], ["Theme Builder", "theme.html"],
               ["Forms", "forms.html"], ["Icons", "icons.html"],
-              ["Mobile UI (48)", "mobile.html"], ["Prompt Builder", "ai.html#prompt-builder"]
+              ["Mobile UI (72)", "mobile.html"], ["Prompt Builder", "ai.html#prompt-builder"]
             ])}
           </div>
         </details>

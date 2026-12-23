@@ -1,6 +1,6 @@
 {
   "name": "oniya-mobile",
-  "version": "0.7.4",
+  "version": "0.7.5",
   "count": 46,
   "components": [
     {
@@ -76,7 +76,10 @@
       "name": "action-sheet-android",
       "group": "Sheets & Overlays",
       "class": "on-m-actionsheet",
-      "parts": ["on-m-action-group", "on-m-action-btn"],
+      "parts": [
+        "on-m-action-group",
+        "on-m-action-btn"
+      ],
       "summary": "Android Material 3 edge-to-edge bottom action sheet with left-aligned icon rows (data-style='android').",
       "example": "<div class=\"on-m-actionsheet\" data-style=\"android\"><div class=\"on-sheet-handle\" style=\"margin:0.15rem auto 0.35rem\"></div><div class=\"on-m-action-group\"><button class=\"on-m-action-btn\" type=\"button\"><i class=\"on-icon on-icon-share\" aria-hidden=\"true\"></i><span>Share</span></button><button class=\"on-m-action-btn\" type=\"button\"><i class=\"on-icon on-icon-download\" aria-hidden=\"true\"></i><span>Export CSV</span></button><button class=\"on-m-action-btn\" data-variant=\"danger\" type=\"button\"><i class=\"on-icon on-icon-trash\" aria-hidden=\"true\"></i><span>Delete Item</span></button></div></div>"
     },
@@ -132,7 +135,7 @@
         "on-m-swipe-actions"
       ],
       "summary": "Pure-CSS scroll-snap swipe-to-reveal action row (zero JS).",
-      "example": "<div class=\"on-m-swipe\"><div class=\"on-m-swipe-content\"><span class=\"on-text-sm on-bold\">Swipe left for Delete →</span></div><div class=\"on-m-swipe-actions\"><button type=\"button\">Delete</button></div></div>"
+      "example": "<div class=\"on-m-swipe\"><div class=\"on-m-swipe-content\"><span class=\"on-text-sm on-bold\">Swipe left for Delete \u2192</span></div><div class=\"on-m-swipe-actions\"><button type=\"button\">Delete</button></div></div>"
     },
     {
       "name": "feed-card",
@@ -149,7 +152,7 @@
         "on-m-thumb"
       ],
       "summary": "Thumbnail + details + trailing action row for audio, files, or items.",
-      "example": "<div class=\"on-m-media\"><div class=\"on-m-thumb\"><i class=\"on-icon on-icon-music\" aria-hidden=\"true\"></i></div><div class=\"on-m-tile-body\"><span class=\"on-m-tile-title\">Focus Mix</span><span class=\"on-m-tile-sub\">32 min · Offline ready</span></div><button class=\"on-m-back\" aria-label=\"Play\" type=\"button\"><i class=\"on-icon on-icon-play\" aria-hidden=\"true\"></i></button></div>"
+      "example": "<div class=\"on-m-media\"><div class=\"on-m-thumb\"><i class=\"on-icon on-icon-music\" aria-hidden=\"true\"></i></div><div class=\"on-m-tile-body\"><span class=\"on-m-tile-title\">Focus Mix</span><span class=\"on-m-tile-sub\">32 min \u00b7 Offline ready</span></div><button class=\"on-m-back\" aria-label=\"Play\" type=\"button\"><i class=\"on-icon on-icon-play\" aria-hidden=\"true\"></i></button></div>"
     },
     {
       "name": "grid-tiles",
@@ -179,15 +182,15 @@
       "name": "stepper-num",
       "group": "Inputs & Controls",
       "class": "on-m-stepper",
-      "summary": "Rounded − / + numeric quantity stepper.",
-      "example": "<div class=\"on-m-stepper\"><button type=\"button\" aria-label=\"Decrease\">−</button><output>2</output><button type=\"button\" aria-label=\"Increase\">+</button></div>"
+      "summary": "Rounded \u2212 / + numeric quantity stepper.",
+      "example": "<div class=\"on-m-stepper\"><button type=\"button\" aria-label=\"Decrease\">\u2212</button><output>2</output><button type=\"button\" aria-label=\"Increase\">+</button></div>"
     },
     {
       "name": "pin-input",
       "group": "Inputs & Controls",
       "class": "on-m-pin",
       "summary": "4, 6, or 8-digit OTP / passcode input group. Set data-length='4|6|8' to auto-render boxes.",
-      "example": "<div class=\"on-stack on-gap-2\"><div class=\"on-m-pin\" data-length=\"4\"><input maxlength=\"1\" value=\"4\" aria-label=\"Digit 1\" /><input maxlength=\"1\" value=\"8\" aria-label=\"Digit 2\" /><input maxlength=\"1\" placeholder=\"•\" aria-label=\"Digit 3\" /><input maxlength=\"1\" placeholder=\"•\" aria-label=\"Digit 4\" /></div><div class=\"on-m-pin\" data-length=\"6\"><input maxlength=\"1\" placeholder=\"•\" aria-label=\"Digit 1\" /><input maxlength=\"1\" placeholder=\"•\" aria-label=\"Digit 2\" /><input maxlength=\"1\" placeholder=\"•\" aria-label=\"Digit 3\" /><input maxlength=\"1\" placeholder=\"•\" aria-label=\"Digit 4\" /><input maxlength=\"1\" placeholder=\"•\" aria-label=\"Digit 5\" /><input maxlength=\"1\" placeholder=\"•\" aria-label=\"Digit 6\" /></div><div class=\"on-m-pin\" data-length=\"8\"><input maxlength=\"1\" placeholder=\"•\" aria-label=\"Digit 1\" /><input maxlength=\"1\" placeholder=\"•\" aria-label=\"Digit 2\" /><input maxlength=\"1\" placeholder=\"•\" aria-label=\"Digit 3\" /><input maxlength=\"1\" placeholder=\"•\" aria-label=\"Digit 4\" /><input maxlength=\"1\" placeholder=\"•\" aria-label=\"Digit 5\" /><input maxlength=\"1\" placeholder=\"•\" aria-label=\"Digit 6\" /><input maxlength=\"1\" placeholder=\"•\" aria-label=\"Digit 7\" /><input maxlength=\"1\" placeholder=\"•\" aria-label=\"Digit 8\" /></div></div>"
+      "example": "<div class=\"on-stack on-gap-2\"><div class=\"on-m-pin\" data-length=\"4\"><input maxlength=\"1\" value=\"4\" aria-label=\"Digit 1\" /><input maxlength=\"1\" value=\"8\" aria-label=\"Digit 2\" /><input maxlength=\"1\" placeholder=\"\u2022\" aria-label=\"Digit 3\" /><input maxlength=\"1\" placeholder=\"\u2022\" aria-label=\"Digit 4\" /></div><div class=\"on-m-pin\" data-length=\"6\"><input maxlength=\"1\" placeholder=\"\u2022\" aria-label=\"Digit 1\" /><input maxlength=\"1\" placeholder=\"\u2022\" aria-label=\"Digit 2\" /><input maxlength=\"1\" placeholder=\"\u2022\" aria-label=\"Digit 3\" /><input maxlength=\"1\" placeholder=\"\u2022\" aria-label=\"Digit 4\" /><input maxlength=\"1\" placeholder=\"\u2022\" aria-label=\"Digit 5\" /><input maxlength=\"1\" placeholder=\"\u2022\" aria-label=\"Digit 6\" /></div><div class=\"on-m-pin\" data-length=\"8\"><input maxlength=\"1\" placeholder=\"\u2022\" aria-label=\"Digit 1\" /><input maxlength=\"1\" placeholder=\"\u2022\" aria-label=\"Digit 2\" /><input maxlength=\"1\" placeholder=\"\u2022\" aria-label=\"Digit 3\" /><input maxlength=\"1\" placeholder=\"\u2022\" aria-label=\"Digit 4\" /><input maxlength=\"1\" placeholder=\"\u2022\" aria-label=\"Digit 5\" /><input maxlength=\"1\" placeholder=\"\u2022\" aria-label=\"Digit 6\" /><input maxlength=\"1\" placeholder=\"\u2022\" aria-label=\"Digit 7\" /><input maxlength=\"1\" placeholder=\"\u2022\" aria-label=\"Digit 8\" /></div></div>"
     },
     {
       "name": "range-bar",
@@ -253,7 +256,7 @@
       "group": "Profile & Layout",
       "class": "on-m-profile",
       "summary": "Centered mobile user profile hero card.",
-      "example": "<div class=\"on-m-profile\"><span class=\"on-avatar\" style=\"width:3.5rem;height:3.5rem;font-size:1.1rem\">JD</span><strong>Jordan Lee</strong><span class=\"on-text-xs on-muted\">@jordan · Pro Plan</span></div>"
+      "example": "<div class=\"on-m-profile\"><span class=\"on-avatar\" style=\"width:3.5rem;height:3.5rem;font-size:1.1rem\">JD</span><strong>Jordan Lee</strong><span class=\"on-text-xs on-muted\">@jordan \u00b7 Pro Plan</span></div>"
     },
     {
       "name": "metric-strip",
@@ -359,7 +362,7 @@
       "group": "Cards & Lists",
       "class": "on-m-accordion",
       "summary": "Zero-JS collapsible FAQ / settings section list.",
-      "example": "<div class=\"on-m-accordion\"><details open><summary>Works offline?</summary><div>Yes — pair with <code>oniya pwa</code> for service worker caching.</div></details><details><summary>Supports iOS & Android?</summary><div>Yes — wrap with <code>oniya tauri</code> or <code>oniya capacitor</code>.</div></details></div>"
+      "example": "<div class=\"on-m-accordion\"><details open><summary>Works offline?</summary><div>Yes \u2014 pair with <code>oniya pwa</code> for service worker caching.</div></details><details><summary>Supports iOS & Android?</summary><div>Yes \u2014 wrap with <code>oniya tauri</code> or <code>oniya capacitor</code>.</div></details></div>"
     },
     {
       "name": "checkbox-row",
@@ -395,6 +398,197 @@
         "ghost"
       ],
       "example": "<div class=\"on-row on-wrap on-gap-2\"><button class=\"on-btn\" data-variant=\"primary\"><i class=\"on-icon on-icon-plus\" aria-hidden=\"true\"></i> Add</button><button class=\"on-btn\">Next <i class=\"on-icon on-icon-arrow-right\" aria-hidden=\"true\"></i></button><button class=\"on-m-icon-btn\" aria-label=\"Search\"><i class=\"on-icon on-icon-search\" aria-hidden=\"true\"></i></button><button class=\"on-m-icon-btn\" data-variant=\"primary\" aria-label=\"Favorite\"><i class=\"on-icon on-icon-heart\" aria-hidden=\"true\"></i></button><button class=\"on-m-icon-btn\" data-variant=\"ghost\" aria-label=\"More\"><i class=\"on-icon on-icon-more-h\" aria-hidden=\"true\"></i></button></div>"
+    },
+    {
+      "name": "carousel",
+      "group": "Layout & Cards",
+      "class": "on-m-carousel",
+      "parts": [
+        "on-m-carousel-item"
+      ],
+      "summary": "Native CSS scroll-snap horizontal card carousel (zero JS).",
+      "example": "<div class=\"on-m-carousel\"><div class=\"on-m-carousel-item\"><strong>Card 1</strong><p class=\"on-text-xs on-muted\">Swipe horizontally</p></div><div class=\"on-m-carousel-item\"><strong>Card 2</strong><p class=\"on-text-xs on-muted\">CSS scroll-snap</p></div></div>"
+    },
+    {
+      "name": "chatbar",
+      "group": "Navigation",
+      "class": "on-m-chatbar",
+      "summary": "Sticky bottom mobile chat composer with safe-area padding.",
+      "example": "<div class=\"on-m-chatbar\"><input class=\"on-input\" placeholder=\"Message...\" aria-label=\"Message\" /><button class=\"on-btn\" data-variant=\"primary\" data-size=\"sm\" type=\"button\">Send</button></div>"
+    },
+    {
+      "name": "radio-card",
+      "group": "Inputs & Controls",
+      "class": "on-m-radio-card",
+      "summary": "Tappable full-width option card highlighted when checked.",
+      "example": "<label class=\"on-m-radio-card\"><span><strong>Express Delivery</strong><br><span class=\"on-text-xs on-muted\">Arrives tomorrow</span></span><input type=\"radio\" name=\"ship\" checked /></label>"
+    },
+    {
+      "name": "story",
+      "group": "Data & Display",
+      "class": "on-m-story",
+      "parts": [
+        "on-m-story-ring"
+      ],
+      "summary": "Avatar with gradient status ring and short label for stories.",
+      "example": "<a class=\"on-m-story\" href=\"#\"><span class=\"on-m-story-ring\"><span>AL</span></span><span>Ada</span></a>"
+    },
+    {
+      "name": "divider-text",
+      "group": "Layout & Cards",
+      "class": "on-m-divider",
+      "summary": "Horizontal divider with centered text label.",
+      "example": "<div class=\"on-m-divider\">OR</div>"
+    },
+    {
+      "name": "keypad",
+      "group": "Inputs & Controls",
+      "class": "on-m-keypad",
+      "parts": [
+        "on-m-key"
+      ],
+      "summary": "3-column mobile numeric dialer & PIN keypad grid.",
+      "example": "<div class=\"on-m-keypad\"><button class=\"on-m-key\" type=\"button\">1</button><button class=\"on-m-key\" type=\"button\">2</button><button class=\"on-m-key\" type=\"button\">3</button></div>"
+    },
+    {
+      "name": "receipt",
+      "group": "Data & Display",
+      "class": "on-m-receipt",
+      "parts": [
+        "on-m-receipt-row"
+      ],
+      "summary": "Dashed-border mobile payment or order receipt card.",
+      "example": "<div class=\"on-m-receipt\"><div class=\"on-m-receipt-row\"><span>Subtotal</span><strong>$29.00</strong></div><div class=\"on-m-receipt-row\"><span>Tax</span><span>$0.00</span></div></div>"
+    },
+    {
+      "name": "rating",
+      "group": "Inputs & Controls",
+      "class": "on-m-rating",
+      "summary": "Inline star/score rating row.",
+      "example": "<div class=\"on-m-rating\"><span class=\"on-badge\" data-variant=\"accent\">4.9 \u2605</span><span class=\"on-text-xs on-muted\">(128 reviews)</span></div>"
+    },
+    {
+      "name": "floating-pill",
+      "group": "Navigation",
+      "class": "on-m-pill-bar",
+      "summary": "Floating centered bottom pill action bar (map/filter toggle).",
+      "example": "<div class=\"on-m-pill-bar\"><i class=\"on-icon on-icon-search\" aria-hidden=\"true\"></i><span>Filters (2)</span></div>"
+    },
+    {
+      "name": "stat-tile",
+      "group": "Data & Display",
+      "class": "on-m-stat-tile",
+      "summary": "Compact mobile dashboard KPI tile.",
+      "example": "<div class=\"on-m-stat-tile\"><span class=\"on-text-xs on-muted\">Balance</span><strong>$4,280</strong></div>"
+    },
+    {
+      "name": "step-dots",
+      "group": "Navigation",
+      "class": "on-m-dots",
+      "summary": "Onboarding carousel pagination dots with active pill.",
+      "example": "<div class=\"on-m-dots\"><span data-active=\"true\"></span><span></span><span></span></div>"
+    },
+    {
+      "name": "audio-bar",
+      "group": "Data & Display",
+      "class": "on-m-audio",
+      "summary": "Compact voice note / mini-player pill bar.",
+      "example": "<div class=\"on-m-audio\"><button class=\"on-m-icon-btn\" data-variant=\"primary\" type=\"button\" aria-label=\"Play\"><i class=\"on-icon on-icon-play\" aria-hidden=\"true\"></i></button><span class=\"on-text-xs\">Voice Note \u00b7 0:24</span></div>"
+    },
+    {
+      "name": "qr-card",
+      "group": "Data & Display",
+      "class": "on-m-qr-card",
+      "summary": "Centered ticket / QR pass card.",
+      "example": "<div class=\"on-m-qr-card\"><strong>Boarding Pass</strong><span class=\"on-badge on-mono\">GATE A4</span></div>"
+    },
+    {
+      "name": "tag-cloud",
+      "group": "Data & Display",
+      "class": "on-m-tags",
+      "summary": "Wrap-friendly tappable filter tag cluster.",
+      "example": "<div class=\"on-m-tags\"><span class=\"on-badge\">Fast</span><span class=\"on-badge\">Offline</span><span class=\"on-badge\">PWA</span></div>"
+    },
+    {
+      "name": "callout-compact",
+      "group": "Feedback",
+      "class": "on-m-note",
+      "variants": [
+        "warn",
+        "ok"
+      ],
+      "summary": "Compact mobile inline notice banner.",
+      "example": "<div class=\"on-m-note\" data-variant=\"ok\">Synced offline queue (3 items).</div>"
+    },
+    {
+      "name": "header-search",
+      "group": "Navigation",
+      "class": "on-m-search-head",
+      "summary": "Mobile search header bar with input and cancel button.",
+      "example": "<div class=\"on-m-search-head\"><input class=\"on-input\" type=\"search\" placeholder=\"Search...\" aria-label=\"Search\" /><button class=\"on-btn\" data-variant=\"ghost\" data-size=\"sm\" type=\"button\">Cancel</button></div>"
+    },
+    {
+      "name": "countdown",
+      "group": "Data & Display",
+      "class": "on-m-timer",
+      "summary": "Monospace OTP resend or flash-sale countdown pill.",
+      "example": "<span class=\"on-m-timer\">00:45</span>"
+    },
+    {
+      "name": "swipe-handle",
+      "group": "Layout & Cards",
+      "class": "on-m-handle",
+      "summary": "Centered drag handle pill for bottom sheets & drawers.",
+      "example": "<div class=\"on-m-handle\" aria-hidden=\"true\"></div>"
+    },
+    {
+      "name": "date-strip",
+      "group": "Inputs & Controls",
+      "class": "on-m-dates",
+      "parts": [
+        "on-m-date"
+      ],
+      "summary": "Horizontal 7-day calendar date selector strip.",
+      "example": "<div class=\"on-m-dates\"><button class=\"on-m-date\" type=\"button\">Mon<br>21</button><button class=\"on-m-date\" data-active=\"true\" type=\"button\">Tue<br>22</button><button class=\"on-m-date\" type=\"button\">Wed<br>23</button></div>"
+    },
+    {
+      "name": "price-row",
+      "group": "Data & Display",
+      "class": "on-m-price",
+      "summary": "Active price + strikethrough original price + discount badge.",
+      "example": "<div class=\"on-m-price\"><strong>$19</strong><s class=\"on-text-xs on-muted\">$29</s><span class=\"on-badge\" data-variant=\"success\">-34%</span></div>"
+    },
+    {
+      "name": "status-pill",
+      "group": "Feedback",
+      "class": "on-m-status",
+      "variants": [
+        "away",
+        "busy"
+      ],
+      "summary": "Live presence dot + label (online, away, busy).",
+      "example": "<span class=\"on-m-status\">Online</span>"
+    },
+    {
+      "name": "quick-grid",
+      "group": "Navigation",
+      "class": "on-m-quick",
+      "summary": "4-column super-app icon shortcut grid.",
+      "example": "<div class=\"on-m-quick\"><div>Send</div><div>Pay</div><div>Scan</div><div>More</div></div>"
+    },
+    {
+      "name": "promo-banner",
+      "group": "Layout & Cards",
+      "class": "on-m-promo",
+      "summary": "Accent gradient promotional banner card.",
+      "example": "<div class=\"on-m-promo\"><strong>Upgrade to Pro</strong><span class=\"on-text-xs\">Unlock cloud sync &amp; themes</span></div>"
+    },
+    {
+      "name": "safe-bar",
+      "group": "Navigation",
+      "class": "on-m-safe-bar",
+      "summary": "Sticky bottom safe-area bar for primary & secondary CTAs.",
+      "example": "<div class=\"on-m-safe-bar\"><button class=\"on-btn\" type=\"button\">Back</button><button class=\"on-btn\" data-variant=\"primary\" type=\"button\">Continue</button></div>"
     }
   ]
 }
