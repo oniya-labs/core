@@ -66,6 +66,8 @@
 - `oniya-ws.js` (`ws`): WebSocket client (`OniyaWS.connect`, `data-on-ws`) with auto-reconnect, exponential backoff, heartbeat ping, and offline send queue
 - `oniya-virtual.js` (`virtual`): Virtualized scroller (`OniyaVirtual.create`, `data-on-virtual`) for rendering 100k+ rows at 60fps
 - `oniya-pdf.js` (`pdf`): Print & PDF export builder (`OniyaPDF.print`, `data-on-pdf`) with A4/Letter sizing, margins, and headers/footers
+- `oniya-media.js` (`media`): Custom Audio & Video player (`OniyaMedia.create`, `data-on-media`) with playback speed, chapters, and Picture-in-Picture
+- `oniya-kanban.js` (`kanban`): Drag-and-drop Kanban board (`OniyaKanban.create`, `data-on-kanban`) with WIP limits and localStorage persistence
 - `oniya-date.js` (`date`): Moment-style formatter + date-time picker (`data-on-picker`)
 - `oniya-i18n.js` (`i18n`): Localization & RTL (`data-on-i18n`, `OniyaI18n.setLocale()`)
 - `oniya-motion.js` (`motion`): Scroll reveals & stagger (`data-on-reveal`, `data-on-stagger`)
