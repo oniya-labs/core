@@ -2,7 +2,7 @@
 
 # Oniya Core (`@oniya-labs/ui`)
 
-A **polyglot, low-RAM, agent-native UI framework** for web apps, PWA, mobile, email, docs, and IoT — built with Tailwind v4 OKLCH tokens, **52 core web components**, **72 opt-in Mobile UI components**, **300 Lite / 1,000 Full icons** (Single-Tone, Light/Slim, Duotone), **6 color themes + custom hex palettes**, a **production Markdown UI compiler (`.oniya.md`)** with **`--email` & `--data`**, **12 runnable full-page templates**, and a single-binary **Go** CLI & MCP server.
+A **polyglot, low-RAM, agent-native UI framework** for web apps, PWA, mobile, email, docs, and IoT — built with Tailwind v4 OKLCH tokens, **53 core web components**, **72 opt-in Mobile UI components**, **300 Lite / 1,000 Full icons** (Single-Tone, Light/Slim, Duotone), **6 color themes + custom hex palettes**, a **production Markdown UI compiler (`.oniya.md`)** with **`--email` & `--data`**, **12 runnable full-page templates**, and a single-binary **Go** CLI & MCP server.
 
 Plug-and-play with **AGY, Codex, Claude**, and any MCP-compatible AI agent.
 
@@ -12,7 +12,7 @@ Plug-and-play with **AGY, Codex, Claude**, and any MCP-compatible AI agent.
 | --- | --- |
 | Home | https://oniya-labs.github.io/core/ |
 | Get Started | https://oniya-labs.github.io/core/start.html |
-| Components (52) | https://oniya-labs.github.io/core/components.html |
+| Components (53) | https://oniya-labs.github.io/core/components.html |
 | Mobile UI (72) | https://oniya-labs.github.io/core/mobile.html |
 | Icons (300 Lite / 1,000 Full) | https://oniya-labs.github.io/core/icons.html |
 | Templates (12 full-page apps) | https://oniya-labs.github.io/core/templates.html |
@@ -27,7 +27,7 @@ Plug-and-play with **AGY, Codex, Claude**, and any MCP-compatible AI agent.
 
 ## Highlights
 
-- **Tiny, zero-JS core CSS (`embed/oniya.css`)** — **`< 10 KB` gzipped** for all 52 core components, 6 OKLCH palettes + custom hex codes, DM Sans typography, 12-column responsive grid, motion utilities, and semantic toast popups.
+- **Tiny, zero-JS core CSS (`embed/oniya.css`)** — **`< 10 KB` gzipped** for all 53 core components, 6 OKLCH palettes + custom hex codes, DM Sans typography, 12-column responsive grid, motion utilities, and semantic toast popups.
 - **Dedicated Mobile UI (`embed/oniya-mobile.css`)** — **`3.4 KB` gzipped** for 72 opt-in mobile-app components (appbar, tabbar, bottom sheet, popup spinner, swipe row, PIN input, toggles, modals, press highlights & safe-area utilities).
 - **Oniya Icons (`oniya-icons-*.css`)** — **300 Lite (`11.2 KB` gz)** & **1,000 Full** CSS SVG mask icons in **Single-Tone (`1.55px`)**, **Light/Slim (`0.85px`)**, and **Duotone** — zero font files, zero JS.
 - **Ultra-slim IoT mode (`embed/oniya-lite.css`)** — **632 B gzipped** for Termux, Raspberry Pi, Chromebooks, and ESP32 web UIs.
@@ -88,7 +88,7 @@ cd my-app && npx @oniya-labs/ui dev
 ### Other CLI Commands
 
 ```sh
-oniya add --list                                        # List 52 grouped components & patterns
+oniya add --list                                        # List 53 grouped components & patterns
 oniya add tool-call                                     # Print component HTML + a11y note
 oniya db check | migrate | inspect | seed               # Manage SQLite/Turso/Upstash/Postgres/MongoDB
 oniya render -o web/index.html pages/index.oniya.md     # Compile .oniya.md -> standalone HTML

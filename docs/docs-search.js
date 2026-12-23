@@ -8,7 +8,7 @@
   const PAGES = [
     { t: "Home", u: "index.html", d: "Oniya UI overview, metrics, quick start & live demos" },
     { t: "Get Started", u: "start.html", d: "Install Oniya CLI, scaffold projects, and quick start" },
-    { t: "Components (52)", u: "components.html", d: "Browse all 52 core web components & live previews" },
+    { t: "Components (53)", u: "components.html", d: "Browse all 53 core web components & live previews" },
     { t: "Mobile UI (72)", u: "mobile.html", d: "Appbar, tabbar, bottom sheet, swipe row, PIN input, toggles" },
     { t: "Icons (300 / 1,000)", u: "icons.html", d: "CSS SVG mask icons in Single-Tone, Light/Slim & Duotone" },
     { t: "Templates (12)", u: "templates.html", d: "Runnable full-page SaaS, Kanban, Admin, Chat, CMS templates" },
@@ -154,7 +154,7 @@
         <button class="on-btn" data-variant="ghost" data-size="sm" type="button" data-sheet-close aria-label="Close menu"><i class="on-icon on-icon-x" aria-hidden="true"></i></button>
       </div>
       <div class="on-grid on-grid-2 on-gap-2" style="margin-bottom:0.85rem">
-        ${mkLinks([["Home", "index.html"], ["Components (52)", "components.html"], ["Templates (12)", "templates.html"], ["Plugins", "plugins.html"]])}
+        ${mkLinks([["Home", "index.html"], ["Components (53)", "components.html"], ["Templates (12)", "templates.html"], ["Plugins", "plugins.html"]])}
       </div>
       <div class="on-accordion">
         <details class="on-accordion-item" open>

@@ -5,15 +5,15 @@ This project uses **Oniya UI v0.7.3** (`@oniya-labs/ui`) — a polyglot, low-RAM
 ## Reference
 - Compact LLM cheat sheet: `https://oniya-labs.github.io/core/llms.txt`
 - Zero-install ESM compiler (unpkg): https://unpkg.com/@oniya-labs/ui/index.mjs (`renderMarkdown`, `renderAPI`, `renderOpenAPI`, `validateMarkup`)
-- Core manifest (52 components): `oniya/manifest.json`
-- Mobile manifest (48 components): `oniya/mobile.json`
+- Core manifest (53 components): `oniya/manifest.json`
+- Mobile manifest (72 components): `oniya/mobile.json`
 - Tokens (OKLCH): `oniya/tokens.json`
 
 ## Rules for AGY, Codex, Claude, Cursor & MCP Agents
 1. Use the `oniya` MCP server (`oniya mcp`: `get_manifest`, `get_tokens`, `get_css`, `validate_ui`, `fix_ui`, `render_md`, `render_api`, `preview_ui`) before inventing classes or tokens.
 2. Prefer zero-JS classes from `oniya/oniya.css` (and opt-in `oniya/oniya-mobile.css` for mobile screens).
 3. Opt-in runtime helpers:
-   - `oniya/oniya-themes.css` — 9 signature presets via `data-on-preset="minimal|classic|arcade|comic|cyberpunk|glass|pastel|terminal|nordic"`
+   - `oniya/oniya-themes.css` — 18 signature presets via `data-on-preset="minimal|classic|arcade|comic|cyberpunk|glass|pastel|terminal|nordic"`
    - `oniya/oniya-bind.js` — reactive directives (`data-on-scope`, `data-on-let`, `data-on-if/else-if/else`, `data-on-show/hide`, `data-on-model`, `data-on-bind:*`, `data-on-class`, `data-on-style`, `data-on-ev`, `data-on-persist`, `data-on-fetch`, `data-on-for`, `{{ expr }}`)
    - `oniya/oniya-router.js` — SPA/MPA router with transitions (`push`, `slide`, `fade`, `zoom`, `sheet`, `none`)
    - `oniya/oniya-stream.js` — SSE agentic streaming (`data-on-stream="/api/agent/stream"` or `OniyaStream.connect(...)`, renders `thinking`, `token`, `tool`, `step`, `approval`, `error`, `done`)
