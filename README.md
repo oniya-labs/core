@@ -34,7 +34,8 @@ Plug-and-play with **AGY, Codex, Claude**, and any MCP-compatible AI agent.
 - **Production Markdown UI (`.oniya.md`)** — `:::appbar`, `:::search`, `:::segmented`, `:::list`, `:::toggle`, `:::spinner`, `:::timeline`, `:::tabbar`, `:::tabs`, `:::accordion`, `:::modal`, `:::sheet`, `:::fab`, `:::icon`, `:::image`, `:::box`, `{{var}}` data substitution, and native **`--email`** table-safe inline HTML mode.
 - **12 Runnable Templates (`--template`)** — `admin`, `chat`, `cms`, `docs`, `ecommerce`, `kanban` (drag & drop), `landing`, `listing`, `mobile`, `router`, `saas`, `todo`.
 - **One-Command Packaging** — `oniya pwa`, `oniya tauri`, and `oniya capacitor`.
-- **Single-Binary Go CLI & MCP** — Zero external Go dependencies, ~5–15 MB RAM, cross-compiled for 7 targets.
+- **Single-Binary Go CLI & MCP** — Pure Go (including pure-Go SQLite via `modernc.org/sqlite`, zero CGO, **zero Node.js required** for `oniya dev`, `oniya db`, `oniya render`, `oniya validate`, and `oniya mcp`), ~5–15 MB RAM, cross-compiled for 7 targets.
+- **Zero-`npm` Browser ESM (`unpkg`)** — Load `@oniya-labs/ui` or any npm package in Markdown APIs via `:::use pkg="..."` directly from `unpkg` with zero `node_modules`.
 
 ## Docker
 
@@ -51,11 +52,24 @@ docker compose up
 
 ---
 
-- **Universal Database Adapter (`@oniya-labs/ui/db`):** Works for both normal JS/TS APIs and `api.oniya.md` (`db: auto | turso | mongodb | postgres | sqlite | d1 | upstash`) with `oniya db check`, `oniya db migrate`, and `oniya init --db`.
+- **Universal Database & Markdown API (`@oniya-labs/ui/db` + Pure-Go Runtime):** Supports `sqlite` (pure Go), `turso`, `upstash`, `mongodb`, `postgres`, and `d1` with `oniya db check | migrate | inspect | seed | env`, `oniya init --db`, `schema:`/`index:` directives, `?q=` full-text search, `?sort=`, and `include` relations.
 
 ## Quick Start
 
-### via `npx` (JS/TS developers)
+### Zero-Node CLI (Pure Go + `unpkg`)
+
+```sh
+# Install single binary (Go 1.22+)
+go install github.com/oniya-labs/core/cmd/oniya@latest
+
+# Scaffold a project with DB config (turso | mongodb | postgres | sqlite | upstash)
+oniya init --name my-app --ui md --db turso
+
+# Check DB, migrate tables/indexes, inspect counts, and start pure-Go dev server
+cd my-app && oniya db check && oniya db migrate && oniya dev
+```
+
+### via `npx` (Optional for JS/TS projects)
 
 ```sh
 # Interactive scaffold (UI + Backend + .mcp.json + AGENTS.md)
@@ -76,10 +90,11 @@ cd my-app && npx @oniya-labs/ui dev
 ```sh
 oniya add --list                                        # List 52 grouped components & patterns
 oniya add tool-call                                     # Print component HTML + a11y note
+oniya db check | migrate | inspect | seed               # Manage SQLite/Turso/Upstash/Postgres/MongoDB
 oniya render -o web/index.html pages/index.oniya.md     # Compile .oniya.md -> standalone HTML
 oniya mock --port 4000                                  # Zero-config mock REST/form API (/api/<resource>)
 oniya validate .                                        # Catch unknown on-* classes
-oniya doctor                                            # Detect local toolchains & Termux/ARM
+oniya doctor                                            # Detect local toolchains & DB config
 oniya mcp                                               # Run built-in stdio MCP server
 ```
 
