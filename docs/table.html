@@ -110,7 +110,7 @@
         </div>
       </div>
       <div class="on-table-wrap">
-        <table id="demo-grid" class="on-table" data-on-table data-search="true" data-col-filters="true" data-sort="true" data-select="true" data-col-toggle="true" data-density-toggle="true" data-editable="true" data-export="true" data-striped="true" data-page-size="5" data-page-sizes="5,8,15">
+        <table id="demo-grid" class="on-table" data-on-table data-search="true" data-col-filters="true" data-sort="true" data-select="true" data-bulk-actions="Mark Healthy,Export CSV,Copy,Delete" data-col-toggle="true" data-density-toggle="true" data-editable="true" data-export="true" data-striped="true" data-page-size="5" data-page-sizes="5,8,15">
           <thead>
             <tr>
               <th scope="col">Service</th>
@@ -157,6 +157,7 @@
             <tr><td class="on-mono">data-editable</td><td class="on-mono">"false"</td><td>Double-click any cell to edit inline (fires <code>on:table:edit</code>).</td></tr>
             <tr><td class="on-mono">data-page-size / data-page-sizes</td><td class="on-mono">0 / ""</td><td>Rows per page &amp; live selector (e.g. <code>"5,10,25"</code>).</td></tr>
             <tr><td class="on-mono">data-select / data-export</td><td class="on-mono">"false" / "false"</td><td>Row selection checkboxes &amp; <strong>CSV / JSON / Print</strong> buttons.</td></tr>
+            <tr><td class="on-mono">data-bulk-actions</td><td class="on-mono">"Export CSV,Copy,Delete"</td><td>Comma-separated bulk actions shown when rows are selected (fires <code>on:table:bulk</code>).</td></tr>
           </tbody>
         </table>
       </div>
@@ -213,6 +214,18 @@
       tbl.setAttribute(attr, tbl.getAttribute(attr) === "true" ? "false" : "true");
       window.OniyaTable?.applyTheme(tbl);
     }
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("demo-grid")?.addEventListener("on:table:bulk", (e) => {
+        if (e.detail?.action === "mark healthy") {
+          e.detail.elements.forEach((tr) => {
+            const badge = tr.querySelector(".on-badge");
+            if (badge) { badge.textContent = "Healthy"; badge.setAttribute("data-variant", "success"); }
+          });
+          window.Oniya?.toast(`Marked ${e.detail.elements.length} service(s) Healthy`, { variant: "success" });
+          e.detail.clear();
+        }
+      });
+    });
   </script>
 </body>
 </html>

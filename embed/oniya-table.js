@@ -118,6 +118,12 @@
         color: #fff; border-color: transparent;
       }
       .on-tbl-editing { padding: 0.25rem 0.45rem !important; }
+      .on-tbl-bulk-bar {
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem;
+        padding: 0.45rem 0.75rem; border-radius: var(--on-radius-sm);
+        border: 1px solid color-mix(in oklch, var(--on-tbl-accent, var(--on-accent)) 35%, transparent);
+        background: color-mix(in oklch, var(--on-tbl-accent, var(--on-accent)) 10%, transparent);
+      }
       .on-tbl-cell-input {
         width: 100%; min-width: 4rem; box-sizing: border-box;
         padding: 0.3rem 0.45rem; font: inherit; font-size: inherit;
@@ -365,6 +371,8 @@
     }
 
     let selBadge = null;
+    let bulkBar = null;
+    let bulkCountEl = null;
     if (hasSelect) {
       selBadge = document.createElement("span");
       selBadge.className = "on-tbl-sel-badge";
@@ -541,6 +549,72 @@
       toolbar.append(leftBar, rightBar);
       host.appendChild(toolbar);
     }
+    if (hasSelect) {
+      bulkBar = document.createElement("div");
+      bulkBar.className = "on-tbl-bulk-bar";
+      bulkBar.hidden = true;
+      bulkCountEl = document.createElement("strong");
+      bulkCountEl.className = "on-text-xs";
+      const bulkBtns = document.createElement("div");
+      bulkBtns.className = "on-row on-wrap on-gap-1";
+
+      const getSelectedRows = () => allRows.filter((tr) => tr.querySelector('input[data-on-row-cb="1"]')?.checked);
+      const clearSelection = () => {
+        allRows.forEach((tr) => {
+          const cb = tr.querySelector('input[data-on-row-cb="1"]');
+          if (cb) cb.checked = false;
+          tr.setAttribute("data-selected", "false");
+        });
+        const allCb = table.querySelector('thead input[type="checkbox"]');
+        if (allCb) allCb.checked = false;
+        updateSelBadge();
+      };
+
+      const customBulk = (table.getAttribute("data-bulk-actions") || "").split(",").map((s) => s.trim()).filter(Boolean);
+      const actions = customBulk.length ? customBulk : ["Export CSV", "Copy", "Delete"];
+      actions.forEach((act) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "on-btn";
+        b.setAttribute("data-size", "sm");
+        if (/delete|remove/i.test(act)) b.setAttribute("data-variant", "danger");
+        b.textContent = act;
+        b.addEventListener("click", () => {
+          const sel = getSelectedRows();
+          const data = sel.map((tr) => Array.from(tr.children).filter((c) => !c.hasAttribute("data-on-sel-col")).map((c) => c.textContent.trim()));
+          const low = act.toLowerCase();
+          if (low === "export csv" || low === "export selected") {
+            const { headers } = tableToRows(table);
+            const lines = [headers.map(escCsv).join(","), ...data.map((r) => r.map(escCsv).join(","))];
+            downloadFile("selected-rows.csv", lines.join("\n"), "text/csv;charset=utf-8");
+            window.Oniya?.toast(`Exported ${sel.length} selected row(s)`, { variant: "success" });
+          } else if (low === "copy") {
+            navigator.clipboard?.writeText(data.map((r) => r.join("\t")).join("\n"));
+            window.Oniya?.toast(`Copied ${sel.length} row(s)`, { variant: "success" });
+          } else if (low === "delete" || low === "remove") {
+            sel.forEach((tr) => {
+              const idx = allRows.indexOf(tr);
+              if (idx >= 0) allRows.splice(idx, 1);
+              tr.remove();
+            });
+            clearSelection();
+            render();
+            window.Oniya?.toast(`Removed ${sel.length} row(s)`, { variant: "success" });
+          }
+          table.dispatchEvent(new CustomEvent("on:table:bulk", { detail: { action: low, label: act, rows: data, elements: sel, clear: clearSelection } }));
+        });
+        bulkBtns.appendChild(b);
+      });
+
+      const clrSelBtn = document.createElement("button");
+      clrSelBtn.type = "button"; clrSelBtn.className = "on-btn"; clrSelBtn.setAttribute("data-size", "sm");
+      clrSelBtn.textContent = "Deselect";
+      clrSelBtn.addEventListener("click", clearSelection);
+      bulkBtns.appendChild(clrSelBtn);
+
+      bulkBar.append(bulkCountEl, bulkBtns);
+      host.appendChild(bulkBar);
+    }
     host.appendChild(wrap);
 
     if (isEditable) {
@@ -652,6 +726,10 @@
       const count = allRows.filter((tr) => tr.querySelector('input[data-on-row-cb="1"]')?.checked).length;
       selBadge.textContent = `${count} selected`;
       selBadge.setAttribute("data-active", count > 0 ? "true" : "false");
+      if (bulkBar && bulkCountEl) {
+        bulkBar.hidden = count === 0;
+        bulkCountEl.textContent = `${count} row${count === 1 ? "" : "s"} selected`;
+      }
     }
 
     function applyColVisibility() {
