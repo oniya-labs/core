@@ -63,6 +63,8 @@ var KnownPlugins = []PluginInfo{
 	{Name: "upload", File: "oniya-upload.js", Summary: "Multi-file upload queue & image previews"},
 	{Name: "crop", File: "oniya-crop.js", Summary: "Pointer image cropper & avatar editor"},
 	{Name: "split", File: "oniya-split.js", Summary: "Resizable horizontal/vertical split panes"},
+	{Name: "calendar", File: "oniya-calendar.js", Summary: "Month & Week event calendar"},
+	{Name: "auth", File: "oniya-auth.js", Summary: "OTP inputs, password strength, countdown & passkeys"},
 	{Name: "stream", File: "oniya-stream.js", Summary: "Live SSE AI streaming runtime"},
 	{Name: "spec", File: "oniya-spec.js", Summary: "Safe JSON-to-UI (A2UI) renderer"},
 }
