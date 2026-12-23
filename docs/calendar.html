@@ -64,10 +64,10 @@
 
     <section class="on-card on-stack on-gap-4">
       <div class="on-between on-wrap on-gap-2">
-        <div><h2 class="on-card-title">2. Live Month / Week Calendar</h2><p class="on-card-desc">Switch between Month &amp; Week, click any day or event chip, or add a sample event.</p></div>
-        <button class="on-btn" data-size="sm" type="button" onclick="addSampleEvent()">+ Add Event Today</button>
+        <div><h2 class="on-card-title">2. Live Month / Week Calendar</h2><p class="on-card-desc">Switch between Month &amp; Week, click any day to select it, or click <strong>+ Add Event</strong>.</p></div>
+        <button class="on-btn" data-variant="primary" data-size="sm" type="button" onclick="openAddEvent()">+ Add Event</button>
       </div>
-      <div id="cal-demo" data-on-calendar data-view="month"></div>
+      <div id="cal-demo" data-on-calendar data-view="month" data-editable="true"></div>
       <pre class="on-code on-text-xs on-m-0"><code>&lt;div data-on-calendar data-view="month" data-events='[{"date":"2026-12-23","title":"Ship v0.7.5","variant":"success"}]'&gt;&lt;/div&gt;</code></pre>
     </section>
 
@@ -81,12 +81,37 @@
             <tr><td class="on-mono">data-view</td><td class="on-mono">"month"</td><td><code>"month"</code> or <code>"week"</code>.</td></tr>
             <tr><td class="on-mono">data-week-start</td><td class="on-mono">0</td><td><code>0</code> (Sunday) or <code>1</code> (Monday).</td></tr>
             <tr><td class="on-mono">data-events</td><td class="on-mono">[]</td><td>JSON array of <code>{ date: "YYYY-MM-DD", title, variant }</code>.</td></tr>
+            <tr><td class="on-mono">data-editable</td><td class="on-mono">"false"</td><td>Shows built-in <code>+ Event</code> button &amp; fires <code>on:calendar:add</code>.</td></tr>
             <tr><td class="on-mono">on:calendar:select / event</td><td class="on-mono">—</td><td>Dispatched when clicking a day cell or event chip.</td></tr>
           </tbody>
         </table>
       </div>
     </section>
   </main>
+
+  <dialog id="cal-add-dlg" class="on-dialog" aria-labelledby="cal-dlg-title" style="max-width:26rem;width:92vw">
+    <form class="on-stack on-gap-4" onsubmit="submitAddEvent(event)">
+      <div class="on-between">
+        <strong id="cal-dlg-title">Add Calendar Event</strong>
+        <button class="on-btn" data-size="sm" type="button" onclick="document.getElementById('cal-add-dlg').close()">Close</button>
+      </div>
+      <div class="on-field"><label class="on-label" for="ev-title">Event Title</label><input id="ev-title" class="on-input" required placeholder="e.g. Launch v0.8" /></div>
+      <div class="on-field"><label class="on-label" for="ev-date">Date</label><input id="ev-date" class="on-input" type="date" required /></div>
+      <div class="on-field">
+        <label class="on-label" for="ev-var">Color Variant</label>
+        <select id="ev-var" class="on-select">
+          <option value="accent">Accent</option>
+          <option value="success">Success</option>
+          <option value="warning">Warning</option>
+          <option value="danger">Danger</option>
+        </select>
+      </div>
+      <div class="on-row on-gap-2" style="justify-content:flex-end">
+        <button class="on-btn" data-size="sm" type="button" onclick="document.getElementById('cal-add-dlg').close()">Cancel</button>
+        <button class="on-btn" data-variant="primary" data-size="sm" type="submit">Add Event</button>
+      </div>
+    </form>
+  </dialog>
 
   <footer class="on-footer"><div class="on-footer-inner"><span>© 2026 Oniya Labs · MIT License</span><nav class="on-footer-links" aria-label="Footer"><a href="./plugins.html">Plugins</a><a href="./charts.html">Charts</a><a href="https://github.com/oniya-labs/core">GitHub</a></nav></div></footer>
   <script src="./assets/oniya.js" defer></script>
@@ -111,9 +136,24 @@
       cal?.addEventListener("on:calendar:event", (e) => window.Oniya?.toast(`Event: ${e.detail.title}`, { variant: "success" }));
       cal?.addEventListener("on:calendar:select", (e) => window.Oniya?.toast(`Selected ${e.detail.date} (${e.detail.events.length} events)`));
     });
-    function addSampleEvent() {
-      sampleEvents.push({ date: iso(today), title: `Sprint #${sampleEvents.length + 1}`, variant: "accent" });
+    function openAddEvent() {
+      const cal = document.getElementById("cal-demo");
+      document.getElementById("ev-date").value = window.OniyaCalendar?.getSelectedDate(cal) || iso(today);
+      document.getElementById("ev-title").value = "";
+      document.getElementById("cal-add-dlg").showModal();
+    }
+    function submitAddEvent(e) {
+      e.preventDefault();
+      const ev = {
+        date: document.getElementById("ev-date").value,
+        title: document.getElementById("ev-title").value.trim(),
+        variant: document.getElementById("ev-var").value
+      };
+      if (!ev.date || !ev.title) return;
+      sampleEvents.push(ev);
       window.OniyaCalendar?.setEvents(document.getElementById("cal-demo"), sampleEvents);
+      document.getElementById("cal-add-dlg").close();
+      window.Oniya?.toast(`Added "${ev.title}"`, { variant: "success" });
     }
   </script>
 </body>

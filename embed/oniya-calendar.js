@@ -48,6 +48,7 @@
 
     let events = parseEvents(host);
     let view = host.getAttribute("data-view") === "week" ? "week" : "month";
+    const editable = host.getAttribute("data-editable") === "true";
     const weekStart = parseInt(host.getAttribute("data-week-start") || "0", 10) === 1 ? 1 : 0;
     const today = new Date();
     let cur = new Date(today.getFullYear(), today.getMonth(), today.getDate());
@@ -111,6 +112,7 @@
             </div>
           </div>
           <div class="on-row on-gap-1">
+            ${editable ? '<button class="on-btn" data-size="sm" type="button" data-cal-add="1">+ Event</button>' : ""}
             <button class="on-btn" data-size="sm" type="button" data-cal-view="month" ${view === "month" ? 'data-variant="primary"' : ""}>Month</button>
             <button class="on-btn" data-size="sm" type="button" data-cal-view="week" ${view === "week" ? 'data-variant="primary"' : ""}>Week</button>
           </div>
@@ -135,6 +137,17 @@
         render();
         return;
       }
+      const addBtn = e.target.closest("[data-cal-add]");
+      if (addBtn) {
+        const title = prompt(`Add event on ${selectedIso}:`, "");
+        if (title && title.trim()) {
+          const ev = { date: selectedIso, title: title.trim(), variant: "accent" };
+          events.push(ev);
+          render();
+          host.dispatchEvent(new CustomEvent("on:calendar:add", { detail: ev }));
+        }
+        return;
+      }
       const evEl = e.target.closest("[data-cal-ev]");
       if (evEl) {
         e.stopPropagation();
@@ -154,6 +167,8 @@
 
     host._onCal = {
       setEvents: (next) => { events = Array.isArray(next) ? next : []; render(); },
+      addEvent: (ev) => { if (ev?.date && ev?.title) { events.push(ev); render(); } },
+      getSelectedDate: () => selectedIso,
       goToday: () => { cur = new Date(); selectedIso = isoDate(cur); render(); }
     };
     render();
@@ -167,6 +182,8 @@
     init: initCal,
     refresh,
     setEvents: (el, evs) => el?._onCal?.setEvents(evs),
+    addEvent: (el, ev) => el?._onCal?.addEvent(ev),
+    getSelectedDate: (el) => el?._onCal?.getSelectedDate() || "",
     goToday: (el) => el?._onCal?.goToday()
   };
 })();
