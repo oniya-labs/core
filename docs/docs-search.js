@@ -31,6 +31,13 @@
     { t: "llms.txt", u: "llms.txt", d: "Compact LLM context cheat sheet" },
   ];
 
+  if (!document.getElementById("on-docs-mobile-fix")) {
+    const st = document.createElement("style");
+    st.id = "on-docs-mobile-fix";
+    st.textContent = `.on-grid>*,.on-card{min-width:0}pre.on-code{max-width:100%;overflow-x:auto}@media(max-width:640px){.on-search-label,.on-search-kbd{display:none}}`;
+    document.head.appendChild(st);
+  }
+
   let items = PAGES.map((p) => ({ ...p, k: "Page" }));
   let idx = 0;
 
@@ -53,7 +60,7 @@
   btn.className = "on-btn";
   btn.setAttribute("data-size", "sm");
   btn.setAttribute("aria-label", "Search documentation");
-  btn.innerHTML = `<i class="on-icon on-icon-search" aria-hidden="true"></i><span>Search</span><kbd class="on-kbd">Ctrl+K</kbd>`;
+  btn.innerHTML = `<i class="on-icon on-icon-search" aria-hidden="true"></i><span class="on-search-label">Search</span><kbd class="on-kbd on-search-kbd">Ctrl+K</kbd>`;
   if (themeBtn && themeBtn.parentElement) {
     themeBtn.parentElement.insertBefore(btn, themeBtn);
   } else if (headerActions) {
