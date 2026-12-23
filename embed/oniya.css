@@ -361,6 +361,15 @@
     box-shadow: var(--on-shadow-md);
   }
   .on-cmd::backdrop { background: rgb(0 0 0 / 0.5); backdrop-filter: blur(2px); }
+  .on-cmd-head {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0 0.95rem;
+    border-bottom: 1px solid var(--on-border);
+  }
+  .on-cmd-head .on-icon { color: var(--on-fg-muted); flex-shrink: 0; }
+  .on-cmd-head .on-cmd-input { border-bottom: 0; padding-left: 0; flex: 1; }
   .on-cmd-input {
     width: 100%;
     padding: 0.85rem 1rem;
