@@ -147,12 +147,12 @@ enable = ["charts", "table", "qr"]
         <button class="on-btn" data-size="sm" type="button" data-cat="i18n">i18n</button>
         <button class="on-btn" data-size="sm" type="button" data-cat="ai">AI &amp; Data</button>
       </div>
-      <div class="on-row on-gap-2">
-        <select id="plugin-sort" class="on-select" style="width:auto" aria-label="Sort plugins">
+      <div class="on-row on-gap-2" style="flex-wrap:nowrap;align-items:center">
+        <select id="plugin-sort" class="on-select" style="width:auto;height:2.25rem;flex-shrink:0" aria-label="Sort plugins">
           <option value="az" selected>Sort: A–Z</option>
           <option value="za">Sort: Z–A</option>
         </select>
-        <input id="plugin-search" class="on-input" style="max-width:16rem" type="search" placeholder="Filter plugins..." aria-label="Filter plugins" />
+        <input id="plugin-search" class="on-input" style="width:14rem;height:2.25rem" type="search" placeholder="Filter plugins..." aria-label="Filter plugins" />
       </div>
     </div>
 
