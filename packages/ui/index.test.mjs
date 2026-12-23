@@ -175,3 +175,16 @@ persist: true
   assert.ok(clientJs.includes("updateTasksById:"));
   assert.ok(clientJs.includes("export const api = createClient();"));
 });
+
+test("renderAPI emits @oniya-labs/ui/db wiring when db frontmatter is set", () => {
+  const md = `---
+base: /api
+persist: true
+db: auto
+---
+:::endpoint method="GET" path="/items" store="items"
+`;
+  const apiCode = renderAPI(md);
+  assert.match(apiCode, /@oniya-labs\/ui\/db/);
+  assert.match(apiCode, /_getDB/);
+});
