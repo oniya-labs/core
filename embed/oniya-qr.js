@@ -46,7 +46,7 @@
   };
 
   // Versions 1..10 (ECC-L): [totalDataBytes, ecBytesPerBlock, numBlocksGroup1, dataPerBlockG1, numBlocksGroup2, dataPerBlockG2, alignCoords]
-  const VERSIONS = [
+  const VERSIONS_L = [
     null,
     [19,  7,  1, 19, 0,  0, []],
     [34,  10, 1, 34, 0,  0, [6, 18]],
@@ -59,12 +59,27 @@
     [232, 30, 2, 116,0,  0, [6, 26, 46]],
     [274, 18, 2, 68, 2, 69, [6, 28, 50]]
   ];
+  // Versions 1..10 (ECC-M, 15% recovery for center icon overlay)
+  const VERSIONS_M = [
+    null,
+    [16,  10, 1, 16, 0,  0, []],
+    [28,  16, 1, 28, 0,  0, [6, 18]],
+    [44,  26, 1, 44, 0,  0, [6, 22]],
+    [64,  18, 2, 32, 0,  0, [6, 26]],
+    [86,  24, 2, 43, 0,  0, [6, 30]],
+    [108, 16, 4, 27, 0,  0, [6, 34]],
+    [124, 18, 4, 31, 0,  0, [6, 22, 38]],
+    [154, 22, 2, 38, 2, 39, [6, 24, 42]],
+    [182, 22, 3, 36, 2, 37, [6, 26, 46]],
+    [216, 26, 4, 43, 1, 44, [6, 28, 50]]
+  ];
 
-  const makeQR = (text) => {
+  const makeQR = (text, eccM = false) => {
+    const TABLE = eccM ? VERSIONS_M : VERSIONS_L;
     const bytes = new TextEncoder().encode(text);
     let ver = 1;
-    while (ver < 10 && bytes.length + 2 > VERSIONS[ver][0]) ver++;
-    const [dataCap, ecPerBlock, b1Cnt, b1Len, b2Cnt, b2Len, align] = VERSIONS[ver];
+    while (ver < 10 && bytes.length + 2 > TABLE[ver][0]) ver++;
+    const [dataCap, ecPerBlock, b1Cnt, b1Len, b2Cnt, b2Len, align] = TABLE[ver];
     const countBits = ver <= 9 ? 8 : 16;
     const maxBytes = dataCap - (countBits === 8 ? 2 : 3);
     const payload = bytes.slice(0, maxBytes);
@@ -192,8 +207,8 @@
       up = !up;
     }
 
-    // Format info for ECC-L (01) + Mask 0 (000) => 111011111000100 (MSB=bit 14 at (8,0)/(size-1,8))
-    const fmt = 0b111011111000100;
+    // Format info: ECC-L+Mask0 = 111011111000100, ECC-M+Mask0 = 101010000010010
+    const fmt = eccM ? 0b101010000010010 : 0b111011111000100;
     for (let i = 0; i < 15; i++) {
       const bit = (fmt >> (14 - i)) & 1;
       if (i < 6) mat[8][i] = bit;
@@ -228,7 +243,9 @@
     const px = Math.max(64, parseInt(el.getAttribute("data-size") || "148", 10) || 148);
     const fg = el.getAttribute("data-color") || "var(--on-fg, #111)";
     const bg = el.getAttribute("data-bg") || "#ffffff";
-    const mat = makeQR(val);
+    const icon = (el.getAttribute("data-icon") || "").trim();
+    const iconBg = el.getAttribute("data-icon-bg") || bg;
+    const mat = makeQR(val, Boolean(icon));
     const n = mat.length, pad = 4, total = n + pad * 2;
     let rects = "";
     for (let r = 0; r < n; r++) {
@@ -236,7 +253,17 @@
         if (mat[r][c] === 1) rects += `<rect x="${c + pad}" y="${r + pad}" width="1" height="1" />`;
       }
     }
-    el.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" width="${px}" height="${px}" role="img" aria-label="${esc(val)}" shape-rendering="crispEdges" style="display:block;border-radius:var(--on-radius-sm,6px);background:${esc(bg)}"><rect width="${total}" height="${total}" fill="${esc(bg)}" /><g fill="${esc(fg)}">${rects}</g></svg>`;
+    let iconLayer = "";
+    if (icon) {
+      const box = Math.max(5, Math.round(n * 0.2));
+      const pos = (total - box) / 2;
+      const isUrl = /^(https?:|\.|\/|data:)/i.test(icon);
+      const inner = isUrl
+        ? `<image href="${esc(icon)}" x="${pos + 0.7}" y="${pos + 0.7}" width="${box - 1.4}" height="${box - 1.4}" preserveAspectRatio="xMidYMid meet" />`
+        : `<text x="${total / 2}" y="${total / 2 + box * 0.24}" text-anchor="middle" font-size="${(box * 0.62).toFixed(2)}" font-weight="700" fill="${esc(fg)}">${esc(icon)}</text>`;
+      iconLayer = `<rect x="${pos}" y="${pos}" width="${box}" height="${box}" rx="${(box * 0.22).toFixed(2)}" fill="${esc(iconBg)}" />${inner}`;
+    }
+    el.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" width="${px}" height="${px}" role="img" aria-label="${esc(val)}" shape-rendering="crispEdges" style="display:block;border-radius:var(--on-radius-sm,6px);background:${esc(bg)}"><rect width="${total}" height="${total}" fill="${esc(bg)}" /><g fill="${esc(fg)}">${rects}</g>${iconLayer}</svg>`;
   };
 
   const renderBarcode = (el) => {

@@ -102,13 +102,19 @@
         </div>
         <div class="on-row on-wrap on-gap-2">
           <input id="qr-input" class="on-input" type="text" value="https://oniya-labs.github.io/core" oninput="updateQR()" aria-label="QR content" style="flex:1;min-width:12rem" />
+          <select id="qr-icon" class="on-select" onchange="updateQR()" aria-label="Center icon" style="width:auto">
+            <option value="./assets/favicon.svg" selected>Oniya Icon</option>
+            <option value="⚡">⚡ Bolt</option>
+            <option value="ON">ON Text</option>
+            <option value="">No Icon</option>
+          </select>
           <label class="on-row on-gap-1 on-text-xs">FG<input id="qr-col" type="color" value="#111111" onchange="updateQR()" aria-label="QR foreground color" style="width:2.2rem;height:2rem;padding:2px;border:1px solid var(--on-border);border-radius:var(--on-radius-sm)" /></label>
           <label class="on-row on-gap-1 on-text-xs">BG<input id="qr-bg" type="color" value="#ffffff" onchange="updateQR()" aria-label="QR background color" style="width:2.2rem;height:2rem;padding:2px;border:1px solid var(--on-border);border-radius:var(--on-radius-sm)" /></label>
         </div>
         <div style="display:grid;place-items:center;padding:1rem;background:var(--on-surface-muted);border-radius:var(--on-radius-md)">
-          <div id="qr-live" data-on-qr="https://oniya-labs.github.io/core" data-size="168"></div>
+          <div id="qr-live" data-on-qr="https://oniya-labs.github.io/core" data-size="168" data-icon="./assets/favicon.svg"></div>
         </div>
-        <pre class="on-code on-text-xs on-m-0"><code id="qr-code-out">&lt;div data-on-qr="https://oniya-labs.github.io/core" data-size="168"&gt;&lt;/div&gt;</code></pre>
+        <pre class="on-code on-text-xs on-m-0"><code id="qr-code-out">&lt;div data-on-qr="https://oniya-labs.github.io/core" data-size="168" data-icon="./assets/favicon.svg"&gt;&lt;/div&gt;</code></pre>
       </article>
 
       <article class="on-card on-stack on-gap-4">
@@ -132,6 +138,7 @@
           <tbody>
             <tr><td class="on-mono">data-on-qr</td><td class="on-mono">—</td><td>Text or URL encoded as a scannable SVG QR code.</td></tr>
             <tr><td class="on-mono">data-size</td><td class="on-mono">148</td><td>QR code width &amp; height in px (min <code>64</code>).</td></tr>
+            <tr><td class="on-mono">data-icon / data-icon-bg</td><td class="on-mono">"" / bg</td><td>Center logo image URL, emoji, or monogram (auto-switches QR to ECC-M for scanning).</td></tr>
             <tr><td class="on-mono">data-on-barcode</td><td class="on-mono">—</td><td>ASCII text encoded as a Code 128-B SVG barcode.</td></tr>
             <tr><td class="on-mono">data-height</td><td class="on-mono">56</td><td>Barcode height in px (min <code>28</code>).</td></tr>
             <tr><td class="on-mono">data-color / data-bg</td><td class="on-mono">var(--on-fg) / var(--on-surface)</td><td>Foreground &amp; background colors.</td></tr>
@@ -167,14 +174,18 @@
     }
     function updateQR() {
       const val = document.getElementById("qr-input").value || "https://oniya-labs.github.io/core";
+      const icon = document.getElementById("qr-icon").value;
       const col = document.getElementById("qr-col").value;
       const bg = document.getElementById("qr-bg").value;
       const el = document.getElementById("qr-live");
       el.setAttribute("data-on-qr", val);
+      if (icon) el.setAttribute("data-icon", icon);
+      else el.removeAttribute("data-icon");
       el.setAttribute("data-color", col);
       el.setAttribute("data-bg", bg);
       window.OniyaQR?.render(el);
-      document.getElementById("qr-code-out").textContent = `<div data-on-qr="${val}" data-size="168" data-color="${col}" data-bg="${bg}"></div>`;
+      const iconAttr = icon ? ` data-icon="${icon}"` : "";
+      document.getElementById("qr-code-out").textContent = `<div data-on-qr="${val}" data-size="168"${iconAttr} data-color="${col}" data-bg="${bg}"></div>`;
     }
     function updateBC() {
       const val = document.getElementById("bc-input").value || "ONIYA-2026-UI";
