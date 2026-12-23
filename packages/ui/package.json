@@ -28,6 +28,10 @@
       "types": "./svelte.d.ts",
       "import": "./svelte.mjs"
     },
+    "./db": {
+      "types": "./db.d.ts",
+      "import": "./db.mjs"
+    },
     "./oniya.css": "./oniya.css",
     "./oniya-lite.css": "./oniya-lite.css",
     "./oniya-widget.css": "./oniya-widget.css",
@@ -57,6 +61,8 @@
     "vue.d.ts",
     "svelte.mjs",
     "svelte.d.ts",
+    "db.mjs",
+    "db.d.ts",
     "bin",
     "oniya.css",
     "oniya-lite.css",
