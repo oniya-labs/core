@@ -70,7 +70,7 @@
       if (!inp.placeholder) inp.placeholder = mode === "datetime" ? "YYYY-MM-DD HH:mm" : mode === "time" ? "HH:mm" : "YYYY-MM-DD";
 
       const wrap = document.createElement("div");
-      wrap.style.cssText = "position:relative;display:flex;align-items:center";
+      wrap.style.cssText = "position:relative;display:flex;align-items:center;width:100%";
       inp.parentNode.insertBefore(wrap, inp);
       wrap.appendChild(inp);
       inp.style.paddingRight = "2.25rem";
@@ -121,7 +121,7 @@
             const ds = `${viewY}-${pad(viewM + 1)}-${pad(day)}`;
             const isSel = ds === curStr;
             const isToday = ds === todayStr;
-            cells.push(`<button class="on-btn" data-size="sm" type="button" data-day="${day}" ${isSel ? 'data-variant="primary"' : ""} style="padding:0.25rem 0;justify-content:center;${isToday && !isSel ? "border-color:var(--on-accent)" : ""}">${day}</button>`);
+            cells.push(`<button class="on-btn" data-size="sm" type="button" data-day="${day}" data-variant="${isSel ? "primary" : "ghost"}" style="padding:0.25rem 0;justify-content:center;${isToday && !isSel ? "border-color:var(--on-accent)" : ""}">${day}</button>`);
           }
           parts.push(`<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:0.2rem">${cells.join("")}</div>`);
         }
