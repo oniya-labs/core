@@ -1,21 +1,33 @@
 /*
- * Oniya Motion v0.7.4 — Zero-dependency scroll reveal, stagger & micro-animations.
- * Reveals: fade-up | fade-down | fade-left | fade-right | fade-in | scale | zoom-out | flip-up | blur-in | spring
+ * Oniya Motion v0.7.4 — Zero-dependency composable scroll reveal, stagger & micro-animations.
+ * Combine any tokens in data-on-reveal, e.g. data-on-reveal="fade-up blur-in scale spring"
  */
 (() => {
   const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  const INITIAL = {
-    "fade-up": { transform: "translate3d(0,14px,0)" },
-    "fade-down": { transform: "translate3d(0,-14px,0)" },
-    "fade-left": { transform: "translate3d(18px,0,0)" },
-    "fade-right": { transform: "translate3d(-18px,0,0)" },
-    "fade-in": { transform: "none" },
-    scale: { transform: "scale(0.94)" },
-    "zoom-in": { transform: "scale(0.94)" },
-    "zoom-out": { transform: "scale(1.06)" },
-    "flip-up": { transform: "perspective(600px) rotateX(12deg) translate3d(0,10px,0)" },
-    "blur-in": { transform: "translate3d(0,8px,0)", filter: "blur(6px)" },
-    spring: { transform: "translate3d(0,18px,0) scale(0.96)" },
+
+  const composeSpec = (raw) => {
+    const tokens = String(raw || "fade-up").trim().toLowerCase().split(/[\s+]+/).filter(Boolean);
+    let tx = 0, ty = 0, sc = 1, rx = 0, blur = 0, isSpring = false;
+    for (const t of tokens) {
+      if (t === "fade-up") ty += 14;
+      else if (t === "fade-down") ty -= 14;
+      else if (t === "fade-left") tx += 18;
+      else if (t === "fade-right") tx -= 18;
+      else if (t === "scale" || t === "zoom-in") sc = 0.92;
+      else if (t === "zoom-out") sc = 1.07;
+      else if (t === "flip-up") { rx = 14; ty += 10; }
+      else if (t === "blur-in") blur = 6;
+      else if (t === "spring") { isSpring = true; if (ty === 0 && tx === 0) ty = 16; if (sc === 1) sc = 0.96; }
+    }
+    const parts = [];
+    if (rx) parts.push(`perspective(600px) rotateX(${rx}deg)`);
+    if (tx || ty) parts.push(`translate3d(${tx}px,${ty}px,0)`);
+    if (sc !== 1) parts.push(`scale(${sc})`);
+    return {
+      transform: parts.length ? parts.join(" ") : "none",
+      filter: blur ? `blur(${blur}px)` : "none",
+      ease: isSpring ? "cubic-bezier(0.34,1.56,0.64,1)" : "cubic-bezier(0.22,1,0.36,1)",
+    };
   };
 
   let io = null;
@@ -25,10 +37,9 @@
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
         const el = entry.target;
-        const kind = el.getAttribute("data-on-reveal") || "fade-up";
+        const spec = composeSpec(el.getAttribute("data-on-reveal"));
         const delay = Number(el.getAttribute("data-on-delay") || 0);
-        const ease = kind === "spring" ? "cubic-bezier(0.34,1.56,0.64,1)" : "cubic-bezier(0.22,1,0.36,1)";
-        el.style.transition = `opacity 0.45s ease ${delay}ms, transform 0.48s ${ease} ${delay}ms, filter 0.45s ease ${delay}ms`;
+        el.style.transition = `opacity 0.45s ease ${delay}ms, transform 0.5s ${spec.ease} ${delay}ms, filter 0.45s ease ${delay}ms`;
         el.style.opacity = "1";
         el.style.transform = "none";
         el.style.filter = "none";
@@ -46,14 +57,13 @@
       return;
     }
     els.forEach((el, idx) => {
-      const kind = el.getAttribute("data-on-reveal") || "fade-up";
-      const spec = INITIAL[kind] || INITIAL["fade-up"];
+      const spec = composeSpec(el.getAttribute("data-on-reveal"));
       const stagger = Number(el.closest("[data-on-stagger]")?.getAttribute("data-on-stagger") || 0);
       if (stagger && !el.hasAttribute("data-on-delay")) el.setAttribute("data-on-delay", String(idx * stagger));
       el.style.transition = "none";
       el.style.opacity = "0";
       el.style.transform = spec.transform;
-      el.style.filter = spec.filter || "none";
+      el.style.filter = spec.filter;
       void el.offsetWidth;
     });
     requestAnimationFrame(() => observe(els));
