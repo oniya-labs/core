@@ -629,6 +629,7 @@
     user-select: none;
   }
   .on-collapse > summary::-webkit-details-marker { display: none; }
+  .on-collapse > summary > :first-child { margin-right: auto; }
   .on-collapse > summary::after {
     content: "+";
     color: var(--on-fg-muted);
