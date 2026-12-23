@@ -48,7 +48,7 @@
     if (Array.isArray(opts.value)) selected = opts.value.map(String);
     else if (opts.value != null && opts.value !== "") selected = [String(opts.value)];
 
-    var open = false, query = "", activeIdx = 0, timer = 0;
+    var open = false, query = "", activeIdx = -1, timer = 0;
 
     var wrap = document.createElement("div");
     wrap.style.position = "relative";
@@ -130,7 +130,7 @@
           chip.className = "on-badge";
           chip.setAttribute("data-variant", "accent");
           chip.style.gap = "0.3rem";
-          chip.innerHTML = esc(found ? found.label : val) + ' <button type="button" aria-label="Remove" style="border:0;background:none;color:inherit;cursor:pointer;padding:0;font:inherit;line-height:1">×</button>';
+          chip.innerHTML = esc(found ? found.label : val) + ' <button type="button" aria-label="Remove" style="border:0;background:none;color:inherit;cursor:pointer;padding:0;font:inherit;line-height:1;display:inline-flex;align-items:center"><i class="on-icon on-icon-x" style="width:0.85em;height:0.85em" aria-hidden="true"></i></button>';
           chip.querySelector("button").addEventListener("click", function (e) {
             e.stopPropagation();
             selected = selected.filter(function (v) { return v !== val; });
@@ -153,7 +153,7 @@
       input.setAttribute("aria-expanded", open ? "true" : "false");
       if (!open) return;
       var list = filtered();
-      if (activeIdx >= list.length) activeIdx = Math.max(0, list.length - 1);
+      if (activeIdx >= list.length) activeIdx = list.length - 1;
       menu.innerHTML = "";
       if (!list.length) {
         var empty = document.createElement("div");
@@ -168,7 +168,7 @@
         var btn = document.createElement("button");
         btn.type = "button";
         btn.style.cssText = "border:0;border-radius:var(--on-radius-sm);padding:0.42rem 0.65rem;font:inherit;font-size:0.875rem;color:var(--on-fg);cursor:pointer;display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;background:" + (idx === activeIdx ? "var(--on-surface-muted)" : "transparent");
-        btn.innerHTML = "<span>" + esc(opt.label) + "</span>" + (isSel ? '<span style="color:var(--on-primary);font-weight:600">✓</span>' : "");
+        btn.innerHTML = "<span>" + esc(opt.label) + "</span>" + (isSel ? '<i class="on-icon on-icon-check" style="color:var(--on-primary)" aria-hidden="true"></i>' : "");
         btn.addEventListener("mouseenter", function () { btn.style.background = "var(--on-surface-muted)"; });
         btn.addEventListener("mouseleave", function () { if (idx !== activeIdx) btn.style.background = "transparent"; });
         btn.addEventListener("mousedown", function (e) { e.preventDefault(); choose(opt); });
@@ -178,6 +178,7 @@
 
     box.addEventListener("click", function () {
       open = true;
+      activeIdx = -1;
       if (!multiple) input.value = query;
       input.focus();
       renderMenu();
@@ -186,6 +187,7 @@
     input.addEventListener("focus", function () {
       if (!open) {
         open = true;
+        activeIdx = -1;
         if (!multiple) input.value = query;
         renderMenu();
       }
@@ -194,7 +196,7 @@
     input.addEventListener("input", function () {
       query = input.value;
       open = true;
-      activeIdx = 0;
+      activeIdx = -1;
       if (typeof opts.loadOptions === "function") {
         clearTimeout(timer);
         timer = setTimeout(function () {
@@ -210,10 +212,10 @@
 
     input.addEventListener("keydown", function (e) {
       var list = filtered();
-      if (e.key === "ArrowDown") { e.preventDefault(); open = true; activeIdx = Math.min(list.length - 1, activeIdx + 1); renderMenu(); }
-      else if (e.key === "ArrowUp") { e.preventDefault(); activeIdx = Math.max(0, activeIdx - 1); renderMenu(); }
-      else if (e.key === "Enter" && open && list[activeIdx]) { e.preventDefault(); choose(list[activeIdx]); }
-      else if (e.key === "Escape") { open = false; renderBox(); renderMenu(); }
+      if (e.key === "ArrowDown") { e.preventDefault(); open = true; activeIdx = activeIdx < list.length - 1 ? activeIdx + 1 : 0; renderMenu(); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); open = true; activeIdx = activeIdx > 0 ? activeIdx - 1 : list.length - 1; renderMenu(); }
+      else if (e.key === "Enter" && open && list[activeIdx >= 0 ? activeIdx : 0]) { e.preventDefault(); choose(list[activeIdx >= 0 ? activeIdx : 0]); }
+      else if (e.key === "Escape") { open = false; activeIdx = -1; renderBox(); renderMenu(); }
       else if (e.key === "Backspace" && multiple && !input.value && selected.length) {
         selected.pop();
         renderBox();
