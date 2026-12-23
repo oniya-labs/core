@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>AI &amp; MCP Hub — Oniya UI</title>
-  <meta name="description" content="Machine-readable docs, MCP server setup, llms.txt, AGENTS.md snippet, and prompt recipes for building Oniya UI v0.5.3 apps with AI coding agents." />
+  <meta name="description" content="Machine-readable docs, MCP server setup, llms.txt, AGENTS.md snippet, and prompt recipes for building Oniya UI v0.7.3 apps with AI coding agents." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&display=swap" rel="stylesheet" />
@@ -41,7 +41,7 @@
 <body>
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="./index.html"><img src="./assets/favicon.svg" alt="" width="24" height="24" style="border-radius:6px" /><span>Oniya</span><span class="on-badge">v0.5.3</span></a>
+      <a class="brand" href="./index.html"><img src="./assets/favicon.svg" alt="" width="24" height="24" style="border-radius:6px" /><span>Oniya</span><span class="on-badge">v0.7.3</span></a>
       <nav class="nav-links" aria-label="Primary">
         <a href="./components.html">Components</a>
         <a href="./templates.html">Templates</a>
@@ -116,7 +116,7 @@
         <span>AI &amp; MCP</span>
       </nav>
       <h1 class="on-heading" style="margin-top:0.5rem;font-size:2rem">AI &amp; MCP Hub <span class="on-badge" data-variant="success">Agent-Native</span></h1>
-      <p class="on-muted on-text" style="margin-top:0.35rem;max-width:46rem">Give Claude, Codex, AGY, Cursor, or any LLM complete, hallucination-free knowledge of Oniya UI v0.5.3 via our built-in stdio MCP server, <code>llms.txt</code>, and live JSON manifests.</p>
+      <p class="on-muted on-text" style="margin-top:0.35rem;max-width:46rem">Give Claude, Codex, AGY, Cursor, or any LLM complete, hallucination-free knowledge of Oniya UI v0.7.3 via our built-in stdio MCP server, <code>llms.txt</code>, and live JSON manifests.</p>
     </div>
 
     <section class="on-card on-stack on-gap-4">
@@ -125,7 +125,7 @@
         <a class="on-btn" data-variant="primary" data-size="sm" href="./llms.txt">Open llms.txt <i class="on-icon on-icon-arrow-right" aria-hidden="true"></i></a>
       </div>
       <div class="on-grid on-grid-1 on-sm-grid-2 on-lg-grid-3 on-gap-4">
-        <a class="on-card on-stack on-gap-1" href="./llms.txt"><strong class="on-text-sm">llms.txt</strong><span class="on-text-xs on-muted">Compact v0.5.3 cheat sheet for any LLM context window.</span></a>
+        <a class="on-card on-stack on-gap-1" href="./llms.txt"><strong class="on-text-sm">llms.txt</strong><span class="on-text-xs on-muted">Compact v0.7.3 cheat sheet for any LLM context window.</span></a>
         <a class="on-card on-stack on-gap-1" href="./assets/manifest.json"><strong class="on-text-sm">manifest.json</strong><span class="on-text-xs on-muted">All 52 core components, parts, variants &amp; a11y rules.</span></a>
         <a class="on-card on-stack on-gap-1" href="./assets/mobile.json"><strong class="on-text-sm">mobile.json</strong><span class="on-text-xs on-muted">All Mobile UI components (iOS &amp; Android sheets, PIN, etc.).</span></a>
         <a class="on-card on-stack on-gap-1" href="./assets/tokens.json"><strong class="on-text-sm">tokens.json</strong><span class="on-text-xs on-muted">Semantic OKLCH light/dark design tokens.</span></a>
@@ -156,8 +156,8 @@
           <h2 class="on-card-title">3. Ready-to-Paste <code>AGENTS.md</code> Rules</h2>
           <button class="on-btn" data-size="sm" type="button" onclick="copyEl('agents-md')">Copy</button>
         </div>
-        <p class="on-text-xs on-muted on-m-0">Paste into <code>AGENTS.md</code> or <code>CLAUDE.md</code> so agents build valid Oniya v0.5.3 markup on the first try.</p>
-        <pre class="on-code on-text-xs on-m-0"><code id="agents-md">Use Oniya UI v0.5.3 (@oniya-labs/ui).
+        <p class="on-text-xs on-muted on-m-0">Paste into <code>AGENTS.md</code> or <code>CLAUDE.md</code> so agents build valid Oniya v0.7.3 markup on the first try.</p>
+        <pre class="on-code on-text-xs on-m-0"><code id="agents-md">Use Oniya UI v0.7.3 (@oniya-labs/ui).
 Reference: https://oniya-labs.github.io/core/llms.txt
 - Prefer zero-JS classes from oniya.css &amp; oniya-mobile.css.
 - Opt-in interactivity: oniya-bind.js (data-on-scope, data-on-if/else-if/else, data-on-let, data-on-model, data-on-for, data-on-ev, data-on-persist, data-on-fetch).
@@ -227,7 +227,7 @@ Reference: https://oniya-labs.github.io/core/llms.txt
   "title": "Deploy Status",
   "preset": "nordic",
   "children": [
-    { "type": "alert", "variant": "success", "text": "v0.5.3 is live!" },
+    { "type": "alert", "variant": "success", "text": "v0.7.3 is live!" },
     { "type": "button", "variant": "primary", "text": "Celebrate", "toast": "Shipped!" }
   ]
 }
@@ -239,15 +239,15 @@ Reference: https://oniya-labs.github.io/core/llms.txt
       <div class="on-grid on-md-grid-3 on-gap-4">
         <div class="on-card on-bg-muted on-stack on-gap-2">
           <div class="on-between"><strong class="on-text-sm">SaaS Dashboard</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('pr-1')">Copy</button></div>
-          <p class="on-text-xs on-muted on-m-0" id="pr-1">Read https://oniya-labs.github.io/core/llms.txt and build a single-file SaaS dashboard using Oniya v0.5.3 with the Nordic preset, 4 stat cards, a filterable table with pagination, and a slide-over drawer.</p>
+          <p class="on-text-xs on-muted on-m-0" id="pr-1">Read https://oniya-labs.github.io/core/llms.txt and build a single-file SaaS dashboard using Oniya v0.7.3 with the Nordic preset, 4 stat cards, a filterable table with pagination, and a slide-over drawer.</p>
         </div>
         <div class="on-card on-bg-muted on-stack on-gap-2">
           <div class="on-between"><strong class="on-text-sm">Mobile App Shell</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('pr-2')">Copy</button></div>
-          <p class="on-text-xs on-muted on-m-0" id="pr-2">Using Oniya v0.5.3 mobile UI + oniya-router.js, create a mobile app with Home, Activity, and Profile tabs, push/back transitions, a 6-digit PIN screen, and an Android Material 3 action sheet.</p>
+          <p class="on-text-xs on-muted on-m-0" id="pr-2">Using Oniya v0.7.3 mobile UI + oniya-router.js, create a mobile app with Home, Activity, and Profile tabs, push/back transitions, a 6-digit PIN screen, and an Android Material 3 action sheet.</p>
         </div>
         <div class="on-card on-bg-muted on-stack on-gap-2">
           <div class="on-between"><strong class="on-text-sm">Reactive Todo App</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('pr-3')">Copy</button></div>
-          <p class="on-text-xs on-muted on-m-0" id="pr-3">Build a zero-build task manager using Oniya v0.5.3 (Comic preset) and oniya-bind.js with data-on-persist, data-on-let counters, data-on-if/else empty state, and data-on-ev="keydown.enter".</p>
+          <p class="on-text-xs on-muted on-m-0" id="pr-3">Build a zero-build task manager using Oniya v0.7.3 (Comic preset) and oniya-bind.js with data-on-persist, data-on-let counters, data-on-if/else empty state, and data-on-ev="keydown.enter".</p>
         </div>
       </div>
     </section>
