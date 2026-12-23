@@ -73,7 +73,7 @@
       "a11y": [
         "Provide aria-label on the dialog and search input."
       ],
-      "example": "<button class=\"on-btn\" data-size=\"sm\" type=\"button\" data-on-open=\"cmd\">Open Command <kbd class=\"on-kbd\">⌘K</kbd></button><dialog id=\"cmd\" class=\"on-cmd\" aria-label=\"Command palette\"><input class=\"on-cmd-input\" placeholder=\"Jump to...\" aria-label=\"Search commands\" /><div class=\"on-cmd-list\"><button class=\"on-cmd-item\" data-on-close>New Project <kbd class=\"on-kbd\">⌘N</kbd></button></div></dialog>"
+      "example": "<button class=\"on-btn\" data-size=\"sm\" type=\"button\" data-on-open=\"cmd\">Open Command <kbd class=\"on-kbd\">\u2318K</kbd></button><dialog id=\"cmd\" class=\"on-cmd\" aria-label=\"Command palette\"><input class=\"on-cmd-input\" placeholder=\"Jump to...\" aria-label=\"Search commands\" /><div class=\"on-cmd-list\"><button class=\"on-cmd-item\" data-on-close>New Project <kbd class=\"on-kbd\">\u2318N</kbd></button></div></dialog>"
     },
     {
       "name": "thinking",
@@ -105,7 +105,7 @@
       "a11y": [
         "Use semantic <ol> or <ul> with readable step status text."
       ],
-      "example": "<ol class=\"on-steps\"><li class=\"on-step\" data-state=\"done\"><span class=\"on-step-dot\" aria-hidden=\"true\"></span><span>Read manifest.json</span><span class=\"on-step-meta\">12ms</span></li><li class=\"on-step\" data-state=\"active\"><span class=\"on-step-dot\" aria-hidden=\"true\"></span><span>Running validate_ui…</span><span class=\"on-step-meta\">running</span></li><li class=\"on-step\"><span class=\"on-step-dot\" aria-hidden=\"true\"></span><span>Apply patch</span><span class=\"on-step-meta\">queued</span></li></ol>"
+      "example": "<ol class=\"on-steps\"><li class=\"on-step\" data-state=\"done\"><span class=\"on-step-dot\" aria-hidden=\"true\"></span><span>Read manifest.json</span><span class=\"on-step-meta\">12ms</span></li><li class=\"on-step\" data-state=\"active\"><span class=\"on-step-dot\" aria-hidden=\"true\"></span><span>Running validate_ui\u2026</span><span class=\"on-step-meta\">running</span></li><li class=\"on-step\"><span class=\"on-step-dot\" aria-hidden=\"true\"></span><span>Apply patch</span><span class=\"on-step-meta\">queued</span></li></ol>"
     },
     {
       "name": "approval-card",
@@ -321,7 +321,7 @@
       "a11y": [
         "Use concise, descriptive <summary> headings."
       ],
-      "example": "<div class=\"on-accordion\"><details class=\"on-accordion-item\" open><summary>How does MCP work?</summary><div class=\"on-accordion-body\">Run oniya mcp over stdio.</div></details><details class=\"on-accordion-item\"><summary>Does it need Node?</summary><div class=\"on-accordion-body\">No—core CSS & Go CLI have zero Node dependency.</div></details></div>"
+      "example": "<div class=\"on-accordion\"><details class=\"on-accordion-item\" open><summary>How does MCP work?</summary><div class=\"on-accordion-body\">Run oniya mcp over stdio.</div></details><details class=\"on-accordion-item\"><summary>Does it need Node?</summary><div class=\"on-accordion-body\">No\u2014core CSS & Go CLI have zero Node dependency.</div></details></div>"
     },
     {
       "name": "header",
@@ -368,7 +368,7 @@
       "a11y": [
         "Wrap footer navigation links in <nav aria-label='Footer'>."
       ],
-      "example": "<footer class=\"on-footer\"><div class=\"on-footer-inner\"><span>© 2026 Oniya Labs</span><nav class=\"on-footer-links\" aria-label=\"Footer\"><a href=\"#\">Docs</a><a href=\"#\">Templates</a><a href=\"#\">GitHub</a></nav></div></footer>"
+      "example": "<footer class=\"on-footer\"><div class=\"on-footer-inner\"><span>\u00a9 2026 Oniya Labs</span><nav class=\"on-footer-links\" aria-label=\"Footer\"><a href=\"#\">Docs</a><a href=\"#\">Templates</a><a href=\"#\">GitHub</a></nav></div></footer>"
     },
     {
       "name": "navbar",
@@ -443,7 +443,7 @@
       "a11y": [
         "Use <ol class='on-steps'> to convey ordered sequence."
       ],
-      "example": "<ol class=\"on-steps\"><li class=\"on-step\" data-status=\"done\"><span class=\"on-step-dot\">✓</span>Init</li><li class=\"on-step\" data-status=\"active\"><span class=\"on-step-dot\">2</span>Build UI</li><li class=\"on-step\"><span class=\"on-step-dot\">3</span>Ship</li></ol>"
+      "example": "<ol class=\"on-steps\"><li class=\"on-step\" data-status=\"done\"><span class=\"on-step-dot\">\u2713</span>Init</li><li class=\"on-step\" data-status=\"active\"><span class=\"on-step-dot\">2</span>Build UI</li><li class=\"on-step\"><span class=\"on-step-dot\">3</span>Ship</li></ol>"
     },
     {
       "name": "table",
@@ -509,7 +509,7 @@
       "a11y": [
         "Pair with descriptive action labels."
       ],
-      "example": "<div class=\"on-row\"><span class=\"on-text-sm\">Search</span><kbd class=\"on-kbd\">⌘</kbd><kbd class=\"on-kbd\">K</kbd></div>"
+      "example": "<div class=\"on-row\"><span class=\"on-text-sm\">Search</span><kbd class=\"on-kbd\">\u2318</kbd><kbd class=\"on-kbd\">K</kbd></div>"
     },
     {
       "name": "code-block",
@@ -602,10 +602,18 @@
       "name": "toast",
       "group": "Feedback",
       "class": "on-toast",
-      "parts": ["on-toast-region"],
+      "parts": [
+        "on-toast-region"
+      ],
       "summary": "Animated pop-up toast notifications via Oniya.toast(message, { variant, ms }).",
-      "variants": ["accent", "success", "danger"],
-      "a11y": ["Rendered inside a role='status' aria-live='polite' container."],
+      "variants": [
+        "accent",
+        "success",
+        "danger"
+      ],
+      "a11y": [
+        "Rendered inside a role='status' aria-live='polite' container."
+      ],
       "example": "<div class=\"on-row\"><button class=\"on-btn\" data-size=\"sm\" type=\"button\" onclick=\"Oniya.toast('Saved changes')\">Default</button><button class=\"on-btn\" data-size=\"sm\" type=\"button\" onclick=\"Oniya.toast('Update available',{variant:'accent'})\">Accent</button><button class=\"on-btn\" data-size=\"sm\" type=\"button\" onclick=\"Oniya.toast('Deployed!',{variant:'success'})\">Success</button><button class=\"on-btn\" data-variant=\"danger\" data-size=\"sm\" type=\"button\" onclick=\"Oniya.toast('Action failed',{variant:'danger'})\">Danger</button></div>"
     },
     {
@@ -623,7 +631,10 @@
       "name": "pagination",
       "group": "Navigation",
       "class": "on-pagination",
-      "parts": ["on-page-btn", "on-page-meta"],
+      "parts": [
+        "on-page-btn",
+        "on-page-meta"
+      ],
       "summary": "Page navigation controls with active page state and optional summary text.",
       "variants": [],
       "a11y": [
@@ -635,7 +646,11 @@
       "name": "drawer",
       "group": "Navigation",
       "class": "on-drawer",
-      "parts": ["on-drawer-head", "on-drawer-body", "on-drawer-foot"],
+      "parts": [
+        "on-drawer-head",
+        "on-drawer-body",
+        "on-drawer-foot"
+      ],
       "summary": "Side slide-over panel built on native HTML <dialog> with left/right placement.",
       "variants": [],
       "a11y": [
@@ -647,7 +662,9 @@
       "name": "input-group",
       "group": "Forms",
       "class": "on-input-group",
-      "parts": ["on-input-addon"],
+      "parts": [
+        "on-input-addon"
+      ],
       "summary": "Input wrapper with joined prefix and/or suffix addons.",
       "variants": [],
       "a11y": [
@@ -659,7 +676,10 @@
       "name": "dropzone",
       "group": "Forms",
       "class": "on-dropzone",
-      "parts": ["on-dropzone-title", "on-dropzone-hint"],
+      "parts": [
+        "on-dropzone-title",
+        "on-dropzone-hint"
+      ],
       "summary": "Dashed file upload zone with drag-over highlight state (data-drag='true').",
       "variants": [],
       "a11y": [
@@ -671,7 +691,12 @@
       "name": "timeline",
       "group": "Data & Display",
       "class": "on-timeline",
-      "parts": ["on-timeline-item", "on-timeline-dot", "on-timeline-time", "on-timeline-body"],
+      "parts": [
+        "on-timeline-item",
+        "on-timeline-dot",
+        "on-timeline-time",
+        "on-timeline-body"
+      ],
       "summary": "Vertical activity, changelog, or audit-log timeline.",
       "variants": [],
       "a11y": [
@@ -683,9 +708,16 @@
       "name": "banner",
       "group": "Feedback",
       "class": "on-banner",
-      "parts": ["on-banner-actions"],
+      "parts": [
+        "on-banner-actions"
+      ],
       "summary": "Inline or full-width announcement banner with semantic variants and action slot.",
-      "variants": ["info", "success", "warning", "danger"],
+      "variants": [
+        "info",
+        "success",
+        "warning",
+        "danger"
+      ],
       "a11y": [
         "Use role='status' for informative banners or role='alert' for urgent warnings."
       ],
@@ -695,7 +727,12 @@
       "name": "diff-view",
       "group": "Agentic",
       "class": "on-diff",
-      "parts": ["on-diff-head", "on-diff-line", "on-diff-add", "on-diff-del"],
+      "parts": [
+        "on-diff-head",
+        "on-diff-line",
+        "on-diff-add",
+        "on-diff-del"
+      ],
       "summary": "Compact unified diff viewer for code edits and AI agent patch previews.",
       "variants": [],
       "a11y": [
@@ -719,13 +756,249 @@
       "name": "collapse",
       "group": "Layout",
       "class": "on-collapse",
-      "parts": ["on-collapse-body"],
+      "parts": [
+        "on-collapse-body"
+      ],
       "summary": "Zero-JS collapsible section/card using native <details> and <summary>.",
       "variants": [],
       "a11y": [
         "Use a clear descriptive heading or label inside <summary>."
       ],
       "example": "<details class=\"on-collapse\" open><summary><span>Section Title</span></summary><div class=\"on-collapse-body on-stack on-gap-3\"><p class=\"on-muted\">Collapsible content.</p></div></details>"
+    },
+    {
+      "name": "stack",
+      "group": "Layout",
+      "class": "on-stack",
+      "parts": [],
+      "summary": "Vertical flex stack with semantic gap utilities (on-gap-1..6).",
+      "variants": [],
+      "a11y": [
+        "Use semantic heading and landmark order inside stacked layouts."
+      ],
+      "example": "<div class=\"on-stack on-gap-2\"><span class=\"on-badge\">Top</span><span class=\"on-badge\">Bottom</span></div>"
+    },
+    {
+      "name": "row",
+      "group": "Layout",
+      "class": "on-row",
+      "parts": [],
+      "summary": "Horizontal flex row with aligned items and optional wrap (on-wrap).",
+      "variants": [],
+      "a11y": [
+        "Keep interactive controls keyboard-reachable in visual order."
+      ],
+      "example": "<div class=\"on-row on-wrap on-gap-2\"><button class=\"on-btn\" data-size=\"sm\" type=\"button\">One</button><button class=\"on-btn\" data-size=\"sm\" type=\"button\">Two</button></div>"
+    },
+    {
+      "name": "grid",
+      "group": "Layout",
+      "class": "on-grid",
+      "parts": [],
+      "summary": "Responsive 1\u20134 or 12-column CSS grid (on-grid-2, on-md-grid-3, etc.).",
+      "variants": [],
+      "a11y": [
+        "Preserve logical DOM reading order across columns."
+      ],
+      "example": "<div class=\"on-grid on-grid-2 on-gap-2\"><div class=\"on-card\">Col 1</div><div class=\"on-card\">Col 2</div></div>"
+    },
+    {
+      "name": "between",
+      "group": "Layout",
+      "class": "on-between",
+      "parts": [],
+      "summary": "Space-between flex row for headers, toolbars, and key-value rows.",
+      "variants": [],
+      "a11y": [
+        "Ensure wrapped controls retain clear spacing."
+      ],
+      "example": "<div class=\"on-between\"><strong>Plan</strong><span class=\"on-badge\" data-variant=\"success\">Pro</span></div>"
+    },
+    {
+      "name": "center",
+      "group": "Layout",
+      "class": "on-center",
+      "parts": [],
+      "summary": "Centered flex container for icons, empty states, and modals.",
+      "variants": [],
+      "a11y": [
+        "Provide text or aria-label for centered icon-only content."
+      ],
+      "example": "<div class=\"on-center on-p-4 on-bg-muted on-rounded-md\"><span class=\"on-badge\">Centered</span></div>"
+    },
+    {
+      "name": "heading",
+      "group": "Typography",
+      "class": "on-heading",
+      "parts": [],
+      "summary": "Display heading utility with tight tracking.",
+      "variants": [],
+      "a11y": [
+        "Use semantic <h1>-<h3> elements matching document hierarchy."
+      ],
+      "example": "<h2 class=\"on-heading\">Section Heading</h2>"
+    },
+    {
+      "name": "subheading",
+      "group": "Typography",
+      "class": "on-subheading",
+      "parts": [],
+      "summary": "Secondary section heading utility.",
+      "variants": [],
+      "a11y": [
+        "Pair with descriptive body copy."
+      ],
+      "example": "<h3 class=\"on-subheading\">Subheading</h3>"
+    },
+    {
+      "name": "caption",
+      "group": "Typography",
+      "class": "on-caption",
+      "parts": [],
+      "summary": "Small muted caption or figure label.",
+      "variants": [],
+      "a11y": [
+        "Maintain readable contrast for small text."
+      ],
+      "example": "<span class=\"on-caption\">Updated 2 minutes ago</span>"
+    },
+    {
+      "name": "text-mono",
+      "group": "Typography",
+      "class": "on-mono",
+      "parts": [],
+      "summary": "Monospace font utility for IDs, keys, and snippets.",
+      "variants": [],
+      "a11y": [
+        "Avoid using monospace alone to convey status."
+      ],
+      "example": "<span class=\"on-mono on-text-xs\">SHIP-101</span>"
+    },
+    {
+      "name": "muted-text",
+      "group": "Typography",
+      "class": "on-muted",
+      "parts": [],
+      "summary": "Muted foreground color utility for secondary descriptions.",
+      "variants": [],
+      "a11y": [
+        "Meets semantic contrast tokens in light and dark themes."
+      ],
+      "example": "<p class=\"on-muted on-text-sm\">Secondary helper text.</p>"
+    },
+    {
+      "name": "fade-in",
+      "group": "Motion",
+      "class": "on-fade-in",
+      "parts": [],
+      "summary": "Smooth entrance opacity animation utility.",
+      "variants": [],
+      "a11y": [
+        "Automatically disabled under prefers-reduced-motion."
+      ],
+      "example": "<div class=\"on-badge on-fade-in\">Fade In</div>"
+    },
+    {
+      "name": "slide-up",
+      "group": "Motion",
+      "class": "on-slide-up",
+      "parts": [],
+      "summary": "Subtle upward entrance animation utility.",
+      "variants": [],
+      "a11y": [
+        "Automatically disabled under prefers-reduced-motion."
+      ],
+      "example": "<div class=\"on-badge on-slide-up\">Slide Up</div>"
+    },
+    {
+      "name": "scale-in",
+      "group": "Motion",
+      "class": "on-scale-in",
+      "parts": [],
+      "summary": "Spring-like scale entrance animation utility.",
+      "variants": [],
+      "a11y": [
+        "Automatically disabled under prefers-reduced-motion."
+      ],
+      "example": "<div class=\"on-badge on-scale-in\">Scale In</div>"
+    },
+    {
+      "name": "pulse",
+      "group": "Motion",
+      "class": "on-pulse",
+      "parts": [],
+      "summary": "Continuous gentle opacity pulse for live status indicators.",
+      "variants": [],
+      "a11y": [
+        "Pair with visible status text, not animation alone."
+      ],
+      "example": "<span class=\"on-badge on-pulse\" data-variant=\"success\">Live</span>"
+    },
+    {
+      "name": "spin",
+      "group": "Motion",
+      "class": "on-spin",
+      "parts": [],
+      "summary": "Continuous 360-degree rotation for loading icons.",
+      "variants": [],
+      "a11y": [
+        "Use aria-hidden=\"true\" on decorative spinning icons."
+      ],
+      "example": "<i class=\"on-icon on-icon-sparkles on-spin\" aria-hidden=\"true\"></i>"
+    },
+    {
+      "name": "bounce",
+      "group": "Motion",
+      "class": "on-bounce",
+      "parts": [],
+      "summary": "Subtle vertical bounce attention utility.",
+      "variants": [],
+      "a11y": [
+        "Respects prefers-reduced-motion automatically."
+      ],
+      "example": "<span class=\"on-badge on-bounce\" data-variant=\"accent\">New</span>"
+    },
+    {
+      "name": "list-view",
+      "group": "Data & Display",
+      "class": "on-list",
+      "parts": [
+        "on-list-item"
+      ],
+      "summary": "Bordered vertical list container with interactive list items.",
+      "variants": [],
+      "a11y": [
+        "Use semantic <ul> or <nav> with clear item labels."
+      ],
+      "example": "<div class=\"on-list\"><a class=\"on-list-item\" href=\"#\">Account Settings</a><a class=\"on-list-item\" href=\"#\">API Keys</a></div>"
+    },
+    {
+      "name": "appbar",
+      "group": "Navigation",
+      "class": "on-appbar",
+      "parts": [
+        "on-appbar-title"
+      ],
+      "summary": "Sticky top application bar with centered/aligned title slot.",
+      "variants": [],
+      "a11y": [
+        "Use <header> landmark for top-level app bars."
+      ],
+      "example": "<header class=\"on-appbar\"><strong class=\"on-appbar-title\">Oniya App</strong></header>"
+    },
+    {
+      "name": "tabbar",
+      "group": "Navigation",
+      "class": "on-tabbar",
+      "parts": [
+        "on-tabbar-item"
+      ],
+      "summary": "Bottom navigation bar with active aria-current=\"page\" state.",
+      "variants": [],
+      "a11y": [
+        "Mark active destination with aria-current=\"page\"."
+      ],
+      "example": "<nav class=\"on-tabbar\" aria-label=\"Bottom tabs\"><a class=\"on-tabbar-item\" href=\"#\" aria-current=\"page\">Home</a><a class=\"on-tabbar-item\" href=\"#\">Profile</a></nav>"
     }
   ],
   "patterns": [

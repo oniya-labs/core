@@ -3,7 +3,7 @@
 > Polyglot, low-RAM, agent-native UI framework. Zero-JS core CSS, opt-in Mobile UI, 9 Signature Style Themes, zero-dep micro reactivity (`oniya-bind.js`), mobile-ready router (`oniya-router.js`), Markdown UI compiler (`.oniya.md`), Go CLI, and stdio MCP server.
 
 ## CDN Assets (Drop-In)
-- Core CSS (53 components, ~9.7 KB gz): https://oniya-labs.github.io/core/assets/oniya.css
+- Core CSS (72 components, ~9.7 KB gz): https://oniya-labs.github.io/core/assets/oniya.css
 - Mobile UI CSS (72 components, ~3.9 KB gz): https://oniya-labs.github.io/core/assets/oniya-mobile.css
 - Signature Themes CSS (9 presets, ~2.0 KB gz): https://oniya-labs.github.io/core/assets/oniya-themes.css
 - Icons (300 Lite / 1,000 Full): https://oniya-labs.github.io/core/assets/oniya-icons-line.css
@@ -16,7 +16,7 @@
 - Ultra-slim IoT CSS (~624 B gz): https://oniya-labs.github.io/core/assets/oniya-lite.css
 
 ## Machine-Readable JSON Manifests
-- Core Components (53): https://oniya-labs.github.io/core/assets/manifest.json
+- Core Components (72): https://oniya-labs.github.io/core/assets/manifest.json
 - Mobile Components (48): https://oniya-labs.github.io/core/assets/mobile.json
 - Design Tokens (OKLCH): https://oniya-labs.github.io/core/assets/tokens.json
 - Icons (Lite): https://oniya-labs.github.io/core/assets/icons.json

@@ -5,7 +5,7 @@ This project uses **Oniya UI v0.7.3** (`@oniya-labs/ui`) — a polyglot, low-RAM
 ## Reference
 - Compact LLM cheat sheet: `https://oniya-labs.github.io/core/llms.txt`
 - Zero-install ESM compiler (unpkg): https://unpkg.com/@oniya-labs/ui/index.mjs (`renderMarkdown`, `renderAPI`, `renderOpenAPI`, `validateMarkup`)
-- Core manifest (53 components): `oniya/manifest.json`
+- Core manifest (72 components): `oniya/manifest.json`
 - Mobile manifest (72 components): `oniya/mobile.json`
 - Tokens (OKLCH): `oniya/tokens.json`
 
