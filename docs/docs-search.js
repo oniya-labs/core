@@ -35,6 +35,17 @@
   // Inject Search button with Ctrl+K hint into header
   const headerActions = document.querySelector(".site-header .on-row, .site-header .nav-bar");
   const themeBtn = document.querySelector("[data-on-theme-toggle]");
+  if (themeBtn) {
+    const syncThemeIcon = () => {
+      const dark = document.documentElement.getAttribute("data-on-theme") === "dark" ||
+        (!document.documentElement.getAttribute("data-on-theme") && window.matchMedia?.("(prefers-color-scheme: dark)").matches);
+      themeBtn.innerHTML = `<i class="on-icon ${dark ? "on-icon-sun" : "on-icon-moon"}" aria-hidden="true"></i>`;
+      themeBtn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+      themeBtn.setAttribute("title", dark ? "Switch to light theme" : "Switch to dark theme");
+    };
+    syncThemeIcon();
+    themeBtn.addEventListener("click", () => setTimeout(syncThemeIcon, 0));
+  }
   const btn = document.createElement("button");
   btn.type = "button";
   btn.className = "on-btn";
