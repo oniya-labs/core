@@ -20,6 +20,7 @@
     { t: "Bind (oniya-bind.js)", u: "bind.html", d: "Opt-in reactive directives: data-on-let, model, for, persist, fetch" },
     { t: "Alpine.js + Oniya", u: "alpine.html", d: "Use Alpine.js (x-data, x-model, x-for, @click) via unpkg with Oniya CSS" },
     { t: "Motion (oniya-motion.js)", u: "motion.html", d: "Scroll reveals (data-on-reveal), stagger delays & CSS keyframes" },
+    { t: "i18n (oniya-i18n.js)", u: "i18n.html", d: "Declarative localization, RTL support & localStorage persistence" },
     { t: "Database (@oniya-labs/ui/db)", u: "db.html", d: "SQLite, Turso, MongoDB, Postgres, Upstash & pure-Go oniya db CLI" },
     { t: "Plugins Marketplace", u: "plugins.html", d: "Router, Bind, Validate, Motion, Stream, Spec & DB micro-plugins" },
     { t: "Theme Builder (18 Presets)", u: "theme.html", d: "OKLCH palettes, custom hex colors & 18 signature theme presets" },
@@ -162,7 +163,7 @@
               ["Examples", "examples.html"], ["Polyglot", "polyglot.html"],
               ["Markdown UI", "markdown.html"], ["Markdown API", "api.html"],
               ["Alpine.js", "alpine.html"], ["Motion", "motion.html"],
-              ["Database (DB)", "db.html"], ["Theme Builder", "theme.html"],
+              ["i18n", "i18n.html"], ["Database (DB)", "db.html"], ["Theme Builder", "theme.html"],
               ["Forms", "forms.html"], ["Icons", "icons.html"],
               ["Mobile UI (72)", "mobile.html"], ["Prompt Builder", "ai.html#prompt-builder"]
             ])}
