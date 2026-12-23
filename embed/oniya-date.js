@@ -1,7 +1,7 @@
 /*
- * Oniya Date v0.7.5 — Zero-dependency Moment-style date helpers & date/time picker.
+ * Oniya Date v0.7.5 — Zero-dependency Moment-style date helpers & custom Oniya Date/Time Picker.
  * JS: OniyaDate.format(d, fmt), fromNow(d), add(d, n, unit), diff(a, b, unit)
- * HTML: <time data-on-date="2026-12-23" data-on-format="relative|YYYY-MM-DD HH:mm"> and <input data-on-picker="date|datetime|time">
+ * HTML: <time data-on-date="..." data-on-format="relative|YYYY-MM-DD HH:mm"> and <input data-on-picker="date|datetime|time">
  */
 (() => {
   const pad = (n) => String(n).padStart(2, "0");
@@ -53,33 +53,116 @@
     return Math.round(ms / 86400000);
   };
 
+  let openPop = null;
+  const closePop = () => { if (openPop) { openPop.hidden = true; openPop = null; } };
+  document.addEventListener("click", (e) => {
+    if (openPop && !openPop.contains(e.target) && !e.target.closest?.("[data-on-picker]")) closePop();
+  });
+
   const enhancePickers = (root = document) => {
     root.querySelectorAll("input[data-on-picker]").forEach((inp) => {
       if (inp.dataset.onPickerReady) return;
       inp.dataset.onPickerReady = "1";
       const mode = inp.dataset.onPicker || "date";
-      if (inp.type === "text") inp.type = mode === "datetime" ? "datetime-local" : mode === "time" ? "time" : "date";
-      const bar = document.createElement("div");
-      bar.className = "on-row on-wrap on-gap-1";
-      bar.style.marginTop = "0.35rem";
-      const presets = mode === "time"
-        ? [["Now", 0, "minute"], ["+1h", 1, "hour"], ["+3h", 3, "hour"]]
-        : [["Today", 0, "day"], ["Tomorrow", 1, "day"], ["+7d", 7, "day"]];
-      for (const [label, n, unit] of presets) {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "on-btn";
-        b.setAttribute("data-size", "sm");
-        b.textContent = label;
-        b.addEventListener("click", () => {
-          const val = add(new Date(), n, unit);
-          inp.value = mode === "datetime" ? format(val, "YYYY-MM-DDTHH:mm") : mode === "time" ? format(val, "HH:mm") : format(val, "YYYY-MM-DD");
-          inp.dispatchEvent(new Event("input", { bubbles: true }));
-          inp.dispatchEvent(new Event("change", { bubbles: true }));
-        });
-        bar.appendChild(b);
-      }
-      inp.insertAdjacentElement("afterend", bar);
+      inp.type = "text";
+      inp.readOnly = true;
+      inp.style.cursor = "pointer";
+      if (!inp.placeholder) inp.placeholder = mode === "datetime" ? "YYYY-MM-DD HH:mm" : mode === "time" ? "HH:mm" : "YYYY-MM-DD";
+
+      const wrap = document.createElement("div");
+      wrap.style.position = "relative";
+      inp.parentNode.insertBefore(wrap, inp);
+      wrap.appendChild(inp);
+
+      const pop = document.createElement("div");
+      pop.className = "on-card on-stack on-gap-2";
+      pop.hidden = true;
+      pop.style.cssText = "position:absolute;top:calc(100% + 0.35rem);left:0;z-index:60;width:18.5rem;padding:0.8rem;box-shadow:var(--on-shadow-md)";
+      wrap.appendChild(pop);
+
+      let sel = inp.value ? toDate(inp.value) : new Date();
+      if (Number.isNaN(sel.getTime())) sel = new Date();
+      let viewY = sel.getFullYear(), viewM = sel.getMonth();
+
+      const commit = (d) => {
+        sel = d;
+        inp.value = mode === "datetime" ? format(d, "YYYY-MM-DD HH:mm") : mode === "time" ? format(d, "HH:mm") : format(d, "YYYY-MM-DD");
+        inp.dispatchEvent(new Event("input", { bubbles: true }));
+        inp.dispatchEvent(new Event("change", { bubbles: true }));
+      };
+
+      const renderPop = () => {
+        const parts = [];
+        if (mode !== "time") {
+          parts.push(`<div class="on-between"><button class="on-btn" data-size="sm" type="button" data-nav="-1">&lt;</button><strong class="on-text-sm">${MONTHS[viewM]} ${viewY}</strong><button class="on-btn" data-size="sm" type="button" data-nav="1">&gt;</button></div>`);
+          parts.push(`<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:0.2rem;text-align:center;font-size:0.7rem;color:var(--on-fg-muted)">${["Su","Mo","Tu","We","Th","Fr","Sa"].map((d) => `<span>${d}</span>`).join("")}</div>`);
+          const first = new Date(viewY, viewM, 1).getDay();
+          const daysInM = new Date(viewY, viewM + 1, 0).getDate();
+          const cells = [];
+          for (let i = 0; i < first; i++) cells.push(`<span></span>`);
+          const curStr = inp.value ? format(sel, "YYYY-MM-DD") : "";
+          const todayStr = format(new Date(), "YYYY-MM-DD");
+          for (let day = 1; day <= daysInM; day++) {
+            const ds = `${viewY}-${pad(viewM + 1)}-${pad(day)}`;
+            const isSel = ds === curStr;
+            const isToday = ds === todayStr;
+            cells.push(`<button class="on-btn" data-size="sm" type="button" data-day="${day}" ${isSel ? 'data-variant="primary"' : ""} style="padding:0.25rem 0;justify-content:center;${isToday && !isSel ? "border-color:var(--on-accent)" : ""}">${day}</button>`);
+          }
+          parts.push(`<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:0.2rem">${cells.join("")}</div>`);
+        }
+        if (mode === "datetime" || mode === "time") {
+          const hrs = Array.from({ length: 24 }, (_, h) => `<option value="${h}" ${sel.getHours() === h ? "selected" : ""}>${pad(h)}</option>`).join("");
+          const mins = Array.from({ length: 12 }, (_, i) => i * 5).map((m) => `<option value="${m}" ${Math.floor(sel.getMinutes() / 5) * 5 === m ? "selected" : ""}>${pad(m)}</option>`).join("");
+          parts.push(`<div class="on-row on-gap-2" style="align-items:center"><span class="on-text-xs on-muted">Time</span><select class="on-select" data-hr style="width:auto;height:1.9rem;padding:0 1.5rem 0 0.5rem">${hrs}</select><span>:</span><select class="on-select" data-min style="width:auto;height:1.9rem;padding:0 1.5rem 0 0.5rem">${mins}</select></div>`);
+        }
+        parts.push(`<div class="on-between on-gap-1"><div class="on-row on-gap-1"><button class="on-btn" data-size="sm" type="button" data-q="0">Today</button><button class="on-btn" data-size="sm" type="button" data-q="7">+7d</button></div><button class="on-btn" data-variant="ghost" data-size="sm" type="button" data-clr>Clear</button></div>`);
+        pop.innerHTML = parts.join("");
+      };
+
+      pop.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const nav = e.target.closest("[data-nav]");
+        if (nav) {
+          viewM += Number(nav.dataset.nav);
+          if (viewM < 0) { viewM = 11; viewY--; } else if (viewM > 11) { viewM = 0; viewY++; }
+          return renderPop();
+        }
+        const dayBtn = e.target.closest("[data-day]");
+        if (dayBtn) {
+          const next = new Date(viewY, viewM, Number(dayBtn.dataset.day), sel.getHours(), sel.getMinutes());
+          commit(next);
+          if (mode === "date") closePop(); else renderPop();
+          return;
+        }
+        const q = e.target.closest("[data-q]");
+        if (q) {
+          const next = add(new Date(), Number(q.dataset.q), "day");
+          viewY = next.getFullYear(); viewM = next.getMonth();
+          commit(next);
+          if (mode === "date") closePop(); else renderPop();
+          return;
+        }
+        if (e.target.closest("[data-clr]")) { inp.value = ""; closePop(); }
+      });
+
+      pop.addEventListener("change", () => {
+        const h = pop.querySelector("[data-hr]")?.value;
+        const m = pop.querySelector("[data-min]")?.value;
+        if (h !== undefined || m !== undefined) {
+          const next = new Date(sel);
+          if (h !== undefined) next.setHours(Number(h));
+          if (m !== undefined) next.setMinutes(Number(m));
+          commit(next);
+        }
+      });
+
+      inp.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (openPop && openPop !== pop) closePop();
+        pop.hidden = !pop.hidden;
+        openPop = pop.hidden ? null : pop;
+        if (!pop.hidden) renderPop();
+      });
     });
   };
 
