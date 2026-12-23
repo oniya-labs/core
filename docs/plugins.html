@@ -117,8 +117,24 @@
         <a href="./index.html">Home</a><span aria-hidden="true">/</span><span>Plugins</span>
       </nav>
       <h1 class="on-heading" style="margin-top:0.5rem;font-size:2rem">Oniya Plugins Marketplace <span class="on-badge" data-variant="success">Opt-In · unpkg</span></h1>
-      <p class="on-muted on-text" style="margin-top:0.35rem;max-width:46rem">Keep Oniya Core zero-JS and tiny. Drop in only the micro-plugins you need via <code>unpkg</code> or local <code>./assets/</code>.</p>
+      <p class="on-muted on-text" style="margin-top:0.35rem;max-width:46rem">Keep Oniya Core zero-JS and tiny. Drop in only the micro-plugins you need via <code>unpkg</code>, <code>oniya add &lt;plugin&gt;</code>, <code>oniya.toml</code> <code>[plugins]</code>, or <code>.oniya.md</code> frontmatter.</p>
     </div>
+
+    <section class="on-card on-grid on-md-grid-2 on-gap-4">
+      <div class="on-stack on-gap-2">
+        <strong class="on-text-xs on-muted">1. In Markdown UI (<code>.oniya.md</code> frontmatter)</strong>
+        <pre class="on-code on-text-xs on-m-0"><code>---
+title: Analytics
+plugins: charts, table, qr
+---</code></pre>
+      </div>
+      <div class="on-stack on-gap-2">
+        <strong class="on-text-xs on-muted">2. In <code>oniya.toml</code> or CLI</strong>
+        <pre class="on-code on-text-xs on-m-0"><code>[plugins]
+enable = ["charts", "table", "qr"]
+# or: oniya add charts --out ./oniya-charts.js</code></pre>
+      </div>
+    </section>
 
     <div class="on-between on-wrap on-gap-2">
       <div class="on-row on-wrap on-gap-2" id="plugin-tabs">
@@ -137,105 +153,120 @@
     <section class="on-grid on-sm-grid-2 on-lg-grid-3 on-gap-4" id="plugin-grid">
       <article class="on-card on-stack on-gap-2" data-cat="routing">
         <div class="on-between"><strong>oniya-router.js</strong><span class="on-badge" data-variant="success">~2.4 KB gz</span></div>
-        <p class="on-text-xs on-muted on-m-0">Client-side hash &amp; history SPA router with native View Transitions and mobile push/back animations.</p>
+        <p class="on-text-xs on-muted on-m-0">Client-side hash &amp; history SPA router with View Transitions and mobile push/back animations.</p>
+        <p class="on-text-xs on-muted on-m-0"><strong>Attrs/API:</strong> <code>data-on-link</code>, <code>data-on-transition</code>, <code>OniyaRouter.go()</code> · <strong>CLI:</strong> <code>oniya add router</code></p>
         <pre class="on-code on-text-xs on-m-0"><code id="p-router">&lt;script src="https://unpkg.com/@oniya-labs/ui/oniya-router.js" defer&gt;&lt;/script&gt;</code></pre>
         <div class="on-between"><a class="on-btn" data-size="sm" href="./router.html">Docs</a><button class="on-btn" data-size="sm" type="button" onclick="copyEl('p-router')">Copy</button></div>
       </article>
 
       <article class="on-card on-stack on-gap-2" data-cat="reactivity">
         <div class="on-between"><strong>oniya-bind.js</strong><span class="on-badge" data-variant="success">~4.5 KB gz</span></div>
-        <p class="on-text-xs on-muted on-m-0">Declarative HTML directives: <code>data-on-let</code>, <code>model</code>, <code>for</code>, <code>if</code>, <code>persist</code>, and <code>fetch</code>.</p>
+        <p class="on-text-xs on-muted on-m-0">Declarative HTML directives for reactive state, loops, storage &amp; API fetching.</p>
+        <p class="on-text-xs on-muted on-m-0"><strong>Attrs/API:</strong> <code>data-on-let</code>, <code>model</code>, <code>for</code>, <code>if</code>, <code>persist</code>, <code>fetch</code> · <strong>CLI:</strong> <code>oniya add bind</code></p>
         <pre class="on-code on-text-xs on-m-0"><code id="p-bind">&lt;script src="https://unpkg.com/@oniya-labs/ui/oniya-bind.js" defer&gt;&lt;/script&gt;</code></pre>
         <div class="on-between"><a class="on-btn" data-size="sm" href="./bind.html">Docs</a><button class="on-btn" data-size="sm" type="button" onclick="copyEl('p-bind')">Copy</button></div>
       </article>
 
       <article class="on-card on-stack on-gap-2" data-cat="reactivity">
         <div class="on-between"><strong>Alpine.js</strong><span class="on-badge">Ecosystem · unpkg</span></div>
-        <p class="on-text-xs on-muted on-m-0">Prefer Alpine syntax (<code>x-data</code>, <code>x-show</code>, <code>@click</code>)? Pairs cleanly with zero-JS <code>oniya.css</code>.</p>
+        <p class="on-text-xs on-muted on-m-0">Prefer Alpine syntax? Pairs cleanly with zero-JS <code>oniya.css</code> and all Oniya themes.</p>
+        <p class="on-text-xs on-muted on-m-0"><strong>Attrs/API:</strong> <code>x-data</code>, <code>x-show</code>, <code>x-model</code>, <code>@click</code> · <strong>Use:</strong> CDN or npm</p>
         <pre class="on-code on-text-xs on-m-0"><code id="p-alpine">&lt;script defer src="https://unpkg.com/alpinejs@3/dist/cdn.min.js"&gt;&lt;/script&gt;</code></pre>
         <div class="on-between"><a class="on-btn" data-size="sm" href="./alpine.html">Docs</a><button class="on-btn" data-size="sm" type="button" onclick="copyEl('p-alpine')">Copy</button></div>
       </article>
 
       <article class="on-card on-stack on-gap-2" data-cat="validation">
-        <div class="on-between"><strong>oniya-validate.js</strong><span class="on-badge" data-variant="accent">Opt-in · unpkg</span></div>
-        <p class="on-text-xs on-muted on-m-0">Zero-dep form validation via <code>data-on-validate</code> and <code>data-on-rule="required|email|min:3"</code>.</p>
+        <div class="on-between"><strong>oniya-validate.js</strong><span class="on-badge" data-variant="success">~1.0 KB gz</span></div>
+        <p class="on-text-xs on-muted on-m-0">Zero-dep HTML5 form validation with custom rules and inline error messages.</p>
+        <p class="on-text-xs on-muted on-m-0"><strong>Attrs/API:</strong> <code>data-on-validate</code>, <code>data-on-rule="required|email|min:3"</code> · <strong>CLI:</strong> <code>oniya add validate</code></p>
         <pre class="on-code on-text-xs on-m-0"><code id="p-val">&lt;script src="https://unpkg.com/@oniya-labs/ui/oniya-validate.js" defer&gt;&lt;/script&gt;</code></pre>
         <div class="on-between"><a class="on-btn" data-size="sm" href="./forms.html">Forms Docs</a><button class="on-btn" data-size="sm" type="button" onclick="copyEl('p-val')">Copy</button></div>
       </article>
 
       <article class="on-card on-stack on-gap-2" data-cat="animation">
-        <div class="on-between"><strong>oniya-motion.js</strong><span class="on-badge" data-variant="accent">Opt-in · unpkg</span></div>
-        <p class="on-text-xs on-muted on-m-0">IntersectionObserver scroll reveals (<code>data-on-reveal="fade-up|scale"</code>) &amp; stagger delays.</p>
+        <div class="on-between"><strong>oniya-motion.js</strong><span class="on-badge" data-variant="success">~1.3 KB gz</span></div>
+        <p class="on-text-xs on-muted on-m-0">IntersectionObserver scroll reveals, hover/press effects &amp; multi-motion combos.</p>
+        <p class="on-text-xs on-muted on-m-0"><strong>Attrs/API:</strong> <code>data-on-reveal="fade-up|scale"</code>, <code>data-on-stagger</code> · <strong>CLI:</strong> <code>oniya add motion</code></p>
         <pre class="on-code on-text-xs on-m-0"><code id="p-mot">&lt;script src="https://unpkg.com/@oniya-labs/ui/oniya-motion.js" defer&gt;&lt;/script&gt;</code></pre>
         <div class="on-between"><a class="on-btn" data-size="sm" href="./motion.html">Docs</a><button class="on-btn" data-size="sm" type="button" onclick="copyEl('p-mot')">Copy</button></div>
       </article>
 
       <article class="on-card on-stack on-gap-2" data-cat="i18n">
-        <div class="on-between"><strong>oniya-i18n.js</strong><span class="on-badge" data-variant="accent">Opt-in · unpkg</span></div>
-        <p class="on-text-xs on-muted on-m-0">Declarative localization (<code>data-on-i18n</code>), interpolation, RTL &amp; <code>localStorage</code> persistence.</p>
+        <div class="on-between"><strong>oniya-i18n.js</strong><span class="on-badge" data-variant="success">~1.2 KB gz</span></div>
+        <p class="on-text-xs on-muted on-m-0">Declarative localization with interpolation, RTL support &amp; <code>localStorage</code> persistence.</p>
+        <p class="on-text-xs on-muted on-m-0"><strong>Attrs/API:</strong> <code>data-on-i18n</code>, <code>OniyaI18n.setLocale()</code> · <strong>CLI:</strong> <code>oniya add i18n</code></p>
         <pre class="on-code on-text-xs on-m-0"><code id="p-i18n">&lt;script src="https://unpkg.com/@oniya-labs/ui/oniya-i18n.js" defer&gt;&lt;/script&gt;</code></pre>
         <div class="on-between"><a class="on-btn" data-size="sm" href="./i18n.html">Docs</a><button class="on-btn" data-size="sm" type="button" onclick="copyEl('p-i18n')">Copy</button></div>
       </article>
 
       <article class="on-card on-stack on-gap-2" data-cat="validation">
-        <div class="on-between"><strong>oniya-date.js</strong><span class="on-badge" data-variant="accent">Opt-in · unpkg</span></div>
-        <p class="on-text-xs on-muted on-m-0">Moment-style date helpers (<code>format</code>, <code>fromNow</code>, <code>add</code>) &amp; quick-preset <code>data-on-picker</code> inputs.</p>
+        <div class="on-between"><strong>oniya-date.js</strong><span class="on-badge" data-variant="success">~3.3 KB gz</span></div>
+        <p class="on-text-xs on-muted on-m-0">Moment-style date formatting, relative time &amp; quick-preset date-time picker inputs.</p>
+        <p class="on-text-xs on-muted on-m-0"><strong>Attrs/API:</strong> <code>data-on-picker</code>, <code>OniyaDate.format/fromNow/add()</code> · <strong>CLI:</strong> <code>oniya add date</code></p>
         <pre class="on-code on-text-xs on-m-0"><code id="p-date">&lt;script src="https://unpkg.com/@oniya-labs/ui/oniya-date.js" defer&gt;&lt;/script&gt;</code></pre>
         <div class="on-between"><a class="on-btn" data-size="sm" href="./date.html">Docs</a><button class="on-btn" data-size="sm" type="button" onclick="copyEl('p-date')">Copy</button></div>
       </article>
 
       <article class="on-card on-stack on-gap-2" data-cat="ai">
-        <div class="on-between"><strong>oniya-charts.js</strong><span class="on-badge" data-variant="accent">Opt-in · unpkg</span></div>
-        <p class="on-text-xs on-muted on-m-0">Zero-dep 21 SVG chart types (bar, hbar, stacked, grouped, line, step, spline, sparkline, donut, pie, gauge, radial, radar, funnel, heatmap, scatter, bubble, bullet, waterfall, lollipop &amp; combo) styled with Oniya OKLCH tokens.</p>
+        <div class="on-between"><strong>oniya-charts.js</strong><span class="on-badge" data-variant="success">~7.3 KB gz</span></div>
+        <p class="on-text-xs on-muted on-m-0">21 zero-dep animated SVG chart types (bar, line, spline, donut, gauge, radar, heatmap, scatter, bubble, bullet, waterfall, lollipop &amp; combo).</p>
+        <p class="on-text-xs on-muted on-m-0"><strong>Attrs/API:</strong> <code>data-on-chart</code>, <code>data-colors</code>, <code>data-font-size</code>, <code>OniyaCharts.render()</code> · <strong>CLI:</strong> <code>oniya add charts</code></p>
         <pre class="on-code on-text-xs on-m-0"><code id="p-charts">&lt;script src="https://unpkg.com/@oniya-labs/ui/oniya-charts.js" defer&gt;&lt;/script&gt;</code></pre>
         <div class="on-between"><a class="on-btn" data-size="sm" href="./charts.html">Docs</a><button class="on-btn" data-size="sm" type="button" onclick="copyEl('p-charts')">Copy</button></div>
       </article>
 
       <article class="on-card on-stack on-gap-2" data-cat="ui">
-        <div class="on-between"><strong>oniya-table.js</strong><span class="on-badge" data-variant="accent">Opt-in · unpkg</span></div>
-        <p class="on-text-xs on-muted on-m-0">Zero-dep Smart DataGrid: live search, column sorting, pagination, row selection, CSV &amp; JSON export on any <code>&lt;table data-on-table&gt;</code>.</p>
+        <div class="on-between"><strong>oniya-table.js</strong><span class="on-badge" data-variant="success">~9.2 KB gz</span></div>
+        <p class="on-text-xs on-muted on-m-0">Smart DataGrid: field search, operator filters (<code>&gt;</code>, <code>..</code>), sort, inline edit, bulk actions &amp; CSV/JSON/Print.</p>
+        <p class="on-text-xs on-muted on-m-0"><strong>Attrs/API:</strong> <code>data-on-table</code>, <code>data-editable</code>, <code>data-bulk-actions</code>, <code>data-bg</code> · <strong>CLI:</strong> <code>oniya add table</code></p>
         <pre class="on-code on-text-xs on-m-0"><code id="p-table">&lt;script src="https://unpkg.com/@oniya-labs/ui/oniya-table.js" defer&gt;&lt;/script&gt;</code></pre>
         <div class="on-between"><a class="on-btn" data-size="sm" href="./table.html">Docs</a><button class="on-btn" data-size="sm" type="button" onclick="copyEl('p-table')">Copy</button></div>
       </article>
 
       <article class="on-card on-stack on-gap-2" data-cat="ui">
-        <div class="on-between"><strong>oniya-qr.js</strong><span class="on-badge" data-variant="accent">Opt-in · unpkg</span></div>
-        <p class="on-text-xs on-muted on-m-0">Zero-dep scannable SVG QR codes (Byte mode) &amp; Code 128-B barcodes with custom colors and SVG download.</p>
+        <div class="on-between"><strong>oniya-qr.js</strong><span class="on-badge" data-variant="success">~4.4 KB gz</span></div>
+        <p class="on-text-xs on-muted on-m-0">Scannable SVG QR codes (V1–V10, ECC-M for center icons) &amp; Code 128-B barcodes.</p>
+        <p class="on-text-xs on-muted on-m-0"><strong>Attrs/API:</strong> <code>data-on-qr</code>, <code>data-icon</code>, <code>data-on-barcode</code>, <code>OniyaQR.downloadSVG()</code> · <strong>CLI:</strong> <code>oniya add qr</code></p>
         <pre class="on-code on-text-xs on-m-0"><code id="p-qr">&lt;script src="https://unpkg.com/@oniya-labs/ui/oniya-qr.js" defer&gt;&lt;/script&gt;</code></pre>
         <div class="on-between"><a class="on-btn" data-size="sm" href="./qr.html">Docs</a><button class="on-btn" data-size="sm" type="button" onclick="copyEl('p-qr')">Copy</button></div>
       </article>
 
       <article class="on-card on-stack on-gap-2" data-cat="ui">
-        <div class="on-between"><strong>oniya-editor.js</strong><span class="on-badge" data-variant="accent">Opt-in · unpkg</span></div>
-        <p class="on-text-xs on-muted on-m-0">Zero-dep WYSIWYG rich text &amp; Markdown editor with HTML source toggle, tables, form sync &amp; word count.</p>
+        <div class="on-between"><strong>oniya-editor.js</strong><span class="on-badge" data-variant="success">~3.8 KB gz</span></div>
+        <p class="on-text-xs on-muted on-m-0">WYSIWYG rich text &amp; Markdown editor with HTML source toggle, tables, form sync &amp; word count.</p>
+        <p class="on-text-xs on-muted on-m-0"><strong>Attrs/API:</strong> <code>data-on-editor</code>, <code>data-toolbar</code>, <code>OniyaEditor.getMarkdown()</code> · <strong>CLI:</strong> <code>oniya add editor</code></p>
         <pre class="on-code on-text-xs on-m-0"><code id="p-editor">&lt;script src="https://unpkg.com/@oniya-labs/ui/oniya-editor.js" defer&gt;&lt;/script&gt;</code></pre>
         <div class="on-between"><a class="on-btn" data-size="sm" href="./editor.html">Docs</a><button class="on-btn" data-size="sm" type="button" onclick="copyEl('p-editor')">Copy</button></div>
       </article>
 
       <article class="on-card on-stack on-gap-2" data-cat="ui">
-        <div class="on-between"><strong>oniya-markdown.js</strong><span class="on-badge" data-variant="accent">Opt-in · unpkg</span></div>
-        <p class="on-text-xs on-muted on-m-0">Zero-dep client-side Markdown renderer + syntax highlighting, GFM tables, task lists &amp; live preview.</p>
+        <div class="on-between"><strong>oniya-markdown.js</strong><span class="on-badge" data-variant="success">~3.5 KB gz</span></div>
+        <p class="on-text-xs on-muted on-m-0">Client-side Markdown renderer + syntax highlighting, GFM tables, task lists &amp; live preview.</p>
+        <p class="on-text-xs on-muted on-m-0"><strong>Attrs/API:</strong> <code>data-on-md</code>, <code>data-target</code>, <code>OniyaMarkdown.parse()</code> · <strong>CLI:</strong> <code>oniya add markdown</code></p>
         <pre class="on-code on-text-xs on-m-0"><code id="p-md">&lt;script src="https://unpkg.com/@oniya-labs/ui/oniya-markdown.js" defer&gt;&lt;/script&gt;</code></pre>
         <div class="on-between"><a class="on-btn" data-size="sm" href="./markdown-js.html">Docs</a><button class="on-btn" data-size="sm" type="button" onclick="copyEl('p-md')">Copy</button></div>
       </article>
 
       <article class="on-card on-stack on-gap-2" data-cat="ui">
-        <div class="on-between"><strong>oniya-upload.js</strong><span class="on-badge" data-variant="accent">Opt-in · unpkg</span></div>
-        <p class="on-text-xs on-muted on-m-0">Multi-file drag-drop upload queue with image thumbnails, size validation &amp; XHR progress bars.</p>
+        <div class="on-between"><strong>oniya-upload.js</strong><span class="on-badge" data-variant="success">~2.8 KB gz</span></div>
+        <p class="on-text-xs on-muted on-m-0">Multi-file drag-drop upload queue with image thumbnails, size limits &amp; XHR progress bars.</p>
+        <p class="on-text-xs on-muted on-m-0"><strong>Attrs/API:</strong> <code>data-on-upload</code>, <code>data-accept</code>, <code>data-max-size</code>, <code>OniyaUpload.getFiles()</code> · <strong>CLI:</strong> <code>oniya add upload</code></p>
         <pre class="on-code on-text-xs on-m-0"><code id="p-upload">&lt;script src="https://unpkg.com/@oniya-labs/ui/oniya-upload.js" defer&gt;&lt;/script&gt;</code></pre>
         <div class="on-between"><a class="on-btn" data-size="sm" href="./upload.html">Docs</a><button class="on-btn" data-size="sm" type="button" onclick="copyEl('p-upload')">Copy</button></div>
       </article>
 
       <article class="on-card on-stack on-gap-2" data-cat="ui">
-        <div class="on-between"><strong>oniya-crop.js</strong><span class="on-badge" data-variant="accent">Opt-in · unpkg</span></div>
+        <div class="on-between"><strong>oniya-crop.js</strong><span class="on-badge" data-variant="success">~2.4 KB gz</span></div>
         <p class="on-text-xs on-muted on-m-0">Pointer image cropper &amp; avatar editor with zoom, 90° rotate &amp; circle/square PNG/WebP export.</p>
+        <p class="on-text-xs on-muted on-m-0"><strong>Attrs/API:</strong> <code>data-on-crop</code>, <code>data-shape="circle"</code>, <code>OniyaCrop.toDataURL()</code> · <strong>CLI:</strong> <code>oniya add crop</code></p>
         <pre class="on-code on-text-xs on-m-0"><code id="p-crop">&lt;script src="https://unpkg.com/@oniya-labs/ui/oniya-crop.js" defer&gt;&lt;/script&gt;</code></pre>
         <div class="on-between"><a class="on-btn" data-size="sm" href="./crop.html">Docs</a><button class="on-btn" data-size="sm" type="button" onclick="copyEl('p-crop')">Copy</button></div>
       </article>
 
       <article class="on-card on-stack on-gap-2" data-cat="ui">
-        <div class="on-between"><strong>oniya-split.js</strong><span class="on-badge" data-variant="accent">Opt-in · unpkg</span></div>
+        <div class="on-between"><strong>oniya-split.js</strong><span class="on-badge" data-variant="success">~1.8 KB gz</span></div>
         <p class="on-text-xs on-muted on-m-0">Resizable horizontal &amp; vertical split panes with keyboard arrows &amp; <code>localStorage</code> persistence.</p>
+        <p class="on-text-xs on-muted on-m-0"><strong>Attrs/API:</strong> <code>data-on-split</code>, <code>data-initial</code>, <code>data-persist</code>, <code>OniyaSplit.setRatio()</code> · <strong>CLI:</strong> <code>oniya add split</code></p>
         <pre class="on-code on-text-xs on-m-0"><code id="p-split">&lt;script src="https://unpkg.com/@oniya-labs/ui/oniya-split.js" defer&gt;&lt;/script&gt;</code></pre>
         <div class="on-between"><a class="on-btn" data-size="sm" href="./split.html">Docs</a><button class="on-btn" data-size="sm" type="button" onclick="copyEl('p-split')">Copy</button></div>
       </article>
@@ -243,6 +274,7 @@
       <article class="on-card on-stack on-gap-2" data-cat="ai">
         <div class="on-between"><strong>oniya-stream.js</strong><span class="on-badge" data-variant="success">~2.6 KB gz</span></div>
         <p class="on-text-xs on-muted on-m-0">Live SSE token/thinking/tool-call streaming runtime for AI chat and agent UIs.</p>
+        <p class="on-text-xs on-muted on-m-0"><strong>Attrs/API:</strong> <code>OniyaStream.connect(url)</code>, <code>event: token|tool|done</code> · <strong>CLI:</strong> <code>oniya add stream</code></p>
         <pre class="on-code on-text-xs on-m-0"><code id="p-str">&lt;script src="https://unpkg.com/@oniya-labs/ui/oniya-stream.js" defer&gt;&lt;/script&gt;</code></pre>
         <div class="on-between"><a class="on-btn" data-size="sm" href="./ai.html">AI Docs</a><button class="on-btn" data-size="sm" type="button" onclick="copyEl('p-str')">Copy</button></div>
       </article>
@@ -250,6 +282,7 @@
       <article class="on-card on-stack on-gap-2" data-cat="ai">
         <div class="on-between"><strong>oniya-spec.js</strong><span class="on-badge" data-variant="success">~2.6 KB gz</span></div>
         <p class="on-text-xs on-muted on-m-0">Safe JSON-to-UI (A2UI) renderer for structured LLM outputs without raw <code>innerHTML</code>.</p>
+        <p class="on-text-xs on-muted on-m-0"><strong>Attrs/API:</strong> <code>OniyaSpec.render(el, json)</code>, safe component tree · <strong>CLI:</strong> <code>oniya add spec</code></p>
         <pre class="on-code on-text-xs on-m-0"><code id="p-spc">&lt;script src="https://unpkg.com/@oniya-labs/ui/oniya-spec.js" defer&gt;&lt;/script&gt;</code></pre>
         <div class="on-between"><a class="on-btn" data-size="sm" href="./ai.html">AI Docs</a><button class="on-btn" data-size="sm" type="button" onclick="copyEl('p-spc')">Copy</button></div>
       </article>

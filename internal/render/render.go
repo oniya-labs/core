@@ -17,6 +17,7 @@ type Frontmatter struct {
 	Layout  string
 	Lite    bool
 	CSS     string
+	Plugins []string
 }
 
 var (
@@ -636,6 +637,9 @@ func RenderMarkdown(src string) string {
 	if needsJS || fm.Layout == "shell" {
 		scriptTag = "\n  <script src=\"/oniya/oniya.js\" defer></script>"
 	}
+	for _, p := range fm.Plugins {
+		scriptTag += fmt.Sprintf("\n  <script src=\"/oniya/oniya-%s.js\" defer></script>", html.EscapeString(p))
+	}
 
 	var bodyHTML string
 	if fm.Layout == "shell" {
@@ -708,6 +712,14 @@ func splitFrontmatter(src string) (Frontmatter, string) {
 			fm.CSS = val
 		case "lite":
 			fm.Lite = val == "true" || val == "1"
+		case "plugins":
+			for _, item := range strings.Split(strings.Trim(val, "[]"), ",") {
+				p := strings.ToLower(strings.Trim(strings.TrimSpace(item), `"'`))
+				p = strings.TrimSuffix(strings.TrimPrefix(p, "oniya-"), ".js")
+				if p != "" {
+					fm.Plugins = append(fm.Plugins, p)
+				}
+			}
 		}
 	}
 	return fm, body
