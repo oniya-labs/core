@@ -184,6 +184,101 @@
     });
   }
 
+  // Floating Inspect & Get Code FAB (.on-fab)
+  const fab = document.createElement("button");
+  fab.type = "button";
+  fab.className = "on-fab";
+  fab.setAttribute("aria-label", "Inspect component and get code");
+  fab.setAttribute("title", "Inspect component & get code");
+  fab.style.cssText = "position:fixed;right:1.25rem;bottom:1.25rem;z-index:45;width:2.85rem;height:2.85rem";
+  fab.innerHTML = `<i class="on-icon on-icon-code" aria-hidden="true"></i>`;
+  document.body.appendChild(fab);
+
+  const inspTag = document.createElement("span");
+  inspTag.className = "on-badge";
+  inspTag.setAttribute("data-variant", "accent");
+  inspTag.style.cssText = "position:fixed;z-index:46;pointer-events:none;display:none;font-family:var(--on-font-mono);font-size:0.72rem";
+  document.body.appendChild(inspTag);
+
+  const inspDlg = document.createElement("dialog");
+  inspDlg.className = "on-dialog";
+  inspDlg.style.maxWidth = "44rem";
+  inspDlg.setAttribute("aria-label", "Inspect Oniya Component");
+  inspDlg.innerHTML = `
+    <div class="on-between" style="margin-bottom:0.65rem">
+      <div class="on-row on-gap-2"><strong class="on-text-sm">Component Code</strong><span class="on-badge on-mono" id="on-insp-cls"></span></div>
+      <button class="on-btn" data-variant="ghost" data-size="sm" type="button" data-insp-close>Close</button>
+    </div>
+    <pre class="on-code on-text-xs on-m-0" style="max-height:22rem;overflow:auto"><code id="on-insp-code"></code></pre>
+    <div class="on-between on-wrap on-gap-2" style="margin-top:0.85rem">
+      <button class="on-btn" data-size="sm" type="button" id="on-insp-again">Inspect Another</button>
+      <button class="on-btn" data-variant="primary" data-size="sm" type="button" id="on-insp-copy">Copy HTML</button>
+    </div>`;
+  document.body.appendChild(inspDlg);
+
+  let inspecting = false;
+  let hovered = null;
+  const clearHover = () => {
+    if (hovered) { hovered.style.outline = ""; hovered.style.outlineOffset = ""; hovered = null; }
+    inspTag.style.display = "none";
+  };
+  const setInspect = (on) => {
+    inspecting = on;
+    document.body.style.cursor = on ? "crosshair" : "";
+    fab.style.outline = on ? "3px solid var(--on-brand)" : "";
+    if (!on) clearHover();
+    else window.Oniya?.toast("Inspect mode: click any component to get code (Esc to exit)");
+  };
+
+  fab.addEventListener("click", () => setInspect(!inspecting));
+  document.addEventListener("mousemove", (e) => {
+    if (!inspecting) return;
+    const t = e.target?.closest?.('[class*="on-"]');
+    if (!t || t === fab || fab.contains(t) || inspDlg.contains(t) || t === document.body) { clearHover(); return; }
+    if (hovered !== t) {
+      clearHover();
+      hovered = t;
+      hovered.style.outline = "2px dashed var(--on-brand)";
+      hovered.style.outlineOffset = "2px";
+    }
+    const cls = [...t.classList].filter((c) => c.startsWith("on-")).slice(0, 3).map((c) => "." + c).join(" ");
+    inspTag.textContent = cls || "<" + t.tagName.toLowerCase() + ">";
+    inspTag.style.display = "inline-flex";
+    inspTag.style.left = Math.min(window.innerWidth - 180, e.clientX + 12) + "px";
+    inspTag.style.top = Math.max(8, e.clientY - 26) + "px";
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!inspecting) return;
+    if (e.target === fab || fab.contains(e.target) || inspDlg.contains(e.target)) return;
+    const t = e.target?.closest?.('[class*="on-"]');
+    if (!t) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    clearHover();
+    setInspect(false);
+    const clone = t.cloneNode(true);
+    clone.style.outline = "";
+    clone.style.outlineOffset = "";
+    if (!clone.getAttribute("style")) clone.removeAttribute("style");
+    document.getElementById("on-insp-cls").textContent = [...t.classList].filter((c) => c.startsWith("on-")).slice(0, 3).map((c) => "." + c).join(" ");
+    document.getElementById("on-insp-code").textContent = clone.outerHTML;
+    inspDlg.showModal();
+  }, true);
+
+  inspDlg.addEventListener("click", (e) => {
+    if (e.target === inspDlg || e.target.closest("[data-insp-close]")) inspDlg.close();
+  });
+  document.getElementById("on-insp-copy")?.addEventListener("click", () => {
+    navigator.clipboard?.writeText(document.getElementById("on-insp-code")?.textContent || "");
+    window.Oniya?.toast("Copied component HTML", { variant: "success" });
+  });
+  document.getElementById("on-insp-again")?.addEventListener("click", () => {
+    inspDlg.close();
+    setInspect(true);
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && inspecting) setInspect(false); });
+
   // Enrich with live manifest.json + mobile.json components
   Promise.all([
     fetch(base + "assets/manifest.json").then((r) => r.json()).catch(() => ({ components: [] })),
