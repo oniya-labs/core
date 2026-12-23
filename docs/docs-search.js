@@ -71,8 +71,12 @@
     headerActions.appendChild(btn);
   }
 
+  // Remove page-local #docs-cmd so only one global search dialog exists
+  document.getElementById("docs-cmd")?.remove();
+
   // Create native command dialog
   const dlg = document.createElement("dialog");
+  dlg.id = "docs-cmd";
   dlg.className = "on-cmd";
   dlg.setAttribute("aria-label", "Search Oniya Docs");
   dlg.innerHTML = `<input class="on-cmd-input" type="search" placeholder="Search docs, components, CLI, mobile..." aria-label="Search docs" /><div class="on-cmd-list"></div>`;
@@ -124,9 +128,10 @@
   document.addEventListener("keydown", (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
       e.preventDefault();
+      e.stopImmediatePropagation();
       dlg.open ? dlg.close() : openSearch();
     }
-  });
+  }, true);
 
   // Upgrade mobile-nav hamburger into a clean action sheet (.on-sheet) with .on-accordion
   const mobNav = document.querySelector("details.mobile-nav");
