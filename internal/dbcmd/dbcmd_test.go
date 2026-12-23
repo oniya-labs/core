@@ -109,3 +109,19 @@ func TestTursoAndUpstashHTTP(t *testing.T) {
 		t.Fatalf("execUpstash expected PONG, got %v (%v)", res, err)
 	}
 }
+
+func TestFallbackToSQLiteAndEnvOverride(t *testing.T) {
+	t.Setenv("ONIYA_DB", "sqlite")
+	target := resolveTarget(&dev.Config{DB: dev.DBConfig{Driver: "turso"}})
+	if target.driver != "sqlite" {
+		t.Fatalf("expected ONIYA_DB=sqlite to override config, got %s", target.driver)
+	}
+
+	t.Setenv("ONIYA_DB", "")
+	t.Setenv("TURSO_DATABASE_URL", "")
+	tursoTarget := resolveTarget(&dev.Config{DB: dev.DBConfig{Driver: "turso"}})
+	fb := fallbackToSQLite(tursoTarget)
+	if fb.driver != "sqlite" {
+		t.Fatalf("expected fallback to sqlite when TURSO_DATABASE_URL is empty, got %s", fb.driver)
+	}
+}

@@ -55,9 +55,9 @@ func Run(args []string) error {
 }
 
 func resolveTarget(cfg *dev.Config) dbTarget {
-	driver := strings.ToLower(strings.TrimSpace(cfg.DB.Driver))
+	driver := strings.ToLower(strings.TrimSpace(os.Getenv("ONIYA_DB")))
 	if driver == "" {
-		driver = strings.ToLower(strings.TrimSpace(os.Getenv("ONIYA_DB")))
+		driver = strings.ToLower(strings.TrimSpace(cfg.DB.Driver))
 	}
 	if driver == "" {
 		switch {
@@ -168,7 +168,20 @@ func runCheck(appName string, t dbTarget) error {
 	}
 }
 
+func fallbackToSQLite(t dbTarget) dbTarget {
+	if t.driver == "sqlite" || t.urlVal != "" {
+		return t
+	}
+	fmt.Printf("  %s not set; falling back to local SQLite (oniya.db)\n", t.urlEnv)
+	return dbTarget{
+		driver: "sqlite",
+		urlEnv: "ONIYA_SQLITE_PATH",
+		urlVal: os.Getenv("ONIYA_SQLITE_PATH"),
+	}
+}
+
 func runMigrate(t dbTarget) error {
+	t = fallbackToSQLite(t)
 	stores := findStores()
 	if len(stores) == 0 {
 		stores = []string{"items"}
@@ -176,9 +189,6 @@ func runMigrate(t dbTarget) error {
 
 	switch t.driver {
 	case "turso":
-		if t.urlVal == "" {
-			return fmt.Errorf("%s is not set", t.urlEnv)
-		}
 		for _, tbl := range stores {
 			sql := fmt.Sprintf(`CREATE TABLE IF NOT EXISTS "%s" (id TEXT PRIMARY KEY, data TEXT NOT NULL)`, tbl)
 			if err := execTurso(t.urlVal, t.tokVal, sql); err != nil {
@@ -191,9 +201,6 @@ func runMigrate(t dbTarget) error {
 		fmt.Printf("Upstash Redis uses hash keys (oniya:<collection>); no table migration needed (%v).\n", stores)
 		return nil
 	case "sqlite", "postgres", "mongodb":
-		if t.driver != "sqlite" && t.urlVal == "" {
-			return fmt.Errorf("%s is not set", t.urlEnv)
-		}
 		if err := runNodeOp("migrate", t, stores, nil); err != nil {
 			return err
 		}
@@ -207,6 +214,7 @@ func runMigrate(t dbTarget) error {
 }
 
 func runInspect(t dbTarget) error {
+	t = fallbackToSQLite(t)
 	stores := findStores()
 	if len(stores) == 0 {
 		stores = []string{"items"}
@@ -215,9 +223,6 @@ func runInspect(t dbTarget) error {
 	fmt.Printf("Oniya DB inspect (%s)\n", t.driver)
 	switch t.driver {
 	case "turso":
-		if t.urlVal == "" {
-			return fmt.Errorf("%s is not set", t.urlEnv)
-		}
 		for _, tbl := range stores {
 			cnt, err := countTurso(t.urlVal, t.tokVal, tbl)
 			if err != nil {
@@ -228,9 +233,6 @@ func runInspect(t dbTarget) error {
 		}
 		return nil
 	case "upstash":
-		if t.urlVal == "" {
-			return fmt.Errorf("%s is not set", t.urlEnv)
-		}
 		for _, tbl := range stores {
 			res, err := execUpstash(t.urlVal, t.tokVal, "HLEN", "oniya:"+tbl)
 			if err != nil {
@@ -241,9 +243,6 @@ func runInspect(t dbTarget) error {
 		}
 		return nil
 	case "sqlite", "postgres", "mongodb":
-		if t.driver != "sqlite" && t.urlVal == "" {
-			return fmt.Errorf("%s is not set", t.urlEnv)
-		}
 		return runNodeOp("inspect", t, stores, nil)
 	default:
 		return fmt.Errorf("unsupported driver %q", t.driver)
@@ -286,11 +285,9 @@ func runSeed(t dbTarget, args []string) error {
 		return fmt.Errorf("invalid seed JSON in %s: %w", file, err)
 	}
 
+	t = fallbackToSQLite(t)
 	switch t.driver {
 	case "turso":
-		if t.urlVal == "" {
-			return fmt.Errorf("%s is not set", t.urlEnv)
-		}
 		for col, docs := range payload {
 			if err := execTurso(t.urlVal, t.tokVal, fmt.Sprintf(`CREATE TABLE IF NOT EXISTS "%s" (id TEXT PRIMARY KEY, data TEXT NOT NULL)`, col)); err != nil {
 				return err
@@ -310,9 +307,6 @@ func runSeed(t dbTarget, args []string) error {
 		}
 		return nil
 	case "upstash":
-		if t.urlVal == "" {
-			return fmt.Errorf("%s is not set", t.urlEnv)
-		}
 		for col, docs := range payload {
 			for _, doc := range docs {
 				id, _ := doc["id"].(string)
@@ -329,9 +323,6 @@ func runSeed(t dbTarget, args []string) error {
 		}
 		return nil
 	case "sqlite", "postgres", "mongodb":
-		if t.driver != "sqlite" && t.urlVal == "" {
-			return fmt.Errorf("%s is not set", t.urlEnv)
-		}
 		return runNodeOp("seed", t, nil, payload)
 	default:
 		return fmt.Errorf("unsupported driver %q", t.driver)

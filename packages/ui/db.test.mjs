@@ -46,3 +46,26 @@ test("createDB infers drivers from connection URLs cleanly", () => {
   assert.equal(createDB({ d1: {} }).driver, "d1");
   assert.throws(() => createDB({ driver: "unknown" }), /Unsupported Oniya DB driver/);
 });
+
+test("createDB supports full-text search, include relations, and ensureIndex", async () => {
+  const db = createDB({ driver: "sqlite", url: ":memory:" });
+  const authors = db.collection("authors");
+  const posts = db.collection("posts");
+  await posts.ensureIndex("status");
+
+  const a1 = await authors.insert({ id: "a1", name: "Ada Lovelace" });
+  await posts.insert({ id: "p1", title: "Analytical Engine Notes", status: "published", authorId: a1.id });
+  await posts.insert({ id: "p2", title: "Draft Roadmap", status: "draft", authorId: a1.id });
+
+  const hits = await posts.search("analytical notes");
+  assert.equal(hits.length, 1);
+  assert.equal(hits[0].id, "p1");
+
+  const withRel = await posts.list({ status: "published", include: "author" });
+  assert.equal(withRel.length, 1);
+  assert.equal(withRel[0].author?.name, "Ada Lovelace");
+
+  const one = await posts.get("p1", { include: "author" });
+  assert.equal(one?.author?.id, "a1");
+  await db.close();
+});

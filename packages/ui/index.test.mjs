@@ -182,9 +182,12 @@ base: /api
 persist: true
 db: auto
 ---
-:::endpoint method="GET" path="/items" store="items"
+:::endpoint method="GET" path="/items" store="items" index="status"
+:::endpoint method="POST" path="/items" store="items" schema="title:string!,count:number"
 `;
   const apiCode = renderAPI(md);
   assert.match(apiCode, /@oniya-labs\/ui\/db/);
   assert.match(apiCode, /_getDB/);
+  assert.match(apiCode, /ensureIndex/);
+  assert.match(apiCode, /_validateSchema/);
 });

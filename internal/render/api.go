@@ -21,6 +21,8 @@ type Endpoint struct {
 	Stream   bool   `json:"stream,omitempty"`
 	Headers  string `json:"headers,omitempty"`
 	Summary  string `json:"summary,omitempty"`
+	Schema   string `json:"schema,omitempty"`
+	Index    string `json:"index,omitempty"`
 	Code     string `json:"code,omitempty"`
 }
 
@@ -227,6 +229,8 @@ func ExtractEndpoints(src string) []Endpoint {
 			Stream:   attrs["stream"] == "true" || attrs["stream"] == "1",
 			Headers:  strings.TrimSpace(attrs["headers"]),
 			Summary:  strings.TrimSpace(attrs["summary"]),
+			Schema:   strings.TrimSpace(attrs["schema"]),
+			Index:    strings.TrimSpace(attrs["index"]),
 			Code:     strings.Join(codeLines, "\n"),
 		})
 	}
@@ -273,10 +277,22 @@ func RenderAPI(src string) string {
 		b.WriteString("\n")
 	}
 	hasPersist := false
+	hasSchema := false
+	var indexPairs []string
 	for _, ep := range endpoints {
 		if ep.Persist && ep.Store != "" {
 			hasPersist = true
-			break
+		}
+		if ep.Schema != "" {
+			hasSchema = true
+		}
+		if ep.Index != "" && ep.Store != "" {
+			for _, f := range strings.Split(ep.Index, ",") {
+				f = strings.TrimSpace(f)
+				if f != "" {
+					indexPairs = append(indexPairs, ep.Store+":"+f)
+				}
+			}
 		}
 	}
 	b.WriteString("const _stores = Object.create(null);\n")
@@ -312,6 +328,10 @@ func RenderAPI(src string) string {
 		b.WriteString("  _loaded[key] = true;\n")
 		if useDbAdapter {
 			b.WriteString("  const db = await _getDB();\n")
+			if len(indexPairs) > 0 {
+				idxJSON, _ := json.Marshal(indexPairs)
+				b.WriteString(fmt.Sprintf("  if (db) { for (const p of %s) { const [s, f] = p.split(\":\"); if (s === key) await db.collection(key).ensureIndex(f).catch(() => {}); } }\n", idxJSON))
+			}
 			b.WriteString("  if (db) { _stores[key] = await db.collection(key).list(); return _stores[key]; }\n")
 		}
 		b.WriteString("  if (typeof caches !== \"undefined\") {\n")
@@ -341,6 +361,28 @@ func RenderAPI(src string) string {
 		b.WriteString("    } catch {}\n")
 		b.WriteString("  }\n")
 		b.WriteString("};\n")
+	}
+	if hasSchema {
+		b.WriteString(`const _validateSchema = (body, schemaStr, isCreate) => {
+  const issues = [];
+  for (const part of schemaStr.split(",")) {
+    const spec = part.trim();
+    if (!spec) continue;
+    const [rawName, rawType = "string"] = spec.split(":").map((s) => s.trim());
+    const req = rawType.endsWith("!");
+    const typ = req ? rawType.slice(0, -1).toLowerCase() : rawType.toLowerCase();
+    const val = body[rawName];
+    if ((val === undefined || val === null || val === "") && isCreate && req) { issues.push(rawName + " is required"); continue; }
+    if (val === undefined || val === null) continue;
+    if (typ === "number" && typeof val !== "number") issues.push(rawName + " must be number");
+    else if (typ === "boolean" && typeof val !== "boolean") issues.push(rawName + " must be boolean");
+    else if (typ === "string" && typeof val !== "string") issues.push(rawName + " must be string");
+    else if (typ === "array" && !Array.isArray(val)) issues.push(rawName + " must be array");
+    else if (typ === "object" && (typeof val !== "object" || Array.isArray(val))) issues.push(rawName + " must be object");
+  }
+  return issues;
+};
+`)
 	}
 	b.WriteString("const _rates = Object.create(null);\n")
 	b.WriteString("const _json = (data, status = 200, extra = {}) => new Response(JSON.stringify(data), {\n")
@@ -423,11 +465,14 @@ func RenderAPI(src string) string {
 					b.WriteString("        const found = _stores[key].find((x) => x.id === params.id);\n")
 					b.WriteString(fmt.Sprintf("        return found ? _json(found, 200, %s) : _json({ error: \"Not Found\" }, 404);\n", hdrExpr))
 				} else {
-					b.WriteString("        let items = _stores[key];\n")
+					b.WriteString("        let items = _stores[key].slice();\n")
 					b.WriteString("        for (const [qk, qv] of Object.entries(query)) {\n")
-					b.WriteString("          if (qk === \"limit\" || qk === \"_limit\" || qk === \"offset\" || qk === \"_offset\" || qv === \"\") continue;\n")
+					b.WriteString("          if ([\"limit\",\"_limit\",\"offset\",\"_offset\",\"sort\",\"q\",\"_q\",\"search\",\"include\"].includes(qk) || qv === \"\") continue;\n")
 					b.WriteString("          items = items.filter((x) => String(x?.[qk] ?? \"\") === qv);\n")
 					b.WriteString("        }\n")
+					b.WriteString("        const qStr = String(query.q ?? query._q ?? query.search ?? \"\").trim().toLowerCase();\n")
+					b.WriteString("        if (qStr) { const terms = qStr.split(/\\s+/); items = items.filter((x) => { const s = JSON.stringify(Object.values(x || {})).toLowerCase(); return terms.every((t) => s.includes(t)); }); }\n")
+					b.WriteString("        if (query.sort) { const desc = query.sort.startsWith(\"-\"); const sf = desc ? query.sort.slice(1) : query.sort; items.sort((a, b) => { const c = typeof a?.[sf] === \"number\" && typeof b?.[sf] === \"number\" ? a[sf] - b[sf] : String(a?.[sf] ?? \"\").localeCompare(String(b?.[sf] ?? \"\")); return desc ? -c : c; }); }\n")
 					b.WriteString("        const off = Math.max(0, parseInt(query._offset ?? query.offset ?? \"0\", 10) || 0);\n")
 					b.WriteString("        const lim = parseInt(query._limit ?? query.limit ?? \"0\", 10) || 0;\n")
 					b.WriteString("        if (off > 0 || lim > 0) items = items.slice(off, lim > 0 ? off + lim : undefined);\n")
@@ -440,6 +485,11 @@ func RenderAPI(src string) string {
 					b.WriteString(fmt.Sprintf("        const missing = %s.map((f) => f.trim()).filter((f) => f && (body[f] === undefined || body[f] === \"\"));\n", reqList))
 					b.WriteString("        if (missing.length) return _json({ error: \"Missing required field(s)\", fields: missing }, 400);\n")
 				}
+				if ep.Schema != "" {
+					schJSON, _ := json.Marshal(ep.Schema)
+					b.WriteString(fmt.Sprintf("        const issues = _validateSchema(body, %s, true);\n", schJSON))
+					b.WriteString("        if (issues.length) return _json({ error: \"Validation failed\", issues }, 400);\n")
+				}
 				b.WriteString("        const item = { id: String(Date.now()), ...body };\n")
 				b.WriteString("        _stores[key].push(item);\n")
 				if ep.Persist {
@@ -448,6 +498,11 @@ func RenderAPI(src string) string {
 				b.WriteString(fmt.Sprintf("        return _json(item, %d, %s);\n", ep.Status, hdrExpr))
 			case "PUT", "PATCH":
 				b.WriteString("        let body = {}; try { body = await request.json(); } catch {}\n")
+				if ep.Schema != "" {
+					schJSON, _ := json.Marshal(ep.Schema)
+					b.WriteString(fmt.Sprintf("        const issues = _validateSchema(body, %s, false);\n", schJSON))
+					b.WriteString("        if (issues.length) return _json({ error: \"Validation failed\", issues }, 400);\n")
+				}
 				if hasID {
 					b.WriteString("        const idx = _stores[key].findIndex((x) => x.id === params.id);\n")
 					b.WriteString("        if (idx === -1) return _json({ error: \"Not Found\" }, 404);\n")

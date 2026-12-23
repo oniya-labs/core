@@ -16,11 +16,33 @@ const genId = () =>
     .replace(/-/g, "")
     .slice(0, 12);
 
+function collectSearchText(val, parts = []) {
+  if (val == null) return parts;
+  if (typeof val === "string" || typeof val === "number" || typeof val === "boolean") {
+    parts.push(String(val).toLowerCase());
+  } else if (Array.isArray(val)) {
+    for (const item of val) collectSearchText(item, parts);
+  } else if (typeof val === "object") {
+    for (const v of Object.values(val)) collectSearchText(v, parts);
+  }
+  return parts;
+}
+
+const RESERVED_QUERY_KEYS = new Set(["limit", "_limit", "offset", "_offset", "sort", "q", "_q", "search", "include"]);
+
 function filterAndSortDocs(docs, query = {}) {
   let out = docs.slice();
   for (const [k, v] of Object.entries(query)) {
-    if (k === "limit" || k === "_limit" || k === "offset" || k === "_offset" || k === "sort" || v === undefined || v === "") continue;
+    if (RESERVED_QUERY_KEYS.has(k) || v === undefined || v === "") continue;
     out = out.filter((d) => String(d?.[k] ?? "") === String(v));
+  }
+  const qRaw = String(query.q ?? query._q ?? query.search ?? "").trim().toLowerCase();
+  if (qRaw) {
+    const terms = qRaw.split(/\s+/).filter(Boolean);
+    out = out.filter((d) => {
+      const hay = collectSearchText(d).join(" ");
+      return terms.every((t) => hay.includes(t));
+    });
   }
   if (query.sort) {
     const desc = String(query.sort).startsWith("-");
@@ -550,14 +572,89 @@ function createUpstashAdapter(cfg = {}) {
   };
 }
 
+async function enrichRelations(db, docs, include) {
+  const rels = String(include || "").split(",").map((s) => s.trim()).filter(Boolean);
+  if (!rels.length || !docs.length) return docs;
+  const cache = new Map();
+  const lookup = async (rel, id) => {
+    const key = `${rel}:${id}`;
+    if (cache.has(key)) return cache.get(key);
+    let found = null;
+    for (const colName of [rel + "s", rel]) {
+      try {
+        found = await db.collection(colName).get(String(id));
+        if (found) break;
+      } catch {}
+    }
+    cache.set(key, found);
+    return found;
+  };
+  return Promise.all(docs.map(async (doc) => {
+    if (!doc) return doc;
+    const next = { ...doc };
+    for (const rel of rels) {
+      const fk = doc[`${rel}Id`] ?? doc[`${rel}_id`];
+      if (fk !== undefined && fk !== null && fk !== "") {
+        next[rel] = await lookup(rel, fk);
+      }
+    }
+    return next;
+  }));
+}
+
+function wrapDB(raw) {
+  const db = {
+    driver: raw.driver,
+    client: () => raw.client(),
+    query: (...args) => raw.query(...args),
+    close: () => raw.close(),
+    collection(name) {
+      const tbl = safeIdent(name);
+      const col = raw.collection(tbl);
+      return {
+        ...col,
+        async list(query = {}) {
+          const docs = await col.list(query);
+          return query?.include ? enrichRelations(db, docs, query.include) : docs;
+        },
+        async get(id, opts = {}) {
+          const doc = await col.get(id);
+          if (!doc || !opts?.include) return doc;
+          const [enriched] = await enrichRelations(db, [doc], opts.include);
+          return enriched;
+        },
+        async search(q, opts = {}) {
+          return this.list({ ...opts, q });
+        },
+        async ensureIndex(field) {
+          const f = safeIdent(field);
+          if (typeof col.ensureIndex === "function") return col.ensureIndex(f);
+          if (raw.driver === "sqlite" || raw.driver === "turso") {
+            await col.count();
+            await raw.query(`CREATE INDEX IF NOT EXISTS "idx_${tbl}_${f}" ON "${tbl}" (json_extract(data, '$.${f}'))`);
+          } else if (raw.driver === "postgres") {
+            await col.count();
+            await raw.query(`CREATE INDEX IF NOT EXISTS "idx_${tbl}_${f}" ON "${tbl}" ((data->>'${f}'))`);
+          } else if (raw.driver === "mongodb") {
+            const client = await raw.client();
+            const dbName = raw.dbName || "oniya";
+            await client.db(dbName).collection(tbl).createIndex({ [f]: 1 });
+          }
+        },
+      };
+    },
+  };
+  return db;
+}
+
 export function createDB(config = {}) {
   const driver = inferDriver(config);
-  if (driver === "memory") return createMemoryAdapter(config);
-  if (driver === "sqlite") return createSqliteAdapter(config);
-  if (driver === "turso") return createTursoAdapter(config);
-  if (driver === "mongodb") return createMongoAdapter(config);
-  if (driver === "postgres") return createPostgresAdapter(config);
-  if (driver === "d1") return createD1Adapter(config);
-  if (driver === "upstash") return createUpstashAdapter(config);
+  if (driver === "memory") return wrapDB(createMemoryAdapter(config));
+  if (driver === "sqlite") return wrapDB(createSqliteAdapter(config));
+  if (driver === "turso") return wrapDB(createTursoAdapter(config));
+  if (driver === "mongodb") return wrapDB(createMongoAdapter(config));
+  if (driver === "postgres") return wrapDB(createPostgresAdapter(config));
+  if (driver === "d1") return wrapDB(createD1Adapter(config));
+  if (driver === "upstash") return wrapDB(createUpstashAdapter(config));
   throw new Error(`Unsupported Oniya DB driver: ${driver}`);
 }

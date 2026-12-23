@@ -17,7 +17,9 @@ export interface OniyaDbConfig {
 
 export interface OniyaCollection<T extends Record<string, unknown> = Record<string, unknown>> {
   list(query?: Record<string, unknown>): Promise<T[]>;
-  get(id: string): Promise<T | null>;
+  get(id: string, opts?: { include?: string }): Promise<T | null>;
+  search(q: string, opts?: Record<string, unknown>): Promise<T[]>;
+  ensureIndex(field: string): Promise<void>;
   insert(doc: Partial<T>): Promise<T>;
   update(id: string, patch: Partial<T>): Promise<T | null>;
   remove(id: string): Promise<boolean>;
