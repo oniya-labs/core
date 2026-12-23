@@ -100,9 +100,10 @@
           <strong>Live QR Code Generator</strong>
           <button class="on-btn" data-size="sm" type="button" onclick="window.OniyaQR?.downloadSVG(document.getElementById('qr-live'), 'oniya-qr.svg')">Download SVG</button>
         </div>
-        <div class="on-row on-gap-2">
-          <input id="qr-input" class="on-input" type="text" value="https://oniya-labs.github.io/core" oninput="updateQR()" aria-label="QR content" />
-          <input id="qr-col" type="color" value="#111111" onchange="updateQR()" aria-label="QR foreground color" style="width:2.5rem;height:2.25rem;padding:2px;border:1px solid var(--on-border);border-radius:var(--on-radius-sm)" />
+        <div class="on-row on-wrap on-gap-2">
+          <input id="qr-input" class="on-input" type="text" value="https://oniya-labs.github.io/core" oninput="updateQR()" aria-label="QR content" style="flex:1;min-width:12rem" />
+          <label class="on-row on-gap-1 on-text-xs">FG<input id="qr-col" type="color" value="#111111" onchange="updateQR()" aria-label="QR foreground color" style="width:2.2rem;height:2rem;padding:2px;border:1px solid var(--on-border);border-radius:var(--on-radius-sm)" /></label>
+          <label class="on-row on-gap-1 on-text-xs">BG<input id="qr-bg" type="color" value="#ffffff" onchange="updateQR()" aria-label="QR background color" style="width:2.2rem;height:2rem;padding:2px;border:1px solid var(--on-border);border-radius:var(--on-radius-sm)" /></label>
         </div>
         <div style="display:grid;place-items:center;padding:1rem;background:var(--on-surface-muted);border-radius:var(--on-radius-md)">
           <div id="qr-live" data-on-qr="https://oniya-labs.github.io/core" data-size="168"></div>
@@ -167,11 +168,13 @@
     function updateQR() {
       const val = document.getElementById("qr-input").value || "https://oniya-labs.github.io/core";
       const col = document.getElementById("qr-col").value;
+      const bg = document.getElementById("qr-bg").value;
       const el = document.getElementById("qr-live");
       el.setAttribute("data-on-qr", val);
       el.setAttribute("data-color", col);
+      el.setAttribute("data-bg", bg);
       window.OniyaQR?.render(el);
-      document.getElementById("qr-code-out").textContent = `<div data-on-qr="${val}" data-size="168" data-color="${col}"></div>`;
+      document.getElementById("qr-code-out").textContent = `<div data-on-qr="${val}" data-size="168" data-color="${col}" data-bg="${bg}"></div>`;
     }
     function updateBC() {
       const val = document.getElementById("bc-input").value || "ONIYA-2026-UI";

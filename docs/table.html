@@ -97,13 +97,20 @@
     <section class="on-card on-stack on-gap-4">
       <div class="on-between on-wrap on-gap-2">
         <div>
-          <h2 class="on-card-title">2. Live Interactive Demo</h2>
-          <p class="on-card-desc">Click any column header to sort, filter rows, select items, paginate, or export CSV/JSON.</p>
+          <h2 class="on-card-title">2. Live Interactive DataGrid</h2>
+          <p class="on-card-desc">Search globally or per-column, sort, toggle columns, switch density, double-click any cell to edit, customize colors/backgrounds, or export CSV/JSON/Print.</p>
         </div>
-        <span class="on-badge" data-variant="success">5 rows / page</span>
+        <div class="on-row on-wrap on-gap-1">
+          <button class="on-btn" data-size="sm" type="button" onclick="setTblTheme('default')">Default</button>
+          <button class="on-btn" data-size="sm" type="button" onclick="setTblTheme('dark')">Slate Dark</button>
+          <button class="on-btn" data-size="sm" type="button" onclick="setTblTheme('sky')">Sky Tint</button>
+          <button class="on-btn" data-size="sm" type="button" onclick="setTblTheme('emerald')">Emerald</button>
+          <button class="on-btn" data-size="sm" type="button" onclick="toggleTblAttr('data-bordered')">Bordered</button>
+          <button class="on-btn" data-size="sm" type="button" onclick="toggleTblAttr('data-striped')">Striped</button>
+        </div>
       </div>
       <div class="on-table-wrap">
-        <table class="on-table" data-on-table data-search="true" data-sort="true" data-select="true" data-export="true" data-page-size="5">
+        <table id="demo-grid" class="on-table" data-on-table data-search="true" data-col-filters="true" data-sort="true" data-select="true" data-col-toggle="true" data-density-toggle="true" data-editable="true" data-export="true" data-striped="true" data-page-size="5" data-page-sizes="5,8,15">
           <thead>
             <tr>
               <th scope="col">Service</th>
@@ -125,23 +132,31 @@
           </tbody>
         </table>
       </div>
-      <pre class="on-code on-text-xs on-m-0"><code>&lt;table class="on-table" data-on-table data-search="true" data-sort="true" data-select="true" data-export="true" data-page-size="5"&gt;
+      <pre class="on-code on-text-xs on-m-0"><code>&lt;table class="on-table" data-on-table data-search="true" data-col-filters="true" data-sort="true" data-select="true" data-col-toggle="true" data-density-toggle="true" data-editable="true" data-export="true" data-striped="true" data-bg="#f8fafc" data-header-bg="#e2e8f0" data-accent="#0ea5e9" data-page-size="5" data-page-sizes="5,10,25"&gt;
   ...
 &lt;/table&gt;</code></pre>
     </section>
 
     <section class="on-card on-stack on-gap-4">
-      <h2 class="on-card-title">3. Attribute Specification</h2>
+      <h2 class="on-card-title">3. Attribute &amp; Theme Specification</h2>
       <div class="on-table-wrap">
         <table class="on-table">
           <thead><tr><th scope="col">Attribute</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead>
           <tbody>
             <tr><td class="on-mono">data-on-table</td><td class="on-mono">—</td><td>Enables Smart DataGrid on the <code>&lt;table&gt;</code>.</td></tr>
-            <tr><td class="on-mono">data-search</td><td class="on-mono">"true"</td><td>Set <code>"false"</code> to hide the live search filter input.</td></tr>
-            <tr><td class="on-mono">data-sort</td><td class="on-mono">"true"</td><td>Set <code>"false"</code> on table or individual <code>&lt;th&gt;</code> to disable sorting.</td></tr>
-            <tr><td class="on-mono">data-page-size</td><td class="on-mono">0</td><td>Rows per page (<code>0</code> disables pagination).</td></tr>
-            <tr><td class="on-mono">data-select</td><td class="on-mono">"false"</td><td>Set <code>"true"</code> to add row selection checkboxes &amp; counter badge.</td></tr>
-            <tr><td class="on-mono">data-export</td><td class="on-mono">"false"</td><td>Set <code>"true"</code> to show <strong>Export CSV</strong> &amp; <strong>Export JSON</strong> buttons.</td></tr>
+            <tr><td class="on-mono">data-bg / data-color</td><td class="on-mono">transparent / inherit</td><td>Custom table container background &amp; text color.</td></tr>
+            <tr><td class="on-mono">data-header-bg / data-header-color</td><td class="on-mono">surface-muted / fg</td><td>Custom header row background &amp; text color.</td></tr>
+            <tr><td class="on-mono">data-accent</td><td class="on-mono">var(--on-accent)</td><td>Accent color for hover, selected rows &amp; editing ring.</td></tr>
+            <tr><td class="on-mono">data-striped / data-stripe-bg</td><td class="on-mono">"false" / 4% tint</td><td>Alternating zebra row background.</td></tr>
+            <tr><td class="on-mono">data-hover / data-hover-bg</td><td class="on-mono">"true" / 9% accent</td><td>Row hover highlight color.</td></tr>
+            <tr><td class="on-mono">data-bordered / data-border-color</td><td class="on-mono">"false" / var(--on-border)</td><td>Full cell grid borders &amp; custom border color.</td></tr>
+            <tr><td class="on-mono">data-density / data-density-toggle</td><td class="on-mono">"normal" / "false"</td><td><code>compact | normal | relaxed</code> padding &amp; live switcher.</td></tr>
+            <tr><td class="on-mono">data-sticky-header / data-max-height</td><td class="on-mono">"false" / 24rem</td><td>Sticky <code>&lt;thead&gt;</code> inside scrollable container.</td></tr>
+            <tr><td class="on-mono">data-search / data-col-filters</td><td class="on-mono">"true" / "false"</td><td>Global search bar &amp; per-column filter inputs.</td></tr>
+            <tr><td class="on-mono">data-sort / data-col-toggle</td><td class="on-mono">"true" / "false"</td><td>Smart numeric/string sorting &amp; column visibility menu.</td></tr>
+            <tr><td class="on-mono">data-editable</td><td class="on-mono">"false"</td><td>Double-click any cell to edit inline (fires <code>on:table:edit</code>).</td></tr>
+            <tr><td class="on-mono">data-page-size / data-page-sizes</td><td class="on-mono">0 / ""</td><td>Rows per page &amp; live selector (e.g. <code>"5,10,25"</code>).</td></tr>
+            <tr><td class="on-mono">data-select / data-export</td><td class="on-mono">"false" / "false"</td><td>Row selection checkboxes &amp; <strong>CSV / JSON / Print</strong> buttons.</td></tr>
           </tbody>
         </table>
       </div>
@@ -171,6 +186,32 @@
       if (!el) return;
       navigator.clipboard?.writeText(el.textContent.trim());
       window.Oniya?.toast("Copied to clipboard", { variant: "success" });
+    }
+    function setTblTheme(name) {
+      const tbl = document.getElementById("demo-grid");
+      if (!tbl) return;
+      const themes = {
+        default: { bg: "", color: "", hbg: "", hcol: "", accent: "" },
+        dark: { bg: "#0f172a", color: "#e2e8f0", hbg: "#1e293b", hcol: "#f8fafc", accent: "#38bdf8" },
+        sky: { bg: "#f0f9ff", color: "#0c4a6e", hbg: "#e0f2fe", hcol: "#0369a1", accent: "#0284c7" },
+        emerald: { bg: "#ecfdf5", color: "#064e3b", hbg: "#d1fae5", hcol: "#047857", accent: "#10b981" }
+      };
+      const t = themes[name] || themes.default;
+      const setOrDel = (a, v) => v ? tbl.setAttribute(a, v) : tbl.removeAttribute(a);
+      setOrDel("data-bg", t.bg);
+      setOrDel("data-color", t.color);
+      setOrDel("data-header-bg", t.hbg);
+      setOrDel("data-header-color", t.hcol);
+      setOrDel("data-accent", t.accent);
+      const host = tbl.closest(".on-tbl-host");
+      if (host) host.style.padding = t.bg ? "0.85rem" : "";
+      window.OniyaTable?.applyTheme(tbl);
+    }
+    function toggleTblAttr(attr) {
+      const tbl = document.getElementById("demo-grid");
+      if (!tbl) return;
+      tbl.setAttribute(attr, tbl.getAttribute(attr) === "true" ? "false" : "true");
+      window.OniyaTable?.applyTheme(tbl);
     }
   </script>
 </body>

@@ -1,5 +1,5 @@
 /*
- * Oniya QR — Zero-dependency SVG QR Code (Byte mode, ECC-L/M) & Code 128-B Barcode generator.
+ * Oniya QR — Zero-dependency SVG QR Code (Byte mode, ECC-L, V1-V10) & Code 128-B Barcode generator.
  * Usage: <div data-on-qr="https://oniya-labs.github.io/core" data-size="160"></div>
  *        <div data-on-barcode="ONIYA-2026" data-height="56"></div>
  */
@@ -45,30 +45,38 @@
     return res.slice(data.length);
   };
 
-  // Versions 1..6 (ECC-L: [totalDataBytes, ecBytesPerBlock])
+  // Versions 1..10 (ECC-L): [totalDataBytes, ecBytesPerBlock, numBlocksGroup1, dataPerBlockG1, numBlocksGroup2, dataPerBlockG2, alignCoords]
   const VERSIONS = [
     null,
-    [19, 7, []],
-    [34, 10, [6, 18]],
-    [55, 15, [6, 22]],
-    [80, 20, [6, 26]],
-    [108, 26, [6, 30]],
-    [136, 18, [6, 34]] // V6 ECC-L uses 2 blocks of 68+18, handled below
+    [19,  7,  1, 19, 0,  0, []],
+    [34,  10, 1, 34, 0,  0, [6, 18]],
+    [55,  15, 1, 55, 0,  0, [6, 22]],
+    [80,  20, 1, 80, 0,  0, [6, 26]],
+    [108, 26, 1, 108,0,  0, [6, 30]],
+    [136, 18, 2, 68, 0,  0, [6, 34]],
+    [156, 20, 2, 78, 0,  0, [6, 22, 38]],
+    [194, 24, 2, 97, 0,  0, [6, 24, 42]],
+    [232, 30, 2, 116,0,  0, [6, 26, 46]],
+    [274, 18, 2, 68, 2, 69, [6, 28, 50]]
   ];
 
   const makeQR = (text) => {
     const bytes = new TextEncoder().encode(text);
     let ver = 1;
-    while (ver <= 6 && bytes.length + 2 > VERSIONS[ver][0]) ver++;
-    if (ver > 6) ver = 6;
-    const [dataCap, ecPerBlock, align] = VERSIONS[ver];
+    while (ver < 10 && bytes.length + 2 > VERSIONS[ver][0]) ver++;
+    const [dataCap, ecPerBlock, b1Cnt, b1Len, b2Cnt, b2Len, align] = VERSIONS[ver];
+    const countBits = ver <= 9 ? 8 : 16;
+    const maxBytes = dataCap - (countBits === 8 ? 2 : 3);
+    const payload = bytes.slice(0, maxBytes);
+
     const bits = [];
     const pushBits = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); };
     pushBits(0b0100, 4); // Byte mode
-    pushBits(Math.min(bytes.length, dataCap - 2), 8);
-    for (let i = 0; i < Math.min(bytes.length, dataCap - 2); i++) pushBits(bytes[i], 8);
+    pushBits(payload.length, countBits);
+    for (let i = 0; i < payload.length; i++) pushBits(payload[i], 8);
     pushBits(0, Math.min(4, dataCap * 8 - bits.length));
     while (bits.length % 8 !== 0) bits.push(0);
+
     const data = new Uint8Array(dataCap);
     for (let i = 0; i < bits.length / 8; i++) {
       let b = 0;
@@ -78,15 +86,30 @@
     const pads = [0xec, 0x11];
     for (let i = bits.length / 8, k = 0; i < dataCap; i++, k++) data[i] = pads[k & 1];
 
-    let codewords = [];
-    if (ver === 6) {
-      const b1 = data.slice(0, 68), b2 = data.slice(68, 136);
-      const e1 = rsEncode(b1, 18), e2 = rsEncode(b2, 18);
-      for (let i = 0; i < 68; i++) codewords.push(b1[i], b2[i]);
-      for (let i = 0; i < 18; i++) codewords.push(e1[i], e2[i]);
-    } else {
-      const ec = rsEncode(data, ecPerBlock);
-      codewords = [...data, ...ec];
+    // Split into blocks, compute RS ECC, and interleave
+    const dataBlocks = [];
+    const ecBlocks = [];
+    let offset = 0;
+    for (let i = 0; i < b1Cnt; i++) {
+      const blk = data.slice(offset, offset + b1Len);
+      offset += b1Len;
+      dataBlocks.push(blk);
+      ecBlocks.push(rsEncode(blk, ecPerBlock));
+    }
+    for (let i = 0; i < b2Cnt; i++) {
+      const blk = data.slice(offset, offset + b2Len);
+      offset += b2Len;
+      dataBlocks.push(blk);
+      ecBlocks.push(rsEncode(blk, ecPerBlock));
+    }
+
+    const codewords = [];
+    const maxDataLen = Math.max(b1Len, b2Len);
+    for (let i = 0; i < maxDataLen; i++) {
+      for (const blk of dataBlocks) if (i < blk.length) codewords.push(blk[i]);
+    }
+    for (let i = 0; i < ecPerBlock; i++) {
+      for (const blk of ecBlocks) codewords.push(blk[i]);
     }
 
     const size = ver * 4 + 17;
@@ -139,6 +162,18 @@
       isFunc[size - 1 - i][8] = 1;
     }
 
+    // Version info for >= 7 (18 bits)
+    if (ver >= 7) {
+      const VER_BITS = { 7: 0x07c94, 8: 0x085bc, 9: 0x09a99, 10: 0x0a4d3 };
+      const vb = VER_BITS[ver];
+      for (let i = 0; i < 18; i++) {
+        const bit = (vb >> i) & 1;
+        const r = Math.floor(i / 3), c = size - 11 + (i % 3);
+        setMod(r, c, bit);
+        setMod(c, r, bit);
+      }
+    }
+
     // Place data bits with mask 0 ((r + c) % 2 === 0)
     const cwBits = [];
     for (const byte of codewords) for (let b = 7; b >= 0; b--) cwBits.push((byte >> b) & 1);
@@ -157,10 +192,10 @@
       up = !up;
     }
 
-    // Format info for ECC-L (01) + Mask 0 (000) => 111011111000100
+    // Format info for ECC-L (01) + Mask 0 (000) => 111011111000100 (MSB=bit 14 at (8,0)/(size-1,8))
     const fmt = 0b111011111000100;
     for (let i = 0; i < 15; i++) {
-      const bit = (fmt >> i) & 1;
+      const bit = (fmt >> (14 - i)) & 1;
       if (i < 6) mat[8][i] = bit;
       else if (i < 8) mat[8][i + 1] = bit;
       else mat[8][size - 15 + i] = bit;
@@ -192,16 +227,16 @@
     if (!val) { el.innerHTML = ""; return; }
     const px = Math.max(64, parseInt(el.getAttribute("data-size") || "148", 10) || 148);
     const fg = el.getAttribute("data-color") || "var(--on-fg, #111)";
-    const bg = el.getAttribute("data-bg") || "var(--on-surface, #fff)";
+    const bg = el.getAttribute("data-bg") || "#ffffff";
     const mat = makeQR(val);
-    const n = mat.length, pad = 2, total = n + pad * 2;
+    const n = mat.length, pad = 4, total = n + pad * 2;
     let rects = "";
     for (let r = 0; r < n; r++) {
       for (let c = 0; c < n; c++) {
         if (mat[r][c] === 1) rects += `<rect x="${c + pad}" y="${r + pad}" width="1" height="1" />`;
       }
     }
-    el.innerHTML = `<svg viewBox="0 0 ${total} ${total}" width="${px}" height="${px}" role="img" aria-label="${esc(val)}" shape-rendering="crispEdges" style="display:block;border-radius:var(--on-radius-sm,6px);background:${esc(bg)}"><rect width="${total}" height="${total}" fill="${esc(bg)}" /><g fill="${esc(fg)}">${rects}</g></svg>`;
+    el.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" width="${px}" height="${px}" role="img" aria-label="${esc(val)}" shape-rendering="crispEdges" style="display:block;border-radius:var(--on-radius-sm,6px);background:${esc(bg)}"><rect width="${total}" height="${total}" fill="${esc(bg)}" /><g fill="${esc(fg)}">${rects}</g></svg>`;
   };
 
   const renderBarcode = (el) => {
@@ -209,26 +244,26 @@
     if (!val) { el.innerHTML = ""; return; }
     const h = Math.max(28, parseInt(el.getAttribute("data-height") || "56", 10) || 56);
     const fg = el.getAttribute("data-color") || "var(--on-fg, #111)";
-    const bg = el.getAttribute("data-bg") || "transparent";
-    const codes = [104]; // Start B
+    const bg = el.getAttribute("data-bg") || "#ffffff";
+    const codes = [104];
     let sum = 104;
     for (let i = 0; i < val.length; i++) {
       const c = Math.max(0, Math.min(94, val.charCodeAt(i) - 32));
       codes.push(c);
       sum += c * (i + 1);
     }
-    codes.push(sum % 103, 106); // Checksum + Stop
-    let x = 8, bars = "";
+    codes.push(sum % 103, 106);
+    let x = 10, bars = "";
     codes.forEach((code) => {
       const pat = C128[code] || C128[0];
       for (let i = 0; i < pat.length; i++) {
         const w = parseInt(pat[i], 10);
-        if (i % 2 === 0) bars += `<rect x="${x}" y="4" width="${w}" height="${h - 18}" />`;
+        if (i % 2 === 0) bars += `<rect x="${x}" y="6" width="${w}" height="${h - 22}" />`;
         x += w;
       }
     });
-    const totalW = x + 8;
-    el.innerHTML = `<svg viewBox="0 0 ${totalW} ${h}" width="100%" height="${h}" role="img" aria-label="${esc(val)}" shape-rendering="crispEdges" style="display:block;max-width:${totalW * 1.6}px;background:${esc(bg)}"><g fill="${esc(fg)}">${bars}</g><text x="${totalW / 2}" y="${h - 2}" text-anchor="middle" font-size="10" font-family="var(--on-font-mono, monospace)" fill="${esc(fg)}">${esc(val)}</text></svg>`;
+    const totalW = x + 10;
+    el.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${totalW} ${h}" width="100%" height="${h}" role="img" aria-label="${esc(val)}" shape-rendering="crispEdges" style="display:block;max-width:${totalW * 1.6}px;border-radius:var(--on-radius-sm,6px);background:${esc(bg)}"><rect width="${totalW}" height="${h}" fill="${esc(bg)}" /><g fill="${esc(fg)}">${bars}</g><text x="${totalW / 2}" y="${h - 4}" text-anchor="middle" font-size="10" font-family="var(--on-font-mono, monospace)" fill="${esc(fg)}">${esc(val)}</text></svg>`;
   };
 
   const downloadSVG = (el, filename = "oniya-code.svg") => {
