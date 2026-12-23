@@ -45,7 +45,7 @@
       <div class="on-row">
         <button class="on-btn" data-size="sm" data-on-theme-toggle type="button" aria-label="Toggle theme" title="Toggle theme"><i class="on-icon on-icon-moon" aria-hidden="true"></i></button>
         <a class="on-btn header-gh" data-variant="primary" data-size="sm" href="https://github.com/oniya-labs/core">GitHub</a>
-        <details class="on-menu mobile-nav"><summary class="on-btn" data-size="sm" aria-label="Open menu"><i class="on-icon on-icon-menu" aria-hidden="true"></i></summary></details>
+        <details class="on-menu mobile-nav"><summary class="on-btn" data-size="sm" aria-label="Open menu"><i class="on-icon on-icon-menu" aria-hidden="true"></i></summary><div class="on-menu-panel"><a class="on-menu-item" href="./components.html">Components</a><a class="on-menu-item" href="./templates.html">Templates</a><a class="on-menu-item" href="./plugins.html">Plugins</a><a class="on-menu-item" href="./charts.html">Charts</a></div></details>
       </div>
     </div>
   </header>
@@ -54,7 +54,7 @@
     <div>
       <nav class="on-breadcrumb" aria-label="Breadcrumb"><a href="./index.html">Home</a><span aria-hidden="true">/</span><a href="./plugins.html">Plugins</a><span aria-hidden="true">/</span><span>Virtual Scroller</span></nav>
       <h1 class="on-heading" style="margin-top:0.5rem;font-size:2rem">Oniya Virtual Scroller (<code>oniya-virtual.js</code>) <span class="on-badge" data-variant="accent">100k+ Rows · 60fps</span></h1>
-      <p class="on-muted on-text" style="margin-top:0.35rem;max-width:48rem">Render 100,000+ rows smoothly by mounting only the visible viewport slice + overscan buffer.</p>
+      <p class="on-muted on-text" style="margin-top:0.35rem;max-width:48rem">Render 100,000+ rows smoothly with zero upfront array allocation by mounting only the visible viewport slice + overscan buffer.</p>
     </div>
 
     <section class="on-card on-stack on-gap-4">
@@ -64,14 +64,18 @@
 
     <section class="on-card on-stack on-gap-4">
       <div class="on-between on-wrap on-gap-2">
-        <div><h2 class="on-card-title">2. Live 100,000-Row Demo</h2><p class="on-card-desc">Only ~20 DOM nodes are mounted at any moment.</p></div>
-        <span id="v-range" class="on-badge" data-variant="accent">0 - 20 / 100,000</span>
+        <div><h2 class="on-card-title">2. Live 100,000-Row Demo</h2><p class="on-card-desc">Only ~20 DOM nodes are mounted at any moment. Zero upfront memory allocation.</p></div>
+        <div class="on-row on-gap-2">
+          <span id="v-perf" class="on-badge" data-variant="success">0.0 ms</span>
+          <span id="v-range" class="on-badge" data-variant="accent">0 - 20 / 100,000</span>
+        </div>
       </div>
       <div class="on-row on-wrap on-gap-2">
-        <input id="v-jump" class="on-input" type="number" min="0" max="99999" value="50000" style="width:9rem" aria-label="Jump to row index" />
+        <input id="v-jump" class="on-input" type="number" min="0" max="999999" value="50000" style="width:9rem" aria-label="Jump to row index" />
         <button class="on-btn" data-variant="primary" data-size="sm" type="button" onclick="jumpTo()">Jump to Index</button>
-        <button class="on-btn" data-size="sm" type="button" onclick="setDataset(100000)">100,000 Rows</button>
         <button class="on-btn" data-size="sm" type="button" onclick="setDataset(1000)">1,000 Rows</button>
+        <button class="on-btn" data-size="sm" type="button" onclick="setDataset(100000)">100,000 Rows</button>
+        <button class="on-btn" data-size="sm" type="button" onclick="setDataset(1000000)">1,000,000 Rows</button>
       </div>
       <div id="v-list" style="height:340px;border:1px solid var(--on-border);border-radius:var(--on-radius-md)"></div>
     </section>
@@ -84,18 +88,18 @@
     &lt;span&gt;{{name}}&lt;/span&gt;&lt;span class="on-muted"&gt;#{{index1}}&lt;/span&gt;
   &lt;/div&gt;
 &lt;/template&gt;
-&lt;div data-on-virtual data-count="10000" data-height="360"
+&lt;div data-on-virtual data-count="100000" data-height="360"
      data-item-height="44" data-template="#row-tpl"&gt;&lt;/div&gt;</code></pre>
       </article>
       <article class="on-card on-stack on-gap-2">
         <div class="on-between"><strong>4. JavaScript API</strong><button class="on-btn" data-size="sm" type="button" onclick="copyEl('v-js')">Copy</button></div>
         <pre class="on-code on-text-xs on-m-0"><code id="v-js">const list = OniyaVirtual.create("#v-list", {
-  items: largeArray,
+  count: 100000, // or items: largeArray
   itemHeight: 44,
   overscan: 6,
-  renderItem: (item, i) =&gt; `&lt;div&gt;${i}: ${item.name}&lt;/div&gt;`
+  renderItem: (_, i) =&gt; `&lt;div&gt;Row #${i + 1}&lt;/div&gt;`
 });
-list.scrollToIndex(50000, "smooth");</code></pre>
+list.scrollToIndex(50000);</code></pre>
       </article>
     </section>
   </main>
@@ -107,26 +111,29 @@ list.scrollToIndex(50000, "smooth");</code></pre>
   <script>
     function copyEl(id){const el=document.getElementById(id);if(!el)return;navigator.clipboard?.writeText(el.textContent.trim());window.Oniya?.toast("Copied to clipboard",{variant:"success"});}
     let ctrl = null;
-    function makeItems(n){
-      const arr = new Array(n);
-      const roles = ["Engineer","Designer","PM","Analyst","SRE"];
-      for(let i=0;i<n;i++) arr[i] = { id: i+1, name: "Record " + (i+1).toLocaleString(), role: roles[i % roles.length], latency: (12 + (i % 85)) + "ms" };
-      return arr;
-    }
-    window.addEventListener("DOMContentLoaded", () => {
+    const roles = ["Engineer","Designer","PM","Analyst","SRE"];
+    function initVirtualDemo() {
       const el = document.getElementById("v-list");
+      if (!el || !window.OniyaVirtual) return;
       el.addEventListener("on:virtual:range", (e) => {
         const { start, end, total } = e.detail;
         document.getElementById("v-range").textContent = `${start.toLocaleString()} - ${end.toLocaleString()} / ${total.toLocaleString()}`;
       });
+      const t0 = performance.now();
       ctrl = window.OniyaVirtual.create(el, {
-        items: makeItems(100000),
+        count: 100000,
         itemHeight: 44,
-        renderItem: (it) => `<div class="on-row on-between" style="height:100%;padding:0 0.75rem;border-bottom:1px solid var(--on-border);align-items:center"><span class="on-text-sm"><strong>${it.name}</strong> <span class="on-muted">· ${it.role}</span></span><span class="on-badge">${it.latency}</span></div>`
+        renderItem: (_, i) => `<div class="on-row on-between" style="height:100%;padding:0 0.75rem;border-bottom:1px solid var(--on-border);align-items:center"><span class="on-text-sm"><strong>Record #${i + 1}</strong> <span class="on-muted">· ${roles[i % roles.length]}</span></span><span class="on-badge">${12 + (i % 85)}ms</span></div>`
       });
-    });
-    function jumpTo(){ ctrl?.scrollToIndex(document.getElementById("v-jump").value, "smooth"); }
-    function setDataset(n){ ctrl?.setItems(makeItems(n)); }
+      document.getElementById("v-perf").textContent = `${(performance.now() - t0).toFixed(1)} ms`;
+    }
+    window.addEventListener("DOMContentLoaded", initVirtualDemo);
+    function jumpTo(){ ctrl?.scrollToIndex(document.getElementById("v-jump").value); }
+    function setDataset(n){
+      const t0 = performance.now();
+      ctrl?.setCount(n);
+      document.getElementById("v-perf").textContent = `${(performance.now() - t0).toFixed(1)} ms`;
+    }
   </script>
 </body>
 </html>
