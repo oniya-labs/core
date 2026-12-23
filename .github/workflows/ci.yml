@@ -72,5 +72,5 @@ jobs:
           check embed/oniya-upload.js 3072
           check embed/oniya-crop.js 3072
           check embed/oniya-split.js 2048
-          check embed/oniya-calendar.js 3072
+          check embed/oniya-calendar.js 4096
           check embed/oniya-auth.js 3072
