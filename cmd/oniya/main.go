@@ -5,6 +5,7 @@ import (
 	"os"
 
 	"github.com/oniya-labs/core/internal/add"
+	"github.com/oniya-labs/core/internal/dbcmd"
 	"github.com/oniya-labs/core/internal/dev"
 	"github.com/oniya-labs/core/internal/doctor"
 	"github.com/oniya-labs/core/internal/initcmd"
@@ -36,6 +37,8 @@ func main() {
 		err = add.Run(args)
 	case "dev":
 		err = dev.Run(args)
+	case "db":
+		err = dbcmd.Run(args)
 	case "render":
 		err = render.Run(args)
 	case "watch":
@@ -80,6 +83,7 @@ Commands:
   init       Scaffold a new Oniya project (UI + Backend + Agent MCP configs)
   add        List or emit Oniya component snippets (use --list or --out <file>)
   dev        Start unified polyglot dev server & reverse proxy from oniya.toml
+  db         Inspect or verify [db] configuration & Turso connectivity (check | env)
   render     Compile a Markdown UI file (.oniya.md) into standalone Oniya HTML
   watch      Watch pages/*.oniya.md and auto-compile to HTML on save
   mock       Start zero-config mock REST/form API server (/api/<resource>)

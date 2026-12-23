@@ -34,10 +34,45 @@ type RouterConfig struct {
 	NotFound string
 }
 
+type BuildConfig struct {
+	Command string
+}
+
+type DBConfig struct {
+	Driver   string
+	UrlEnv   string
+	TokenEnv string
+}
+
 type Config struct {
 	Name     string
 	Router   RouterConfig
+	Build    BuildConfig
+	DB       DBConfig
 	Services []Service
+}
+
+// LoadDotEnv reads key=value pairs from .env without overwriting existing environment variables.
+func LoadDotEnv(path string) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return
+	}
+	for _, raw := range strings.Split(string(data), "\n") {
+		line := strings.TrimSpace(raw)
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		k, v, ok := strings.Cut(line, "=")
+		if !ok {
+			continue
+		}
+		key := strings.TrimSpace(k)
+		val := strings.Trim(strings.TrimSpace(v), `"'`)
+		if key != "" && os.Getenv(key) == "" {
+			_ = os.Setenv(key, val)
+		}
+	}
 }
 
 func Run(args []string) error {
@@ -49,9 +84,31 @@ func Run(args []string) error {
 		return err
 	}
 
+	LoadDotEnv(".env")
+
 	cfg, err := LoadConfig(*configPath)
 	if err != nil {
 		return err
+	}
+
+	if cfg.Build.Command != "" {
+		bcmd := exec.Command("sh", "-c", cfg.Build.Command)
+		bcmd.Stdout = os.Stdout
+		bcmd.Stderr = os.Stderr
+		if err := bcmd.Run(); err != nil {
+			return fmt.Errorf("build command failed (%s): %w", cfg.Build.Command, err)
+		}
+	}
+
+	if len(cfg.Services) == 0 {
+		if _, err := os.Stat("scripts/serve.mjs"); err == nil {
+			scmd := exec.Command("node", "scripts/serve.mjs")
+			scmd.Env = append(os.Environ(), "HOST="+*host, "PORT="+*port)
+			scmd.Stdout = os.Stdout
+			scmd.Stderr = os.Stderr
+			scmd.Stdin = os.Stdin
+			return scmd.Run()
+		}
 	}
 
 	mux := http.NewServeMux()
@@ -236,6 +293,19 @@ func LoadConfig(path string) (*Config, error) {
 				cfg.Router.Fallback = val
 			case "not_found":
 				cfg.Router.NotFound = val
+			}
+		case "build":
+			if key == "command" {
+				cfg.Build.Command = val
+			}
+		case "db":
+			switch key {
+			case "driver":
+				cfg.DB.Driver = val
+			case "url_env":
+				cfg.DB.UrlEnv = val
+			case "token_env":
+				cfg.DB.TokenEnv = val
 			}
 		case "service":
 			if cur == nil {
