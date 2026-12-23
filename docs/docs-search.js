@@ -1,0 +1,107 @@
+(() => {
+  if (window.__oniyaDocsSearch) return;
+  window.__oniyaDocsSearch = true;
+
+  const isSub = /\/(stacks|mobile-stacks)\//.test(location.pathname);
+  const base = isSub ? "../" : "./";
+
+  const PAGES = [
+    { t: "Home", u: "index.html", d: "Oniya UI overview, metrics, quick start & live demos" },
+    { t: "Get Started", u: "start.html", d: "Install Oniya CLI, scaffold projects, and quick start" },
+    { t: "Components (52)", u: "components.html", d: "Browse all 52 core web components & live previews" },
+    { t: "Mobile UI (48)", u: "mobile.html", d: "Appbar, tabbar, bottom sheet, swipe row, PIN input, toggles" },
+    { t: "Icons (300 / 1,000)", u: "icons.html", d: "CSS SVG mask icons in Single-Tone, Light/Slim & Duotone" },
+    { t: "Templates (12)", u: "templates.html", d: "Runnable full-page SaaS, Kanban, Admin, Chat, CMS templates" },
+    { t: "Examples", u: "examples.html", d: "Copy-paste recipes, dashboards & component patterns" },
+    { t: "Polyglot Stacks", u: "polyglot.html", d: "Use Oniya with Go, Python, Rust, Node, PHP, HTMX, React, Vue, Svelte" },
+    { t: "Markdown UI (.oniya.md)", u: "markdown.html", d: "Compile .oniya.md to zero-JS HTML & --email templates" },
+    { t: "Markdown API (api.oniya.md)", u: "api.html", d: "Universal fetch API, store:, schema:, index:, ?q=, OpenAPI 3.1" },
+    { t: "Router (oniya-router.js)", u: "router.html", d: "Client-side hash/history router with native view transitions" },
+    { t: "Bind (oniya-bind.js)", u: "bind.html", d: "Opt-in reactive directives: data-on-let, model, for, persist, fetch" },
+    { t: "Theme Builder (18 Presets)", u: "theme.html", d: "OKLCH palettes, custom hex colors & 18 signature theme presets" },
+    { t: "Forms & Validation", u: "forms.html", d: "Inputs, selects, switches, dropzones, input groups & validation" },
+    { t: "Config (oniya.toml)", u: "config.html", d: "Project configuration, [db], [router], [build], [ui] & services" },
+    { t: "Deploy (Docker / Static / IoT)", u: "deploy.html", d: "Deploy with Docker, static hosts, Termux, Raspberry Pi & ESP32" },
+    { t: "Mobile Build & Deploy (iOS / Android)", u: "mobile-deploy.html", d: "Capacitor, Tauri v2 Mobile, PWA & oniya build --wasm" },
+    { t: "App Guides", u: "guides.html", d: "SPA, MPA, PWA, Tauri & Capacitor architecture guides" },
+    { t: "Full Spec", u: "spec.html", d: "Complete machine-readable spec for core, mobile & tokens" },
+    { t: "AI, MCP & Prompt Builder", u: "ai.html", d: "MCP server, llms.txt, AGENTS.md & Coding Agent Prompt Builder" },
+    { t: "llms.txt", u: "llms.txt", d: "Compact LLM context cheat sheet" },
+  ];
+
+  let items = PAGES.map((p) => ({ ...p, k: "Page" }));
+  let idx = 0;
+
+  // Inject Search button with Ctrl+K hint into header
+  const headerActions = document.querySelector(".site-header .on-row, .site-header .nav-bar");
+  const themeBtn = document.querySelector("[data-on-theme-toggle]");
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "on-btn";
+  btn.setAttribute("data-size", "sm");
+  btn.setAttribute("aria-label", "Search documentation");
+  btn.innerHTML = `<i class="on-icon on-icon-search" aria-hidden="true"></i><span>Search</span><kbd class="on-kbd">Ctrl+K</kbd>`;
+  if (themeBtn && themeBtn.parentElement) {
+    themeBtn.parentElement.insertBefore(btn, themeBtn);
+  } else if (headerActions) {
+    headerActions.appendChild(btn);
+  }
+
+  // Create native command dialog
+  const dlg = document.createElement("dialog");
+  dlg.className = "on-cmd";
+  dlg.setAttribute("aria-label", "Search Oniya Docs");
+  dlg.innerHTML = `<input class="on-cmd-input" type="search" placeholder="Search docs, components, CLI, mobile..." aria-label="Search docs" /><div class="on-cmd-list"></div>`;
+  document.body.appendChild(dlg);
+
+  const input = dlg.querySelector(".on-cmd-input");
+  const list = dlg.querySelector(".on-cmd-list");
+
+  function render(q = "") {
+    const terms = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const matches = items.filter((it) => {
+      const hay = `${it.t} ${it.d} ${it.k}`.toLowerCase();
+      return terms.every((t) => hay.includes(t));
+    }).slice(0, 14);
+    if (idx >= matches.length) idx = 0;
+    list.innerHTML = matches.length
+      ? matches.map((it, i) => `<a class="on-cmd-item" href="${base}${it.u}" ${i === idx ? 'aria-selected="true" style="background:var(--on-surface-muted)"' : ""}><span><strong>${it.t}</strong> <span class="on-text-xs on-muted">— ${it.d}</span></span><span class="on-badge">${it.k}</span></a>`).join("")
+      : `<div class="on-empty on-text-xs">No matching docs or components.</div>`;
+  }
+
+  function openSearch() {
+    idx = 0;
+    input.value = "";
+    render("");
+    if (typeof dlg.showModal === "function" && !dlg.open) dlg.showModal();
+    input.focus();
+  }
+
+  btn.addEventListener("click", openSearch);
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+  input.addEventListener("input", () => { idx = 0; render(input.value); });
+  input.addEventListener("keydown", (e) => {
+    const links = list.querySelectorAll("a.on-cmd-item");
+    if (!links.length) return;
+    if (e.key === "ArrowDown") { e.preventDefault(); idx = (idx + 1) % links.length; render(input.value); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); idx = (idx - 1 + links.length) % links.length; render(input.value); }
+    else if (e.key === "Enter") { e.preventDefault(); links[idx]?.click(); }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      dlg.open ? dlg.close() : openSearch();
+    }
+  });
+
+  // Enrich with live manifest.json + mobile.json components
+  Promise.all([
+    fetch(base + "assets/manifest.json").then((r) => r.json()).catch(() => ({ components: [] })),
+    fetch(base + "assets/mobile.json").then((r) => r.json()).catch(() => ({ components: [] })),
+  ]).then(([core, mob]) => {
+    const coreItems = (core.components || []).map((c) => ({ t: c.name, u: `components.html#${c.name}`, d: `${c.class} — ${c.summary || ""}`, k: "Core" }));
+    const mobItems = (mob.components || []).map((c) => ({ t: c.name, u: `mobile.html#${c.name}`, d: `${c.class} — ${c.summary || ""}`, k: "Mobile" }));
+    items = [...PAGES.map((p) => ({ ...p, k: "Page" })), ...coreItems, ...mobItems];
+  });
+})();
