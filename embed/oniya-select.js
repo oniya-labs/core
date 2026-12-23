@@ -65,8 +65,8 @@
     input.setAttribute("aria-expanded", "false");
 
     var menu = document.createElement("div");
-    menu.className = "on-card on-stack on-gap-1";
-    menu.style.cssText = "position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:60;max-height:14rem;overflow:auto;padding:0.35rem;display:none";
+    menu.className = "on-card on-stack";
+    menu.style.cssText = "position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:60;max-height:14rem;overflow:auto;padding:0.25rem;gap:2px;box-shadow:0 10px 25px -5px rgba(0,0,0,0.12);display:none";
 
     wrap.appendChild(box);
     wrap.appendChild(menu);
@@ -167,12 +167,10 @@
         var isSel = !opt._create && selected.indexOf(opt.value) !== -1;
         var btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "on-btn on-between";
-        btn.setAttribute("data-size", "sm");
-        btn.style.justifyContent = "space-between";
-        btn.style.width = "100%";
-        if (idx === activeIdx) btn.setAttribute("data-variant", "primary");
-        btn.innerHTML = "<span>" + esc(opt.label) + "</span>" + (isSel ? "<span>✓</span>" : "");
+        btn.style.cssText = "border:0;border-radius:var(--on-radius-sm);padding:0.42rem 0.65rem;font:inherit;font-size:0.875rem;color:var(--on-fg);cursor:pointer;display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;background:" + (idx === activeIdx ? "var(--on-surface-muted)" : "transparent");
+        btn.innerHTML = "<span>" + esc(opt.label) + "</span>" + (isSel ? '<span style="color:var(--on-primary);font-weight:600">✓</span>' : "");
+        btn.addEventListener("mouseenter", function () { btn.style.background = "var(--on-surface-muted)"; });
+        btn.addEventListener("mouseleave", function () { if (idx !== activeIdx) btn.style.background = "transparent"; });
         btn.addEventListener("mousedown", function (e) { e.preventDefault(); choose(opt); });
         menu.appendChild(btn);
       });
