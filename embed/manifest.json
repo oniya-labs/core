@@ -999,6 +999,37 @@
         "Mark active destination with aria-current=\"page\"."
       ],
       "example": "<nav class=\"on-tabbar\" aria-label=\"Bottom tabs\"><a class=\"on-tabbar-item\" href=\"#\" aria-current=\"page\">Home</a><a class=\"on-tabbar-item\" href=\"#\">Profile</a></nav>"
+    },
+    {
+      "name": "site-layout",
+      "category": "layout",
+      "class": "on-container",
+      "parts": [
+        "on-site-header",
+        "on-nav-bar",
+        "on-brand",
+        "on-nav-links",
+        "on-header-gh",
+        "on-mobile-nav",
+        "on-hero",
+        "on-hero-title",
+        "on-hero-sub",
+        "on-cmd-pill",
+        "on-hero-ctas",
+        "on-shot-frame",
+        "on-section",
+        "on-section-head",
+        "on-metrics",
+        "on-bento-2",
+        "on-bento-3",
+        "on-site-footer"
+      ],
+      "summary": "Responsive landing, header, hero, metrics, bento grid, and footer layout primitives.",
+      "variants": [],
+      "a11y": [
+        "Provide aria-label on primary navigation and icon buttons."
+      ],
+      "example": "<header class=\"on-site-header\"><div class=\"on-container on-nav-bar\">...</div></header>"
     }
   ],
   "patterns": [
