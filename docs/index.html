@@ -137,14 +137,14 @@
   <script>try{var t=localStorage.getItem("on-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-on-theme",t);var p=localStorage.getItem("on-preset");if(p&&p!=="default")document.documentElement.setAttribute("data-on-preset",p)}catch(e){}</script>
 </head>
 <body>
-  <header class="on-site-header">
-    <div class="on-container on-nav-bar">
-      <a class="on-brand" href="#">
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand" href="#">
         <img src="./assets/favicon.svg" alt="" width="24" height="24" style="border-radius:6px" />
         <span>Oniya</span>
         <span class="on-badge">v0.7.5</span>
       </a>
-      <nav class="on-nav-links" aria-label="Primary">
+      <nav class="nav-links" aria-label="Primary">
         <a href="./components.html">Components</a>
         <a href="./templates.html">Templates</a>
         <details class="on-menu">
@@ -176,10 +176,10 @@
         </details>
       </nav>
       <div class="on-row" style="flex-wrap:nowrap;flex-shrink:0">
-        <button class="on-btn on-btn-icon" data-size="sm" data-on-theme-toggle type="button" aria-label="Toggle theme" title="Toggle theme"><i class="on-icon on-icon-moon" aria-hidden="true"></i></button>
-        <a class="on-btn on-header-gh" data-variant="primary" data-size="sm" href="https://github.com/oniya-labs/core">GitHub</a>
-        <details class="on-menu on-mobile-nav">
-          <summary class="on-btn on-btn-icon" data-size="sm" aria-label="Open menu"><i class="on-icon on-icon-menu" aria-hidden="true"></i></summary>
+        <button class="on-btn" data-size="sm" data-on-theme-toggle type="button" aria-label="Toggle theme" title="Toggle theme"><i class="on-icon on-icon-moon" aria-hidden="true"></i></button>
+        <a class="on-btn header-gh" data-variant="primary" data-size="sm" href="https://github.com/oniya-labs/core">GitHub</a>
+        <details class="on-menu mobile-nav">
+          <summary class="on-btn" data-size="sm" aria-label="Open menu"><i class="on-icon on-icon-menu" aria-hidden="true"></i></summary>
           <div class="on-menu-panel">
             <a class="on-menu-item" href="./index.html">Home</a>
             <a class="on-menu-item" href="./components.html">Components (72)</a>
@@ -210,26 +210,26 @@
     </div>
   </header>
 
-  <main class="on-container">
-    <section class="on-hero">
+  <main class="container">
+    <section class="hero">
       <span class="on-badge" data-variant="accent">Open Source · MIT · @oniya-labs/ui</span>
-      <h1 class="on-hero-title">UI built for humans and AI agents to ship anything.</h1>
-      <p class="on-hero-sub">
+      <h1 class="hero-title">UI built for humans and AI agents to ship anything.</h1>
+      <p class="hero-sub">
         Tailwind v4 OKLCH tokens, 6 color themes + hex palettes, grid &amp; spacing utilities, <strong>72 core + 72 mobile components</strong>,
         and a single-binary Go CLI + MCP server for <strong>web apps, PWA, mobile, docs, and IoT</strong>.
       </p>
-      <div class="on-cmd-pill">
+      <div class="cmd-pill">
         <span>$ curl -fsSL https://oniya-labs.github.io/core/install.sh | sh</span>
         <button class="on-btn" data-size="sm" type="button" onclick="copyText('curl -fsSL https://oniya-labs.github.io/core/install.sh | sh')">Copy</button>
       </div>
-      <div class="on-hero-ctas">
+      <div class="hero-ctas">
         <a class="on-btn" data-variant="primary" data-size="lg" href="./components.html">Browse 72 Components</a>
         <a class="on-btn" data-size="lg" href="./mobile.html">72 mobile UI</a>
         <a class="on-btn" data-size="lg" href="./icons.html">1,000+ Icons</a>
       </div>
     </section>
 
-    <section class="on-metrics" aria-label="Key metrics">
+    <section class="metrics" aria-label="Key metrics">
       <div class="on-stat">
         <span class="on-stat-label">Core CSS (gzipped)</span>
         <span class="on-stat-value">10 KB</span>
@@ -252,8 +252,8 @@
       </div>
     </section>
 
-    <section id="showcase" class="on-section">
-      <div class="on-section-head">
+    <section id="showcase" class="section">
+      <div class="section-head">
         <h2>Live Component Preview</h2>
         <p>Every element below is rendered directly with Oniya's own zero-JS stylesheet and micro-helper.</p>
       </div>
@@ -291,7 +291,7 @@
         } catch (e) {}
       </script>
 
-      <div class="on-bento-2">
+      <div class="bento-2">
         <article class="on-card on-stack on-slide-up">
           <div>
             <h3 class="on-card-title">Buttons &amp; Status Badges</h3>
@@ -354,7 +354,7 @@
           </div>
         </div>
 
-        <div id="p-form" data-on-tabpanel="preview" class="on-bento-2">
+        <div id="p-form" data-on-tabpanel="preview" class="bento-2">
           <div class="on-field">
             <label class="on-label" for="ws-name">Workspace name</label>
             <input id="ws-name" class="on-input" type="text" placeholder="Oniya Labs" />
@@ -398,8 +398,8 @@
       </div>
     </section>
 
-    <section id="agentic" class="on-section">
-      <div class="on-section-head">
+    <section id="agentic" class="section">
+      <div class="section-head">
         <h2>Agentic UI, Zero Bloat</h2>
         <p>Drop-in primitives for AI chat turns, collapsible MCP tool traces, and keyboard command palettes.</p>
       </div>
@@ -431,7 +431,7 @@
           </div>
         </form>
       </div>
-      <div class="on-bento-2" style="margin-top:1rem">
+      <div class="bento-2" style="margin-top:1rem">
         <article class="on-card on-stack">
           <nav class="on-breadcrumb" aria-label="Breadcrumb">
             <a href="#showcase">Components</a><span>/</span><span aria-current="page">Loading &amp; Selects</span>
@@ -469,12 +469,12 @@
       </div>
     </section>
 
-    <section id="quickstart" class="on-section">
-      <div class="on-section-head">
+    <section id="quickstart" class="section">
+      <div class="section-head">
         <h2>Quick Start</h2>
         <p>Start with the CLI or drop two static files into any HTML page—no bundler required.</p>
       </div>
-      <div class="on-bento-2">
+      <div class="bento-2">
         <article class="on-card on-stack on-gap-4">
           <div>
             <h3 class="on-card-title">1. Run with the CLI</h3>
@@ -520,12 +520,12 @@
       </div>
     </section>
 
-    <section id="mcp" class="on-section">
-      <div class="on-section-head">
+    <section id="mcp" class="section">
+      <div class="section-head">
         <h2>Built-In MCP Server</h2>
         <p>Drop this into <code>.mcp.json</code> for plug-and-play access from AGY, Codex, and Claude.</p>
       </div>
-      <div class="on-bento-2">
+      <div class="bento-2">
         <div class="code-wrap">
           <pre class="code"><code>{
   "mcpServers": {
@@ -554,12 +554,12 @@
       </div>
     </section>
 
-    <section id="polyglot" class="on-section">
-      <div class="on-section-head">
+    <section id="polyglot" class="section">
+      <div class="section-head">
         <h2>Polyglot &amp; Small Devices</h2>
         <p>One project, any UI, any backend—runs smoothly from cloud servers to Chromebooks and Termux.</p>
       </div>
-      <div class="on-bento-3">
+      <div class="bento-3">
         <article class="on-card">
           <h3 class="on-card-title">UI &amp; Markdown</h3>
           <p class="on-card-desc">HTML, <code>.oniya.md</code> (hex palettes), React, Vue, Svelte &amp; Laravel Blade.</p>
@@ -575,7 +575,7 @@
       </div>
     </section>
 
-    <footer class="on-site-footer">
+    <footer class="site-footer">
       <span>MIT License — © 2026 Oniya Labs</span>
       <div class="on-row">
         <a href="https://github.com/oniya-labs/core">GitHub</a>
